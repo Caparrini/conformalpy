@@ -7,6 +7,7 @@ Welcome to conformalpy’s documentation!
 
    readme_link
    introduction
+   publishing
    api
 
 Indices and tables
