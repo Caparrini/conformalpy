@@ -11,6 +11,7 @@ Subpackages
    conformalpy.evaluation
    conformalpy.nonconformity
    conformalpy.plots
+   conformalpy.attribution
 
 Module contents
 ---------------

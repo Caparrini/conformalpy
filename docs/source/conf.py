@@ -32,6 +32,7 @@ extensions = [
     "sphinx.ext.mathjax",
     "sphinx_autodoc_typehints",
     "myst_parser",
+    "sphinx_gallery.gen_gallery",
 ]
 autosummary_generate = True
 
@@ -51,3 +52,26 @@ source_suffix = {
 
 html_theme = "furo"
 html_static_path = ['_static']
+
+from sphinx_gallery.sorting import ExampleTitleSortKey
+
+sphinx_gallery_conf = {
+    # Where your example scripts live (relative to conf.py)
+    "examples_dirs": ["../../examples"],       # e.g. docs/examples/ or top-level /examples
+    # Where to put the generated gallery (relative to conf.py)
+    "gallery_dirs": ["auto_examples"],      # docs/source/auto_examples
+
+    # Only build files that match this pattern
+    "filename_pattern": r"\.py",            # every .py in examples_dirs
+
+    # Optional: ignore some files
+    # "ignore_patterns": ["__init__.py"],
+
+    # How to order examples inside sections
+    "within_subsection_order": ExampleTitleSortKey,
+
+    # Optional niceties:
+    "download_all_examples": False,
+    "remove_config_comments": True,
+}
+

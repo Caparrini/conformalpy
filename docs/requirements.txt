@@ -2,3 +2,4 @@ sphinx
 sphinx-autodoc-typehints
 myst-parser
 furo
+sphinx-gallery
