@@ -586,3 +586,165 @@ def plot_balanced_conformal_coverage(
     plt.grid(True, linestyle="--", alpha=0.4)
     plt.tight_layout()
     plt.show()
+
+
+def plot_conformal_by_true_class(
+    calibration_scores,
+    probs_test,
+    y_test,
+    alphas=None,
+    cutoff_confidence=None,
+    mondrian=False,
+    y_calib=None,
+    class_names=None,
+):
+    """
+    Plot conformal prediction outcomes as small multiples, one panel per true class.
+
+    Each panel shows the distribution of prediction outcomes (correct, incorrect,
+    two-set, empty) normalized within that class. This provides a detailed view
+    of how conformal prediction performs for each class separately.
+
+    Parameters
+    ----------
+    calibration_scores : array-like of shape (n_calib,)
+        Nonconformity scores from the calibration set.
+
+    probs_test : array-like of shape (n_test, 2)
+        Predicted probabilities for the test set. Must be binary classification.
+
+    y_test : array-like of shape (n_test,)
+        True labels for the test set.
+
+    alphas : array-like, optional
+        Alpha values to evaluate. Defaults to np.arange(0.01, 1.0, 0.01).
+
+    cutoff_confidence : float, optional
+        If provided, draws a vertical line at this confidence level.
+
+    mondrian : bool, default=False
+        If True, compute per-class quantiles (Mondrian conformal prediction).
+
+    y_calib : array-like, optional
+        Calibration labels. Required if mondrian=True.
+
+    class_names : tuple of str, optional
+        Names for class 0 and class 1. Defaults to ("Class 0", "Class 1").
+
+    Returns
+    -------
+    None
+        Displays the plot with two panels (one per class).
+
+    Raises
+    ------
+    ValueError
+        If probs_test is not for binary classification or if mondrian=True
+        but y_calib is not provided.
+
+    Notes
+    -----
+    Unlike ``plot_conformal_coverage_by_class`` which shows all classes in one
+    stacked plot, this function creates separate panels for each class, making
+    it easier to compare within-class behavior.
+    """
+    if alphas is None:
+        alphas = np.arange(0.01, 1.0, 0.01)
+    if class_names is None:
+        class_names = ("Class 0", "Class 1")
+
+    calibration_scores = np.asarray(calibration_scores)
+    probs_test = np.asarray(probs_test)
+    y_test = np.asarray(y_test)
+
+    if mondrian and y_calib is None:
+        raise ValueError("y_calib is required for mondrian=True")
+
+    nonconform = 1.0 - probs_test
+    n_classes = probs_test.shape[1]
+    if n_classes != 2:
+        raise ValueError("This function assumes binary classification (2 classes).")
+
+    def categorize(y_true, pset):
+        if len(pset) == 0:
+            return "No_Set"
+        if len(pset) == 1:
+            return "One_Correct" if pset[0] == y_true else "One_Incorrect"
+        return "Two_Set"
+
+    rows = []
+    for alpha in alphas:
+        if not mondrian:
+            qhat = np.quantile(calibration_scores, 1 - alpha)
+            keep_mask = nonconform <= qhat
+        else:
+            qhats = np.full(n_classes, 1.0, dtype=float)
+            for c in np.unique(y_calib):
+                qhats[c] = np.quantile(calibration_scores[y_calib == c], 1 - alpha)
+            keep_mask = nonconform <= qhats[None, :]
+
+        pairs = np.argwhere(keep_mask)
+        if pairs.size == 0:
+            prediction_sets = [[] for _ in range(probs_test.shape[0])]
+        else:
+            row_counts = np.bincount(pairs[:, 0], minlength=probs_test.shape[0])
+            split_at = np.cumsum(row_counts)[:-1]
+            cols_split = np.split(pairs[:, 1], split_at)
+            prediction_sets = [arr.tolist() for arr in cols_split]
+
+        conf = 1 - alpha
+        for c in [0, 1]:
+            idx = np.flatnonzero(y_test == c)
+            if idx.size == 0:
+                continue
+            cats = [categorize(y_test[i], prediction_sets[i]) for i in idx]
+            counts = Counter(cats)
+            denom = float(idx.size)
+            coverage = np.mean([y_test[i] in prediction_sets[i] for i in idx])
+
+            rows.append(
+                {
+                    "Confidence": conf,
+                    "TrueClass": c,
+                    "One_Correct": counts.get("One_Correct", 0) / denom,
+                    "One_Incorrect": counts.get("One_Incorrect", 0) / denom,
+                    "Two_Set": counts.get("Two_Set", 0) / denom,
+                    "No_Set": counts.get("No_Set", 0) / denom,
+                    "Coverage": coverage,
+                    "ClassSize": idx.size,
+                }
+            )
+
+    df = pd.DataFrame(rows)
+    df = df.sort_values(["TrueClass", "Confidence"])
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
+    stack_labels = ["One_Correct", "One_Incorrect", "Two_Set", "No_Set"]
+    stack_colors = ["#a1d99b", "#fcbba1", "#9ecae1", "#bdbdbd"]
+
+    for ax, c in zip(axes, [0, 1]):
+        sub = df[df["TrueClass"] == c]
+        x = sub["Confidence"].values
+        y_series = [sub[k].values for k in stack_labels]
+
+        ax.stackplot(x, *y_series, labels=stack_labels, colors=stack_colors, alpha=0.9)
+        ax.plot(x, sub["Coverage"].values, color="black", linewidth=2, label="Coverage")
+        ax.plot(x, x, linestyle="--", color="red", linewidth=1.5, label="Ideal (x=y)")
+
+        if cutoff_confidence is not None:
+            ax.axvline(x=cutoff_confidence, color="orange", linestyle="--", linewidth=2)
+
+        cls_n = int(sub["ClassSize"].iloc[0]) if len(sub) else 0
+        ax.set_title(f"{class_names[c]}  (n={cls_n})")
+        ax.set_xlabel("Confidence (1 - α)")
+        ax.grid(True, linestyle="--", alpha=0.4)
+        ax.set_xlim(0, 1.0)
+        ax.set_ylim(0, 1.0)
+        ax.set_aspect("equal", adjustable="box")
+
+    axes[0].set_ylabel("Proportion within class")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.02))
+    fig.suptitle("Conformal outcomes by true class" + (" (Mondrian)" if mondrian else ""), y=1.08, fontsize=12)
+    plt.tight_layout()
+    plt.show()
