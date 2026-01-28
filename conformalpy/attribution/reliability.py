@@ -2,8 +2,8 @@
 
 import numpy as np
 
-def reliability_score(y_true, pred_sets, p_values=None,
-                      lam=0.5, mu=1.0, gamma=0.0):
+
+def reliability_score(y_true, pred_sets, p_values=None, lam=0.5, mu=1.0, gamma=0.0):
     """
     Compute a conformal reliability score for each prediction.
 
@@ -77,11 +77,11 @@ def reliability_score(y_true, pred_sets, p_values=None,
         else:
             if c == 1:
                 if s == 1:
-                    r0 = 1.0           # correct one-set
+                    r0 = 1.0  # correct one-set
                 else:  # s == 2
-                    r0 = 1.0 - lam     # correct two-set
+                    r0 = 1.0 - lam  # correct two-set
             else:
-                r0 = -lam             # incorrect non-empty set
+                r0 = -lam  # incorrect non-empty set
 
         # Optional p-value margin term
         margin_term = 0.0

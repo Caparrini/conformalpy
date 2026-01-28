@@ -1,6 +1,7 @@
 # conformalpy/attribution/cap_basic.py
 
 import warnings
+
 import numpy as np
 import pandas as pd
 
@@ -110,9 +111,7 @@ def compute_cap_basic(X, r, n_bins=10):
     r = np.asarray(r, dtype=float)
 
     if X.shape[0] != r.shape[0]:
-        raise ValueError(
-            f"X has {X.shape[0]} rows but r has length {r.shape[0]}."
-        )
+        raise ValueError(f"X has {X.shape[0]} rows but r has length {r.shape[0]}.")
 
     if n_bins < 2:
         raise ValueError("n_bins must be at least 2.")
@@ -127,9 +126,9 @@ def compute_cap_basic(X, r, n_bins=10):
         """Helper: CAP_j = mean(|r_bin - r_global|)."""
         if r_bin.size == 0:
             warnings.warn(
-                f"Feature '{col_name}' produced empty bins; "
-                "setting CAP to 0.0 and r_bin to None.",
+                f"Feature '{col_name}' produced empty bins; setting CAP to 0.0 and r_bin to None.",
                 UserWarning,
+                stacklevel=2,
             )
             cap_bins[col_name] = None
             return 0.0
@@ -143,9 +142,9 @@ def compute_cap_basic(X, r, n_bins=10):
         if _is_categorical_or_string(x_col):
             if x_col.nunique() < 2:
                 warnings.warn(
-                    f"Feature '{col}' is constant (categorical); "
-                    "setting CAP to 0.0 and r_bin to None.",
+                    f"Feature '{col}' is constant (categorical); setting CAP to 0.0 and r_bin to None.",
                     UserWarning,
+                    stacklevel=2,
                 )
                 cap_values[col] = 0.0
                 cap_bins[col] = None
@@ -160,9 +159,9 @@ def compute_cap_basic(X, r, n_bins=10):
         if x_col.dtype == bool:
             if x_col.nunique() < 2:
                 warnings.warn(
-                    f"Feature '{col}' is constant (boolean); "
-                    "setting CAP to 0.0 and r_bin to None.",
+                    f"Feature '{col}' is constant (boolean); setting CAP to 0.0 and r_bin to None.",
                     UserWarning,
+                    stacklevel=2,
                 )
                 cap_values[col] = 0.0
                 cap_bins[col] = None
@@ -177,9 +176,9 @@ def compute_cap_basic(X, r, n_bins=10):
         if pd.api.types.is_numeric_dtype(x_col):
             if x_col.nunique() < 2:
                 warnings.warn(
-                    f"Feature '{col}' is constant (numeric); "
-                    "setting CAP to 0.0 and r_bin to None.",
+                    f"Feature '{col}' is constant (numeric); setting CAP to 0.0 and r_bin to None.",
                     UserWarning,
+                    stacklevel=2,
                 )
                 cap_values[col] = 0.0
                 cap_bins[col] = None
@@ -192,6 +191,7 @@ def compute_cap_basic(X, r, n_bins=10):
                     f"Quantile binning failed for feature '{col}' "
                     f"(reason: {exc}); setting CAP to 0.0 and r_bin to None.",
                     UserWarning,
+                    stacklevel=2,
                 )
                 cap_values[col] = 0.0
                 cap_bins[col] = None
@@ -204,9 +204,9 @@ def compute_cap_basic(X, r, n_bins=10):
 
         # Unsupported dtype
         warnings.warn(
-            f"Feature '{col}' has unsupported dtype '{x_col.dtype}'; "
-            "setting CAP to 0.0 and r_bin to None.",
+            f"Feature '{col}' has unsupported dtype '{x_col.dtype}'; setting CAP to 0.0 and r_bin to None.",
             UserWarning,
+            stacklevel=2,
         )
         cap_values[col] = 0.0
         cap_bins[col] = None

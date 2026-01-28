@@ -1,10 +1,12 @@
-from typing import Callable, List
+from collections.abc import Callable
+
 import numpy as np
-from sklearn.utils.validation import check_is_fitted
 from sklearn.exceptions import NotFittedError
+from sklearn.utils.validation import check_is_fitted
+
 
 class ConformalClassifier:
-    def __init__(self, model, alpha: float=0.1, nonconformity_function: Callable=None, mondrian: bool=False):
+    def __init__(self, model, alpha: float = 0.1, nonconformity_function: Callable = None, mondrian: bool = False):
         """
         Initialize the conformal classifier.
 
@@ -27,15 +29,14 @@ class ConformalClassifier:
         self.mondrian = mondrian
 
         # Verify that the model has predict_proba method
-        if not hasattr(self.model, 'predict_proba'):
+        if not hasattr(self.model, "predict_proba"):
             raise ValueError("The model must implement a 'predict_proba' method.")
 
         # Check if the model is fitted
         try:
             check_is_fitted(self.model)
         except NotFittedError:
-            raise NotFittedError("The model must be fitted before using ConformalClassifier.")
-
+            raise NotFittedError("The model must be fitted before using ConformalClassifier.") from None
 
     @property
     def alpha(self):
@@ -120,10 +121,7 @@ class ConformalClassifier:
             # For Mondrian conformal prediction, we need to compute the quantile
             # for each class separately
             classes = np.unique(y_calib)
-            self._qhat = {
-                y: np.quantile(self._calibration_scores[y_calib == y], 1 - self.alpha)
-                for y in classes
-            }
+            self._qhat = {y: np.quantile(self._calibration_scores[y_calib == y], 1 - self.alpha) for y in classes}
 
         else:
             self._qhat = np.quantile(self._calibration_scores, 1 - self._alpha)
@@ -143,7 +141,7 @@ class ConformalClassifier:
             raise ValueError("Calibration must be performed before getting qhat.")
         return self._qhat
 
-    def predict(self, X: np.ndarray) -> List[List[int]]:
+    def predict(self, X: np.ndarray) -> list[list[int]]:
         """
         Predict conformal prediction sets for the given input data.
 

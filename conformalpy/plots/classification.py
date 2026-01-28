@@ -1,4 +1,8 @@
+import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
+import seaborn as sns
+
 
 def plot_coverage_vs_confidence(summary_df: pd.DataFrame, title: str = "Coverage and Prediction Set Composition"):
     """
@@ -16,7 +20,7 @@ def plot_coverage_vs_confidence(summary_df: pd.DataFrame, title: str = "Coverage
         id_vars=["Confidence", "Coverage"],
         value_vars=["One_Class_Correct", "One_Class_Incorrect", "Two_Class_Sets", "No_Sets"],
         var_name="Set_Type",
-        value_name="Percentage"
+        value_name="Percentage",
     )
 
     fig, ax = plt.subplots(figsize=(10, 6))
@@ -37,9 +41,6 @@ def plot_coverage_vs_confidence(summary_df: pd.DataFrame, title: str = "Coverage
     plt.tight_layout()
     plt.show()
 
-import matplotlib.pyplot as plt
-import seaborn as sns
-import pandas as pd
 
 def plot_prediction_set_size_distribution(prediction_sets: list, title: str = "Prediction Set Size Distribution"):
     """
@@ -63,6 +64,7 @@ def plot_prediction_set_size_distribution(prediction_sets: list, title: str = "P
     plt.grid(True, axis="y")
     plt.tight_layout()
     plt.show()
+
 
 def plot_set_size_vs_true_label(prediction_sets: list, y_true: list, title: str = "Set Size vs True Label"):
     """
@@ -92,19 +94,9 @@ def plot_set_size_vs_true_label(prediction_sets: list, y_true: list, title: str 
     plt.tight_layout()
     plt.show()
 
-import matplotlib.pyplot as plt
-import seaborn as sns
-import pandas as pd
-import numpy as np
 
 def plot_nonconformity_scores(
-    y_calib,
-    scores_calib,
-    y_test,
-    scores_test,
-    qhat,
-    title="Nonconformity Scores",
-    palette={0: "red", 1: "cyan"}
+    y_calib, scores_calib, y_test, scores_test, qhat, title="Nonconformity Scores", palette=None
 ):
     """
     Plot nonconformity scores for calibration and test sets, highlighting class and q̂ threshold.
@@ -129,35 +121,22 @@ def plot_nonconformity_scores(
     title : str
         Title of the plot.
 
-    palette : dict
-        Color mapping for class labels.
+    palette : dict, optional
+        Color mapping for class labels. Defaults to {0: "red", 1: "cyan"}.
     """
-    df_calib = pd.DataFrame({
-        "Instance": np.arange(len(y_calib)),
-        "Score": scores_calib,
-        "Default": y_calib,
-        "Set": "Calibration"
-    })
+    if palette is None:
+        palette = {0: "red", 1: "cyan"}
 
-    df_test = pd.DataFrame({
-        "Instance": np.arange(len(y_test)),
-        "Score": scores_test,
-        "Default": y_test,
-        "Set": "Test"
-    })
+    df_calib = pd.DataFrame(
+        {"Instance": np.arange(len(y_calib)), "Score": scores_calib, "Default": y_calib, "Set": "Calibration"}
+    )
+
+    df_test = pd.DataFrame({"Instance": np.arange(len(y_test)), "Score": scores_test, "Default": y_test, "Set": "Test"})
 
     df_plot = pd.concat([df_calib, df_test], ignore_index=True)
 
     plt.figure(figsize=(12, 5))
-    sns.scatterplot(
-        data=df_plot,
-        x="Instance",
-        y="Score",
-        hue="Default",
-        style="Set",
-        alpha=0.3,
-        palette=palette
-    )
+    sns.scatterplot(data=df_plot, x="Instance", y="Score", hue="Default", style="Set", alpha=0.3, palette=palette)
     plt.axhline(y=qhat, color="cyan", linestyle="dashed", label="Umbral q̂")
     plt.ylim(0, 1)
     plt.title(title)
@@ -168,11 +147,8 @@ def plot_nonconformity_scores(
     plt.tight_layout()
     plt.show()
 
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
 
-def plot_conformal_coverage_vs_confidence(calibration_scores, probs_test, y_test, alphas=np.arange(0.01, 0.61, 0.01)):
+def plot_conformal_coverage_vs_confidence(calibration_scores, probs_test, y_test, alphas=None):
     """
     Plot coverage and uncertainty metrics for conformal prediction using a stacked area chart.
 
@@ -187,14 +163,17 @@ def plot_conformal_coverage_vs_confidence(calibration_scores, probs_test, y_test
     y_test : array-like of shape (n_samples,)
         True labels for the test set.
 
-    alphas : array-like
-        List of alpha values to evaluate (default is np.arange(0.01, 0.61, 0.01)).
+    alphas : array-like, optional
+        List of alpha values to evaluate. Defaults to np.arange(0.01, 0.61, 0.01).
 
     Returns
     -------
     None
         Displays the plot.
     """
+    if alphas is None:
+        alphas = np.arange(0.01, 0.61, 0.01)
+
     calibration_scores = np.asarray(calibration_scores)
     probs_test = np.asarray(probs_test)
     y_test = np.asarray(y_test)
@@ -212,26 +191,23 @@ def plot_conformal_coverage_vs_confidence(calibration_scores, probs_test, y_test
         two_class_sets = [len(pset) == 2 for pset in prediction_sets]
         no_sets = [len(pset) == 0 for pset in prediction_sets]
 
-        metrics.append({
-            "Confidence": 1 - alpha,
-            "Coverage": np.mean(covered),
-            "One_Class_Correct": np.mean(one_class_correct),
-            "One_Class_Incorrect": np.mean(one_class_incorrect),
-            "Two_Class_Sets": np.mean(two_class_sets),
-            "No_Sets": np.mean(no_sets)
-        })
+        metrics.append(
+            {
+                "Confidence": 1 - alpha,
+                "Coverage": np.mean(covered),
+                "One_Class_Correct": np.mean(one_class_correct),
+                "One_Class_Incorrect": np.mean(one_class_incorrect),
+                "Two_Class_Sets": np.mean(two_class_sets),
+                "No_Sets": np.mean(no_sets),
+            }
+        )
 
     df = pd.DataFrame(metrics)
     df = df.sort_values("Confidence")
 
     # Prepare stacked area values
     x = df["Confidence"]
-    y_values = [
-        df["One_Class_Correct"],
-        df["One_Class_Incorrect"],
-        df["Two_Class_Sets"],
-        df["No_Sets"]
-    ]
+    y_values = [df["One_Class_Correct"], df["One_Class_Incorrect"], df["Two_Class_Sets"], df["No_Sets"]]
     labels = ["One_Class_Correct", "One_Class_Incorrect", "Two_Class_Sets", "No_Sets"]
     colors = ["#2ca02c", "#d62728", "#1f77b4", "#7f7f7f"]
 

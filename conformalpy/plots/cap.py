@@ -1,9 +1,9 @@
 # conformalpy/plots/cap.py
 
 import matplotlib.pyplot as plt
-import seaborn as sns
-import pandas as pd
 import numpy as np
+import pandas as pd
+import seaborn as sns
 
 
 def plot_cap_basic(cap_series, figsize=(10, 5), title="CAP global básico por feature"):
@@ -112,9 +112,7 @@ def plot_cap_summary_beeswarm(X, cap_local, max_features=10, figsize=(8, 6)):
         raise ValueError("cap_local must be a pandas.DataFrame.")
 
     if X.shape[0] != cap_local.shape[0]:
-        raise ValueError(
-            f"X has {X.shape[0]} rows but cap_local has {cap_local.shape[0]} rows."
-        )
+        raise ValueError(f"X has {X.shape[0]} rows but cap_local has {cap_local.shape[0]} rows.")
 
     if max_features < 1:
         raise ValueError("max_features must be at least 1.")

@@ -91,22 +91,17 @@ def compute_cap_local_linear(X, r, standardize=True):
 
     r = np.asarray(r, dtype=float)
     if r.ndim != 1:
-        raise ValueError(
-            f"r must be 1-dimensional, got array with shape {r.shape}."
-        )
+        raise ValueError(f"r must be 1-dimensional, got array with shape {r.shape}.")
 
     if X.shape[0] != r.shape[0]:
-        raise ValueError(
-            f"X has {X.shape[0]} rows but r has length {r.shape[0]}."
-        )
+        raise ValueError(f"X has {X.shape[0]} rows but r has length {r.shape[0]}.")
 
     # One-hot encode categoricals
     X_enc = pd.get_dummies(X, drop_first=False)
 
     if X_enc.shape[1] == 0:
         raise ValueError(
-            "After one-hot encoding, X has zero columns. "
-            "Check that X contains at least one non-constant feature."
+            "After one-hot encoding, X has zero columns. Check that X contains at least one non-constant feature."
         )
 
     # Column-wise mean and std for potential reuse / inspection
@@ -127,8 +122,8 @@ def compute_cap_local_linear(X, r, standardize=True):
     beta, *_ = np.linalg.lstsq(X_design, r, rcond=None)
 
     # Intercept and coefficients
-    beta0 = beta[0]          # noqa: F841  (kept for clarity / debugging)
-    beta_rest = beta[1:]     # coefficients per encoded feature
+    beta0 = beta[0]  # noqa: F841  (kept for clarity / debugging)
+    beta_rest = beta[1:]  # coefficients per encoded feature
 
     # Global coefficients as a Series
     coef_series = pd.Series(beta_rest, index=Z.columns, name="coef")

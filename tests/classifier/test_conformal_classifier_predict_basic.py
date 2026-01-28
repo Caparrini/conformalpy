@@ -1,14 +1,15 @@
-from sklearn.linear_model import LogisticRegression
 from sklearn.datasets import make_classification
+from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
+
 from conformalpy.classifier.conformal_classifier import ConformalClassifier
 from conformalpy.nonconformity.classification import prob_complement_nonconformity
+
 
 def test_conformal_classifier_predict_basic():
     # Generate toy binary classification dataset
     X, y = make_classification(
-        n_samples=200, n_features=5, n_informative=3, n_redundant=0,
-        random_state=42, n_classes=2
+        n_samples=200, n_features=5, n_informative=3, n_redundant=0, random_state=42, n_classes=2
     )
 
     # Split into train / calibration / test
@@ -24,7 +25,7 @@ def test_conformal_classifier_predict_basic():
         model=model,
         alpha=0.1,
         nonconformity_function=prob_complement_nonconformity,
-        mondrian=False  # test ICP
+        mondrian=False,  # test ICP
     )
 
     # Calibrate

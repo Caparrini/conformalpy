@@ -11,8 +11,7 @@ def test_cap_basic_numeric_simple():
     X = pd.DataFrame({"x": [0, 0, 1, 1]})
     # Reliability: low on first half, high on second half
     r = np.array([0.0, 0.0, 1.0, 1.0])
-    # Global mean
-    r_global = r.mean()  # 0.5
+    # Global mean is 0.5
 
     cap_series, cap_bins = compute_cap_basic(X, r, n_bins=2)
 

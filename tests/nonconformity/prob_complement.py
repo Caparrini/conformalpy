@@ -1,18 +1,14 @@
 import numpy as np
 import pandas as pd
 import pytest
+
 from conformalpy.nonconformity.classification import prob_complement_nonconformity
 
 
 def test_prob_complement_nonconformity_binary_basic():
     # Sample input (binary): 2 classes → shape (4, 2)
     y_true = [1, 0, 1, 0]
-    y_prob = np.array([
-        [0.1, 0.9],
-        [0.8, 0.2],
-        [0.4, 0.6],
-        [0.9, 0.1]
-    ])
+    y_prob = np.array([[0.1, 0.9], [0.8, 0.2], [0.4, 0.6], [0.9, 0.1]])
     # Expected: 1 - P(y_true | x)
     expected_scores = np.array([0.1, 0.2, 0.4, 0.1])
 
@@ -26,11 +22,7 @@ def test_prob_complement_nonconformity_binary_basic():
 def test_prob_complement_nonconformity_multiclass():
     # Sample input: 3-class problem
     y_true = [0, 1, 2]
-    y_prob = np.array([
-        [0.7, 0.2, 0.1],
-        [0.1, 0.8, 0.1],
-        [0.05, 0.15, 0.80]
-    ])
+    y_prob = np.array([[0.7, 0.2, 0.1], [0.1, 0.8, 0.1], [0.05, 0.15, 0.80]])
     expected_scores = 1 - np.array([0.7, 0.8, 0.80])
 
     scores = prob_complement_nonconformity(y_true, y_prob)
@@ -60,10 +52,7 @@ def test_prob_complement_nonconformity_invalid_shape():
 def test_prob_complement_nonconformity_shape_mismatch():
     # y_true and y_prob don't have same number of samples
     y_true = [0, 1, 1]
-    y_prob = np.array([
-        [0.4, 0.6],
-        [0.9, 0.1]
-    ])
+    y_prob = np.array([[0.4, 0.6], [0.9, 0.1]])
     with pytest.raises(ValueError, match="Number of samples in `y_true` and `y_prob` must match"):
         prob_complement_nonconformity(y_true, y_prob)
 
@@ -71,10 +60,7 @@ def test_prob_complement_nonconformity_shape_mismatch():
 def test_prob_complement_nonconformity_invalid_class_label():
     # y_true contains a label outside the range
     y_true = [0, 2]
-    y_prob = np.array([
-        [0.5, 0.5],
-        [0.7, 0.3]
-    ])  # only 2 classes
+    y_prob = np.array([[0.5, 0.5], [0.7, 0.3]])  # only 2 classes
 
     with pytest.raises(ValueError, match="Values in `y_true` must be integers between 0 and 1"):
         prob_complement_nonconformity(y_true, y_prob)

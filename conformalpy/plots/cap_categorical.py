@@ -1,8 +1,8 @@
 # conformalpy/plots/cap_categorical.py
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 import seaborn as sns
 
 
@@ -104,9 +104,7 @@ def plot_cap_by_category(
         }
     )
     if df["category"].nunique() == 0:
-        raise ValueError(
-            f"No categories found for feature '{feature_name}'."
-        )
+        raise ValueError(f"No categories found for feature '{feature_name}'.")
 
     summary = df.groupby("category")["cap"].agg(["mean", "count"])
 
@@ -178,9 +176,7 @@ def plot_reliability_by_category(
 
     r = np.asarray(r, dtype=float)
     if X.shape[0] != r.shape[0]:
-        raise ValueError(
-            f"X has {X.shape[0]} rows but r has length {r.shape[0]}."
-        )
+        raise ValueError(f"X has {X.shape[0]} rows but r has length {r.shape[0]}.")
 
     if feature_name not in X.columns:
         raise ValueError(f"Feature '{feature_name}' is not present in X.")
@@ -192,9 +188,7 @@ def plot_reliability_by_category(
         }
     )
     if df["category"].nunique() == 0:
-        raise ValueError(
-            f"No categories found for feature '{feature_name}'."
-        )
+        raise ValueError(f"No categories found for feature '{feature_name}'.")
 
     medians = df.groupby("category")["R"].median().sort_values(ascending=False)
 
@@ -283,23 +277,17 @@ def plot_category_bucket_distribution(
 
     r = np.asarray(r, dtype=float)
     if X.shape[0] != r.shape[0]:
-        raise ValueError(
-            f"X has {X.shape[0]} rows but r has length {r.shape[0]}."
-        )
+        raise ValueError(f"X has {X.shape[0]} rows but r has length {r.shape[0]}.")
 
     if feature_name not in X.columns:
         raise ValueError(f"Feature '{feature_name}' is not present in X.")
 
     if not isinstance(thresholds, (tuple, list)) or len(thresholds) != 2:
-        raise ValueError(
-            "thresholds must be a tuple or list of length 2, e.g. (0.3, 0.7)."
-        )
+        raise ValueError("thresholds must be a tuple or list of length 2, e.g. (0.3, 0.7).")
 
     t1, t2 = thresholds
     if not (t1 < t2):
-        raise ValueError(
-            f"thresholds must satisfy t1 < t2, got ({t1}, {t2})."
-        )
+        raise ValueError(f"thresholds must satisfy t1 < t2, got ({t1}, {t2}).")
 
     categories = X[feature_name].astype("category")
 
@@ -317,16 +305,12 @@ def plot_category_bucket_distribution(
         }
     )
     if df["category"].nunique() == 0:
-        raise ValueError(
-            f"No categories found for feature '{feature_name}'."
-        )
+        raise ValueError(f"No categories found for feature '{feature_name}'.")
 
     tab = pd.crosstab(df["category"], df["bucket"], normalize="index")
 
     if tab.empty:
-        raise ValueError(
-            f"No data to plot reliability buckets for feature '{feature_name}'."
-        )
+        raise ValueError(f"No data to plot reliability buckets for feature '{feature_name}'.")
 
     # Ensure consistent column order
     for col in ["Low", "Medium", "High"]:
@@ -438,9 +422,7 @@ def plot_cap_distribution_by_category(
         raise ValueError(f"Feature '{feature_name}' is not present in X.")
 
     if kind not in {"violin", "box"}:
-        raise ValueError(
-            f"kind must be 'violin' or 'box', got '{kind}'."
-        )
+        raise ValueError(f"kind must be 'violin' or 'box', got '{kind}'.")
 
     prefix = feature_name + "_"
     dummy_cols = [c for c in cap_local.columns if c.startswith(prefix)]
@@ -461,9 +443,7 @@ def plot_cap_distribution_by_category(
     )
 
     if df["category"].nunique() == 0:
-        raise ValueError(
-            f"No categories found for feature '{feature_name}'."
-        )
+        raise ValueError(f"No categories found for feature '{feature_name}'.")
 
     # Limit to top categories by count if requested
     counts = df["category"].value_counts()
