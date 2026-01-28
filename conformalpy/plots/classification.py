@@ -1,3 +1,5 @@
+from collections import Counter
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -224,6 +226,363 @@ def plot_conformal_coverage_vs_confidence(calibration_scores, probs_test, y_test
     plt.ylabel("Empirical Coverage / Percentage")
     plt.ylim(0, 1.05)
     plt.legend(loc="upper left", title="Set Type")
+    plt.grid(True, linestyle="--", alpha=0.4)
+    plt.tight_layout()
+    plt.show()
+
+
+def _classify_prediction(y_true, pset):
+    """
+    Classify a prediction set outcome into one of 8 categories.
+
+    Parameters
+    ----------
+    y_true : int
+        True class label.
+    pset : list
+        Prediction set (list of predicted class labels).
+
+    Returns
+    -------
+    str
+        Category string: One_Correct_{y}, One_Incorrect_{y}, Two_Set_{y}, or No_Set_{y}.
+    """
+    if len(pset) == 1:
+        return f"{'One_Correct' if pset[0] == y_true else 'One_Incorrect'}_{y_true}"
+    elif len(pset) == 2:
+        return f"Two_Set_{y_true}"
+    elif len(pset) == 0:
+        return f"No_Set_{y_true}"
+    else:
+        return f"Multi_Set_{y_true}"
+
+
+def plot_conformal_coverage_by_class(
+    calibration_scores,
+    probs_test,
+    y_test,
+    alphas=None,
+    cutoff_confidence=None,
+    mondrian=False,
+    y_calib=None,
+):
+    """
+    Plot coverage and prediction set types broken down by true class.
+
+    This function provides a detailed view of conformal prediction performance,
+    showing how prediction sets are distributed across confidence levels for
+    each true class separately.
+
+    Parameters
+    ----------
+    calibration_scores : array-like of shape (n_calib,)
+        Nonconformity scores from the calibration set.
+
+    probs_test : array-like of shape (n_test, n_classes)
+        Predicted probabilities for the test set.
+
+    y_test : array-like of shape (n_test,)
+        True labels for the test set.
+
+    alphas : array-like, optional
+        Alpha values to evaluate. Defaults to np.arange(0, 1, 0.1).
+
+    cutoff_confidence : float, optional
+        If provided, draws a vertical line at this confidence level.
+
+    mondrian : bool, default=False
+        If True, compute per-class quantiles (Mondrian conformal prediction).
+
+    y_calib : array-like, optional
+        Calibration labels. Required if mondrian=True.
+
+    Returns
+    -------
+    None
+        Displays the plot.
+    """
+    if alphas is None:
+        alphas = np.arange(0, 1, 0.1)
+
+    calibration_scores = np.asarray(calibration_scores)
+    probs_test = np.asarray(probs_test)
+    y_test = np.asarray(y_test)
+
+    if mondrian and y_calib is None:
+        raise ValueError("y_calib is required for mondrian=True")
+
+    metrics = []
+    nonconform = 1.0 - probs_test
+
+    for alpha in alphas:
+        if not mondrian:
+            qhat = np.quantile(calibration_scores, 1 - alpha)
+            keep_mask = nonconform <= qhat
+            prediction_sets = [np.flatnonzero(row).tolist() for row in keep_mask]
+        else:
+            n_classes = probs_test.shape[1]
+            qhats = np.full(n_classes, 1.0, dtype=float)
+            for c in np.unique(y_calib):
+                qhats[c] = np.quantile(calibration_scores[y_calib == c], 1 - alpha)
+            keep_mask = nonconform <= qhats[None, :]
+            pairs = np.argwhere(keep_mask)
+            if pairs.size == 0:
+                prediction_sets = [[] for _ in range(probs_test.shape[0])]
+            else:
+                row_counts = np.bincount(pairs[:, 0], minlength=probs_test.shape[0])
+                split_at = np.cumsum(row_counts)[:-1]
+                cols_split = np.split(pairs[:, 1], split_at)
+                prediction_sets = [arr.tolist() for arr in cols_split]
+
+        categories = [_classify_prediction(y, pset) for y, pset in zip(y_test, prediction_sets)]
+        counts = Counter(categories)
+        n = len(y_test)
+
+        metrics.append(
+            {
+                "Confidence": 1 - alpha,
+                "One_Correct_0": counts.get("One_Correct_0", 0) / n,
+                "One_Correct_1": counts.get("One_Correct_1", 0) / n,
+                "One_Incorrect_0": counts.get("One_Incorrect_0", 0) / n,
+                "One_Incorrect_1": counts.get("One_Incorrect_1", 0) / n,
+                "Two_Set_0": counts.get("Two_Set_0", 0) / n,
+                "Two_Set_1": counts.get("Two_Set_1", 0) / n,
+                "No_Set_0": counts.get("No_Set_0", 0) / n,
+                "No_Set_1": counts.get("No_Set_1", 0) / n,
+                "Coverage": np.mean([y in pset for y, pset in zip(y_test, prediction_sets)]),
+            }
+        )
+
+    df = pd.DataFrame(metrics).sort_values("Confidence")
+
+    x = df["Confidence"]
+    y_values = [
+        df["One_Correct_0"],
+        df["One_Correct_1"],
+        df["One_Incorrect_0"],
+        df["One_Incorrect_1"],
+        df["Two_Set_0"],
+        df["Two_Set_1"],
+        df["No_Set_0"],
+        df["No_Set_1"],
+    ]
+    labels = [
+        "Correct class 0",
+        "Correct class 1",
+        "Incorrect class 0",
+        "Incorrect class 1",
+        "Two-set (class 0)",
+        "Two-set (class 1)",
+        "Empty (class 0)",
+        "Empty (class 1)",
+    ]
+    colors = [
+        "#a1d99b",
+        "#238b45",
+        "#fcbba1",
+        "#cb181d",
+        "#9ecae1",
+        "#2171b5",
+        "#bdbdbd",
+        "#525252",
+    ]
+
+    plt.figure(figsize=(10, 7))
+    plt.stackplot(x, *y_values, labels=labels, colors=colors, alpha=0.9)
+
+    plt.plot(x, df["Coverage"], color="black", linewidth=2, label="Empirical coverage")
+    plt.plot(x, x, linestyle="--", color="red", linewidth=1.5, label="Ideal (x = y)")
+
+    if cutoff_confidence is not None:
+        plt.axvline(
+            x=cutoff_confidence, color="orange", linestyle="--", linewidth=2, label=f"Cutoff {cutoff_confidence:.2f}"
+        )
+
+    plt.title("Coverage and Prediction Set Types by Class" + (" (Mondrian)" if mondrian else ""))
+    plt.xlabel("Confidence Level (1 - α)")
+    plt.ylabel("Proportion")
+    plt.ylim(0, 1.05)
+    plt.xlim(0, 1.0)
+    plt.gca().set_aspect("equal", adjustable="box")
+    plt.legend(loc="upper left", fontsize=9)
+    plt.grid(True, linestyle="--", alpha=0.4)
+    plt.tight_layout()
+    plt.show()
+
+
+def plot_balanced_conformal_coverage(
+    calibration_scores,
+    probs_test,
+    y_test,
+    alphas=None,
+    cutoff_confidence=None,
+    mondrian=False,
+    y_calib=None,
+):
+    """
+    Plot class-balanced coverage and prediction set types.
+
+    Each class contributes equally (50%) to the visualization, regardless of
+    class imbalance in the test set. This provides a balanced view of
+    conformal prediction performance across classes.
+
+    Parameters
+    ----------
+    calibration_scores : array-like of shape (n_calib,)
+        Nonconformity scores from the calibration set.
+
+    probs_test : array-like of shape (n_test, 2)
+        Predicted probabilities for the test set. Must be binary classification.
+
+    y_test : array-like of shape (n_test,)
+        True labels for the test set.
+
+    alphas : array-like, optional
+        Alpha values to evaluate. Defaults to np.arange(0.01, 1.0, 0.01).
+
+    cutoff_confidence : float, optional
+        If provided, draws a vertical line at this confidence level.
+
+    mondrian : bool, default=False
+        If True, compute per-class quantiles (Mondrian conformal prediction).
+
+    y_calib : array-like, optional
+        Calibration labels. Required if mondrian=True.
+
+    Returns
+    -------
+    None
+        Displays the plot.
+
+    Raises
+    ------
+    ValueError
+        If probs_test is not for binary classification or if mondrian=True
+        but y_calib is not provided.
+    """
+    if alphas is None:
+        alphas = np.arange(0.01, 1.0, 0.01)
+
+    calibration_scores = np.asarray(calibration_scores)
+    probs_test = np.asarray(probs_test)
+    y_test = np.asarray(y_test)
+
+    if probs_test.ndim != 2 or probs_test.shape[1] != 2:
+        raise ValueError("This function assumes binary classification with probs_test.shape[1] == 2.")
+    if mondrian and y_calib is None:
+        raise ValueError("y_calib is required when mondrian=True")
+
+    n_classes = probs_test.shape[1]
+    nonconform = 1.0 - probs_test
+    class_counts = {0: int(np.sum(y_test == 0)), 1: int(np.sum(y_test == 1))}
+
+    metrics = []
+
+    for alpha in alphas:
+        if not mondrian:
+            qhat = np.quantile(calibration_scores, 1 - alpha)
+            keep_mask = nonconform <= qhat
+        else:
+            qhats = np.full(n_classes, 1.0, dtype=float)
+            for c in np.unique(y_calib):
+                qhats[int(c)] = np.quantile(calibration_scores[y_calib == c], 1 - alpha)
+            keep_mask = nonconform <= qhats[None, :]
+
+        pairs = np.argwhere(keep_mask)
+        if pairs.size == 0:
+            prediction_sets = [[] for _ in range(probs_test.shape[0])]
+        else:
+            row_counts = np.bincount(pairs[:, 0], minlength=probs_test.shape[0])
+            split_at = np.cumsum(row_counts)[:-1]
+            cols_split = np.split(pairs[:, 1], split_at)
+            prediction_sets = [arr.tolist() for arr in cols_split]
+
+        categories_0, categories_1 = [], []
+        for y, pset in zip(y_test, prediction_sets):
+            lab = _classify_prediction(int(y), pset)
+            if y == 0:
+                categories_0.append(lab)
+            else:
+                categories_1.append(lab)
+
+        c0 = Counter(categories_0)
+        c1 = Counter(categories_1)
+
+        def frac(cnt, total):
+            return (cnt / total) if total > 0 else 0.0
+
+        idx0 = np.flatnonzero(y_test == 0)
+        idx1 = np.flatnonzero(y_test == 1)
+        cov0 = np.mean([0 in prediction_sets[i] for i in idx0]) if idx0.size else 0.0
+        cov1 = np.mean([1 in prediction_sets[i] for i in idx1]) if idx1.size else 0.0
+
+        metrics.append(
+            {
+                "Confidence": 1 - alpha,
+                "One_Correct_0": 0.5 * frac(c0.get("One_Correct_0", 0), class_counts[0]),
+                "One_Correct_1": 0.5 * frac(c1.get("One_Correct_1", 0), class_counts[1]),
+                "One_Incorrect_0": 0.5 * frac(c0.get("One_Incorrect_0", 0), class_counts[0]),
+                "One_Incorrect_1": 0.5 * frac(c1.get("One_Incorrect_1", 0), class_counts[1]),
+                "Two_Set_0": 0.5 * frac(c0.get("Two_Set_0", 0), class_counts[0]),
+                "Two_Set_1": 0.5 * frac(c1.get("Two_Set_1", 0), class_counts[1]),
+                "No_Set_0": 0.5 * frac(c0.get("No_Set_0", 0), class_counts[0]),
+                "No_Set_1": 0.5 * frac(c1.get("No_Set_1", 0), class_counts[1]),
+                "Coverage": 0.5 * cov0 + 0.5 * cov1,
+            }
+        )
+
+    df = pd.DataFrame(metrics).sort_values("Confidence")
+
+    x = df["Confidence"]
+    y_values = [
+        df["One_Correct_0"],
+        df["One_Correct_1"],
+        df["One_Incorrect_0"],
+        df["One_Incorrect_1"],
+        df["Two_Set_0"],
+        df["Two_Set_1"],
+        df["No_Set_0"],
+        df["No_Set_1"],
+    ]
+    labels = [
+        "Correct class 0",
+        "Correct class 1",
+        "Incorrect class 0",
+        "Incorrect class 1",
+        "Two-set (class 0)",
+        "Two-set (class 1)",
+        "Empty (class 0)",
+        "Empty (class 1)",
+    ]
+    colors = [
+        "#a1d99b",
+        "#238b45",
+        "#fcbba1",
+        "#cb181d",
+        "#9ecae1",
+        "#2171b5",
+        "#bdbdbd",
+        "#525252",
+    ]
+
+    plt.figure(figsize=(10, 7))
+    plt.stackplot(x, *y_values, labels=labels, colors=colors, alpha=0.9)
+
+    plt.plot(x, df["Coverage"], color="black", linewidth=2, label="Balanced empirical coverage")
+    plt.plot(x, x, linestyle="--", color="red", linewidth=1.5, label="Ideal (x = y)")
+
+    if cutoff_confidence is not None:
+        plt.axvline(
+            x=cutoff_confidence, color="orange", linestyle="--", linewidth=2, label=f"Cutoff {cutoff_confidence:.2f}"
+        )
+
+    plt.title("Balanced Coverage by Class" + (" (Mondrian)" if mondrian else ""))
+    plt.xlabel("Confidence Level (1 - α)")
+    plt.ylabel("Class-balanced proportion")
+    plt.xlim(0, 1.0)
+    plt.ylim(0, 1.05)
+    plt.gca().set_aspect("equal", adjustable="box")
+    plt.legend(loc="upper left", fontsize=9)
     plt.grid(True, linestyle="--", alpha=0.4)
     plt.tight_layout()
     plt.show()
