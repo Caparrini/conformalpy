@@ -1,4 +1,81 @@
+"""
+Nonconformity score functions for conformal classification.
+
+This module implements several nonconformity measures used in conformal
+prediction for classification tasks:
+
+- **LAC** (Least Ambiguous set-valued Classifier): ``prob_complement_nonconformity``
+- **APS** (Adaptive Prediction Sets): ``aps_nonconformity``
+- **RAPS** (Regularized Adaptive Prediction Sets): ``raps_nonconformity``
+
+References
+----------
+.. [1] Sadinle, M., Lei, J., & Wasserman, L. (2019).
+       "Least Ambiguous Set-Valued Classifiers With Bounded Error Levels."
+       Journal of the American Statistical Association.
+
+.. [2] Romano, Y., Sesia, M., & Candès, E. J. (2020).
+       "Classification with Valid and Adaptive Coverage."
+       NeurIPS 2020.
+
+.. [3] Angelopoulos, A. N., Bates, S., Malik, J., & Jordan, M. I. (2021).
+       "Uncertainty Sets for Image Classifiers using Conformal Prediction."
+       ICLR 2021.
+"""
+
 import numpy as np
+
+
+def _validate_inputs(y_true, y_prob):
+    """
+    Validate inputs for nonconformity score functions.
+
+    Parameters
+    ----------
+    y_true : array-like
+        True class labels.
+    y_prob : array-like
+        Predicted class probabilities.
+
+    Returns
+    -------
+    y_true : np.ndarray
+        Validated true labels.
+    y_prob : np.ndarray
+        Validated probability matrix.
+    n_classes : int
+        Number of classes.
+
+    Raises
+    ------
+    ValueError
+        If inputs have invalid shapes or values.
+    """
+    y_true = np.asarray(y_true)
+    y_prob = np.asarray(y_prob)
+
+    if y_prob.ndim != 2:
+        raise ValueError(
+            f"`y_prob` must be a 2D array of shape (n_samples, n_classes), "
+            f"got shape {y_prob.shape}."
+        )
+
+    if y_true.ndim != 1:
+        raise ValueError(f"`y_true` must be a 1D array, got shape {y_true.shape}.")
+
+    if len(y_true) != y_prob.shape[0]:
+        raise ValueError(
+            f"Number of samples in `y_true` and `y_prob` must match. "
+            f"Got {len(y_true)} and {y_prob.shape[0]}."
+        )
+
+    n_classes = y_prob.shape[1]
+    if not np.all((y_true >= 0) & (y_true < n_classes)):
+        raise ValueError(
+            f"Values in `y_true` must be integers between 0 and {n_classes - 1}."
+        )
+
+    return y_true, y_prob, n_classes
 
 
 def prob_complement_nonconformity(y_true, y_prob):
@@ -33,29 +110,250 @@ def prob_complement_nonconformity(y_true, y_prob):
     ------
     ValueError
         If inputs are not of compatible shapes or contain invalid values.
+
+    See Also
+    --------
+    aps_nonconformity : Adaptive Prediction Sets (no empty sets).
+    raps_nonconformity : Regularized APS (smaller sets).
+
+    Notes
+    -----
+    This method is also known as **LAC** (Least Ambiguous set-valued Classifier).
+    It produces the smallest prediction sets on average but may produce empty
+    sets when the model is uncertain (e.g., at class boundaries).
+
+    For applications where empty sets are undesirable, consider using
+    :func:`aps_nonconformity` or :func:`raps_nonconformity` instead.
     """
-    y_true = np.asarray(y_true)
-    y_prob = np.asarray(y_prob)
-
-    # Check that y_prob is a 2D array
-    if y_prob.ndim != 2:
-        raise ValueError(f"`y_prob` must be a 2D array of shape (n_samples, n_classes), got shape {y_prob.shape}.")
-
-    # Check that y_true is 1D and matches y_prob in sample size
-    if y_true.ndim != 1:
-        raise ValueError(f"`y_true` must be a 1D array, got shape {y_true.shape}.")
-    if len(y_true) != y_prob.shape[0]:
-        raise ValueError(
-            f"Number of samples in `y_true` and `y_prob` must match. Got {len(y_true)} and {y_prob.shape[0]}."
-        )
-
-    # Check that all y_true values are valid class indices
-    n_classes = y_prob.shape[1]
-    if not np.all((y_true >= 0) & (y_true < n_classes)):
-        raise ValueError(f"Values in `y_true` must be integers between 0 and {n_classes - 1}.")
+    y_true, y_prob, _ = _validate_inputs(y_true, y_prob)
 
     # Compute the predicted probability for the true class
     true_class_probs = y_prob[np.arange(len(y_true)), y_true]
 
     # Return 1 - probability of the true class (nonconformity score)
     return 1.0 - true_class_probs
+
+
+def aps_nonconformity(y_true, y_prob, random_state=None):
+    """
+    Compute nonconformity scores using Adaptive Prediction Sets (APS).
+
+    APS computes scores by summing the sorted class probabilities from highest
+    to lowest until the true class is reached. This method guarantees no empty
+    prediction sets and provides better adaptiveness than LAC.
+
+    The nonconformity score is defined as:
+
+    .. math::
+
+        A(x, y) = \\sum_{k=1}^{\\text{rank}(y)} \\hat{\\pi}_{(k)}(x) + u \\cdot \\hat{\\pi}_{(\\text{rank}(y))}(x)
+
+    where :math:`\\hat{\\pi}_{(k)}(x)` is the k-th largest predicted probability
+    and :math:`u \\sim \\text{Uniform}(0, 1)` is a random tie-breaker.
+
+    Parameters
+    ----------
+    y_true : array-like of shape (n_samples,)
+        True class labels (integers from 0 to n_classes - 1).
+
+    y_prob : array-like of shape (n_samples, n_classes)
+        Predicted class probabilities from the classifier.
+
+    random_state : int, RandomState instance or None, default=None
+        Controls the randomization for tie-breaking. Pass an int for
+        reproducible results.
+
+    Returns
+    -------
+    np.ndarray of shape (n_samples,)
+        Nonconformity scores for each instance.
+
+    Raises
+    ------
+    ValueError
+        If inputs are not of compatible shapes or contain invalid values.
+
+    See Also
+    --------
+    prob_complement_nonconformity : LAC method (may produce empty sets).
+    raps_nonconformity : Regularized APS (smaller sets).
+
+    Notes
+    -----
+    APS was introduced by Romano et al. (2020) [1]_. Unlike LAC, APS never
+    produces empty prediction sets because the score incorporates information
+    about where the true class ranks among all classes.
+
+    The randomization (u) ensures exact coverage at finite samples by breaking
+    ties when multiple samples have the same cumulative probability.
+
+    References
+    ----------
+    .. [1] Romano, Y., Sesia, M., & Candès, E. J. (2020).
+           "Classification with Valid and Adaptive Coverage."
+           Advances in Neural Information Processing Systems (NeurIPS).
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from conformalpy.nonconformity.classification import aps_nonconformity
+    >>> y_true = np.array([0, 1, 2])
+    >>> y_prob = np.array([
+    ...     [0.7, 0.2, 0.1],  # true class has highest prob
+    ...     [0.1, 0.6, 0.3],  # true class has highest prob
+    ...     [0.5, 0.4, 0.1],  # true class has lowest prob
+    ... ])
+    >>> scores = aps_nonconformity(y_true, y_prob, random_state=42)
+    >>> # First sample: true class (0) is rank 1, score ≈ 0.7 + u*0.7
+    >>> # Third sample: true class (2) is rank 3, score ≈ 0.5 + 0.4 + 0.1 + u*0.1
+    """
+    y_true, y_prob, n_classes = _validate_inputs(y_true, y_prob)
+    n_samples = len(y_true)
+
+    rng = np.random.default_rng(random_state)
+    u = rng.uniform(size=n_samples)
+
+    scores = np.zeros(n_samples)
+
+    for i in range(n_samples):
+        # Sort probabilities in descending order
+        sorted_idx = np.argsort(y_prob[i])[::-1]
+        sorted_probs = y_prob[i][sorted_idx]
+
+        # Find rank of true label (0-indexed position in sorted order)
+        rank = np.where(sorted_idx == y_true[i])[0][0]
+
+        # Cumulative sum up to (but not including) true label
+        if rank > 0:
+            cumsum_before = np.sum(sorted_probs[:rank])
+        else:
+            cumsum_before = 0.0
+
+        # Add randomized portion of the true label's probability
+        scores[i] = cumsum_before + u[i] * sorted_probs[rank]
+
+    return scores
+
+
+def raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=None):
+    """
+    Compute nonconformity scores using Regularized Adaptive Prediction Sets (RAPS).
+
+    RAPS extends APS by adding a regularization term that penalizes prediction
+    sets larger than a target size. This typically results in sets 5-10x smaller
+    than APS while maintaining valid coverage.
+
+    The nonconformity score is defined as:
+
+    .. math::
+
+        A(x, y) = \\text{APS}(x, y) + \\lambda \\cdot (\\text{rank}(y) - k_{\\text{reg}})^+
+
+    where :math:`(z)^+ = \\max(0, z)` and :math:`k_{\\text{reg}}` is the target
+    set size.
+
+    Parameters
+    ----------
+    y_true : array-like of shape (n_samples,)
+        True class labels (integers from 0 to n_classes - 1).
+
+    y_prob : array-like of shape (n_samples, n_classes)
+        Predicted class probabilities from the classifier.
+
+    k_reg : int, default=1
+        Target prediction set size. Regularization penalty is applied when
+        the true label's rank exceeds this value. Common choices:
+
+        - ``k_reg=1``: Prefer singleton sets (strongest regularization)
+        - ``k_reg=2``: Allow pairs before penalizing
+        - ``k_reg=n_classes``: No regularization (equivalent to APS)
+
+    lambda_reg : float, default=0.1
+        Regularization strength. Larger values produce smaller sets but may
+        sacrifice some adaptiveness. Typical range: 0.01 to 0.5.
+
+    random_state : int, RandomState instance or None, default=None
+        Controls the randomization for tie-breaking. Pass an int for
+        reproducible results.
+
+    Returns
+    -------
+    np.ndarray of shape (n_samples,)
+        Nonconformity scores for each instance.
+
+    Raises
+    ------
+    ValueError
+        If inputs are not of compatible shapes or contain invalid values.
+
+    See Also
+    --------
+    prob_complement_nonconformity : LAC method (may produce empty sets).
+    aps_nonconformity : APS without regularization.
+
+    Notes
+    -----
+    RAPS was introduced by Angelopoulos et al. (2021) [1]_. The key insight is
+    that APS produces unnecessarily large prediction sets for uncertain
+    examples. By penalizing large sets, RAPS achieves a better trade-off
+    between coverage and efficiency.
+
+    Recommended parameter settings from the original paper:
+
+    - For ImageNet (1000 classes): ``k_reg=5``, ``lambda_reg=0.01``
+    - For smaller problems: ``k_reg=1``, ``lambda_reg=0.1``
+
+    References
+    ----------
+    .. [1] Angelopoulos, A. N., Bates, S., Malik, J., & Jordan, M. I. (2021).
+           "Uncertainty Sets for Image Classifiers using Conformal Prediction."
+           International Conference on Learning Representations (ICLR).
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from conformalpy.nonconformity.classification import raps_nonconformity
+    >>> y_true = np.array([0, 1, 2])
+    >>> y_prob = np.array([
+    ...     [0.7, 0.2, 0.1],  # true class rank 1, no penalty
+    ...     [0.1, 0.6, 0.3],  # true class rank 1, no penalty
+    ...     [0.5, 0.4, 0.1],  # true class rank 3, penalty = 0.1 * (3-1) = 0.2
+    ... ])
+    >>> scores = raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=42)
+    """
+    y_true, y_prob, n_classes = _validate_inputs(y_true, y_prob)
+    n_samples = len(y_true)
+
+    if k_reg < 1:
+        raise ValueError(f"`k_reg` must be >= 1, got {k_reg}.")
+    if lambda_reg < 0:
+        raise ValueError(f"`lambda_reg` must be >= 0, got {lambda_reg}.")
+
+    rng = np.random.default_rng(random_state)
+    u = rng.uniform(size=n_samples)
+
+    scores = np.zeros(n_samples)
+
+    for i in range(n_samples):
+        # Sort probabilities in descending order
+        sorted_idx = np.argsort(y_prob[i])[::-1]
+        sorted_probs = y_prob[i][sorted_idx]
+
+        # Find rank of true label (1-indexed for regularization)
+        rank_0idx = np.where(sorted_idx == y_true[i])[0][0]
+        rank = rank_0idx + 1  # 1-indexed rank
+
+        # APS component: cumulative sum up to true label + randomization
+        if rank_0idx > 0:
+            cumsum_before = np.sum(sorted_probs[:rank_0idx])
+        else:
+            cumsum_before = 0.0
+
+        aps_score = cumsum_before + u[i] * sorted_probs[rank_0idx]
+
+        # RAPS regularization: penalty for ranks > k_reg
+        penalty = lambda_reg * max(0, rank - k_reg)
+
+        scores[i] = aps_score + penalty
+
+    return scores

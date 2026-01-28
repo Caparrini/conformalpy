@@ -81,12 +81,30 @@ mondrian = ConformalClassifier(model, alpha=0.1, nonconformity_function=prob_com
 
 ### Nonconformity Functions
 
-```python
-from conformalpy.nonconformity.classification import prob_complement_nonconformity
+Three score functions are available, each with different trade-offs:
 
-# A(x, y) = 1 - P(y | x)
-scores = prob_complement_nonconformity(y_true, y_prob)
+```python
+from conformalpy.nonconformity.classification import (
+    prob_complement_nonconformity,  # LAC: smallest sets, may be empty
+    aps_nonconformity,              # APS: no empty sets, adaptive
+    raps_nonconformity,             # RAPS: smaller than APS, recommended
+)
+
+# LAC (Least Ambiguous Classifier)
+scores_lac = prob_complement_nonconformity(y_true, y_prob)
+
+# APS (Adaptive Prediction Sets) - Romano et al. 2020
+scores_aps = aps_nonconformity(y_true, y_prob, random_state=42)
+
+# RAPS (Regularized APS) - Angelopoulos et al. 2021
+scores_raps = raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=42)
 ```
+
+| Method | Empty Sets | Set Size | Best For |
+|--------|------------|----------|----------|
+| LAC | Possible | Smallest | When empty sets are acceptable |
+| APS | Never | Larger | When adaptiveness is important |
+| RAPS | Never | Small | General use (recommended) |
 
 ### Evaluation Metrics
 
@@ -203,8 +221,14 @@ Full documentation is available at [caparrini.github.io/conformalpy](https://cap
 
 ## References
 
+**Conformal Prediction:**
 - Vovk, V., Gammerman, A., & Shafer, G. (2005). *Algorithmic Learning in a Random World*. Springer.
 - Angelopoulos, A. N., & Bates, S. (2023). *Conformal Prediction: A Gentle Introduction*. Foundations and Trends in ML.
+
+**Score Functions:**
+- Sadinle, M., Lei, J., & Wasserman, L. (2019). *Least Ambiguous Set-Valued Classifiers*. JASA. (LAC)
+- Romano, Y., Sesia, M., & Candès, E. J. (2020). *Classification with Valid and Adaptive Coverage*. NeurIPS. (APS)
+- Angelopoulos, A. N., et al. (2021). *Uncertainty Sets for Image Classifiers using Conformal Prediction*. ICLR. (RAPS)
 
 ## Contributing
 
