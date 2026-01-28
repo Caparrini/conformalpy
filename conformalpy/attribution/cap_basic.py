@@ -5,6 +5,21 @@ import numpy as np
 import pandas as pd
 
 
+def _is_categorical_or_string(series: pd.Series) -> bool:
+    """
+    Check if a pandas Series is categorical or string-like.
+
+    Compatible with both pandas 2.x and 3.x.
+    """
+    # Check for CategoricalDtype (recommended over deprecated is_categorical_dtype)
+    if isinstance(series.dtype, pd.CategoricalDtype):
+        return True
+    # Check for string dtype (works for both 'object' in pandas 2.x and 'str' in 3.x)
+    if pd.api.types.is_string_dtype(series):
+        return True
+    return False
+
+
 def compute_cap_basic(X, r, n_bins=10):
     """
     Compute univariate CAP scores per feature (no plotting).
@@ -124,8 +139,8 @@ def compute_cap_basic(X, r, n_bins=10):
     for col in X.columns:
         x_col = X[col]
 
-        # Categorical
-        if x_col.dtype == "object" or pd.api.types.is_categorical_dtype(x_col):
+        # Categorical or string
+        if _is_categorical_or_string(x_col):
             if x_col.nunique() < 2:
                 warnings.warn(
                     f"Feature '{col}' is constant (categorical); "

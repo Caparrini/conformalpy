@@ -19,7 +19,7 @@ sys.path.insert(0, PROJECT_ROOT)
 project = 'conformalpy'
 copyright = '2025, Antonio Caparrini'
 author = 'Antonio Caparrini'
-release = '0.0.1'
+release = '0.0.2'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
