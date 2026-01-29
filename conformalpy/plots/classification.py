@@ -1315,3 +1315,279 @@ def plot_prediction_set_profiles_split_by_true(
     fig.suptitle(title, y=0.995, fontsize=14)
     plt.tight_layout(rect=[0, 0, 1, 0.96])
     plt.show()
+
+
+# =============================================================================
+# Prediction Profiles by Feature and Class
+# =============================================================================
+
+
+def _classify_prediction_set_extended(y_true, pset):
+    """
+    Classify a prediction set into extended categories.
+
+    Returns one of:
+    - "one_correct": singleton set containing true label
+    - "one_incorrect": singleton set not containing true label
+    - "two_class_0": two-class set for true label 0
+    - "two_class_1": two-class set for true label 1
+    - "empty_0": empty set for true label 0
+    - "empty_1": empty set for true label 1
+    """
+    pset = set(pset) if not isinstance(pset, set) else pset
+    if len(pset) == 1:
+        return "one_correct" if y_true in pset else "one_incorrect"
+    elif len(pset) == 2:
+        return f"two_class_{y_true}"
+    elif len(pset) == 0:
+        return f"empty_{y_true}"
+    return None
+
+
+def plot_prediction_profiles_by_feature_class(
+    feature_values,
+    prediction_sets,
+    y_true,
+    bins=10,
+    split_by="true",
+    title=None,
+    figsize=(14, 5),
+    show_histogram=True,
+    ax=None,
+):
+    """
+    Plot prediction set profiles by feature bins, split by predicted or true class.
+
+    This visualization shows how the distribution of prediction set types
+    (correct, incorrect, two-class, empty) varies across different values
+    of a numeric feature, with separate subplots for each class.
+
+    Parameters
+    ----------
+    feature_values : array-like of shape (n_samples,)
+        Numeric feature values used to bin the data.
+
+    prediction_sets : list of sets or lists
+        Prediction sets for each instance.
+
+    y_true : array-like of shape (n_samples,)
+        True class labels (binary: 0 or 1).
+
+    bins : int, default=10
+        Number of bins for the feature.
+
+    split_by : {"true", "predicted"}, default="true"
+        How to split the subplots:
+        - "true": Split by true class (y=0 vs y=1)
+        - "predicted": Split by predicted class (pred=0 vs pred=1, including
+          two-class sets in both)
+
+    title : str, optional
+        Main title. If None, uses a default based on `split_by`.
+
+    figsize : tuple, default=(14, 5)
+        Figure size.
+
+    show_histogram : bool, default=True
+        If True, show a background histogram of sample counts per bin.
+
+    ax : array of matplotlib.axes.Axes, optional
+        If provided, must be an array of 2 axes to plot on.
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+        The figure object.
+
+    axes : array of matplotlib.axes.Axes
+        The axes objects.
+
+    Examples
+    --------
+    >>> fig, axes = plot_prediction_profiles_by_feature_class(
+    ...     X_test["income"],
+    ...     prediction_sets,
+    ...     y_test,
+    ...     split_by="true",
+    ... )
+
+    Notes
+    -----
+    The plot shows six categories with distinct styles:
+
+    - **One Correct** (solid green): Singleton sets with correct prediction
+    - **One Incorrect** (solid red): Singleton sets with wrong prediction
+    - **Two-Class (aligned)** (dashed green): Two-class sets shown in the
+      subplot matching the true label
+    - **Two-Class (other)** (dashed red): Two-class sets shown in the other
+      subplot
+    - **Empty (class 0/1)** (dotted gray): Empty sets by true class
+    """
+    feature_values = np.asarray(feature_values)
+    y_true = np.asarray(y_true)
+
+    if len(feature_values) != len(prediction_sets) or len(feature_values) != len(y_true):
+        raise ValueError("feature_values, prediction_sets, and y_true must have same length")
+
+    if split_by not in ("true", "predicted"):
+        raise ValueError("split_by must be 'true' or 'predicted'")
+
+    # Determine predicted class for each sample
+    predicted = []
+    for pset in prediction_sets:
+        pset = set(pset) if not isinstance(pset, set) else pset
+        if len(pset) == 1:
+            predicted.append(list(pset)[0])
+        elif len(pset) == 2:
+            predicted.append(2)  # Two-class: include in both subplots
+        else:
+            predicted.append(-1)  # Empty
+    predicted = np.array(predicted)
+
+    # Create filters for subplots
+    if split_by == "predicted":
+        filters = {
+            "Predicted = 0": np.array([(p == 0) or (p == 2) for p in predicted]),
+            "Predicted = 1": np.array([(p == 1) or (p == 2) for p in predicted]),
+        }
+        default_title = "Prediction Set Profiles by Feature — Split by Predicted Class"
+    else:  # split_by == "true"
+        filters = {
+            "True Class = 0": y_true == 0,
+            "True Class = 1": y_true == 1,
+        }
+        default_title = "Prediction Set Profiles by Feature — Split by True Class"
+
+    if title is None:
+        title = default_title
+
+    # Extended category labels
+    labels = [
+        "one_correct",
+        "one_incorrect",
+        "two_class_0",
+        "two_class_1",
+        "empty_0",
+        "empty_1",
+    ]
+
+    # Style configuration
+    GREEN = "#31a354"
+    RED = "#e34a33"
+    GREY_LIGHT = "#bdbdbd"
+    GREY_DARK = "#636363"
+
+    def _get_target_class(subplot_title):
+        """Extract target class (0 or 1) from subplot title."""
+        if "0" in subplot_title:
+            return 0
+        elif "1" in subplot_title:
+            return 1
+        return None
+
+    def _get_style(label, subplot_title):
+        """Get line style based on category and subplot."""
+        target_class = _get_target_class(subplot_title)
+
+        if label == "one_correct":
+            return dict(color=GREEN, linestyle="-", marker="o",
+                        markerfacecolor=GREEN, markeredgecolor=GREEN)
+        if label == "one_incorrect":
+            return dict(color=RED, linestyle="-", marker="o",
+                        markerfacecolor=RED, markeredgecolor=RED)
+
+        # Two-class: green if aligned with target, red otherwise
+        if label.startswith("two_class"):
+            two_class = int(label.split("_")[-1])
+            col = GREEN if (target_class is not None and two_class == target_class) else RED
+            return dict(color=col, linestyle="--", marker="o",
+                        markerfacecolor="none", markeredgecolor=col)
+
+        # Empty sets: gray
+        if label == "empty_0":
+            return dict(color=GREY_LIGHT, linestyle=":", marker="s",
+                        markerfacecolor="none", markeredgecolor=GREY_LIGHT)
+        if label == "empty_1":
+            return dict(color=GREY_DARK, linestyle=":", marker="s",
+                        markerfacecolor="none", markeredgecolor=GREY_DARK)
+
+        return dict(color="black", linestyle="-", marker="o")
+
+    # Compute bin edges and centers
+    bin_edges = np.histogram_bin_edges(feature_values, bins=bins)
+    bin_centers = 0.5 * (bin_edges[:-1] + bin_edges[1:])
+
+    # Compute global max count for consistent y-axis on histograms
+    global_max_count = 0
+    for mask in filters.values():
+        fv = feature_values[mask]
+        bin_counts, _ = np.histogram(fv, bins=bin_edges)
+        if len(bin_counts) > 0:
+            global_max_count = max(global_max_count, bin_counts.max())
+
+    # Create figure
+    if ax is None:
+        fig, axes = plt.subplots(1, 2, figsize=figsize, sharex=True, sharey=True)
+    else:
+        axes = ax
+        fig = axes[0].get_figure()
+
+    # Label mapping for legend
+    label_display = {
+        "one_correct": "One Correct",
+        "one_incorrect": "One Incorrect",
+        "two_class_0": "Two-Class (y=0)",
+        "two_class_1": "Two-Class (y=1)",
+        "empty_0": "Empty (y=0)",
+        "empty_1": "Empty (y=1)",
+    }
+
+    for ax1, (subplot_title, mask) in zip(axes.flatten(), filters.items()):
+        fv = feature_values[mask]
+        yt = y_true[mask]
+        ps = [prediction_sets[i] for i, m in enumerate(mask) if m]
+
+        # Classify each prediction set
+        categories = [_classify_prediction_set_extended(y, p) for y, p in zip(yt, ps)]
+        data_by_label = {lab: np.array([cat == lab for cat in categories]) for lab in labels}
+
+        # Compute bin counts for histogram
+        bin_counts, _ = np.histogram(fv, bins=bin_edges)
+
+        # Plot each category
+        for lab in labels:
+            mask_values = data_by_label[lab].astype(float)
+            if len(fv) > 0:
+                bin_means = binned_statistic(fv, mask_values, statistic="mean", bins=bin_edges)[0]
+            else:
+                bin_means = np.zeros(len(bin_centers))
+            style = _get_style(lab, subplot_title)
+            ax1.plot(bin_centers, bin_means, label=label_display[lab], **style)
+
+        # Add mean line
+        if len(fv) > 0:
+            ax1.axvline(np.mean(fv), linestyle="--", color="gray", alpha=0.6)
+
+        ax1.set_title(subplot_title)
+        ax1.set_ylim(0, 1.05)
+        ax1.grid(True, linestyle="--", alpha=0.4)
+        ax1.set_ylabel("Fraction")
+        ax1.set_xlabel("Feature Value (binned)")
+
+        # Background histogram
+        if show_histogram:
+            ax_hist = ax1.twinx()
+            ax_hist.bar(bin_centers, bin_counts, width=np.diff(bin_edges),
+                        color="gray", alpha=0.2)
+            ax_hist.set_ylim(0, global_max_count * 1.1)
+            ax_hist.set_ylabel("Sample Count", color="gray")
+            ax_hist.tick_params(axis="y", colors="gray")
+
+    # Legend on first subplot
+    axes.flatten()[0].legend(loc="upper left", fontsize=8, title="Set Type")
+
+    fig.suptitle(title, fontsize=14)
+    plt.tight_layout(rect=[0, 0, 1, 0.96])
+    plt.show()
+
+    return fig, axes

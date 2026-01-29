@@ -7,6 +7,7 @@ from conformalpy.plots import (
     plot_prediction_set_profiles_by_category,
     plot_prediction_set_profiles_by_feature,
     plot_prediction_set_profiles_split_by_true,
+    plot_prediction_profiles_by_feature_class,
 )
 
 
@@ -180,3 +181,93 @@ class TestPlotPredictionSetProfilesSplitByTrue:
             mock_data["y_true"],
             ncols=1,
         )
+
+
+class TestPlotPredictionProfilesByFeatureClass:
+    """Tests for plot_prediction_profiles_by_feature_class."""
+
+    def test_runs_without_error(self, mock_data):
+        """Basic smoke test with default parameters."""
+        plot_prediction_profiles_by_feature_class(
+            mock_data["feature_values"],
+            mock_data["prediction_sets"],
+            mock_data["y_true"],
+        )
+
+    def test_split_by_true(self, mock_data):
+        """Test split_by='true' parameter."""
+        plot_prediction_profiles_by_feature_class(
+            mock_data["feature_values"],
+            mock_data["prediction_sets"],
+            mock_data["y_true"],
+            split_by="true",
+        )
+
+    def test_split_by_predicted(self, mock_data):
+        """Test split_by='predicted' parameter."""
+        plot_prediction_profiles_by_feature_class(
+            mock_data["feature_values"],
+            mock_data["prediction_sets"],
+            mock_data["y_true"],
+            split_by="predicted",
+        )
+
+    def test_custom_bins(self, mock_data):
+        """Test custom number of bins."""
+        plot_prediction_profiles_by_feature_class(
+            mock_data["feature_values"],
+            mock_data["prediction_sets"],
+            mock_data["y_true"],
+            bins=5,
+        )
+
+    def test_custom_title(self, mock_data):
+        """Test custom title."""
+        plot_prediction_profiles_by_feature_class(
+            mock_data["feature_values"],
+            mock_data["prediction_sets"],
+            mock_data["y_true"],
+            title="Custom Title",
+        )
+
+    def test_no_histogram(self, mock_data):
+        """Test without histogram background."""
+        plot_prediction_profiles_by_feature_class(
+            mock_data["feature_values"],
+            mock_data["prediction_sets"],
+            mock_data["y_true"],
+            show_histogram=False,
+        )
+
+    def test_invalid_split_by_raises(self, mock_data):
+        """Test that invalid split_by raises ValueError."""
+        with pytest.raises(ValueError):
+            plot_prediction_profiles_by_feature_class(
+                mock_data["feature_values"],
+                mock_data["prediction_sets"],
+                mock_data["y_true"],
+                split_by="invalid",
+            )
+
+    def test_mismatched_lengths_raises(self, mock_data):
+        """Test that mismatched lengths raise ValueError."""
+        with pytest.raises(ValueError):
+            plot_prediction_profiles_by_feature_class(
+                mock_data["feature_values"][:50],
+                mock_data["prediction_sets"],
+                mock_data["y_true"],
+            )
+
+    def test_returns_figure_and_axes(self, mock_data):
+        """Test that function returns figure and axes."""
+        import matplotlib.pyplot as plt
+
+        fig, axes = plot_prediction_profiles_by_feature_class(
+            mock_data["feature_values"],
+            mock_data["prediction_sets"],
+            mock_data["y_true"],
+        )
+        assert fig is not None
+        assert axes is not None
+        assert len(axes.flatten()) == 2
+        plt.close(fig)
