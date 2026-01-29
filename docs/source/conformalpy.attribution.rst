@@ -20,6 +20,14 @@ conformalpy.attribution.cap\_local\_linear module
    :show-inheritance:
    :undoc-members:
 
+conformalpy.attribution.cap\_shap module
+----------------------------------------
+
+.. automodule:: conformalpy.attribution.cap_shap
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 conformalpy.attribution.reliability module
 ------------------------------------------
 

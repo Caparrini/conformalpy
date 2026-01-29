@@ -67,22 +67,44 @@ def empty_sets_score(prediction_sets):
     return np.mean([len(s) == 0 for s in prediction_sets])
 
 
-def conformal_classification_summary(prediction_sets, true_labels):
+def conformal_classification_summary(prediction_sets, true_labels, include_class_coverage=False):
     """
     Compute all standard conformal classification evaluation metrics.
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+
+    true_labels : array-like
+        True class labels.
+
+    include_class_coverage : bool, default=True
+        If True, includes per-class coverage in the output.
 
     Returns
     -------
     dict
         Dictionary with:
-            - coverage
-            - avg_set_size
-            - one_class_correct
-            - one_class_incorrect
-            - two_class_sets
-            - empty_sets
+            - coverage: Marginal coverage (proportion of samples where true label is in set)
+            - avg_set_size: Average prediction set size
+            - one_class_correct: Proportion of singleton sets containing true label
+            - one_class_incorrect: Proportion of singleton sets NOT containing true label
+            - two_class_sets: Proportion of two-element sets
+            - empty_sets: Proportion of empty sets
+            - class_coverage: (if include_class_coverage) Dict mapping class -> coverage
+
+    Examples
+    --------
+    >>> pred_sets = [{0}, {0, 1}, {1}, {0}]
+    >>> y_true = [0, 1, 1, 0]
+    >>> summary = conformal_classification_summary(pred_sets, y_true)
+    >>> print(f"Coverage: {summary['coverage']:.2f}")
+    Coverage: 1.00
     """
-    return {
+    true_labels = np.asarray(true_labels)
+
+    result = {
         "coverage": coverage_score(prediction_sets, true_labels),
         "avg_set_size": average_set_size(prediction_sets),
         "one_class_correct": one_class_correct_score(prediction_sets, true_labels),
@@ -90,6 +112,23 @@ def conformal_classification_summary(prediction_sets, true_labels):
         "two_class_sets": two_class_sets_score(prediction_sets),
         "empty_sets": empty_sets_score(prediction_sets),
     }
+
+    if include_class_coverage:
+        # Compute per-class coverage inline to avoid forward reference
+        classes = np.unique(true_labels)
+        class_cov = {}
+        for c in classes:
+            mask = true_labels == c
+            if mask.sum() == 0:
+                class_cov[c] = np.nan
+            else:
+                class_cov[c] = np.mean([
+                    true_labels[i] in (set(prediction_sets[i]) if not isinstance(prediction_sets[i], set) else prediction_sets[i])
+                    for i in np.where(mask)[0]
+                ])
+        result["class_coverage"] = class_cov
+
+    return result
 
 
 # =============================================================================

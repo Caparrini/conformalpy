@@ -64,3 +64,23 @@ def test_summary_keys(dummy_prediction_sets, dummy_true_labels):
     }
     assert expected_keys.issubset(summary.keys())
     assert all(isinstance(val, float) for val in summary.values())
+
+
+def test_summary_with_class_coverage(dummy_prediction_sets, dummy_true_labels):
+    """Test that include_class_coverage=True adds per-class coverage."""
+    summary = conformal_classification_summary(
+        dummy_prediction_sets, dummy_true_labels, include_class_coverage=True
+    )
+    assert "class_coverage" in summary
+    assert isinstance(summary["class_coverage"], dict)
+
+    # Check class 0 coverage: indices [0, 3, 4, 5] have y=0, covered at [0, 5]
+    # But wait, dummy_true_labels = [0, 0, 1, 0, 0, 0], so class 0 indices are [0,1,3,4,5]
+    # pred_sets: [0]correct, [1]wrong, [0,1]covered, []empty, [1]wrong, [0]correct
+    # Class 0: indices 0,1,3,4,5 -> covered at 0,5 -> 2/5 = 0.4
+    assert 0 in summary["class_coverage"]
+    assert summary["class_coverage"][0] == pytest.approx(2 / 5)
+
+    # Class 1: index 2 -> pred_set [0,1] contains 1 -> 1/1 = 1.0
+    assert 1 in summary["class_coverage"]
+    assert summary["class_coverage"][1] == pytest.approx(1.0)
