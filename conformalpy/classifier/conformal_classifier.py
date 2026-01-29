@@ -238,16 +238,24 @@ class ConformalClassifier:
                     # For each test sample, count how many calibration scores are >= test score
                     # p_y(x) = (#{s_i >= s(x,y)} + 1) / (n_cal_y + 1)
                     test_scores_y = test_scores[:, y]  # (n_samples,)
-                    # Broadcasting: cal_scores_y (n_cal_y,) vs test_scores_y (n_samples, 1)
-                    counts = np.sum(cal_scores_y >= test_scores_y[:, np.newaxis], axis=1)
+                    # Use searchsorted for memory-efficient counting
+                    # Sort calibration scores and find insertion points
+                    cal_sorted = np.sort(cal_scores_y)
+                    # searchsorted with side='left' gives index where test_score would be inserted
+                    # count of scores >= test_score = n_cal_y - insertion_index
+                    insertion_idx = np.searchsorted(cal_sorted, test_scores_y, side="left")
+                    counts = n_cal_y - insertion_idx
                     p_values[:, y] = (counts + 1) / (n_cal_y + 1)
         else:
             # For standard ICP: compare against all calibration scores
             n_cal = len(self._calibration_scores)
+            # Sort calibration scores once for efficiency
+            cal_sorted = np.sort(self._calibration_scores)
             for y in range(n_classes):
                 test_scores_y = test_scores[:, y]  # (n_samples,)
-                # Broadcasting: calibration_scores (n_cal,) vs test_scores_y (n_samples, 1)
-                counts = np.sum(self._calibration_scores >= test_scores_y[:, np.newaxis], axis=1)
+                # Use searchsorted for memory-efficient counting
+                insertion_idx = np.searchsorted(cal_sorted, test_scores_y, side="left")
+                counts = n_cal - insertion_idx
                 p_values[:, y] = (counts + 1) / (n_cal + 1)
 
         return p_values
