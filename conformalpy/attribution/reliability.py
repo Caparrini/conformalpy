@@ -102,3 +102,125 @@ def discrete_cap_score(y_true, pred_sets, p_values=None, lam=0.5, mu=1.0, gamma=
         cap[i] = cap_base + margin_term
 
     return cap
+
+
+def continuous_cap_score(p_values, y_true, lam=0.5):
+    """
+    Compute continuous CAP score based on conformal p-values.
+
+    The continuous CAP score uses p-values directly instead of discretizing
+    into coverage/set-size, preserving the full information from conformal
+    prediction. This is the recommended approach for SHAP-based attribution.
+
+    The score is computed as:
+
+    .. math::
+
+        r(x) = p_{\\text{true}}(x) - \\lambda \\cdot p_{\\text{other}}(x)
+
+    where:
+
+    - :math:`p_{\\text{true}}` is the p-value of the true class (coverage proxy)
+    - :math:`p_{\\text{other}}` is the max p-value of incorrect classes (inefficiency proxy)
+    - :math:`\\lambda \\in [0, 1]` is the trade-off parameter
+
+    Parameters
+    ----------
+    p_values : array-like of shape (n_samples, n_classes)
+        Conformal p-values for each class, typically from
+        ``ConformalClassifier.predict_p_values()``.
+
+    y_true : array-like of shape (n_samples,)
+        True class labels (integers in range ``[0, n_classes)``).
+
+    lam : float, default=0.5
+        Trade-off parameter between coverage and efficiency.
+        Higher values penalize inefficiency (large prediction sets) more.
+
+    Returns
+    -------
+    r_scores : ndarray of shape (n_samples,)
+        Continuous CAP scores in range ``[-lam, 1]``.
+
+    p_true : ndarray of shape (n_samples,)
+        P-values of the true class for each sample.
+
+    p_other : ndarray of shape (n_samples,)
+        Maximum p-value among incorrect classes for each sample.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from conformalpy.attribution import continuous_cap_score
+    >>> p_values = np.array([[0.8, 0.2], [0.3, 0.9], [0.5, 0.5]])
+    >>> y_true = np.array([0, 1, 0])
+    >>> r, p_true, p_other = continuous_cap_score(p_values, y_true, lam=0.5)
+    >>> print(r)
+    [0.7 0.75 0.25]
+
+    Notes
+    -----
+    **Interpretation of the score:**
+
+    - High ``r`` (close to 1): High p-value for true class, low for others.
+      This indicates a confident, correct prediction likely to be a singleton.
+    - Low ``r`` (close to -λ): Low p-value for true class, high for others.
+      This indicates the true class may not be covered and prediction is uncertain.
+
+    **Relationship to discrete CAP score:**
+
+    The continuous version generalizes the discrete version:
+
+    - Coverage ``c ≈ 1`` when ``p_true > α``
+    - Set size ``s ≈ 1 + (p_other > α)``
+    - ``r_discrete ≈ threshold(r_continuous)``
+
+    **Advantages over discrete:**
+
+    - Preserves full information from conformal p-values
+    - Valid target for SHAP decomposition
+    - Higher granularity for ranking predictions
+
+    See Also
+    --------
+    discrete_cap_score : Discrete version based on coverage and set size.
+    ConformalClassifier.predict_p_values : Compute p-values for classification.
+
+    References
+    ----------
+    Based on the CAP (Conformal Attribution of Predictability) methodology
+    for understanding model reliability through conformal prediction.
+    """
+    p_values = np.asarray(p_values)
+    y_true = np.asarray(y_true)
+
+    n_samples, n_classes = p_values.shape
+
+    if len(y_true) != n_samples:
+        raise ValueError(
+            f"Number of samples in p_values ({n_samples}) and y_true ({len(y_true)}) must match."
+        )
+
+    if not (0 <= lam <= 1):
+        raise ValueError(f"lam must be in [0, 1], got {lam}")
+
+    # P-value of the true class
+    p_true = p_values[np.arange(n_samples), y_true]
+
+    # P-value of the "other" class(es)
+    # For binary: simply the other class
+    # For multiclass: max of all incorrect classes
+    if n_classes == 2:
+        # Binary case: other class is 1 - y_true
+        p_other = p_values[np.arange(n_samples), 1 - y_true]
+    else:
+        # Multiclass: max over incorrect classes
+        mask = np.ones_like(p_values, dtype=bool)
+        mask[np.arange(n_samples), y_true] = False
+        p_other_masked = np.where(mask, p_values, -np.inf)
+        p_other = p_other_masked.max(axis=1)
+
+    # CAP Score: r = p_true - λ * p_other
+    r_scores = p_true - lam * p_other
+
+    return r_scores, p_true, p_other
