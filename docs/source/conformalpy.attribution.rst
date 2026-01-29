@@ -4,6 +4,22 @@ conformalpy.attribution package
 Submodules
 ----------
 
+conformalpy.attribution.cap\_basic module
+-----------------------------------------
+
+.. automodule:: conformalpy.attribution.cap_basic
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
+conformalpy.attribution.cap\_local\_linear module
+-------------------------------------------------
+
+.. automodule:: conformalpy.attribution.cap_local_linear
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 conformalpy.attribution.reliability module
 ------------------------------------------
 

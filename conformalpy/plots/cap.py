@@ -198,3 +198,174 @@ def plot_cap_summary_beeswarm(X, cap_local, max_features=10, figsize=(8, 6)):
 
     plt.tight_layout()
     plt.show()
+
+
+def plot_cap_distribution(
+    cap_scores,
+    prediction_types=None,
+    lam=0.5,
+    mu=1.0,
+    bins=30,
+    show_reference_lines=True,
+    figsize=(10, 4),
+    show=True,
+):
+    """
+    Visualize the empirical distribution of CAP scores.
+
+    This function creates plots showing the distribution of the
+    CAP score (Conformal Attribution of Predictability) computed from
+    conformal prediction sets:
+
+    1. **Histogram with KDE**: Shows the frequency distribution of CAP
+       scores across all samples.
+    2. **ECDF**: Shows the empirical cumulative distribution function.
+    3. **Boxplot by type** (optional): If ``prediction_types`` is provided,
+       shows the distribution stratified by prediction set type.
+
+    Parameters
+    ----------
+    cap_scores : array-like of shape (n_samples,)
+        CAP scores per sample, typically computed via
+        :func:`conformalpy.attribution.reliability.discrete_cap_score`.
+
+    prediction_types : array-like of shape (n_samples,) or None, default=None
+        Categorical labels indicating the type of each prediction set
+        (e.g., "One-set Correct", "Two-set", "One-set Incorrect").
+        If provided, generates an additional boxplot stratified by type.
+
+    lam : float, default=0.5
+        Lambda parameter used in CAP score calculation. Used only for
+        drawing reference lines at theoretical CAP values.
+
+    mu : float, default=1.0
+        Mu parameter used in CAP score calculation. Used only for
+        drawing reference lines at theoretical CAP values.
+
+    bins : int, default=30
+        Number of bins for the histogram.
+
+    show_reference_lines : bool, default=True
+        If True, draws vertical/horizontal dashed lines at the theoretical
+        CAP values: 1 (one-set correct), :math:`1-\\lambda` (two-set),
+        :math:`-\\lambda` (one-set incorrect), and :math:`-\\mu` (empty set).
+
+    figsize : tuple of float, default=(10, 4)
+        Figure size ``(width, height)`` for the plot.
+        When ``prediction_types`` is provided, the figure width is increased.
+
+    show : bool, default=True
+        If True, displays the plot via ``plt.show()``.
+        If False, returns the figure and axes for further customization.
+
+    Returns
+    -------
+    stats : dict
+        Dictionary containing summary statistics:
+        ``{'mean', 'std', 'min', 'max', 'median', 'q25', 'q75'}``.
+
+    fig : matplotlib.figure.Figure, optional
+        Returned only if ``show=False``. The matplotlib Figure object.
+
+    axes : matplotlib.axes.Axes or array of Axes, optional
+        Returned only if ``show=False``. The matplotlib Axes object(s).
+
+    Examples
+    --------
+    >>> from conformalpy.attribution.reliability import discrete_cap_score
+    >>> from conformalpy.plots.cap import plot_cap_distribution
+    >>> cap_scores = discrete_cap_score(y_true, prediction_sets)
+    >>> stats = plot_cap_distribution(cap_scores)
+    >>> print(f"Mean CAP: {stats['mean']:.3f}")
+
+    See Also
+    --------
+    conformalpy.attribution.reliability.discrete_cap_score :
+        Function to compute discrete CAP scores.
+    plot_cap_summary_beeswarm :
+        Beeswarm plot for local CAP contributions.
+
+    Notes
+    -----
+    The theoretical CAP values for binary classification are:
+
+    - CAP = 1: one-set correct (ideal)
+    - CAP = :math:`1 - \\lambda`: two-set (uncertain but covered)
+    - CAP = :math:`-\\lambda`: one-set incorrect (error)
+    - CAP = :math:`-\\mu`: empty set (failure, rare)
+
+    For the default parameters (:math:`\\lambda=0.5`, :math:`\\mu=1.0`),
+    these correspond to CAP :math:`\\in \\{1, 0.5, -0.5, -1\\}`.
+    """
+    cap_scores = np.asarray(cap_scores, dtype=float)
+
+    # Compute summary statistics
+    stats = {
+        "mean": float(np.mean(cap_scores)),
+        "std": float(np.std(cap_scores)),
+        "min": float(np.min(cap_scores)),
+        "max": float(np.max(cap_scores)),
+        "median": float(np.median(cap_scores)),
+        "q25": float(np.nanquantile(cap_scores, 0.25)),
+        "q75": float(np.nanquantile(cap_scores, 0.75)),
+    }
+
+    # Reference values for vertical lines
+    ref_values = {
+        "One-set correct": 1.0,
+        "Two-set": 1 - lam,
+        "One-set incorrect": -lam,
+        "Empty set": -mu,
+    }
+    ref_colors = ["green", "blue", "red", "gray"]
+
+    # Determine layout
+    if prediction_types is not None:
+        fig, axes = plt.subplots(1, 3, figsize=(figsize[0] * 1.5, figsize[1]))
+        ax_hist, ax_ecdf, ax_by_type = axes
+    else:
+        fig, axes = plt.subplots(1, 2, figsize=figsize)
+        ax_hist, ax_ecdf = axes
+
+    # --- Histogram ---
+    sns.histplot(cap_scores, bins=bins, kde=True, ax=ax_hist, color="steelblue", alpha=0.7)
+    ax_hist.set_xlabel("CAP Score")
+    ax_hist.set_ylabel("Frequency")
+    ax_hist.set_title("Distribution of CAP Scores")
+
+    if show_reference_lines:
+        for (label, val), color in zip(ref_values.items(), ref_colors):
+            ax_hist.axvline(val, color=color, linestyle="--", alpha=0.7, linewidth=1.5)
+
+    # --- ECDF ---
+    sns.ecdfplot(cap_scores, ax=ax_ecdf, color="steelblue", linewidth=2)
+    ax_ecdf.set_xlabel("CAP Score")
+    ax_ecdf.set_ylabel("Cumulative Probability F(CAP ≤ x)")
+    ax_ecdf.set_title("Empirical CDF of CAP Scores")
+
+    if show_reference_lines:
+        for (label, val), color in zip(ref_values.items(), ref_colors):
+            ax_ecdf.axvline(val, color=color, linestyle="--", alpha=0.7, linewidth=1.5)
+
+    # --- By prediction type (if provided) ---
+    if prediction_types is not None:
+        prediction_types = np.asarray(prediction_types)
+        df = pd.DataFrame({"cap": cap_scores, "type": prediction_types})
+
+        sns.boxplot(data=df, x="type", y="cap", hue="type", ax=ax_by_type, palette="Set2", legend=False)
+        ax_by_type.set_xlabel("Prediction Set Type")
+        ax_by_type.set_ylabel("CAP Score")
+        ax_by_type.set_title("CAP by Prediction Type")
+        ax_by_type.tick_params(axis="x", rotation=30)
+
+        if show_reference_lines:
+            for (label, val), color in zip(ref_values.items(), ref_colors):
+                ax_by_type.axhline(val, color=color, linestyle="--", alpha=0.5, linewidth=1)
+
+    plt.tight_layout()
+
+    if show:
+        plt.show()
+        return stats
+    else:
+        return stats, fig, axes
