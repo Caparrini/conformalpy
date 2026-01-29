@@ -3,7 +3,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier.conformal_classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import prob_complement_nonconformity
+from conformalpy.nonconformity.classification import hinge_nonconformity
 
 
 def test_conformal_classifier_predict_basic():
@@ -24,7 +24,7 @@ def test_conformal_classifier_predict_basic():
     conformal = ConformalClassifier(
         model=model,
         alpha=0.1,
-        nonconformity_function=prob_complement_nonconformity,
+        nonconformity_function=hinge_nonconformity,
         mondrian=False,  # test ICP
     )
 

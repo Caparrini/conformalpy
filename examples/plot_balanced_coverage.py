@@ -30,7 +30,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import prob_complement_nonconformity
+from conformalpy.nonconformity.classification import hinge_nonconformity
 from conformalpy.plots.classification import (
     plot_balanced_conformal_coverage,
     plot_conformal_coverage_by_class,
@@ -71,7 +71,7 @@ model.fit(X_train, y_train)
 conformal_clf = ConformalClassifier(
     model=model,
     alpha=0.1,
-    nonconformity_function=prob_complement_nonconformity,
+    nonconformity_function=hinge_nonconformity,
 )
 conformal_clf.calibrate(X_calib, y_calib)
 
@@ -133,7 +133,7 @@ plot_balanced_conformal_coverage(
 conformal_mondrian = ConformalClassifier(
     model=model,
     alpha=0.1,
-    nonconformity_function=prob_complement_nonconformity,
+    nonconformity_function=hinge_nonconformity,
     mondrian=True,
 )
 conformal_mondrian.calibrate(X_calib, y_calib)
@@ -152,14 +152,16 @@ plot_balanced_conformal_coverage(
 # Summary
 # -------
 #
-# +----------------------------------+-----------------------------------+
-# | ``plot_conformal_coverage_by_class`` | ``plot_balanced_conformal_coverage`` |
-# +==================================+===================================+
-# | Raw proportions                  | Class-balanced (50% each)         |
-# +----------------------------------+-----------------------------------+
-# | Global coverage                  | Average per-class coverage        |
-# +----------------------------------+-----------------------------------+
-# | Good for balanced data           | Good for imbalanced data          |
-# +----------------------------------+-----------------------------------+
-# | Shows true distribution          | Shows fair comparison             |
-# +----------------------------------+-----------------------------------+
+# **plot_conformal_coverage_by_class:**
+#
+# - Raw proportions (weighted by class frequency)
+# - Global coverage view
+# - Best for balanced data
+# - Shows true distribution
+#
+# **plot_balanced_conformal_coverage:**
+#
+# - Class-balanced (50% each)
+# - Average per-class coverage
+# - Best for imbalanced data
+# - Shows fair comparison

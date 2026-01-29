@@ -308,7 +308,7 @@ class TestScoreFunctionComparison:
     def test_different_methods_different_results(self):
         """Test that different methods produce different score distributions."""
         from conformalpy.nonconformity.classification import (
-            prob_complement_nonconformity,
+            hinge_nonconformity,
         )
 
         np.random.seed(42)
@@ -318,7 +318,7 @@ class TestScoreFunctionComparison:
         y_true = np.random.randint(0, n_classes, size=n_samples)
         y_prob = np.random.dirichlet([1] * n_classes, size=n_samples)
 
-        scores_lac = prob_complement_nonconformity(y_true, y_prob)
+        scores_lac = hinge_nonconformity(y_true, y_prob)
         scores_aps = aps_nonconformity(y_true, y_prob, random_state=42)
         scores_raps = raps_nonconformity(
             y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=42

@@ -4,23 +4,11 @@ Nonconformity score functions for conformal classification.
 This module implements several nonconformity measures used in conformal
 prediction for classification tasks:
 
-- **LAC** (Least Ambiguous set-valued Classifier): ``prob_complement_nonconformity``
+- **Hinge** (Inverse Probability): ``hinge_nonconformity``
 - **APS** (Adaptive Prediction Sets): ``aps_nonconformity``
 - **RAPS** (Regularized Adaptive Prediction Sets): ``raps_nonconformity``
 
-References
-----------
-.. [1] Sadinle, M., Lei, J., & Wasserman, L. (2019).
-       "Least Ambiguous Set-Valued Classifiers With Bounded Error Levels."
-       Journal of the American Statistical Association.
-
-.. [2] Romano, Y., Sesia, M., & Candès, E. J. (2020).
-       "Classification with Valid and Adaptive Coverage."
-       NeurIPS 2020.
-
-.. [3] Angelopoulos, A. N., Bates, S., Malik, J., & Jordan, M. I. (2021).
-       "Uncertainty Sets for Image Classifiers using Conformal Prediction."
-       ICLR 2021.
+See individual function docstrings for references.
 """
 
 import numpy as np
@@ -78,20 +66,20 @@ def _validate_inputs(y_true, y_prob):
     return y_true, y_prob, n_classes
 
 
-def prob_complement_nonconformity(y_true, y_prob):
+def hinge_nonconformity(y_true, y_prob):
     """
-    Compute nonconformity scores using the complementary probability method.
+    Compute nonconformity scores using the Hinge (Inverse Probability) method.
 
     This nonconformity function is defined as:
 
-        A(x, y) = 1 - P(y | x)
+        s(x, y) = 1 - P(y | x)
 
     Where:
         - y is the true label (integer: 0, 1, ..., n_classes - 1)
         - P(y | x) is the predicted probability of the true class
 
     For each observation i:
-        A(x_i, y_i) = 1 - P(y_i | x_i)
+        s(x_i, y_i) = 1 - P(y_i | x_i)
 
     Parameters
     ----------
@@ -118,12 +106,46 @@ def prob_complement_nonconformity(y_true, y_prob):
 
     Notes
     -----
-    This method is also known as **LAC** (Least Ambiguous set-valued Classifier).
-    It produces the smallest prediction sets on average but may produce empty
-    sets when the model is uncertain (e.g., at class boundaries).
+    **Terminology clarification:**
+
+    - **Hinge** (or **Inverse Probability**): The score function ``1 - P(y|x)``
+    - **LAC** (Least Ambiguous set-valued Classifier): The *method* from
+      Sadinle et al. (2019) that uses the Hinge score
+    - **THR** (Threshold): Another name for this approach
+
+    The Hinge score produces the smallest prediction sets on average when the
+    classifier is well-calibrated, but may produce empty sets when the model
+    is uncertain (e.g., at class boundaries).
 
     For applications where empty sets are undesirable, consider using
     :func:`aps_nonconformity` or :func:`raps_nonconformity` instead.
+
+    When combined with Mondrian calibration (per-class), this is referred to
+    as "Mondrian Hinge" conformal prediction.
+
+    References
+    ----------
+    .. [Hinge-Johansson2014] Johansson, U., Boström, H., Löfström, T., &
+           Linusson, H. (2014). "Regression conformal prediction with
+           random forests." Machine Learning, 97(1-2), 155-176.
+
+    .. [Hinge-Sadinle2019] Sadinle, M., Lei, J., & Wasserman, L. (2019).
+           "Least Ambiguous Set-Valued Classifiers With Bounded Error Levels."
+           Journal of the American Statistical Association, 114(525), 223-234.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from conformalpy.nonconformity.classification import hinge_nonconformity
+    >>> y_true = np.array([0, 1, 2])
+    >>> y_prob = np.array([
+    ...     [0.9, 0.05, 0.05],  # high confidence in true class
+    ...     [0.1, 0.8, 0.1],    # high confidence in true class
+    ...     [0.4, 0.4, 0.2],    # low confidence in true class
+    ... ])
+    >>> scores = hinge_nonconformity(y_true, y_prob)
+    >>> scores
+    array([0.1, 0.2, 0.8])
     """
     y_true, y_prob, _ = _validate_inputs(y_true, y_prob)
 
@@ -134,19 +156,27 @@ def prob_complement_nonconformity(y_true, y_prob):
     return 1.0 - true_class_probs
 
 
+# Aliases for backward compatibility and alternative naming conventions
+inverse_probability_nonconformity = hinge_nonconformity
+"""Alias for :func:`hinge_nonconformity`. Also known as Inverse Probability score."""
+
+prob_complement_nonconformity = hinge_nonconformity
+"""Deprecated alias for :func:`hinge_nonconformity`. Use ``hinge_nonconformity`` instead."""
+
+
 def aps_nonconformity(y_true, y_prob, random_state=None):
     """
     Compute nonconformity scores using Adaptive Prediction Sets (APS).
 
     APS computes scores by summing the sorted class probabilities from highest
     to lowest until the true class is reached. This method guarantees no empty
-    prediction sets and provides better adaptiveness than LAC.
+    prediction sets and provides better adaptiveness than the Hinge score.
 
     The nonconformity score is defined as:
 
     .. math::
 
-        A(x, y) = \\sum_{k=1}^{\\text{rank}(y)} \\hat{\\pi}_{(k)}(x) + u \\cdot \\hat{\\pi}_{(\\text{rank}(y))}(x)
+        s(x, y) = \\sum_{k=1}^{\\text{rank}(y)} \\hat{\\pi}_{(k)}(x) + u \\cdot \\hat{\\pi}_{(\\text{rank}(y))}(x)
 
     where :math:`\\hat{\\pi}_{(k)}(x)` is the k-th largest predicted probability
     and :math:`u \\sim \\text{Uniform}(0, 1)` is a random tie-breaker.
@@ -175,21 +205,21 @@ def aps_nonconformity(y_true, y_prob, random_state=None):
 
     See Also
     --------
-    prob_complement_nonconformity : LAC method (may produce empty sets).
-    raps_nonconformity : Regularized APS (smaller sets).
+    hinge_nonconformity : Hinge score (may produce empty sets, smallest size).
+    raps_nonconformity : Regularized APS (smaller sets than APS).
 
     Notes
     -----
-    APS was introduced by Romano et al. (2020) [1]_. Unlike LAC, APS never
-    produces empty prediction sets because the score incorporates information
-    about where the true class ranks among all classes.
+    APS was introduced by Romano et al. (2020) [APS-Romano2020]_. Unlike the
+    Hinge score, APS never produces empty prediction sets because the score
+    incorporates information about where the true class ranks among all classes.
 
     The randomization (u) ensures exact coverage at finite samples by breaking
     ties when multiple samples have the same cumulative probability.
 
     References
     ----------
-    .. [1] Romano, Y., Sesia, M., & Candès, E. J. (2020).
+    .. [APS-Romano2020] Romano, Y., Sesia, M., & Candès, E. J. (2020).
            "Classification with Valid and Adaptive Coverage."
            Advances in Neural Information Processing Systems (NeurIPS).
 
@@ -204,8 +234,8 @@ def aps_nonconformity(y_true, y_prob, random_state=None):
     ...     [0.5, 0.4, 0.1],  # true class has lowest prob
     ... ])
     >>> scores = aps_nonconformity(y_true, y_prob, random_state=42)
-    >>> # First sample: true class (0) is rank 1, score ≈ 0.7 + u*0.7
-    >>> # Third sample: true class (2) is rank 3, score ≈ 0.5 + 0.4 + 0.1 + u*0.1
+    >>> # First sample: true class (0) is rank 1, score ≈ u*0.7
+    >>> # Third sample: true class (2) is rank 3, score ≈ 0.5 + 0.4 + u*0.1
     """
     y_true, y_prob, n_classes = _validate_inputs(y_true, y_prob)
     n_samples = len(y_true)
@@ -247,7 +277,7 @@ def raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=Non
 
     .. math::
 
-        A(x, y) = \\text{APS}(x, y) + \\lambda \\cdot (\\text{rank}(y) - k_{\\text{reg}})^+
+        s(x, y) = \\text{APS}(x, y) + \\lambda \\cdot (\\text{rank}(y) - k_{\\text{reg}})^+
 
     where :math:`(z)^+ = \\max(0, z)` and :math:`k_{\\text{reg}}` is the target
     set size.
@@ -288,12 +318,12 @@ def raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=Non
 
     See Also
     --------
-    prob_complement_nonconformity : LAC method (may produce empty sets).
+    hinge_nonconformity : Hinge score (may produce empty sets, smallest size).
     aps_nonconformity : APS without regularization.
 
     Notes
     -----
-    RAPS was introduced by Angelopoulos et al. (2021) [1]_. The key insight is
+    RAPS was introduced by Angelopoulos et al. (2021) [RAPS-Angelopoulos2021]_. The key insight is
     that APS produces unnecessarily large prediction sets for uncertain
     examples. By penalizing large sets, RAPS achieves a better trade-off
     between coverage and efficiency.
@@ -305,7 +335,7 @@ def raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=Non
 
     References
     ----------
-    .. [1] Angelopoulos, A. N., Bates, S., Malik, J., & Jordan, M. I. (2021).
+    .. [RAPS-Angelopoulos2021] Angelopoulos, A. N., Bates, S., Malik, J., & Jordan, M. I. (2021).
            "Uncertainty Sets for Image Classifiers using Conformal Prediction."
            International Conference on Learning Representations (ICLR).
 

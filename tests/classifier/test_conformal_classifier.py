@@ -7,7 +7,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier.conformal_classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import prob_complement_nonconformity
+from conformalpy.nonconformity.classification import hinge_nonconformity
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def calib_data(dummy_binary_data):
 def test_calibrate_icp_returns_correct_shape(trained_logreg, calib_data):
     X_calib, y_calib = calib_data
 
-    clf = ConformalClassifier(model=trained_logreg, alpha=0.1, nonconformity_function=prob_complement_nonconformity)
+    clf = ConformalClassifier(model=trained_logreg, alpha=0.1, nonconformity_function=hinge_nonconformity)
 
     scores = clf.calibrate(X_calib, y_calib)
     assert scores.shape[0] == len(y_calib), "Nonconformity scores should match number of samples."
@@ -42,7 +42,7 @@ def test_calibrate_icp_returns_correct_shape(trained_logreg, calib_data):
 def test_calibrate_icp_qhat_is_float(trained_logreg, calib_data):
     X_calib, y_calib = calib_data
 
-    clf = ConformalClassifier(model=trained_logreg, alpha=0.1, nonconformity_function=prob_complement_nonconformity)
+    clf = ConformalClassifier(model=trained_logreg, alpha=0.1, nonconformity_function=hinge_nonconformity)
 
     clf.calibrate(X_calib, y_calib)
     qhat = clf.get_qhat()
@@ -54,7 +54,7 @@ def test_calibrate_mondrian_qhat_is_dict(trained_logreg, calib_data):
     X_calib, y_calib = calib_data
 
     clf = ConformalClassifier(
-        model=trained_logreg, alpha=0.1, nonconformity_function=prob_complement_nonconformity, mondrian=True
+        model=trained_logreg, alpha=0.1, nonconformity_function=hinge_nonconformity, mondrian=True
     )
 
     clf.calibrate(X_calib, y_calib)
@@ -68,7 +68,7 @@ def test_calibrate_mondrian_qhat_is_dict(trained_logreg, calib_data):
 @pytest.mark.parametrize("alpha", [0.01, 0.1, 0.2])
 def test_calibrate_with_different_alphas(trained_logreg, calib_data, alpha):
     X_calib, y_calib = calib_data
-    clf = ConformalClassifier(model=trained_logreg, alpha=alpha, nonconformity_function=prob_complement_nonconformity)
+    clf = ConformalClassifier(model=trained_logreg, alpha=alpha, nonconformity_function=hinge_nonconformity)
     clf.calibrate(X_calib, y_calib)
     assert clf.alpha == alpha, f"Alpha should be set to {alpha}"
 

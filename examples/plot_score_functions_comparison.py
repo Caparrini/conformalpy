@@ -1,11 +1,11 @@
 """
-Score Functions: LAC vs APS vs RAPS
-===================================
+Score Functions: Hinge vs APS vs RAPS
+=====================================
 
 This example compares three nonconformity score functions for conformal
 classification:
 
-1. **LAC** (Least Ambiguous set-valued Classifier) - smallest sets, may be empty
+1. **Hinge** (Inverse Probability) - smallest sets, may be empty
 2. **APS** (Adaptive Prediction Sets) - no empty sets, better adaptiveness
 3. **RAPS** (Regularized APS) - smaller sets than APS, same coverage
 
@@ -16,20 +16,21 @@ Conformal prediction transforms any classifier into a set-valued predictor
 with guaranteed coverage. The **nonconformity score** determines how prediction
 sets are constructed. Different scores lead to different trade-offs:
 
-+-------+------------------+------------------+------------------+
-| Score | Empty Sets       | Set Size         | Adaptiveness     |
-+=======+==================+==================+==================+
-| LAC   | Yes (uncertain)  | Smallest         | Low              |
-+-------+------------------+------------------+------------------+
-| APS   | Never            | Largest          | High             |
-+-------+------------------+------------------+------------------+
-| RAPS  | Never            | 5-10x < APS      | High             |
-+-------+------------------+------------------+------------------+
+- **Hinge**: Empty sets possible | Smallest size | Low adaptiveness
+- **APS**: No empty sets | Largest size | High adaptiveness
+- **RAPS**: No empty sets | 5-10x smaller than APS | High adaptiveness
+
+Terminology Note
+----------------
+
+The **Hinge** score (``1 - P(y|x)``) is also known as "Inverse Probability".
+The **LAC** (Least Ambiguous set-valued Classifier) *method* from Sadinle et al.
+(2019) uses this score, but LAC refers to the method, not the score itself.
 
 References
 ----------
 
-- **LAC**: Sadinle, Lei & Wasserman (2019). "Least Ambiguous Set-Valued
+- **Hinge/LAC**: Sadinle, Lei & Wasserman (2019). "Least Ambiguous Set-Valued
   Classifiers With Bounded Error Levels." JASA.
 
 - **APS**: Romano, Sesia & Candès (2020). "Classification with Valid and
@@ -54,7 +55,7 @@ from conformalpy.classifier import ConformalClassifier
 from conformalpy.evaluation import conformal_classification_summary
 from conformalpy.nonconformity.classification import (
     aps_nonconformity,
-    prob_complement_nonconformity,
+    hinge_nonconformity,
     raps_nonconformity,
 )
 
@@ -93,7 +94,7 @@ probs_test = model.predict_proba(X_test)
 # Let's visualize how the three score functions differ.
 
 # Compute scores for calibration data
-scores_lac = prob_complement_nonconformity(y_calib, probs_calib)
+scores_hinge = hinge_nonconformity(y_calib, probs_calib)
 scores_aps = aps_nonconformity(y_calib, probs_calib, random_state=42)
 scores_raps = raps_nonconformity(y_calib, probs_calib, k_reg=1, lambda_reg=0.1, random_state=42)
 
@@ -102,8 +103,8 @@ fig, axes = plt.subplots(1, 3, figsize=(14, 4))
 
 for ax, scores, name, color in zip(
     axes,
-    [scores_lac, scores_aps, scores_raps],
-    ["LAC", "APS", "RAPS (k=1, λ=0.1)"],
+    [scores_hinge, scores_aps, scores_raps],
+    ["Hinge", "APS", "RAPS (k=1, λ=0.1)"],
     ["#2ecc71", "#3498db", "#e74c3c"],
 ):
     ax.hist(scores, bins=20, color=color, alpha=0.7, edgecolor="black")
@@ -124,14 +125,14 @@ plt.show()
 
 alpha = 0.1  # Target 90% coverage
 
-# LAC (prob_complement)
-cp_lac = ConformalClassifier(
+# Hinge (used in LAC method)
+cp_hinge = ConformalClassifier(
     model=model,
     alpha=alpha,
-    nonconformity_function=prob_complement_nonconformity,
+    nonconformity_function=hinge_nonconformity,
 )
-cp_lac.calibrate(X_calib, y_calib)
-sets_lac = cp_lac.predict(X_test)
+cp_hinge.calibrate(X_calib, y_calib)
+sets_hinge = cp_hinge.predict(X_test)
 
 # APS
 cp_aps = ConformalClassifier(
@@ -157,7 +158,7 @@ sets_raps = cp_raps.predict(X_test)
 # Let's compare coverage, set size, and empty set rate.
 
 results = []
-for name, pred_sets in [("LAC", sets_lac), ("APS", sets_aps), ("RAPS", sets_raps)]:
+for name, pred_sets in [("Hinge", sets_hinge), ("APS", sets_aps), ("RAPS", sets_raps)]:
     summary = conformal_classification_summary(pred_sets, y_test)
     summary["method"] = name
     results.append(summary)
@@ -183,8 +184,8 @@ fig, axes = plt.subplots(1, 3, figsize=(14, 4))
 
 for ax, pred_sets, name, color in zip(
     axes,
-    [sets_lac, sets_aps, sets_raps],
-    ["LAC", "APS", "RAPS"],
+    [sets_hinge, sets_aps, sets_raps],
+    ["Hinge", "APS", "RAPS"],
     ["#2ecc71", "#3498db", "#e74c3c"],
 ):
     sizes = [len(s) for s in pred_sets]
@@ -268,15 +269,9 @@ plt.show()
 # When to Use Each Method
 # -----------------------
 #
-# +-------+------------------------------------------------------------------+
-# | Score | Best For                                                         |
-# +=======+==================================================================+
-# | LAC   | When empty sets are acceptable and smallest size is priority    |
-# +-------+------------------------------------------------------------------+
-# | APS   | When empty sets must be avoided and adaptiveness is important   |
-# +-------+------------------------------------------------------------------+
-# | RAPS  | When you want small sets without empty sets (recommended)       |
-# +-------+------------------------------------------------------------------+
+# - **Hinge**: When empty sets are acceptable and smallest size is priority
+# - **APS**: When empty sets must be avoided and adaptiveness is important
+# - **RAPS**: When you want small sets without empty sets (recommended)
 #
 # **Recommended defaults for RAPS:**
 #

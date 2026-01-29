@@ -39,6 +39,12 @@ autosummary_generate = True
 templates_path = ['_templates']
 exclude_patterns = []
 
+# Suppress warnings for duplicate citations from re-exported functions
+suppress_warnings = [
+    'ref.citation',    # Suppress duplicate citation warnings
+    'ref.footnote',    # Suppress duplicate footnote warnings
+]
+
 
 
 # -- Options for HTML output -------------------------------------------------
@@ -51,7 +57,7 @@ source_suffix = {
 }
 
 html_theme = "furo"
-html_static_path = ['_static']
+html_static_path = []  # No custom static files yet
 
 from sphinx_gallery.sorting import ExampleTitleSortKey
 

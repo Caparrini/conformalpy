@@ -16,6 +16,4 @@ Module contents
 ---------------
 
 .. automodule:: conformalpy.nonconformity
-   :members:
    :show-inheritance:
-   :undoc-members:
