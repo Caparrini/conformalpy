@@ -1,9 +1,11 @@
 from collections import Counter
+from math import ceil
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from scipy.stats import binned_statistic
 
 
 def plot_coverage_vs_confidence(summary_df: pd.DataFrame, title: str = "Coverage and Prediction Set Composition"):
@@ -747,4 +749,569 @@ def plot_conformal_by_true_class(
     fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.02))
     fig.suptitle("Conformal outcomes by true class" + (" (Mondrian)" if mondrian else ""), y=1.08, fontsize=12)
     plt.tight_layout()
+    plt.show()
+
+
+# =============================================================================
+# Prediction Set Profile Plots
+# =============================================================================
+
+def plot_prediction_set_profiles_by_feature(
+    feature_values,
+    prediction_sets,
+    y_true,
+    bins=10,
+    title="Prediction Set Profiles vs Feature Value",
+    figsize=(12, 6),
+):
+    """
+    Plot the percentage of prediction set types by binned values of a feature.
+
+    Parameters
+    ----------
+    feature_values : array-like of shape (n_samples,)
+        Feature values used to bin the data.
+
+    prediction_sets : list of list or set
+        Prediction sets for each instance.
+
+    y_true : array-like of shape (n_samples,)
+        True class labels.
+
+    bins : int or array-like, default=10
+        Number of bins or custom bin edges.
+
+    title : str, default="Prediction Set Profiles vs Feature Value"
+        Plot title.
+
+    figsize : tuple, default=(12, 6)
+        Figure size.
+
+    Returns
+    -------
+    None
+        Displays the plot.
+
+    Examples
+    --------
+    >>> plot_prediction_set_profiles_by_feature(
+    ...     X_test["age"].values,
+    ...     prediction_sets,
+    ...     y_test
+    ... )
+    """
+    feature_values = np.asarray(feature_values)
+    y_true = np.asarray(y_true)
+
+    if len(feature_values) != len(prediction_sets) or len(feature_values) != len(y_true):
+        raise ValueError("feature_values, prediction_sets, and y_true must have the same length")
+
+    # Classify types of prediction sets
+    one_class_correct = np.array([len(pset) == 1 and y == list(pset)[0] for y, pset in zip(y_true, prediction_sets)])
+    one_class_incorrect = np.array([len(pset) == 1 and y != list(pset)[0] for y, pset in zip(y_true, prediction_sets)])
+    two_class_sets = np.array([len(pset) == 2 for pset in prediction_sets])
+    no_sets = np.array([len(pset) == 0 for pset in prediction_sets])
+
+    # Compute bin centers and averages
+    bin_centers = (binned_statistic(feature_values, feature_values, bins=bins)[1][:-1] +
+                   binned_statistic(feature_values, feature_values, bins=bins)[1][1:]) / 2
+    bin_counts, bin_edges, _ = binned_statistic(feature_values, np.ones_like(feature_values), statistic='count', bins=bins)
+
+    def bin_avg(values):
+        return binned_statistic(feature_values, values, statistic='mean', bins=bin_edges)[0]
+
+    y1 = bin_avg(one_class_correct)
+    y2 = bin_avg(one_class_incorrect)
+    y3 = bin_avg(two_class_sets)
+    y4 = bin_avg(no_sets)
+
+    # Plot
+    fig, ax1 = plt.subplots(figsize=figsize)
+
+    ax1.plot(bin_centers, y1, marker='o', label='One-Class Correct', color='#2ca02c')
+    ax1.plot(bin_centers, y2, marker='o', label='One-Class Incorrect', color='#d62728')
+    ax1.plot(bin_centers, y3, marker='o', label='Two-Class Sets', color='#1f77b4')
+    ax1.plot(bin_centers, y4, marker='o', label='No Sets', color='#7f7f7f')
+
+    ax1.set_xlabel("Feature Value (binned)")
+    ax1.set_ylabel("Fraction per Type")
+    ax1.set_ylim(0, 1.05)
+    ax1.grid(True, linestyle="--", alpha=0.4)
+    ax1.axvline(x=np.mean(feature_values), linestyle='--', color='gray', label='Feature Mean')
+
+    # Add secondary y-axis for count
+    ax2 = ax1.twinx()
+    ax2.bar(bin_centers, bin_counts, width=np.diff(bin_edges), color='gray', alpha=0.2, label='Sample Count')
+    ax2.set_ylabel("Sample Count")
+
+    # Legends
+    lines1, labels1 = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax2.get_legend_handles_labels()
+    ax1.legend(lines1 + lines2, labels1 + labels2, loc="upper right", title="Legend")
+
+    plt.title(title)
+    plt.tight_layout()
+    plt.show()
+
+
+def plot_prediction_set_profiles_by_category(
+    cat_values,
+    prediction_sets,
+    y_true,
+    category_order="freq",
+    include_types=("one_correct", "one_incorrect", "two_class", "no_set"),
+    top_n=None,
+    min_count=None,
+    other_label="Other",
+    style="grouped",
+    figsize=(12, 6),
+    title="Prediction Set Profiles by Category",
+    colors=None,
+    rotate_xticks=45,
+    y_mode="fraction",
+):
+    """
+    Plot distribution of prediction set types per category.
+
+    Parameters
+    ----------
+    cat_values : array-like of shape (n_samples,)
+        Category label per sample.
+
+    prediction_sets : list of list or set
+        Prediction sets for each instance.
+
+    y_true : array-like of shape (n_samples,)
+        True class labels.
+
+    category_order : str or list, default="freq"
+        How to order categories:
+        - "freq": by sample count (descending)
+        - "alpha": alphabetically
+        - list: explicit order
+        - "by:<metric>": sort by metric (e.g., "by:one_correct", "by:-one_correct")
+
+    include_types : tuple, default=("one_correct", "one_incorrect", "two_class", "no_set")
+        Which prediction set types to include in the plot.
+
+    top_n : int, optional
+        Keep only top-N categories by count, collapse others.
+
+    min_count : int, optional
+        Keep only categories with at least this many samples.
+
+    other_label : str, default="Other"
+        Label for collapsed categories.
+
+    style : str, default="grouped"
+        "grouped" for side-by-side bars, "stacked" for stacked bars.
+
+    figsize : tuple, default=(12, 6)
+        Figure size.
+
+    title : str, default="Prediction Set Profiles by Category"
+        Plot title.
+
+    colors : dict, optional
+        Override colors, e.g., {"one_correct": "#2ca02c"}.
+
+    rotate_xticks : int, default=45
+        Rotation angle for x-axis labels.
+
+    y_mode : str, default="fraction"
+        "fraction" for proportions, "count" for absolute counts.
+
+    Returns
+    -------
+    None
+        Displays the plot.
+
+    Examples
+    --------
+    >>> plot_prediction_set_profiles_by_category(
+    ...     X_test["home_ownership"].values,
+    ...     prediction_sets,
+    ...     y_test,
+    ...     top_n=5
+    ... )
+    """
+    y_mode = str(y_mode).lower()
+    if y_mode not in {"fraction", "count"}:
+        raise ValueError(f'y_mode must be "fraction" or "count", got {y_mode!r}')
+
+    cat_values = np.asarray(cat_values)
+    y_true = np.asarray(y_true)
+
+    if len(cat_values) != len(prediction_sets) or len(cat_values) != len(y_true):
+        raise ValueError("cat_values, prediction_sets, and y_true must have the same length")
+
+    # Classify per-sample outcomes
+    one_class_correct = np.array([len(ps) == 1 and y == list(ps)[0] for y, ps in zip(y_true, prediction_sets)])
+    one_class_incorrect = np.array([len(ps) == 1 and y != list(ps)[0] for y, ps in zip(y_true, prediction_sets)])
+    two_class_sets = np.array([len(ps) == 2 for ps in prediction_sets])
+    no_sets = np.array([len(ps) == 0 for ps in prediction_sets])
+
+    df = pd.DataFrame({
+        "cat": cat_values,
+        "one_correct": one_class_correct.astype(float),
+        "one_incorrect": one_class_incorrect.astype(float),
+        "two_class": two_class_sets.astype(float),
+        "no_set": no_sets.astype(float),
+    })
+
+    # Collapse rare categories
+    if other_label is not None and (top_n is not None or min_count is not None):
+        counts = df["cat"].value_counts(dropna=False)
+        keep = counts.index
+        if top_n is not None:
+            keep = counts.nlargest(top_n).index
+        if min_count is not None:
+            keep = counts[counts >= min_count].index.intersection(keep)
+        df.loc[~df["cat"].isin(keep), "cat"] = other_label
+
+    # Aggregate
+    grouped_frac = df.groupby("cat", dropna=False).agg(
+        one_correct=("one_correct", "mean"),
+        one_incorrect=("one_incorrect", "mean"),
+        two_class=("two_class", "mean"),
+        no_set=("no_set", "mean"),
+        count=("cat", "size"),
+    )
+    grouped_cnt = df.groupby("cat", dropna=False).agg(
+        one_correct_count=("one_correct", "sum"),
+        one_incorrect_count=("one_incorrect", "sum"),
+        two_class_count=("two_class", "sum"),
+        no_set_count=("no_set", "sum"),
+    )
+    grouped = grouped_frac.join(grouped_cnt)
+
+    # Determine order
+    def _order_index(g):
+        if isinstance(category_order, (list, tuple, pd.Index, np.ndarray)):
+            custom = [c for c in category_order if c in g.index]
+            rest = [c for c in g.index if c not in custom]
+            return custom + rest
+
+        if isinstance(category_order, str) and category_order.startswith("by:"):
+            key = category_order[3:]
+            descending = key.startswith("-")
+            key = key[1:] if descending else key
+            valid_base = set(include_types) | {"count"}
+            valid_count_cols = {f"{k}_count" for k in include_types}
+            if key in include_types and y_mode == "count":
+                key = f"{key}_count"
+            valid_all = valid_base | valid_count_cols
+            key = key if key in valid_all else "count"
+            return g.sort_values(key, ascending=not descending).index.tolist()
+
+        if category_order == "alpha":
+            return sorted(g.index, key=lambda x: str(x))
+
+        return g.sort_values("count", ascending=False).index.tolist()
+
+    grouped = grouped.loc[_order_index(grouped)]
+
+    # Colors
+    default_colors = {
+        "one_correct": "#2ca02c",
+        "one_incorrect": "#d62728",
+        "two_class": "#1f77b4",
+        "no_set": "#7f7f7f",
+    }
+    if colors:
+        default_colors.update(colors)
+
+    labels_map = {
+        "one_correct": "One-Class Correct",
+        "one_incorrect": "One-Class Incorrect",
+        "two_class": "Two-Class Sets",
+        "no_set": "No Sets",
+    }
+
+    plot_cols = list(include_types)
+    plot_cols_for_df = plot_cols if y_mode == "fraction" else [f"{c}_count" for c in plot_cols]
+
+    # Plot
+    cats = grouped.index.tolist()
+    x = np.arange(len(cats))
+    m = len(plot_cols)
+
+    fig, ax1 = plt.subplots(figsize=figsize)
+
+    if style == "stacked":
+        bottom = np.zeros(len(grouped))
+        for base_col, plot_col in zip(plot_cols, plot_cols_for_df):
+            ax1.bar(x, grouped[plot_col].values, bottom=bottom, width=0.8,
+                    label=labels_map[base_col], color=default_colors[base_col])
+            bottom += grouped[plot_col].values
+    else:
+        total_width = 0.8
+        bar_w = total_width / max(m, 1)
+        offsets = (np.arange(m) - (m - 1) / 2) * bar_w
+        for off, base_col, plot_col in zip(offsets, plot_cols, plot_cols_for_df):
+            ax1.bar(x + off, grouped[plot_col].values, width=bar_w,
+                    label=labels_map[base_col], color=default_colors[base_col])
+
+    if y_mode == "fraction":
+        ax1.set_ylabel("Fraction per Type")
+        ax1.set_ylim(0, 1.05)
+    else:
+        ax1.set_ylabel("Number of Samples")
+        ymax = float(np.nanmax(grouped[plot_cols_for_df].to_numpy())) if m > 0 else 0.0
+        ax1.set_ylim(0, ymax * 1.1 if ymax > 0 else 1.0)
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([str(c) for c in cats], rotation=rotate_xticks, ha="right")
+    ax1.grid(True, axis="y", linestyle="--", alpha=0.4)
+
+    ax2 = ax1.twinx()
+    ax2.plot(x, grouped["count"].values, marker="o", linewidth=0, alpha=0.6,
+             label="Sample Count", color="black")
+    ax2.set_ylabel("Sample Count")
+
+    lines1, labels1 = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax2.get_legend_handles_labels()
+    ax1.legend(lines1 + lines2, labels1 + labels2, loc="upper right", title="Legend")
+
+    plt.title(title)
+    plt.tight_layout()
+    plt.show()
+
+
+def plot_prediction_set_profiles_split_by_true(
+    cat_values,
+    prediction_sets,
+    y_true,
+    *,
+    category_order="freq",
+    include_types=("one_correct", "one_incorrect", "two_class", "no_set"),
+    top_n=None,
+    min_count=None,
+    other_label="Other",
+    style="grouped",
+    figsize_per_col=(7, 6),
+    scale=1.2,
+    ncols=3,
+    sharey=True,
+    colors=None,
+    rotate_xticks=45,
+    label_order=None,
+    label_names=None,
+    title="Prediction Set Profiles — split by true label",
+):
+    """
+    Plot prediction set profiles by category, with separate subplots for each true label.
+
+    Parameters
+    ----------
+    cat_values : array-like of shape (n_samples,)
+        Category label per sample.
+
+    prediction_sets : list of list or set
+        Prediction sets for each instance.
+
+    y_true : array-like of shape (n_samples,)
+        True class labels.
+
+    category_order : str or list, default="freq"
+        How to order categories within each subplot.
+
+    include_types : tuple, default=("one_correct", "one_incorrect", "two_class", "no_set")
+        Which prediction set types to include.
+
+    top_n : int, optional
+        Keep only top-N categories.
+
+    min_count : int, optional
+        Keep only categories with at least this many samples.
+
+    other_label : str, default="Other"
+        Label for collapsed categories.
+
+    style : str, default="grouped"
+        "grouped" or "stacked".
+
+    figsize_per_col : tuple, default=(7, 6)
+        Size per subplot column.
+
+    scale : float, default=1.2
+        Global scaling factor.
+
+    ncols : int, default=3
+        Number of columns in subplot grid.
+
+    sharey : bool, default=True
+        Share y-axis across subplots.
+
+    colors : dict, optional
+        Override colors.
+
+    rotate_xticks : int, default=45
+        X-tick rotation.
+
+    label_order : list, optional
+        Order of true labels for subplots.
+
+    label_names : dict, optional
+        Mapping from label values to display names.
+
+    title : str, default="Prediction Set Profiles — split by true label"
+        Overall figure title.
+
+    Returns
+    -------
+    None
+        Displays the plot.
+
+    Examples
+    --------
+    >>> plot_prediction_set_profiles_split_by_true(
+    ...     X_test["purpose"].values,
+    ...     prediction_sets,
+    ...     y_test,
+    ...     label_names={0: "No Default", 1: "Default"}
+    ... )
+    """
+    cat_values = np.asarray(cat_values)
+    y_true = np.asarray(y_true)
+
+    if len(cat_values) != len(prediction_sets) or len(cat_values) != len(y_true):
+        raise ValueError("cat_values, prediction_sets, and y_true must have the same length")
+
+    one_class_correct = np.array([len(ps) == 1 and y == list(ps)[0] for y, ps in zip(y_true, prediction_sets)])
+    one_class_incorrect = np.array([len(ps) == 1 and y != list(ps)[0] for y, ps in zip(y_true, prediction_sets)])
+    two_class_sets = np.array([len(ps) == 2 for ps in prediction_sets])
+    no_sets = np.array([len(ps) == 0 for ps in prediction_sets])
+
+    base_df = pd.DataFrame({
+        "cat": cat_values,
+        "y_true": y_true,
+        "one_correct": one_class_correct.astype(float),
+        "one_incorrect": one_class_incorrect.astype(float),
+        "two_class": two_class_sets.astype(float),
+        "no_set": no_sets.astype(float),
+    })
+
+    default_colors = {
+        "one_correct": "#2ca02c",
+        "one_incorrect": "#d62728",
+        "two_class": "#1f77b4",
+        "no_set": "#7f7f7f",
+    }
+    if colors:
+        default_colors.update(colors)
+
+    labels_map = {
+        "one_correct": "One-Class Correct",
+        "one_incorrect": "One-Class Incorrect",
+        "two_class": "Two-Class Sets",
+        "no_set": "No Sets",
+    }
+
+    def _lname(v):
+        return label_names.get(v, v) if isinstance(label_names, dict) else v
+
+    uniq_labels = np.unique(y_true)
+    if label_order is not None:
+        uniq_labels = [lbl for lbl in label_order if lbl in set(uniq_labels)]
+    else:
+        try:
+            uniq_labels = sorted(uniq_labels.tolist())
+        except Exception:
+            uniq_labels = list(uniq_labels)
+
+    def _aggregate_for_slice(df_slice):
+        df = df_slice.copy()
+        if other_label is not None and (top_n is not None or min_count is not None):
+            counts = df["cat"].value_counts(dropna=False)
+            keep = counts.index
+            if top_n is not None:
+                keep = counts.nlargest(top_n).index
+            if min_count is not None:
+                keep = counts[counts >= min_count].index.intersection(keep)
+            df.loc[~df["cat"].isin(keep), "cat"] = other_label
+
+        grouped = df.groupby("cat", dropna=False).agg(
+            one_correct=("one_correct", "mean"),
+            one_incorrect=("one_incorrect", "mean"),
+            two_class=("two_class", "mean"),
+            no_set=("no_set", "mean"),
+            count=("cat", "size"),
+        )
+
+        def _order_index(g):
+            if isinstance(category_order, (list, tuple, pd.Index, np.ndarray)):
+                custom = [c for c in category_order if c in g.index]
+                rest = [c for c in g.index if c not in custom]
+                return custom + rest
+            if isinstance(category_order, str) and category_order.startswith("by:"):
+                key = category_order[3:]
+                descending = key.startswith("-")
+                key = key[1:] if descending else key
+                key = key if key in set(include_types) | {"count"} else "count"
+                return g.sort_values(key, ascending=not descending).index.tolist()
+            if category_order == "alpha":
+                return sorted(g.index, key=lambda x: str(x))
+            return g.sort_values("count", ascending=False).index.tolist()
+
+        return grouped.loc[_order_index(grouped)]
+
+    grouped_slices = {lab: _aggregate_for_slice(base_df[base_df["y_true"] == lab])
+                      for lab in uniq_labels}
+    global_max_count = max(g["count"].max() for g in grouped_slices.values())
+
+    n = len(uniq_labels)
+    nrows = ceil(n / ncols)
+    fig_w = figsize_per_col[0] * ncols * scale
+    fig_h = figsize_per_col[1] * nrows * scale
+    fig, axes = plt.subplots(nrows, ncols, figsize=(fig_w, fig_h), sharey=sharey)
+    axes = np.atleast_1d(axes).reshape(nrows, ncols)
+
+    for i, lab in enumerate(uniq_labels):
+        r, c = divmod(i, ncols)
+        ax1 = axes[r, c]
+        grouped = grouped_slices[lab]
+
+        cats = grouped.index.tolist()
+        x = np.arange(len(cats))
+        m = len(include_types)
+
+        if style == "stacked":
+            bottom = np.zeros(len(grouped))
+            for col in include_types:
+                ax1.bar(x, grouped[col].values, bottom=bottom, width=0.8,
+                        label=labels_map[col], color=default_colors[col])
+                bottom += grouped[col].values
+        else:
+            total_width = 0.8
+            bar_w = total_width / max(m, 1)
+            offsets = (np.arange(m) - (m - 1) / 2) * bar_w
+            for off, col in zip(offsets, include_types):
+                ax1.bar(x + off, grouped[col].values, width=bar_w,
+                        label=labels_map[col], color=default_colors[col])
+
+        ax1.set_title(f"True label = {_lname(lab)}  (n={int(grouped['count'].sum())})", fontsize=11)
+        ax1.set_ylabel("Fraction per Type")
+        ax1.set_ylim(0, 1.05)
+        ax1.set_xticks(x)
+        ax1.set_xticklabels([str(c) for c in cats], rotation=rotate_xticks, ha="right")
+        ax1.grid(True, axis="y", linestyle="--", alpha=0.4)
+
+        ax2 = ax1.twinx()
+        ax2.plot(x, grouped["count"].values, marker="o", linewidth=1.0, alpha=0.6, color="black")
+        ax2.set_ylabel("Sample Count")
+        ax2.set_ylim(0, global_max_count * 1.05)
+
+    for j in range(n, nrows * ncols):
+        r, c = divmod(j, ncols)
+        axes[r, c].axis("off")
+
+    handles, labels = [], []
+    for k in include_types:
+        handles.append(plt.Rectangle((0, 0), 1, 1, color=default_colors[k]))
+        labels.append(labels_map[k])
+    fig.legend(handles, labels, loc="upper center", ncol=len(include_types), frameon=True)
+
+    fig.suptitle(title, y=0.995, fontsize=14)
+    plt.tight_layout(rect=[0, 0, 1, 0.96])
     plt.show()

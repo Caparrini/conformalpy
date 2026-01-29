@@ -14,6 +14,9 @@ from .classification import (
     plot_conformal_coverage_by_class,
     plot_balanced_conformal_coverage,
     plot_conformal_by_true_class,
+    plot_prediction_set_profiles_by_feature,
+    plot_prediction_set_profiles_by_category,
+    plot_prediction_set_profiles_split_by_true,
 )
 
 __all__ = [
@@ -35,4 +38,8 @@ __all__ = [
     "plot_conformal_coverage_by_class",
     "plot_balanced_conformal_coverage",
     "plot_conformal_by_true_class",
+    # Prediction set profile plots
+    "plot_prediction_set_profiles_by_feature",
+    "plot_prediction_set_profiles_by_category",
+    "plot_prediction_set_profiles_split_by_true",
 ]
