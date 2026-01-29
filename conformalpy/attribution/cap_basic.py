@@ -2,6 +2,7 @@
 
 import warnings
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -213,3 +214,99 @@ def compute_cap_basic(X, r, n_bins=10):
 
     cap_series = pd.Series(cap_values).sort_values(ascending=False)
     return cap_series, cap_bins
+
+
+def reliability_curve_feature(
+    x_feature,
+    r,
+    n_bins=10,
+    plot=False,
+    feature_name="feature",
+    ax=None,
+):
+    """
+    Compute the CAP score curve by feature bins.
+
+    For a given feature :math:`X_j`, this function computes the mean
+    reliability score :math:`\\bar{r}` within each quantile bin, showing
+    how reliability varies across the feature's range.
+
+    Parameters
+    ----------
+    x_feature : array-like of shape (n_samples,)
+        Feature values to analyze.
+
+    r : array-like of shape (n_samples,)
+        CAP scores per sample.
+
+    n_bins : int, default=10
+        Number of quantile bins.
+
+    plot : bool, default=False
+        If True, display a line plot of mean CAP score by bin.
+
+    feature_name : str, default="feature"
+        Name of the feature (used in plot title).
+
+    ax : matplotlib.axes.Axes, optional
+        Axes to plot on. If None and plot=True, creates a new figure.
+
+    Returns
+    -------
+    r_bin : pandas.Series
+        Mean CAP score per bin, indexed by bin intervals.
+
+    Raises
+    ------
+    ValueError
+        If the feature cannot be binned (e.g., constant values).
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> x = np.random.randn(100)
+    >>> r = np.random.rand(100)
+    >>> r_bin = reliability_curve_feature(x, r, n_bins=5)
+    >>> len(r_bin)
+    5
+    """
+    x_feature = np.asarray(x_feature)
+    r = np.asarray(r)
+
+    # Build DataFrame
+    df = pd.DataFrame({"x": x_feature, "r": r})
+
+    # Bin by quantiles
+    try:
+        df["bin"] = pd.qcut(df["x"], q=n_bins, duplicates="drop")
+        # Check if binning actually produced bins
+        if df["bin"].isna().all() or df["bin"].nunique() < 2:
+            raise ValueError(
+                f"Feature '{feature_name}' cannot be binned by quantiles "
+                "(possibly constant)."
+            )
+    except ValueError:
+        raise ValueError(
+            f"Feature '{feature_name}' cannot be binned by quantiles "
+            "(possibly constant)."
+        )
+
+    # Compute mean CAP score per bin
+    r_bin = df.groupby("bin", observed=True)["r"].mean()
+
+    # Plot if requested
+    if plot:
+        if ax is None:
+            fig, ax = plt.subplots(figsize=(7, 4))
+
+        r_bin.plot(marker="o", ax=ax)
+        ax.set_title(f"CAP Score Curve by '{feature_name}'")
+        ax.set_xlabel("Feature Bin (quantiles)")
+        ax.set_ylabel("Mean CAP Score")
+        ax.grid(True, alpha=0.3)
+
+        if ax is None:
+            plt.tight_layout()
+            plt.show()
+
+    return r_bin

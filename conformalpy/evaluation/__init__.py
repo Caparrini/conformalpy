@@ -19,6 +19,9 @@ This module provides metrics for evaluating conformal prediction sets:
 - :func:`one_class_correct_score`: Single correct predictions
 - :func:`one_class_incorrect_score`: Single incorrect predictions
 - :func:`empty_sets_score`: Empty prediction sets
+
+**Method Comparison:**
+- :func:`compare_prediction_methods`: Compare prediction sets from two methods
 """
 
 from .classification_metrics import (
@@ -30,12 +33,14 @@ from .classification_metrics import (
     coverage_gap,
     coverage_score,
     empty_sets_score,
+    ks_statistic,
     one_class_correct_score,
     one_class_incorrect_score,
     size_stratified_coverage,
     two_class_sets_score,
     worst_class_coverage,
 )
+from .set_comparison import compare_prediction_methods
 
 __all__ = [
     # Marginal metrics
@@ -54,4 +59,8 @@ __all__ = [
     "one_class_incorrect_score",
     "two_class_sets_score",
     "empty_sets_score",
+    # Statistical tests
+    "ks_statistic",
+    # Method comparison
+    "compare_prediction_methods",
 ]

@@ -16,9 +16,13 @@ This module provides metrics for evaluating conformal prediction sets:
 - :func:`one_class_correct_score`: Single correct predictions
 - :func:`one_class_incorrect_score`: Single incorrect predictions
 - :func:`empty_sets_score`: Empty prediction sets
+
+**Statistical Tests:**
+- :func:`ks_statistic`: Kolmogorov-Smirnov statistic for discrimination
 """
 
 import numpy as np
+from scipy.stats import ks_2samp
 
 
 def coverage_score(prediction_sets, true_labels):
@@ -452,3 +456,49 @@ def conditional_coverage_summary(prediction_sets, true_labels, classes=None):
         "class_set_size": class_conditional_set_size(prediction_sets, true_labels, classes),
         "size_stratified_coverage": size_stratified_coverage(prediction_sets, true_labels),
     }
+
+
+# =============================================================================
+# Statistical Tests
+# =============================================================================
+
+
+def ks_statistic(y_true, y_prob):
+    """
+    Compute the Kolmogorov-Smirnov statistic for binary classification.
+
+    The KS statistic measures the maximum difference between the cumulative
+    distributions of predicted probabilities for the positive and negative
+    classes. A higher KS value indicates better discriminative ability.
+
+    Parameters
+    ----------
+    y_true : array-like
+        True binary labels (0 or 1).
+
+    y_prob : array-like
+        Predicted probabilities for the positive class.
+
+    Returns
+    -------
+    float
+        The KS statistic (between 0 and 1).
+
+    Notes
+    -----
+    The KS statistic is commonly used in credit scoring to evaluate
+    a model's ability to separate good and bad borrowers. Values above
+    0.4 are typically considered good discrimination.
+
+    Examples
+    --------
+    >>> y_true = np.array([0, 0, 1, 1])
+    >>> y_prob = np.array([0.1, 0.2, 0.8, 0.9])
+    >>> ks_statistic(y_true, y_prob)
+    1.0
+    """
+    y_true = np.asarray(y_true)
+    y_prob = np.asarray(y_prob)
+    pos = y_prob[y_true == 1]
+    neg = y_prob[y_true == 0]
+    return ks_2samp(pos, neg).statistic
