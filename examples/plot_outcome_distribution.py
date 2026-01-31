@@ -124,8 +124,7 @@ outcomes_order = ["SC", "SI", "TS0", "TS1", "Empty"]
 bar_heights = [props[k] for k in outcomes_order]
 bar_colors = [colors[k] for k in outcomes_order]
 
-bars = ax1.bar(outcomes_order, bar_heights, color=bar_colors)
-ax2.bar(outcomes_order, bar_heights, color=bar_colors)
+bars = ax2.bar(outcomes_order, bar_heights, color=bar_colors)
 ax2.set_ylabel("Proportion")
 ax2.set_xlabel("Outcome")
 ax2.set_title("Outcome Distribution (α=0.10)")
