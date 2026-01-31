@@ -23,6 +23,11 @@ This module provides metrics for evaluating conformal prediction sets:
 - :func:`one_class_incorrect_score`: Single incorrect predictions
 - :func:`empty_sets_score`: Empty prediction sets
 
+**Selective Prediction / Accuracy-Coverage Curve:**
+- :func:`compute_accuracy_coverage_curve`: Accuracy vs coverage at varying alpha
+- :func:`compute_accuracy_coverage_from_sets`: From pre-computed prediction sets
+- :func:`plot_accuracy_coverage_curve`: Visualize the accuracy-coverage trade-off
+
 **Method Comparison:**
 - :func:`compare_prediction_methods`: Compare prediction sets from two methods
 """
@@ -32,6 +37,8 @@ from .classification_metrics import (
     class_conditional_coverage,
     class_conditional_set_size,
     classification_coverage_report,
+    compute_accuracy_coverage_curve,
+    compute_accuracy_coverage_from_sets,
     conditional_coverage_summary,
     conformal_classification_summary,
     coverage_gap,
@@ -40,6 +47,7 @@ from .classification_metrics import (
     ks_statistic,
     one_class_correct_score,
     one_class_incorrect_score,
+    plot_accuracy_coverage_curve,
     size_stratified_coverage,
     two_class_sets_score,
     worst_class_coverage,
@@ -65,6 +73,10 @@ __all__ = [
     "one_class_incorrect_score",
     "two_class_sets_score",
     "empty_sets_score",
+    # Selective prediction / accuracy-coverage curve
+    "compute_accuracy_coverage_curve",
+    "compute_accuracy_coverage_from_sets",
+    "plot_accuracy_coverage_curve",
     # Statistical tests
     "ks_statistic",
     # Method comparison

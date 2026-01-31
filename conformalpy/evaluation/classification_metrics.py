@@ -663,6 +663,373 @@ def classification_coverage_report(
 # =============================================================================
 
 
+# =============================================================================
+# Selective Prediction / Accuracy-Coverage Curve
+# =============================================================================
+
+
+def compute_accuracy_coverage_curve(
+    conformal_classifier,
+    X_cal,
+    y_cal,
+    X_test,
+    y_test,
+    *,
+    alpha_range=(0.01, 0.30),
+    n_points=30,
+):
+    """
+    Compute accuracy vs coverage curve for selective prediction.
+
+    This is the standard evaluation for selective prediction (El-Yaniv &
+    Wiener, 2010; Geifman & El-Yaniv, 2017). For conformal prediction,
+    "coverage" refers to the proportion of singleton predictions (decisions
+    that can be automated), and "accuracy" is computed only on those singletons.
+
+    As alpha increases (lower confidence), prediction sets shrink, leading to:
+    - Higher coverage (more singletons = more automated decisions)
+    - Potentially lower accuracy (less conservative decisions)
+
+    Parameters
+    ----------
+    conformal_classifier : ConformalClassifier
+        A conformal classifier instance (not yet calibrated, or will be
+        re-calibrated at each alpha).
+    X_cal : array-like of shape (n_cal_samples, n_features)
+        Calibration features.
+    y_cal : array-like of shape (n_cal_samples,)
+        Calibration labels.
+    X_test : array-like of shape (n_test_samples, n_features)
+        Test features.
+    y_test : array-like of shape (n_test_samples,)
+        Test labels.
+    alpha_range : tuple, default=(0.01, 0.30)
+        Range of alpha values to evaluate.
+    n_points : int, default=30
+        Number of alpha values to test.
+
+    Returns
+    -------
+    curve_data : dict
+        Dictionary with:
+            - alpha: Array of alpha values
+            - coverage: Array of coverage rates (proportion of singletons)
+            - accuracy: Array of accuracy on singletons only
+            - n_singletons: Array of singleton counts at each alpha
+            - baseline_accuracy: Overall model accuracy (reference point)
+            - baseline_coverage: Always 1.0 (full automation reference)
+
+    See Also
+    --------
+    compute_accuracy_coverage_from_sets : Compute from pre-computed sets.
+
+    Notes
+    -----
+    The accuracy-coverage curve is a key visualization for selective
+    prediction. A good conformal predictor should achieve higher accuracy
+    at lower coverage (i.e., when it's more selective).
+
+    The baseline point (coverage=1.0, accuracy=overall_accuracy) represents
+    full automation without conformal prediction. The curve should ideally
+    stay above the baseline for all coverage levels.
+
+    References
+    ----------
+    .. [1] El-Yaniv, R., & Wiener, Y. (2010). "On the Foundations of
+           Noise-free Selective Classification." JMLR.
+    .. [2] Geifman, Y., & El-Yaniv, R. (2017). "Selective Classification
+           for Deep Neural Networks." NeurIPS.
+
+    Examples
+    --------
+    >>> from conformalpy.classifier import ConformalClassifier
+    >>> from conformalpy.evaluation import compute_accuracy_coverage_curve
+    >>> clf = ConformalClassifier(model=model)
+    >>> curve = compute_accuracy_coverage_curve(clf, X_cal, y_cal, X_test, y_test)
+    >>> plt.plot(curve['coverage'], curve['accuracy'])
+    >>> plt.xlabel('Coverage (automation rate)')
+    >>> plt.ylabel('Accuracy on automated decisions')
+    """
+    y_cal = np.asarray(y_cal)
+    y_test = np.asarray(y_test)
+
+    alphas = np.linspace(alpha_range[0], alpha_range[1], n_points)
+
+    coverages = []
+    accuracies = []
+    n_singletons_list = []
+
+    # Store original alpha
+    original_alpha = conformal_classifier.alpha
+
+    for alpha in alphas:
+        # Re-calibrate at this alpha
+        conformal_classifier.alpha = alpha
+        conformal_classifier.calibrate(X_cal, y_cal)
+
+        # Get prediction sets
+        prediction_sets = conformal_classifier.predict(X_test)
+
+        # Compute metrics
+        singleton_mask = np.array([len(ps) == 1 for ps in prediction_sets])
+        n_singletons = int(np.sum(singleton_mask))
+        coverage = n_singletons / len(y_test) if len(y_test) > 0 else 0.0
+
+        if n_singletons > 0:
+            # Extract singleton predictions
+            y_pred_singleton = np.array([
+                list(prediction_sets[i])[0]
+                for i in range(len(prediction_sets))
+                if singleton_mask[i]
+            ])
+            y_true_singleton = y_test[singleton_mask]
+            accuracy = np.mean(y_pred_singleton == y_true_singleton)
+        else:
+            accuracy = np.nan
+
+        coverages.append(coverage)
+        accuracies.append(accuracy)
+        n_singletons_list.append(n_singletons)
+
+    # Restore original alpha
+    conformal_classifier.alpha = original_alpha
+
+    # Compute baseline (full automation using point predictions)
+    y_pred_all = conformal_classifier.model.predict(X_test)
+    baseline_accuracy = np.mean(y_pred_all == y_test)
+
+    return {
+        "alpha": alphas,
+        "coverage": np.array(coverages),
+        "accuracy": np.array(accuracies),
+        "n_singletons": np.array(n_singletons_list),
+        "baseline_accuracy": baseline_accuracy,
+        "baseline_coverage": 1.0,
+        "n_test_samples": len(y_test),
+    }
+
+
+def compute_accuracy_coverage_from_sets(
+    prediction_sets_by_alpha,
+    y_test,
+    y_pred,
+    alpha_values,
+):
+    """
+    Compute accuracy-coverage curve from pre-computed prediction sets.
+
+    This is useful when you have already computed prediction sets at
+    different alpha values and want to analyze the accuracy-coverage
+    trade-off without re-calibrating.
+
+    Parameters
+    ----------
+    prediction_sets_by_alpha : list of list
+        List of prediction set lists, one per alpha value.
+        Each inner list contains prediction sets for all test samples.
+    y_test : array-like of shape (n_samples,)
+        True test labels.
+    y_pred : array-like of shape (n_samples,)
+        Point predictions from the model (for baseline).
+    alpha_values : array-like
+        Alpha values corresponding to prediction_sets_by_alpha.
+
+    Returns
+    -------
+    curve_data : dict
+        Same structure as compute_accuracy_coverage_curve.
+
+    See Also
+    --------
+    compute_accuracy_coverage_curve : Compute with automatic calibration.
+
+    Examples
+    --------
+    >>> # Pre-compute prediction sets at different alphas
+    >>> alpha_values = [0.05, 0.10, 0.15, 0.20]
+    >>> sets_by_alpha = []
+    >>> for alpha in alpha_values:
+    ...     clf.alpha = alpha
+    ...     clf.calibrate(X_cal, y_cal)
+    ...     sets_by_alpha.append(clf.predict(X_test))
+    >>> curve = compute_accuracy_coverage_from_sets(
+    ...     sets_by_alpha, y_test, y_pred, alpha_values
+    ... )
+    """
+    y_test = np.asarray(y_test)
+    y_pred = np.asarray(y_pred)
+    alpha_values = np.asarray(alpha_values)
+
+    coverages = []
+    accuracies = []
+    n_singletons_list = []
+
+    for prediction_sets in prediction_sets_by_alpha:
+        singleton_mask = np.array([len(ps) == 1 for ps in prediction_sets])
+        n_singletons = int(np.sum(singleton_mask))
+        coverage = n_singletons / len(y_test) if len(y_test) > 0 else 0.0
+
+        if n_singletons > 0:
+            y_pred_singleton = np.array([
+                list(prediction_sets[i])[0]
+                for i in range(len(prediction_sets))
+                if singleton_mask[i]
+            ])
+            y_true_singleton = y_test[singleton_mask]
+            accuracy = np.mean(y_pred_singleton == y_true_singleton)
+        else:
+            accuracy = np.nan
+
+        coverages.append(coverage)
+        accuracies.append(accuracy)
+        n_singletons_list.append(n_singletons)
+
+    baseline_accuracy = np.mean(y_pred == y_test)
+
+    return {
+        "alpha": alpha_values,
+        "coverage": np.array(coverages),
+        "accuracy": np.array(accuracies),
+        "n_singletons": np.array(n_singletons_list),
+        "baseline_accuracy": baseline_accuracy,
+        "baseline_coverage": 1.0,
+        "n_test_samples": len(y_test),
+    }
+
+
+def plot_accuracy_coverage_curve(
+    curve_data,
+    *,
+    ax=None,
+    show_baseline=True,
+    show_alpha_labels=True,
+    n_alpha_labels=5,
+    title="Accuracy-Coverage Curve (Selective Prediction)",
+    xlabel="Coverage (automation rate)",
+    ylabel="Accuracy on automated decisions",
+    figsize=(8, 6),
+):
+    """
+    Plot accuracy vs coverage curve for selective prediction.
+
+    This visualization shows the trade-off between automation rate (coverage)
+    and prediction accuracy when using conformal prediction for selective
+    prediction / human-AI collaboration.
+
+    Parameters
+    ----------
+    curve_data : dict
+        Output from compute_accuracy_coverage_curve or
+        compute_accuracy_coverage_from_sets.
+    ax : matplotlib.axes.Axes, optional
+        Axes to plot on. If None, creates a new figure.
+    show_baseline : bool, default=True
+        If True, shows the baseline point (full automation).
+    show_alpha_labels : bool, default=True
+        If True, annotates selected points with their alpha values.
+    n_alpha_labels : int, default=5
+        Number of alpha labels to show along the curve.
+    title : str, default="Accuracy-Coverage Curve (Selective Prediction)"
+        Plot title.
+    xlabel : str, default="Coverage (automation rate)"
+        X-axis label.
+    ylabel : str, default="Accuracy on automated decisions"
+        Y-axis label.
+    figsize : tuple, default=(8, 6)
+        Figure size if creating new figure.
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+        The figure object.
+    ax : matplotlib.axes.Axes
+        The axes object.
+
+    See Also
+    --------
+    compute_accuracy_coverage_curve : Compute the curve data.
+    compute_accuracy_coverage_from_sets : Compute from pre-computed sets.
+
+    Examples
+    --------
+    >>> curve = compute_accuracy_coverage_curve(clf, X_cal, y_cal, X_test, y_test)
+    >>> fig, ax = plot_accuracy_coverage_curve(curve)
+    >>> plt.show()
+    """
+    import matplotlib.pyplot as plt
+
+    if ax is None:
+        fig, ax = plt.subplots(figsize=figsize)
+    else:
+        fig = ax.get_figure()
+
+    coverage = curve_data["coverage"]
+    accuracy = curve_data["accuracy"]
+    alpha = curve_data["alpha"]
+    baseline_accuracy = curve_data["baseline_accuracy"]
+    baseline_coverage = curve_data["baseline_coverage"]
+
+    # Filter out NaN values for plotting
+    valid_mask = ~np.isnan(accuracy)
+    coverage_valid = coverage[valid_mask]
+    accuracy_valid = accuracy[valid_mask]
+    alpha_valid = alpha[valid_mask]
+
+    # Plot the curve
+    ax.plot(
+        coverage_valid,
+        accuracy_valid,
+        "b-o",
+        linewidth=2,
+        markersize=4,
+        label="CP Selective Prediction",
+    )
+
+    # Show baseline point
+    if show_baseline:
+        ax.scatter(
+            [baseline_coverage],
+            [baseline_accuracy],
+            color="red",
+            s=100,
+            marker="*",
+            zorder=5,
+            label=f"Baseline (full automation): {baseline_accuracy:.1%}",
+        )
+
+    # Add alpha labels
+    if show_alpha_labels and len(alpha_valid) > 0:
+        # Select evenly spaced points
+        n_labels = min(n_alpha_labels, len(alpha_valid))
+        indices = np.linspace(0, len(alpha_valid) - 1, n_labels, dtype=int)
+
+        for idx in indices:
+            ax.annotate(
+                f"α={alpha_valid[idx]:.2f}",
+                (coverage_valid[idx], accuracy_valid[idx]),
+                textcoords="offset points",
+                xytext=(0, 10),
+                ha="center",
+                fontsize=8,
+                color="gray",
+            )
+
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.legend(loc="lower right")
+    ax.grid(True, alpha=0.3)
+
+    # Set axis limits
+    ax.set_xlim(0, 1.05)
+    y_min = min(accuracy_valid.min() if len(accuracy_valid) > 0 else 0.5, baseline_accuracy) - 0.05
+    y_max = max(accuracy_valid.max() if len(accuracy_valid) > 0 else 1.0, baseline_accuracy) + 0.05
+    ax.set_ylim(y_min, y_max)
+
+    fig.tight_layout()
+    return fig, ax
+
+
 def ks_statistic(y_true, y_prob):
     """
     Compute the Kolmogorov-Smirnov statistic for binary classification.
