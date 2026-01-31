@@ -50,7 +50,14 @@ def plot_outcome_pdp(
     title: Optional[str] = None,
     legend_loc: str = "best",
     figsize: Tuple[float, float] = (8, 5),
-) -> plt.Axes:
+    show_density: bool = False,
+    density_type: Literal["histogram", "rug"] = "histogram",
+    feature_values: Optional[np.ndarray] = None,
+    density_color: str = "#888888",
+    density_alpha: float = 0.5,
+    density_height: float = 0.15,
+    n_density_bins: int = 30,
+) -> Union[plt.Axes, Tuple[plt.Axes, plt.Axes]]:
     """
     Plot Partial Dependence curves for conformal outcomes.
 
@@ -97,10 +104,37 @@ def plot_outcome_pdp(
     figsize : tuple, default=(8, 5)
         Figure size if creating new figure.
 
+    show_density : bool, default=False
+        Whether to show data density visualization. Helps identify
+        regions with sparse data where PDP estimates may be unreliable.
+
+    density_type : {"histogram", "rug"}, default="histogram"
+        Type of density visualization:
+        - "histogram": Marginal histogram below the PDP
+        - "rug": Rug plot marks on the x-axis
+
+    feature_values : array-like, optional
+        Original feature values for density visualization.
+        Required if show_density=True.
+
+    density_color : str, default="#888888"
+        Color for density visualization.
+
+    density_alpha : float, default=0.5
+        Transparency for density visualization.
+
+    density_height : float, default=0.15
+        Height of histogram subplot as fraction of total figure height.
+        Only used when density_type="histogram".
+
+    n_density_bins : int, default=30
+        Number of bins for histogram. Only used when density_type="histogram".
+
     Returns
     -------
-    ax : matplotlib.axes.Axes
-        The axes with the plot.
+    ax : matplotlib.axes.Axes or tuple of Axes
+        The axes with the plot. If show_density=True with histogram,
+        returns tuple (main_ax, density_ax).
 
     Examples
     --------
@@ -112,8 +146,30 @@ def plot_outcome_pdp(
     >>> pdp = compute_pdp_with_ci(feature, pred_sets, y_true, n_bootstrap=50)
     >>> ax = plot_outcome_pdp(pdp)
     >>> plt.show()
+
+    With density visualization:
+
+    >>> ax = plot_outcome_pdp(pdp, show_density=True, feature_values=feature)
+    >>> plt.show()
     """
-    if ax is None:
+    # Validate density parameters
+    if show_density and feature_values is None:
+        raise ValueError("feature_values must be provided when show_density=True")
+
+    density_ax = None
+
+    # Create figure with density subplot if needed
+    if show_density and density_type == "histogram" and ax is None:
+        # Use GridSpec for histogram below main plot
+        fig = plt.figure(figsize=figsize)
+        gs = fig.add_gridspec(
+            2, 1,
+            height_ratios=[1 - density_height, density_height],
+            hspace=0.05
+        )
+        ax = fig.add_subplot(gs[0])
+        density_ax = fig.add_subplot(gs[1], sharex=ax)
+    elif ax is None:
         fig, ax = plt.subplots(figsize=figsize)
 
     if outcomes is None:
@@ -151,10 +207,61 @@ def plot_outcome_pdp(
                     alpha=ci_alpha,
                 )
 
+    # Add density visualization
+    if show_density and feature_values is not None:
+        feature_values = np.asarray(feature_values)
+        grid_min, grid_max = grid.min(), grid.max()
+
+        if density_type == "rug":
+            # Rug plot on x-axis of main plot
+            # Filter to values within grid range
+            mask = (feature_values >= grid_min) & (feature_values <= grid_max)
+            rug_values = feature_values[mask]
+
+            # Subsample if too many points
+            max_rug_points = 5000
+            if len(rug_values) > max_rug_points:
+                rng = np.random.default_rng(42)
+                rug_values = rng.choice(rug_values, max_rug_points, replace=False)
+
+            # Draw rug marks
+            ax.plot(
+                rug_values,
+                np.zeros_like(rug_values),
+                "|",
+                color=density_color,
+                alpha=density_alpha,
+                markersize=8,
+                markeredgewidth=0.5,
+            )
+
+        elif density_type == "histogram" and density_ax is not None:
+            # Histogram below main plot
+            density_ax.hist(
+                feature_values,
+                bins=n_density_bins,
+                range=(grid_min, grid_max),
+                color=density_color,
+                alpha=density_alpha,
+                edgecolor="white",
+                linewidth=0.5,
+            )
+            density_ax.set_ylabel("Count", fontsize=9)
+            density_ax.tick_params(axis="y", labelsize=8)
+            # Hide x-axis labels on density plot (shared with main)
+            plt.setp(ax.get_xticklabels(), visible=False)
+            ax.set_xlabel("")
+
     # Labels and formatting
     if xlabel is None:
         xlabel = pdp_result.get("feature_name", "Feature Value")
-    ax.set_xlabel(xlabel)
+
+    # Set xlabel on density_ax if it exists, otherwise on main ax
+    if density_ax is not None:
+        density_ax.set_xlabel(xlabel)
+    else:
+        ax.set_xlabel(xlabel)
+
     ax.set_ylabel(ylabel)
 
     if title is None:
@@ -167,6 +274,10 @@ def plot_outcome_pdp(
 
     # Grid for readability
     ax.grid(True, alpha=0.3)
+
+    # Return both axes if histogram density was created
+    if density_ax is not None:
+        return ax, density_ax
 
     return ax
 
@@ -182,7 +293,14 @@ def plot_stacked_outcome_pdp(
     title: Optional[str] = None,
     legend_loc: str = "upper right",
     figsize: Tuple[float, float] = (8, 5),
-) -> plt.Axes:
+    show_density: bool = False,
+    density_type: Literal["histogram", "rug"] = "histogram",
+    feature_values: Optional[np.ndarray] = None,
+    density_color: str = "#888888",
+    density_alpha: float = 0.5,
+    density_height: float = 0.15,
+    n_density_bins: int = 30,
+) -> Union[plt.Axes, Tuple[plt.Axes, plt.Axes]]:
     """
     Plot stacked area chart of outcome PDPs.
 
@@ -221,12 +339,56 @@ def plot_stacked_outcome_pdp(
     figsize : tuple, default=(8, 5)
         Figure size if creating new figure.
 
+    show_density : bool, default=False
+        Whether to show data density visualization. Helps identify
+        regions with sparse data where PDP estimates may be unreliable.
+
+    density_type : {"histogram", "rug"}, default="histogram"
+        Type of density visualization:
+        - "histogram": Marginal histogram below the stacked area
+        - "rug": Rug plot marks on the x-axis
+
+    feature_values : array-like, optional
+        Original feature values for density visualization.
+        Required if show_density=True.
+
+    density_color : str, default="#888888"
+        Color for density visualization.
+
+    density_alpha : float, default=0.5
+        Transparency for density visualization.
+
+    density_height : float, default=0.15
+        Height of histogram subplot as fraction of total figure height.
+        Only used when density_type="histogram".
+
+    n_density_bins : int, default=30
+        Number of bins for histogram. Only used when density_type="histogram".
+
     Returns
     -------
-    ax : matplotlib.axes.Axes
-        The axes with the plot.
+    ax : matplotlib.axes.Axes or tuple of Axes
+        The axes with the plot. If show_density=True with histogram,
+        returns tuple (main_ax, density_ax).
     """
-    if ax is None:
+    # Validate density parameters
+    if show_density and feature_values is None:
+        raise ValueError("feature_values must be provided when show_density=True")
+
+    density_ax = None
+
+    # Create figure with density subplot if needed
+    if show_density and density_type == "histogram" and ax is None:
+        # Use GridSpec for histogram below main plot
+        fig = plt.figure(figsize=figsize)
+        gs = fig.add_gridspec(
+            2, 1,
+            height_ratios=[1 - density_height, density_height],
+            hspace=0.05
+        )
+        ax = fig.add_subplot(gs[0])
+        density_ax = fig.add_subplot(gs[1], sharex=ax)
+    elif ax is None:
         fig, ax = plt.subplots(figsize=figsize)
 
     if outcomes is None:
@@ -252,10 +414,61 @@ def plot_stacked_outcome_pdp(
         alpha=0.8,
     )
 
+    # Add density visualization
+    if show_density and feature_values is not None:
+        feature_values = np.asarray(feature_values)
+        grid_min, grid_max = grid.min(), grid.max()
+
+        if density_type == "rug":
+            # Rug plot on x-axis of main plot
+            # Filter to values within grid range
+            mask = (feature_values >= grid_min) & (feature_values <= grid_max)
+            rug_values = feature_values[mask]
+
+            # Subsample if too many points
+            max_rug_points = 5000
+            if len(rug_values) > max_rug_points:
+                rng = np.random.default_rng(42)
+                rug_values = rng.choice(rug_values, max_rug_points, replace=False)
+
+            # Draw rug marks at y=0
+            ax.plot(
+                rug_values,
+                np.zeros_like(rug_values),
+                "|",
+                color=density_color,
+                alpha=density_alpha,
+                markersize=8,
+                markeredgewidth=0.5,
+            )
+
+        elif density_type == "histogram" and density_ax is not None:
+            # Histogram below main plot
+            density_ax.hist(
+                feature_values,
+                bins=n_density_bins,
+                range=(grid_min, grid_max),
+                color=density_color,
+                alpha=density_alpha,
+                edgecolor="white",
+                linewidth=0.5,
+            )
+            density_ax.set_ylabel("Count", fontsize=9)
+            density_ax.tick_params(axis="y", labelsize=8)
+            # Hide x-axis labels on main plot (shared with density)
+            plt.setp(ax.get_xticklabels(), visible=False)
+            ax.set_xlabel("")
+
     # Labels and formatting
     if xlabel is None:
         xlabel = pdp_result.get("feature_name", "Feature Value")
-    ax.set_xlabel(xlabel)
+
+    # Set xlabel on density_ax if it exists, otherwise on main ax
+    if density_ax is not None:
+        density_ax.set_xlabel(xlabel)
+    else:
+        ax.set_xlabel(xlabel)
+
     ax.set_ylabel(ylabel)
 
     if title is None:
@@ -266,6 +479,10 @@ def plot_stacked_outcome_pdp(
     ax.legend(loc=legend_loc)
     ax.set_ylim(0, 1)
     ax.set_xlim(grid.min(), grid.max())
+
+    # Return both axes if histogram density was created
+    if density_ax is not None:
+        return ax, density_ax
 
     return ax
 

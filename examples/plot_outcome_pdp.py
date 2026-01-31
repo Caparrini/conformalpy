@@ -239,6 +239,54 @@ print(f"Full range: [{pdp_full['grid'].min():.2f}, {pdp_full['grid'].max():.2f}]
 print(f"Trimmed range: [{pdp_trimmed['grid'].min():.2f}, {pdp_trimmed['grid'].max():.2f}]")
 
 # %%
+# Data Density Visualization
+# --------------------------
+# PDPs can be misleading in regions with sparse data. Adding density
+# visualization helps readers identify unreliable regions.
+#
+# Two options are available:
+#
+# - **Histogram**: Marginal histogram below the PDP showing data distribution
+# - **Rug plot**: Vertical marks on the x-axis showing individual observations
+
+# Histogram density (default)
+fig_main, fig_density = plot_outcome_pdp(
+    pdp_ci,
+    show_density=True,
+    density_type="histogram",
+    feature_values=feature_values,
+    xlabel=feature_names[feature_idx],
+    title=f"PDP with Density Histogram: {feature_names[feature_idx]}",
+)
+plt.tight_layout()
+plt.show()
+
+# Rug plot density
+fig, ax = plt.subplots(figsize=(10, 6))
+plot_outcome_pdp(
+    pdp_ci,
+    ax=ax,
+    show_density=True,
+    density_type="rug",
+    feature_values=feature_values,
+    xlabel=feature_names[feature_idx],
+    title=f"PDP with Rug Plot: {feature_names[feature_idx]}",
+)
+plt.show()
+
+# Stacked area with density
+fig_main, fig_density = plot_stacked_outcome_pdp(
+    pdp_ci,
+    show_density=True,
+    density_type="histogram",
+    feature_values=feature_values,
+    xlabel=feature_names[feature_idx],
+    title=f"Stacked PDP with Density: {feature_names[feature_idx]}",
+)
+plt.tight_layout()
+plt.show()
+
+# %%
 # Interpretation
 # --------------
 # Key insights from outcome PDPs:
@@ -247,9 +295,11 @@ print(f"Trimmed range: [{pdp_trimmed['grid'].min():.2f}, {pdp_trimmed['grid'].ma
 # - **Rising SC curve**: Model becomes more reliable at higher values
 # - **High TS region**: Feature range where model is uncertain
 # - **SI spikes**: Dangerous regions where model is confidently wrong
+# - **Low density regions**: PDP estimates may be unreliable
 #
 # Operational implications:
 #
 # - Identify feature ranges for automatic vs manual decisions
 # - Detect regions needing more training data
 # - Compare model behavior across features
+# - Use density visualization to avoid over-interpreting sparse regions
