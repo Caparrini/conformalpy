@@ -1,0 +1,72 @@
+"""
+Outcome categorization for conformal prediction.
+
+This module provides functions to categorize conformal prediction sets into
+interpretable outcomes for binary classification:
+
+**Categorization Functions:**
+- :func:`categorize_outcomes`: Assign each sample to SC, SI, TS0, TS1, or Empty
+- :func:`categorize_outcomes_vectorized`: Fast vectorized version
+
+**Counting & Proportions:**
+- :func:`outcome_counts`: Count samples per outcome
+- :func:`outcome_proportions`: Proportion of samples per outcome
+- :func:`outcome_summary`: Comprehensive statistics
+
+**Utility Functions:**
+- :func:`outcome_indicators`: Boolean arrays for each outcome
+- :func:`get_outcome_mask`: Filter samples by outcome(s)
+
+**Outcome Definitions (Binary Classification):**
+
++----------+-----------------------------------------------------------+
+| Outcome  | Meaning                                                   |
++==========+===========================================================+
+| **SC**   | Single Correct: Confident and correct                     |
++----------+-----------------------------------------------------------+
+| **SI**   | Single Incorrect: Confident but wrong (failure mode)      |
++----------+-----------------------------------------------------------+
+| **TS0**  | Two-Set true=0: Uncertain, actual outcome was negative    |
++----------+-----------------------------------------------------------+
+| **TS1**  | Two-Set true=1: Uncertain, actual outcome was positive    |
++----------+-----------------------------------------------------------+
+| **Empty**| Empty set: No class meets threshold                       |
++----------+-----------------------------------------------------------+
+
+Example
+-------
+>>> from conformalpy.outcomes import categorize_outcomes, outcome_summary
+>>> prediction_sets = [{0}, {1}, {0, 1}, {0, 1}, {0}]
+>>> y_true = [0, 0, 0, 1, 0]
+>>> categorize_outcomes(prediction_sets, y_true)
+array(['SC', 'SI', 'TS0', 'TS1', 'SC'], dtype='<U5')
+>>> summary = outcome_summary(prediction_sets, y_true)
+>>> print(f"Confidence rate: {summary['confidence_rate']:.0%}")
+Confidence rate: 60%
+"""
+
+from .categorization import (
+    Outcome,
+    categorize_outcomes,
+    categorize_outcomes_vectorized,
+    get_outcome_mask,
+    outcome_counts,
+    outcome_indicators,
+    outcome_proportions,
+    outcome_summary,
+)
+
+__all__ = [
+    # Enum
+    "Outcome",
+    # Categorization
+    "categorize_outcomes",
+    "categorize_outcomes_vectorized",
+    # Counts & Proportions
+    "outcome_counts",
+    "outcome_proportions",
+    "outcome_summary",
+    # Utilities
+    "outcome_indicators",
+    "get_outcome_mask",
+]

@@ -1,0 +1,661 @@
+"""
+Visualization functions for Partial Dependence Plots of conformal outcomes.
+
+This module provides publication-quality plotting functions for PDPs,
+including confidence interval visualization and model comparison plots.
+"""
+
+from typing import Dict, List, Literal, Optional, Tuple, Union
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Default color scheme for outcomes (colorblind-friendly)
+OUTCOME_COLORS = {
+    "SC": "#2ecc71",   # Green - correct and confident
+    "SI": "#e74c3c",   # Red - incorrect and confident (failure)
+    "TS0": "#3498db",  # Blue - uncertain, true=0
+    "TS1": "#9b59b6",  # Purple - uncertain, true=1
+    "Empty": "#95a5a6",  # Gray - empty sets
+}
+
+OUTCOME_LABELS = {
+    "SC": "Single Correct (SC)",
+    "SI": "Single Incorrect (SI)",
+    "TS0": "Uncertain, true=0 (TS0)",
+    "TS1": "Uncertain, true=1 (TS1)",
+    "Empty": "Empty Set",
+}
+
+OUTCOME_LABELS_SHORT = {
+    "SC": "SC",
+    "SI": "SI",
+    "TS0": "TS0",
+    "TS1": "TS1",
+    "Empty": "Empty",
+}
+
+
+def plot_outcome_pdp(
+    pdp_result: dict,
+    outcomes: Optional[List[str]] = None,
+    ax: Optional[plt.Axes] = None,
+    show_ci: bool = True,
+    ci_alpha: float = 0.2,
+    colors: Optional[Dict[str, str]] = None,
+    labels: Optional[Dict[str, str]] = None,
+    linewidth: float = 2.0,
+    xlabel: Optional[str] = None,
+    ylabel: str = "Proportion",
+    title: Optional[str] = None,
+    legend_loc: str = "best",
+    figsize: Tuple[float, float] = (8, 5),
+) -> plt.Axes:
+    """
+    Plot Partial Dependence curves for conformal outcomes.
+
+    Parameters
+    ----------
+    pdp_result : dict
+        Result from compute_outcome_pdp, compute_pdp_with_ci, or similar.
+        Must contain 'grid' and outcome arrays.
+
+    outcomes : list of str, optional
+        Which outcomes to plot. Default: ["SC", "SI", "TS0", "TS1"].
+        Empty is excluded by default as it's usually near zero.
+
+    ax : matplotlib.axes.Axes, optional
+        Axes to plot on. If None, creates new figure.
+
+    show_ci : bool, default=True
+        Whether to show confidence interval bands (if available).
+
+    ci_alpha : float, default=0.2
+        Transparency for confidence interval bands.
+
+    colors : dict, optional
+        Custom color mapping for outcomes.
+
+    labels : dict, optional
+        Custom label mapping for outcomes in legend.
+
+    linewidth : float, default=2.0
+        Line width for PDP curves.
+
+    xlabel : str, optional
+        X-axis label. If None, uses feature_name from pdp_result.
+
+    ylabel : str, default="Proportion"
+        Y-axis label.
+
+    title : str, optional
+        Plot title. If None, auto-generates based on feature name.
+
+    legend_loc : str, default="best"
+        Legend location.
+
+    figsize : tuple, default=(8, 5)
+        Figure size if creating new figure.
+
+    Returns
+    -------
+    ax : matplotlib.axes.Axes
+        The axes with the plot.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from conformalpy.pdp import compute_pdp_with_ci, plot_outcome_pdp
+    >>> feature = np.random.randn(500)
+    >>> pred_sets = [{0} if f > 0 else {0, 1} for f in feature]
+    >>> y_true = np.random.randint(0, 2, 500)
+    >>> pdp = compute_pdp_with_ci(feature, pred_sets, y_true, n_bootstrap=50)
+    >>> ax = plot_outcome_pdp(pdp)
+    >>> plt.show()
+    """
+    if ax is None:
+        fig, ax = plt.subplots(figsize=figsize)
+
+    if outcomes is None:
+        outcomes = ["SC", "SI", "TS0", "TS1"]
+
+    if colors is None:
+        colors = OUTCOME_COLORS
+
+    if labels is None:
+        labels = OUTCOME_LABELS
+
+    grid = pdp_result["grid"]
+
+    for outcome in outcomes:
+        if outcome not in pdp_result:
+            continue
+
+        color = colors.get(outcome, "#333333")
+        label = labels.get(outcome, outcome)
+        values = pdp_result[outcome]
+
+        # Plot main line
+        ax.plot(grid, values, color=color, linewidth=linewidth, label=label)
+
+        # Plot confidence interval if available
+        if show_ci:
+            lower_key = f"{outcome}_lower"
+            upper_key = f"{outcome}_upper"
+            if lower_key in pdp_result and upper_key in pdp_result:
+                ax.fill_between(
+                    grid,
+                    pdp_result[lower_key],
+                    pdp_result[upper_key],
+                    color=color,
+                    alpha=ci_alpha,
+                )
+
+    # Labels and formatting
+    if xlabel is None:
+        xlabel = pdp_result.get("feature_name", "Feature Value")
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+
+    if title is None:
+        feature_name = pdp_result.get("feature_name", "Feature")
+        title = f"Outcome PDP: {feature_name}"
+    ax.set_title(title)
+
+    ax.legend(loc=legend_loc)
+    ax.set_ylim(0, None)  # Start y-axis at 0
+
+    # Grid for readability
+    ax.grid(True, alpha=0.3)
+
+    return ax
+
+
+def plot_stacked_outcome_pdp(
+    pdp_result: dict,
+    outcomes: Optional[List[str]] = None,
+    ax: Optional[plt.Axes] = None,
+    colors: Optional[Dict[str, str]] = None,
+    labels: Optional[Dict[str, str]] = None,
+    xlabel: Optional[str] = None,
+    ylabel: str = "Proportion",
+    title: Optional[str] = None,
+    legend_loc: str = "upper right",
+    figsize: Tuple[float, float] = (8, 5),
+) -> plt.Axes:
+    """
+    Plot stacked area chart of outcome PDPs.
+
+    Shows how the proportion of each outcome varies across the feature
+    range, with areas stacking to 1.0.
+
+    Parameters
+    ----------
+    pdp_result : dict
+        Result from compute_outcome_pdp or similar.
+
+    outcomes : list of str, optional
+        Which outcomes to include. Default: ["SC", "SI", "TS0", "TS1"].
+
+    ax : matplotlib.axes.Axes, optional
+        Axes to plot on. If None, creates new figure.
+
+    colors : dict, optional
+        Custom color mapping for outcomes.
+
+    labels : dict, optional
+        Custom label mapping for outcomes.
+
+    xlabel : str, optional
+        X-axis label.
+
+    ylabel : str, default="Proportion"
+        Y-axis label.
+
+    title : str, optional
+        Plot title.
+
+    legend_loc : str, default="upper right"
+        Legend location.
+
+    figsize : tuple, default=(8, 5)
+        Figure size if creating new figure.
+
+    Returns
+    -------
+    ax : matplotlib.axes.Axes
+        The axes with the plot.
+    """
+    if ax is None:
+        fig, ax = plt.subplots(figsize=figsize)
+
+    if outcomes is None:
+        outcomes = ["SC", "SI", "TS0", "TS1"]
+
+    if colors is None:
+        colors = OUTCOME_COLORS
+
+    if labels is None:
+        labels = OUTCOME_LABELS_SHORT
+
+    grid = pdp_result["grid"]
+
+    # Stack the outcome values
+    y_stack = np.vstack([pdp_result[outcome] for outcome in outcomes if outcome in pdp_result])
+
+    # Plot stacked area
+    ax.stackplot(
+        grid,
+        y_stack,
+        labels=[labels.get(o, o) for o in outcomes if o in pdp_result],
+        colors=[colors.get(o, "#333333") for o in outcomes if o in pdp_result],
+        alpha=0.8,
+    )
+
+    # Labels and formatting
+    if xlabel is None:
+        xlabel = pdp_result.get("feature_name", "Feature Value")
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+
+    if title is None:
+        feature_name = pdp_result.get("feature_name", "Feature")
+        title = f"Outcome Distribution: {feature_name}"
+    ax.set_title(title)
+
+    ax.legend(loc=legend_loc)
+    ax.set_ylim(0, 1)
+    ax.set_xlim(grid.min(), grid.max())
+
+    return ax
+
+
+def plot_model_comparison_pdp(
+    pdp_results: Dict[str, dict],
+    outcome: str = "SC",
+    ax: Optional[plt.Axes] = None,
+    show_ci: bool = True,
+    ci_alpha: float = 0.15,
+    colors: Optional[Dict[str, str]] = None,
+    linestyles: Optional[Dict[str, str]] = None,
+    linewidth: float = 2.0,
+    xlabel: Optional[str] = None,
+    ylabel: str = "Proportion",
+    title: Optional[str] = None,
+    legend_loc: str = "best",
+    figsize: Tuple[float, float] = (8, 5),
+) -> plt.Axes:
+    """
+    Compare PDPs from multiple models for a single outcome.
+
+    Parameters
+    ----------
+    pdp_results : dict of dict
+        Dictionary mapping model names to their PDP results.
+        Example: {"Logistic": pdp_lr, "XGBoost": pdp_xgb}
+
+    outcome : str, default="SC"
+        Which outcome to compare across models.
+
+    ax : matplotlib.axes.Axes, optional
+        Axes to plot on.
+
+    show_ci : bool, default=True
+        Whether to show confidence intervals.
+
+    ci_alpha : float, default=0.15
+        Transparency for CI bands.
+
+    colors : dict, optional
+        Custom color mapping for models.
+
+    linestyles : dict, optional
+        Custom linestyle mapping for models.
+
+    linewidth : float, default=2.0
+        Line width for curves.
+
+    xlabel : str, optional
+        X-axis label.
+
+    ylabel : str, default="Proportion"
+        Y-axis label.
+
+    title : str, optional
+        Plot title.
+
+    legend_loc : str, default="best"
+        Legend location.
+
+    figsize : tuple, default=(8, 5)
+        Figure size.
+
+    Returns
+    -------
+    ax : matplotlib.axes.Axes
+        The axes with the plot.
+
+    Examples
+    --------
+    >>> pdp_lr = compute_pdp_with_ci(feature, pred_sets_lr, y_true)
+    >>> pdp_xgb = compute_pdp_with_ci(feature, pred_sets_xgb, y_true)
+    >>> plot_model_comparison_pdp(
+    ...     {"Logistic Regression": pdp_lr, "XGBoost": pdp_xgb},
+    ...     outcome="SC"
+    ... )
+    """
+    if ax is None:
+        fig, ax = plt.subplots(figsize=figsize)
+
+    # Default colors for models
+    default_colors = plt.cm.tab10.colors
+    if colors is None:
+        colors = {name: default_colors[i % len(default_colors)]
+                  for i, name in enumerate(pdp_results.keys())}
+
+    if linestyles is None:
+        linestyles = {name: "-" for name in pdp_results.keys()}
+
+    for model_name, pdp in pdp_results.items():
+        color = colors.get(model_name, "#333333")
+        ls = linestyles.get(model_name, "-")
+        grid = pdp["grid"]
+        values = pdp[outcome]
+
+        ax.plot(grid, values, color=color, linestyle=ls,
+                linewidth=linewidth, label=model_name)
+
+        if show_ci:
+            lower_key = f"{outcome}_lower"
+            upper_key = f"{outcome}_upper"
+            if lower_key in pdp and upper_key in pdp:
+                ax.fill_between(
+                    grid, pdp[lower_key], pdp[upper_key],
+                    color=color, alpha=ci_alpha
+                )
+
+    # Labels and formatting
+    if xlabel is None:
+        # Get feature name from first PDP
+        first_pdp = next(iter(pdp_results.values()))
+        xlabel = first_pdp.get("feature_name", "Feature Value")
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+
+    if title is None:
+        outcome_label = OUTCOME_LABELS.get(outcome, outcome)
+        title = f"Model Comparison: {outcome_label}"
+    ax.set_title(title)
+
+    ax.legend(loc=legend_loc)
+    ax.set_ylim(0, None)
+    ax.grid(True, alpha=0.3)
+
+    return ax
+
+
+def plot_multi_feature_pdp(
+    pdp_results: Dict[str, dict],
+    outcomes: Optional[List[str]] = None,
+    n_cols: int = 2,
+    show_ci: bool = True,
+    ci_alpha: float = 0.2,
+    figsize_per_plot: Tuple[float, float] = (5, 4),
+    share_y: bool = False,
+) -> plt.Figure:
+    """
+    Create a grid of PDP plots for multiple features.
+
+    Parameters
+    ----------
+    pdp_results : dict of dict
+        Dictionary mapping feature names to their PDP results.
+
+    outcomes : list of str, optional
+        Which outcomes to show. Default: ["SC", "SI", "TS0", "TS1"].
+
+    n_cols : int, default=2
+        Number of columns in the grid.
+
+    show_ci : bool, default=True
+        Whether to show confidence intervals.
+
+    ci_alpha : float, default=0.2
+        Transparency for CI bands.
+
+    figsize_per_plot : tuple, default=(5, 4)
+        Size of each subplot.
+
+    share_y : bool, default=False
+        Whether to share y-axis across all subplots.
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+        The figure containing all subplots.
+
+    Examples
+    --------
+    >>> pdps = compute_multi_feature_pdp(X, feature_names, pred_sets, y_true)
+    >>> fig = plot_multi_feature_pdp(pdps)
+    >>> plt.tight_layout()
+    >>> plt.show()
+    """
+    n_features = len(pdp_results)
+    n_rows = int(np.ceil(n_features / n_cols))
+
+    figsize = (figsize_per_plot[0] * n_cols, figsize_per_plot[1] * n_rows)
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=figsize, sharey=share_y)
+
+    # Flatten axes for easy iteration
+    if n_features == 1:
+        axes = np.array([axes])
+    axes = axes.flatten()
+
+    for i, (feature_name, pdp) in enumerate(pdp_results.items()):
+        ax = axes[i]
+        plot_outcome_pdp(
+            pdp,
+            outcomes=outcomes,
+            ax=ax,
+            show_ci=show_ci,
+            ci_alpha=ci_alpha,
+            xlabel=feature_name,
+            title=feature_name,
+            legend_loc="upper right" if i == 0 else None,  # Legend only on first
+        )
+
+        # Only show legend on first plot to avoid clutter
+        if i > 0:
+            ax.get_legend().remove() if ax.get_legend() else None
+
+    # Hide empty subplots
+    for i in range(n_features, len(axes)):
+        axes[i].set_visible(False)
+
+    plt.tight_layout()
+    return fig
+
+
+def plot_interaction_pdp(
+    interaction_result: dict,
+    ax: Optional[plt.Axes] = None,
+    cmap: str = "RdYlGn",
+    vmin: float = 0,
+    vmax: float = 1,
+    xlabel: Optional[str] = None,
+    ylabel: Optional[str] = None,
+    title: Optional[str] = None,
+    colorbar_label: str = "Proportion",
+    figsize: Tuple[float, float] = (7, 6),
+) -> plt.Axes:
+    """
+    Plot 2D interaction PDP as a heatmap.
+
+    Parameters
+    ----------
+    interaction_result : dict
+        Result from compute_interaction_pdp.
+
+    ax : matplotlib.axes.Axes, optional
+        Axes to plot on.
+
+    cmap : str, default="RdYlGn"
+        Colormap for the heatmap.
+
+    vmin : float, default=0
+        Minimum value for colormap.
+
+    vmax : float, default=1
+        Maximum value for colormap.
+
+    xlabel : str, optional
+        X-axis label (Feature 1).
+
+    ylabel : str, optional
+        Y-axis label (Feature 2).
+
+    title : str, optional
+        Plot title.
+
+    colorbar_label : str, default="Proportion"
+        Label for the colorbar.
+
+    figsize : tuple, default=(7, 6)
+        Figure size.
+
+    Returns
+    -------
+    ax : matplotlib.axes.Axes
+        The axes with the plot.
+    """
+    if ax is None:
+        fig, ax = plt.subplots(figsize=figsize)
+
+    grid1 = interaction_result["grid1"]
+    grid2 = interaction_result["grid2"]
+    values = interaction_result["values"]
+    outcome = interaction_result.get("outcome", "")
+
+    # Create meshgrid for pcolormesh
+    X, Y = np.meshgrid(grid1, grid2)
+
+    # Plot heatmap
+    im = ax.pcolormesh(X, Y, values.T, cmap=cmap, vmin=vmin, vmax=vmax, shading='auto')
+
+    # Colorbar
+    cbar = plt.colorbar(im, ax=ax)
+    cbar.set_label(colorbar_label)
+
+    # Labels
+    if xlabel is None:
+        xlabel = "Feature 1"
+    if ylabel is None:
+        ylabel = "Feature 2"
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+
+    if title is None:
+        outcome_label = OUTCOME_LABELS.get(outcome, outcome)
+        title = f"Interaction PDP: {outcome_label}"
+    ax.set_title(title)
+
+    return ax
+
+
+def plot_uncertainty_zones(
+    pdp_result: dict,
+    ax: Optional[plt.Axes] = None,
+    safe_threshold: float = 0.7,
+    uncertain_threshold: float = 0.3,
+    colors: Optional[Dict[str, str]] = None,
+    xlabel: Optional[str] = None,
+    title: Optional[str] = None,
+    figsize: Tuple[float, float] = (10, 4),
+) -> plt.Axes:
+    """
+    Visualize decision zones based on outcome PDPs.
+
+    Shows regions where the model is confident (high SC), uncertain
+    (high TS0+TS1), or problematic (high SI).
+
+    Parameters
+    ----------
+    pdp_result : dict
+        Result from compute_outcome_pdp with CI.
+
+    ax : matplotlib.axes.Axes, optional
+        Axes to plot on.
+
+    safe_threshold : float, default=0.7
+        SC proportion above which region is considered "safe".
+
+    uncertain_threshold : float, default=0.3
+        TS0+TS1 proportion above which region is "uncertain".
+
+    colors : dict, optional
+        Colors for zones: {"safe": ..., "uncertain": ..., "problematic": ...}
+
+    xlabel : str, optional
+        X-axis label.
+
+    title : str, optional
+        Plot title.
+
+    figsize : tuple, default=(10, 4)
+        Figure size.
+
+    Returns
+    -------
+    ax : matplotlib.axes.Axes
+        The axes with the plot.
+    """
+    if ax is None:
+        fig, ax = plt.subplots(figsize=figsize)
+
+    if colors is None:
+        colors = {
+            "safe": "#2ecc71",
+            "uncertain": "#f39c12",
+            "problematic": "#e74c3c",
+        }
+
+    grid = pdp_result["grid"]
+    sc = pdp_result["SC"]
+    si = pdp_result["SI"]
+    ts = pdp_result["TS0"] + pdp_result["TS1"]
+
+    # Classify zones
+    safe_mask = sc >= safe_threshold
+    uncertain_mask = ts >= uncertain_threshold
+    problematic_mask = si >= 0.1  # Even small SI is concerning
+
+    # Plot background zones
+    ax.fill_between(grid, 0, 1, where=safe_mask,
+                    color=colors["safe"], alpha=0.3, label="Safe zone")
+    ax.fill_between(grid, 0, 1, where=uncertain_mask & ~safe_mask,
+                    color=colors["uncertain"], alpha=0.3, label="Uncertain zone")
+    ax.fill_between(grid, 0, 1, where=problematic_mask & ~safe_mask & ~uncertain_mask,
+                    color=colors["problematic"], alpha=0.3, label="Problematic zone")
+
+    # Plot outcome curves on top
+    ax.plot(grid, sc, color=OUTCOME_COLORS["SC"], linewidth=2, label="SC")
+    ax.plot(grid, si, color=OUTCOME_COLORS["SI"], linewidth=2, label="SI")
+    ax.plot(grid, ts, color="#3498db", linewidth=2, linestyle="--", label="TS (0+1)")
+
+    # Labels
+    if xlabel is None:
+        xlabel = pdp_result.get("feature_name", "Feature Value")
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel("Proportion")
+
+    if title is None:
+        feature_name = pdp_result.get("feature_name", "Feature")
+        title = f"Decision Zones: {feature_name}"
+    ax.set_title(title)
+
+    ax.set_ylim(0, 1)
+    ax.legend(loc="upper right", ncol=2)
+    ax.grid(True, alpha=0.3)
+
+    return ax

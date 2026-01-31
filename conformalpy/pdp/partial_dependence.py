@@ -1,0 +1,498 @@
+"""
+Partial Dependence computation for conformal prediction outcomes.
+
+This module computes Partial Dependence Plots (PDPs) for conformal prediction
+outcomes (SC, SI, TS0, TS1). Unlike traditional PDPs that show expected
+predictions, these PDPs show how the proportion of each outcome varies
+with feature values.
+
+The implementation uses a smoothing approach (kernel density or local
+averaging) to create continuous curves from discrete data points.
+"""
+
+from typing import Literal, Optional
+
+import numpy as np
+from scipy.stats import binned_statistic
+from scipy.ndimage import gaussian_filter1d
+
+from ..outcomes import categorize_outcomes_vectorized, outcome_indicators
+
+
+def compute_outcome_pdp(
+    feature_values: np.ndarray,
+    prediction_sets: list,
+    y_true: np.ndarray,
+    n_grid: int = 50,
+    grid: Optional[np.ndarray] = None,
+    method: Literal["binned", "kernel"] = "binned",
+    bandwidth: Optional[float] = None,
+    min_samples_per_bin: int = 10,
+) -> dict:
+    """
+    Compute Partial Dependence of outcomes on a single feature.
+
+    For each point on a grid of feature values, compute the proportion
+    of samples in each outcome category (SC, SI, TS0, TS1, Empty).
+
+    Parameters
+    ----------
+    feature_values : ndarray of shape (n_samples,)
+        Values of the feature to analyze.
+
+    prediction_sets : list of sets
+        Conformal prediction sets, one per sample.
+
+    y_true : ndarray of shape (n_samples,)
+        True binary labels (0 or 1).
+
+    n_grid : int, default=50
+        Number of points in the grid (if grid is not provided).
+
+    grid : ndarray, optional
+        Explicit grid points to use. If None, creates an evenly
+        spaced grid from min to max of feature_values.
+
+    method : {"binned", "kernel"}, default="binned"
+        Method for computing outcome proportions:
+        - "binned": Use binned statistics (faster, good for large datasets)
+        - "kernel": Use Gaussian kernel smoothing (smoother curves)
+
+    bandwidth : float, optional
+        Bandwidth for kernel smoothing. If None, estimated automatically.
+        Only used when method="kernel".
+
+    min_samples_per_bin : int, default=10
+        Minimum samples per bin for reliable estimates.
+        Only used when method="binned".
+
+    Returns
+    -------
+    result : dict
+        Dictionary with:
+            - grid: Array of feature values (n_grid,)
+            - SC: Array of SC proportions (n_grid,)
+            - SI: Array of SI proportions (n_grid,)
+            - TS0: Array of TS0 proportions (n_grid,)
+            - TS1: Array of TS1 proportions (n_grid,)
+            - Empty: Array of Empty proportions (n_grid,)
+            - n_samples: Array of sample counts per grid point (n_grid,)
+            - feature_name: None (can be set by caller)
+            - method: Method used
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> feature = np.random.randn(1000)
+    >>> pred_sets = [{0} if f > 0 else {0, 1} for f in feature]
+    >>> y_true = np.random.randint(0, 2, 1000)
+    >>> pdp = compute_outcome_pdp(feature, pred_sets, y_true)
+    >>> pdp['grid'].shape
+    (50,)
+    >>> pdp['SC'].shape
+    (50,)
+
+    Notes
+    -----
+    The PDP shows how outcome proportions change across the feature range.
+    High SC proportion indicates the model is confident and correct.
+    High TS0/TS1 proportion indicates uncertainty (both classes predicted).
+    High SI proportion indicates confident but incorrect predictions.
+    """
+    feature_values = np.asarray(feature_values)
+    y_true = np.asarray(y_true)
+    n_samples = len(feature_values)
+
+    if len(prediction_sets) != n_samples or len(y_true) != n_samples:
+        raise ValueError(
+            f"Length mismatch: feature_values has {n_samples}, "
+            f"prediction_sets has {len(prediction_sets)}, y_true has {len(y_true)}"
+        )
+
+    # Create grid if not provided
+    if grid is None:
+        grid = np.linspace(
+            feature_values.min(),
+            feature_values.max(),
+            n_grid
+        )
+    else:
+        grid = np.asarray(grid)
+
+    # Get outcome indicators
+    indicators = outcome_indicators(prediction_sets, y_true)
+
+    if method == "binned":
+        result = _compute_pdp_binned(
+            feature_values, indicators, grid, min_samples_per_bin
+        )
+    elif method == "kernel":
+        result = _compute_pdp_kernel(
+            feature_values, indicators, grid, bandwidth
+        )
+    else:
+        raise ValueError(f"Unknown method '{method}'. Use 'binned' or 'kernel'.")
+
+    result["grid"] = grid
+    result["feature_name"] = None
+    result["method"] = method
+
+    return result
+
+
+def _compute_pdp_binned(
+    feature_values: np.ndarray,
+    indicators: dict,
+    grid: np.ndarray,
+    min_samples_per_bin: int,
+) -> dict:
+    """Compute PDP using binned statistics."""
+    n_grid = len(grid)
+
+    # Create bin edges centered on grid points
+    bin_width = (grid[-1] - grid[0]) / (n_grid - 1) if n_grid > 1 else 1.0
+    bin_edges = np.concatenate([
+        [grid[0] - bin_width / 2],
+        (grid[:-1] + grid[1:]) / 2,
+        [grid[-1] + bin_width / 2]
+    ])
+
+    result = {}
+    outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
+
+    # Compute sample count per bin
+    counts, _, _ = binned_statistic(
+        feature_values, np.ones(len(feature_values)),
+        statistic='sum', bins=bin_edges
+    )
+    result["n_samples"] = counts
+
+    # Compute proportion per outcome
+    for outcome in outcomes:
+        indicator = indicators[outcome].astype(float)
+        means, _, _ = binned_statistic(
+            feature_values, indicator,
+            statistic='mean', bins=bin_edges
+        )
+        # Handle NaN (empty bins)
+        means = np.nan_to_num(means, nan=0.0)
+        result[outcome] = means
+
+    return result
+
+
+def _compute_pdp_kernel(
+    feature_values: np.ndarray,
+    indicators: dict,
+    grid: np.ndarray,
+    bandwidth: Optional[float],
+) -> dict:
+    """Compute PDP using kernel smoothing."""
+    n_grid = len(grid)
+
+    # Estimate bandwidth if not provided (Silverman's rule)
+    if bandwidth is None:
+        std = np.std(feature_values)
+        iqr = np.percentile(feature_values, 75) - np.percentile(feature_values, 25)
+        bandwidth = 0.9 * min(std, iqr / 1.34) * (len(feature_values) ** (-0.2))
+        bandwidth = max(bandwidth, (grid[-1] - grid[0]) / n_grid)  # at least one bin
+
+    result = {}
+    outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
+
+    # Compute kernel-weighted estimates
+    for outcome in outcomes:
+        indicator = indicators[outcome].astype(float)
+        estimates = np.zeros(n_grid)
+        weights = np.zeros(n_grid)
+
+        for i, g in enumerate(grid):
+            # Gaussian kernel weights
+            w = np.exp(-0.5 * ((feature_values - g) / bandwidth) ** 2)
+            weights[i] = w.sum()
+            if weights[i] > 0:
+                estimates[i] = (w * indicator).sum() / weights[i]
+
+        result[outcome] = estimates
+
+    # Effective sample count (sum of weights)
+    result["n_samples"] = weights / np.max(weights) * len(feature_values) / n_grid
+
+    return result
+
+
+def compute_outcome_pdp_smoothed(
+    feature_values: np.ndarray,
+    prediction_sets: list,
+    y_true: np.ndarray,
+    n_grid: int = 100,
+    grid: Optional[np.ndarray] = None,
+    sigma: float = 2.0,
+) -> dict:
+    """
+    Compute PDP with Gaussian smoothing for publication-quality curves.
+
+    This method first bins the data finely, then applies Gaussian smoothing
+    to create smooth curves suitable for publication.
+
+    Parameters
+    ----------
+    feature_values : ndarray of shape (n_samples,)
+        Values of the feature to analyze.
+
+    prediction_sets : list of sets
+        Conformal prediction sets, one per sample.
+
+    y_true : ndarray of shape (n_samples,)
+        True binary labels (0 or 1).
+
+    n_grid : int, default=100
+        Number of points in the output grid.
+
+    grid : ndarray, optional
+        Explicit grid points to use. If None, creates an evenly
+        spaced grid from min to max of feature_values.
+
+    sigma : float, default=2.0
+        Standard deviation for Gaussian smoothing (in grid units).
+
+    Returns
+    -------
+    result : dict
+        Same structure as compute_outcome_pdp.
+
+    Notes
+    -----
+    This is the recommended method for creating figures for papers.
+    The smoothing removes noise while preserving the overall trend.
+    """
+    # Use provided grid or determine n_grid
+    if grid is not None:
+        n_grid = len(grid)
+
+    # First compute binned PDP with more bins
+    n_fine = max(n_grid * 2, 200)
+    raw_pdp = compute_outcome_pdp(
+        feature_values, prediction_sets, y_true,
+        n_grid=n_fine, method="binned"
+    )
+
+    # Apply Gaussian smoothing
+    result = {"grid": raw_pdp["grid"]}
+    outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
+
+    for outcome in outcomes:
+        # Handle NaN before smoothing
+        values = np.nan_to_num(raw_pdp[outcome], nan=0.0)
+        smoothed = gaussian_filter1d(values, sigma=sigma)
+        result[outcome] = smoothed
+
+    result["n_samples"] = raw_pdp["n_samples"]
+    result["feature_name"] = None
+    result["method"] = "smoothed"
+
+    # Resample to requested grid size or interpolate to provided grid
+    if grid is not None:
+        # Interpolate to the provided grid
+        from scipy.interpolate import interp1d
+        raw_grid = result["grid"]
+        for outcome in outcomes:
+            f = interp1d(raw_grid, result[outcome], kind='linear',
+                        bounds_error=False, fill_value='extrapolate')
+            # Clip to [0, 1] to ensure valid proportions
+            result[outcome] = np.clip(f(grid), 0, 1)
+        f_n = interp1d(raw_grid, result["n_samples"], kind='linear',
+                      bounds_error=False, fill_value='extrapolate')
+        result["n_samples"] = np.maximum(f_n(grid), 0)
+        result["grid"] = grid
+    elif n_grid != n_fine:
+        indices = np.linspace(0, n_fine - 1, n_grid).astype(int)
+        result["grid"] = result["grid"][indices]
+        for outcome in outcomes:
+            result[outcome] = result[outcome][indices]
+        result["n_samples"] = result["n_samples"][indices]
+
+    return result
+
+
+def compute_multi_feature_pdp(
+    X: np.ndarray,
+    feature_names: list,
+    prediction_sets: list,
+    y_true: np.ndarray,
+    n_grid: int = 50,
+    method: Literal["binned", "kernel", "smoothed"] = "smoothed",
+    **kwargs,
+) -> dict:
+    """
+    Compute PDPs for multiple features.
+
+    Parameters
+    ----------
+    X : ndarray of shape (n_samples, n_features)
+        Feature matrix.
+
+    feature_names : list of str
+        Names of features (must match columns of X).
+
+    prediction_sets : list of sets
+        Conformal prediction sets, one per sample.
+
+    y_true : ndarray of shape (n_samples,)
+        True binary labels (0 or 1).
+
+    n_grid : int, default=50
+        Number of points in the grid per feature.
+
+    method : {"binned", "kernel", "smoothed"}, default="smoothed"
+        Method for computing PDPs.
+
+    **kwargs
+        Additional arguments passed to the PDP computation function.
+
+    Returns
+    -------
+    pdps : dict
+        Dictionary mapping feature names to their PDP results.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> X = np.random.randn(1000, 3)
+    >>> feature_names = ['FICO', 'DTI', 'Amount']
+    >>> pred_sets = [{0} if X[i, 0] > 0 else {0, 1} for i in range(1000)]
+    >>> y_true = np.random.randint(0, 2, 1000)
+    >>> pdps = compute_multi_feature_pdp(X, feature_names, pred_sets, y_true)
+    >>> 'FICO' in pdps
+    True
+    """
+    X = np.asarray(X)
+
+    if X.shape[1] != len(feature_names):
+        raise ValueError(
+            f"X has {X.shape[1]} columns but {len(feature_names)} feature names provided"
+        )
+
+    pdps = {}
+    compute_func = (
+        compute_outcome_pdp_smoothed if method == "smoothed"
+        else compute_outcome_pdp
+    )
+
+    for i, name in enumerate(feature_names):
+        pdp = compute_func(
+            X[:, i], prediction_sets, y_true, n_grid=n_grid, **kwargs
+        )
+        pdp["feature_name"] = name
+        pdps[name] = pdp
+
+    return pdps
+
+
+def compute_interaction_pdp(
+    feature1_values: np.ndarray,
+    feature2_values: np.ndarray,
+    prediction_sets: list,
+    y_true: np.ndarray,
+    outcome: str = "SC",
+    n_grid1: int = 20,
+    n_grid2: int = 20,
+) -> dict:
+    """
+    Compute 2D interaction PDP for a specific outcome.
+
+    Shows how the proportion of an outcome varies with two features
+    simultaneously.
+
+    Parameters
+    ----------
+    feature1_values : ndarray of shape (n_samples,)
+        Values of the first feature.
+
+    feature2_values : ndarray of shape (n_samples,)
+        Values of the second feature.
+
+    prediction_sets : list of sets
+        Conformal prediction sets, one per sample.
+
+    y_true : ndarray of shape (n_samples,)
+        True binary labels (0 or 1).
+
+    outcome : str, default="SC"
+        Which outcome to compute ("SC", "SI", "TS0", "TS1", "Empty").
+
+    n_grid1 : int, default=20
+        Number of grid points for first feature.
+
+    n_grid2 : int, default=20
+        Number of grid points for second feature.
+
+    Returns
+    -------
+    result : dict
+        Dictionary with:
+            - grid1: Array of feature1 grid values (n_grid1,)
+            - grid2: Array of feature2 grid values (n_grid2,)
+            - values: 2D array of outcome proportions (n_grid1, n_grid2)
+            - counts: 2D array of sample counts (n_grid1, n_grid2)
+
+    Notes
+    -----
+    Interaction PDPs are useful for identifying regions where the model
+    behavior depends on feature combinations, not just individual features.
+    """
+    feature1_values = np.asarray(feature1_values)
+    feature2_values = np.asarray(feature2_values)
+    y_true = np.asarray(y_true)
+
+    # Create grids
+    grid1 = np.linspace(feature1_values.min(), feature1_values.max(), n_grid1)
+    grid2 = np.linspace(feature2_values.min(), feature2_values.max(), n_grid2)
+
+    # Get outcome indicator
+    indicators = outcome_indicators(prediction_sets, y_true)
+    if outcome not in indicators:
+        raise ValueError(f"Unknown outcome '{outcome}'")
+    indicator = indicators[outcome].astype(float)
+
+    # Compute 2D binned statistic
+    values = np.zeros((n_grid1, n_grid2))
+    counts = np.zeros((n_grid1, n_grid2))
+
+    # Bin edges
+    edges1 = np.concatenate([
+        [grid1[0] - (grid1[1] - grid1[0]) / 2],
+        (grid1[:-1] + grid1[1:]) / 2,
+        [grid1[-1] + (grid1[-1] - grid1[-2]) / 2]
+    ])
+    edges2 = np.concatenate([
+        [grid2[0] - (grid2[1] - grid2[0]) / 2],
+        (grid2[:-1] + grid2[1:]) / 2,
+        [grid2[-1] + (grid2[-1] - grid2[-2]) / 2]
+    ])
+
+    # Assign samples to bins
+    bin1 = np.digitize(feature1_values, edges1) - 1
+    bin2 = np.digitize(feature2_values, edges2) - 1
+
+    # Clip to valid range
+    bin1 = np.clip(bin1, 0, n_grid1 - 1)
+    bin2 = np.clip(bin2, 0, n_grid2 - 1)
+
+    # Compute statistics
+    for i in range(len(indicator)):
+        b1, b2 = bin1[i], bin2[i]
+        counts[b1, b2] += 1
+        values[b1, b2] += indicator[i]
+
+    # Convert to proportions
+    with np.errstate(divide='ignore', invalid='ignore'):
+        values = np.where(counts > 0, values / counts, np.nan)
+
+    return {
+        "grid1": grid1,
+        "grid2": grid2,
+        "values": values,
+        "counts": counts,
+        "outcome": outcome,
+    }
