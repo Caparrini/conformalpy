@@ -11,6 +11,7 @@ import pytest
 from conformalpy.evaluation import (
     class_conditional_coverage,
     class_conditional_set_size,
+    classification_coverage_report,
     conditional_coverage_summary,
     coverage_gap,
     size_stratified_coverage,
@@ -296,6 +297,169 @@ class TestConditionalCoverageSummary:
         assert summary["class_coverage"] == class_conditional_coverage(
             prediction_sets, true_labels
         )
+
+
+class TestClassificationCoverageReport:
+    """Tests for classification_coverage_report function (sklearn-style)."""
+
+    def test_returns_string_by_default(self):
+        """Default output is a formatted string."""
+        prediction_sets = [{0}, {1}, {0, 1}, {0}, {1}, {0, 1}]
+        true_labels = [0, 1, 0, 0, 1, 1]
+
+        result = classification_coverage_report(prediction_sets, true_labels)
+
+        assert isinstance(result, str)
+        assert "coverage" in result
+        assert "class 0" in result
+        assert "class 1" in result
+
+    def test_output_dict_returns_dict(self):
+        """output_dict=True returns dictionary."""
+        prediction_sets = [{0}, {1}, {0, 1}, {0}, {1}, {0, 1}]
+        true_labels = [0, 1, 0, 0, 1, 1]
+
+        result = classification_coverage_report(
+            prediction_sets, true_labels, output_dict=True
+        )
+
+        assert isinstance(result, dict)
+        assert "class 0" in result
+        assert "class 1" in result
+        assert "macro avg" in result
+        assert "weighted avg" in result
+        assert "marginal" in result
+        assert "target_coverage" in result
+        assert "worst_class_coverage" in result
+
+    def test_perfect_coverage(self):
+        """Perfect coverage shows 100% for all classes."""
+        prediction_sets = [{0}, {1}, {0, 1}, {0}, {1}, {0, 1}]
+        true_labels = [0, 1, 0, 0, 1, 1]
+
+        result = classification_coverage_report(
+            prediction_sets, true_labels, output_dict=True
+        )
+
+        assert result["class 0"]["coverage"] == 1.0
+        assert result["class 1"]["coverage"] == 1.0
+        assert result["marginal"]["coverage"] == 1.0
+
+    def test_undercoverage_detection(self):
+        """Detects undercovered classes."""
+        # Class 0: 100% coverage, Class 1: 0% coverage
+        prediction_sets = [{0}] * 10
+        true_labels = [0] * 5 + [1] * 5
+
+        result = classification_coverage_report(
+            prediction_sets, true_labels, output_dict=True
+        )
+
+        assert result["class 0"]["coverage"] == 1.0
+        assert result["class 1"]["coverage"] == 0.0
+        assert result["worst_class_coverage"] == 0.0
+
+    def test_deviation_from_target(self):
+        """Deviation is computed correctly."""
+        prediction_sets = [{0}, {1}, {0, 1}, {0}, {1}, {0, 1}]
+        true_labels = [0, 1, 0, 0, 1, 1]
+
+        result = classification_coverage_report(
+            prediction_sets, true_labels, alpha=0.10, output_dict=True
+        )
+
+        # Coverage is 100%, target is 90%, deviation should be +10%
+        assert result["class 0"]["deviation"] == pytest.approx(0.10)
+        assert result["class 1"]["deviation"] == pytest.approx(0.10)
+
+    def test_target_coverage_parameter(self):
+        """target_coverage parameter overrides alpha."""
+        prediction_sets = [{0}, {1}]
+        true_labels = [0, 1]
+
+        result = classification_coverage_report(
+            prediction_sets, true_labels,
+            target_coverage=0.80,
+            output_dict=True
+        )
+
+        assert result["target_coverage"] == 0.80
+        # Coverage is 100%, deviation from 80% target is +20%
+        assert result["class 0"]["deviation"] == pytest.approx(0.20)
+
+    def test_digits_parameter(self):
+        """digits parameter controls decimal places in string output."""
+        prediction_sets = [{0}, {1}, {0, 1}]
+        true_labels = [0, 1, 0]
+
+        result_2 = classification_coverage_report(
+            prediction_sets, true_labels, digits=2
+        )
+        result_4 = classification_coverage_report(
+            prediction_sets, true_labels, digits=4
+        )
+
+        # More digits = longer string (more decimal places)
+        assert len(result_4) > len(result_2)
+
+    def test_multiclass(self):
+        """Works with multiple classes."""
+        prediction_sets = [
+            {0}, {1}, {2}, {0}, {1}, {2},
+            {0, 1}, {1, 2}, {0, 2}
+        ]
+        true_labels = [0, 1, 2, 0, 1, 2, 0, 1, 2]
+
+        result = classification_coverage_report(
+            prediction_sets, true_labels, output_dict=True
+        )
+
+        assert "class 0" in result
+        assert "class 1" in result
+        assert "class 2" in result
+
+    def test_report_contains_expected_sections(self):
+        """String report contains all expected sections."""
+        prediction_sets = [{0}, {1}, {0, 1}]
+        true_labels = [0, 1, 0]
+
+        report = classification_coverage_report(prediction_sets, true_labels)
+
+        assert "coverage" in report
+        assert "n_samples" in report
+        assert "deviation" in report
+        assert "macro avg" in report
+        assert "weighted avg" in report
+        assert "marginal" in report
+        assert "target:" in report
+        assert "worst class:" in report
+
+    def test_binary_classification_realistic(self):
+        """Realistic binary classification scenario."""
+        np.random.seed(42)
+        n_samples = 1000
+
+        # Simulate 90% coverage for both classes
+        true_labels = np.random.choice([0, 1], size=n_samples)
+
+        prediction_sets = []
+        for y in true_labels:
+            if np.random.random() < 0.90:
+                if np.random.random() < 0.7:
+                    prediction_sets.append({y})
+                else:
+                    prediction_sets.append({0, 1})
+            else:
+                prediction_sets.append({1 - y})
+
+        result = classification_coverage_report(
+            prediction_sets, true_labels, alpha=0.10, output_dict=True
+        )
+
+        # Should be close to 90% for each class
+        assert abs(result["marginal"]["coverage"] - 0.90) < 0.05
+        assert abs(result["class 0"]["coverage"] - 0.90) < 0.10
+        assert abs(result["class 1"]["coverage"] - 0.90) < 0.10
 
 
 class TestEdgeCases:

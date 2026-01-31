@@ -459,6 +459,208 @@ def conditional_coverage_summary(prediction_sets, true_labels, classes=None):
 
 
 # =============================================================================
+# Coverage Report (sklearn-style)
+# =============================================================================
+
+
+def classification_coverage_report(
+    prediction_sets,
+    y_true,
+    *,
+    alpha=0.10,
+    target_coverage=None,
+    sample_weight=None,
+    digits=2,
+    output_dict=False,
+):
+    """
+    Build a text report showing per-class coverage metrics.
+
+    Similar to sklearn's ``classification_report``, this function provides
+    a formatted summary of coverage performance for conformal prediction,
+    useful for validating Mondrian (class-conditional) conformal predictors.
+
+    Read more in the :ref:`User Guide <coverage_report>`.
+
+    Parameters
+    ----------
+    prediction_sets : list of sets
+        Conformal prediction sets, one per sample.
+
+    y_true : array-like of shape (n_samples,)
+        Ground truth (correct) target values.
+
+    alpha : float, default=0.10
+        Significance level. Expected coverage is ``1 - alpha``.
+        Ignored if ``target_coverage`` is provided.
+
+    target_coverage : float, optional
+        Target coverage level. If None, computed as ``1 - alpha``.
+
+    sample_weight : array-like of shape (n_samples,), default=None
+        Sample weights. Not yet implemented.
+
+    digits : int, default=2
+        Number of digits for formatting output floating point values.
+
+    output_dict : bool, default=False
+        If True, return output as dict. If False, return as string.
+
+    Returns
+    -------
+    report : str or dict
+        Text summary of per-class coverage metrics if ``output_dict=False``.
+        Dictionary with per-class metrics if ``output_dict=True``.
+        Dictionary structure::
+
+            {'class_0': {'coverage': 0.95,
+                         'n_samples': 100,
+                         'deviation': 0.05},
+             'class_1': {'coverage': 0.88,
+                         'n_samples': 150,
+                         'deviation': -0.02},
+             'macro_avg': {'coverage': 0.915},
+             'weighted_avg': {'coverage': 0.906},
+             'marginal': {'coverage': 0.91},
+             'target_coverage': 0.90,
+             'worst_class_coverage': 0.88}
+
+    See Also
+    --------
+    class_conditional_coverage : Compute coverage per class.
+    coverage_score : Compute marginal coverage.
+    worst_class_coverage : Minimum coverage across classes.
+
+    Examples
+    --------
+    >>> from conformalpy.evaluation import classification_coverage_report
+    >>> prediction_sets = [{0}, {1}, {0, 1}, {0}, {1}, {0, 1}]
+    >>> y_true = [0, 1, 0, 0, 1, 1]
+    >>> print(classification_coverage_report(prediction_sets, y_true))
+                  coverage   n_samples   deviation
+    <BLANKLINE>
+         class 0      1.00         3       +0.10
+         class 1      1.00         3       +0.10
+    <BLANKLINE>
+       macro avg      1.00         6       +0.10
+    weighted avg      1.00         6       +0.10
+        marginal      1.00         6       +0.10
+    <BLANKLINE>
+    target: 0.90   worst class: 1.00
+    """
+    y_true = np.asarray(y_true)
+
+    if target_coverage is None:
+        target_coverage = 1 - alpha
+
+    classes = np.unique(y_true)
+    n_samples_total = len(y_true)
+
+    # Compute per-class metrics
+    class_cov = class_conditional_coverage(prediction_sets, y_true, classes)
+
+    class_counts = {}
+    for c in classes:
+        class_counts[c] = int(np.sum(y_true == c))
+
+    # Build results dictionary
+    results = {}
+    coverages = []
+    weights = []
+
+    for c in classes:
+        cov = class_cov.get(c, np.nan)
+        n_c = class_counts[c]
+        dev = cov - target_coverage if not np.isnan(cov) else np.nan
+
+        results[f"class {c}"] = {
+            "coverage": cov,
+            "n_samples": n_c,
+            "deviation": dev,
+        }
+        if not np.isnan(cov):
+            coverages.append(cov)
+            weights.append(n_c)
+
+    # Aggregate metrics
+    marginal_cov = coverage_score(prediction_sets, y_true)
+    macro_avg = np.mean(coverages) if coverages else np.nan
+    weighted_avg = np.average(coverages, weights=weights) if coverages else np.nan
+    worst_cov = min(coverages) if coverages else np.nan
+
+    results["macro avg"] = {
+        "coverage": macro_avg,
+        "n_samples": n_samples_total,
+        "deviation": macro_avg - target_coverage if not np.isnan(macro_avg) else np.nan,
+    }
+    results["weighted avg"] = {
+        "coverage": weighted_avg,
+        "n_samples": n_samples_total,
+        "deviation": weighted_avg - target_coverage if not np.isnan(weighted_avg) else np.nan,
+    }
+    results["marginal"] = {
+        "coverage": marginal_cov,
+        "n_samples": n_samples_total,
+        "deviation": marginal_cov - target_coverage,
+    }
+    results["target_coverage"] = target_coverage
+    results["worst_class_coverage"] = worst_cov
+
+    if output_dict:
+        return results
+
+    # Build text report
+    width = max(len(f"class {c}") for c in classes)
+    width = max(width, len("weighted avg"))
+
+    headers = ["coverage", "n_samples", "deviation"]
+    head_fmt = "{:>{width}s} " + " {:>10}" * len(headers)
+    row_fmt = "{:>{width}s} " + " {:>10.{digits}f}" + " {:>10d}" + " {:>+10.{digits}f}"
+    avg_fmt = "{:>{width}s} " + " {:>10.{digits}f}" + " {:>10d}" + " {:>+10.{digits}f}"
+
+    lines = [head_fmt.format("", *headers, width=width), ""]
+
+    # Per-class rows
+    for c in classes:
+        key = f"class {c}"
+        r = results[key]
+        lines.append(
+            row_fmt.format(
+                key,
+                r["coverage"],
+                r["n_samples"],
+                r["deviation"],
+                width=width,
+                digits=digits,
+            )
+        )
+
+    lines.append("")
+
+    # Aggregate rows
+    for avg_key in ["macro avg", "weighted avg", "marginal"]:
+        r = results[avg_key]
+        lines.append(
+            avg_fmt.format(
+                avg_key,
+                r["coverage"],
+                r["n_samples"],
+                r["deviation"],
+                width=width,
+                digits=digits,
+            )
+        )
+
+    lines.append("")
+    lines.append(
+        f"target: {target_coverage:.{digits}f}   "
+        f"worst class: {worst_cov:.{digits}f}"
+    )
+
+    return "\n".join(lines)
+
+
+# =============================================================================
 # Statistical Tests
 # =============================================================================
 

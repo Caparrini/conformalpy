@@ -47,6 +47,7 @@ from conformalpy.classifier import ConformalClassifier
 from conformalpy.evaluation import (
     class_conditional_coverage,
     class_conditional_set_size,
+    classification_coverage_report,
     conditional_coverage_summary,
     coverage_gap,
     coverage_score,
@@ -259,6 +260,59 @@ print(f"Per-Class Set Size: {summary['class_set_size']}")
 print(f"Size-Stratified Coverage: {summary['size_stratified_coverage']}")
 
 # %%
+# Coverage Report (sklearn-style)
+# --------------------------------
+# Generate a formatted report of per-class coverage metrics,
+# similar to sklearn's ``classification_report``.
+
+print("\n")
+print(classification_coverage_report(prediction_sets, y_test, alpha=alpha))
+
+# %%
+# Visualize Coverage Results
+# --------------------------
+# Get the report as a dictionary for visualization.
+
+report = classification_coverage_report(
+    prediction_sets, y_test, alpha=alpha, output_dict=True
+)
+
+fig, ax = plt.subplots(figsize=(10, 5))
+
+classes = sorted([k for k in report.keys() if k.startswith("class")])
+coverages = [report[c]["coverage"] for c in classes]
+target = report["target_coverage"]
+
+# Color based on whether coverage meets target
+colors = ["#2ecc71" if cov >= target else "#e74c3c" for cov in coverages]
+
+bars = ax.bar(range(len(classes)), coverages, color=colors, alpha=0.7, edgecolor="black")
+
+ax.axhline(target, color="black", linestyle="-", linewidth=2, label=f"Target ({target:.0%})")
+ax.axhspan(target - 0.05, target + 0.05, alpha=0.2, color="gray", label="±5% tolerance")
+
+ax.set_xlabel("Class")
+ax.set_ylabel("Coverage")
+ax.set_title("Per-Class Coverage Analysis")
+ax.set_xticks(range(len(classes)))
+ax.set_xticklabels([c.replace("class ", "") for c in classes])
+ax.set_ylim(0, 1.1)
+ax.legend()
+
+# Add value labels
+for i, (bar, cov) in enumerate(zip(bars, coverages)):
+    ax.text(
+        bar.get_x() + bar.get_width() / 2,
+        bar.get_height() + 0.02,
+        f"{cov:.0%}",
+        ha="center",
+        fontsize=10,
+    )
+
+plt.tight_layout()
+plt.show()
+
+# %%
 # Interpretation and Recommendations
 # ----------------------------------
 #
@@ -279,8 +333,15 @@ print(f"Size-Stratified Coverage: {summary['size_stratified_coverage']}")
 # 3. **High set size for specific class**: That class is inherently harder.
 #    May need more features or a different model architecture.
 #
+# **Coverage Report:**
+#
+# - Use ``classification_coverage_report()`` for sklearn-style formatted output
+# - Use ``output_dict=True`` to get results as a dictionary for further analysis
+# - The report shows per-class coverage, deviations, and aggregate metrics
+#
 # **For Credit Scoring:**
 #
 # - Ensure coverage is equalized across risk segments
 # - Monitor coverage gap for regulatory compliance
 # - Use class-conditional metrics in model validation reports
+# - Include coverage reports in model documentation

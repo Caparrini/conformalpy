@@ -15,6 +15,9 @@ This module provides metrics for evaluating conformal prediction sets:
 - :func:`class_conditional_set_size`: Set size per class
 - :func:`conditional_coverage_summary`: All conditional metrics
 
+**Coverage Report:**
+- :func:`classification_coverage_report`: Text report of per-class coverage
+
 **Set Composition Metrics:**
 - :func:`one_class_correct_score`: Single correct predictions
 - :func:`one_class_incorrect_score`: Single incorrect predictions
@@ -28,6 +31,7 @@ from .classification_metrics import (
     average_set_size,
     class_conditional_coverage,
     class_conditional_set_size,
+    classification_coverage_report,
     conditional_coverage_summary,
     conformal_classification_summary,
     coverage_gap,
@@ -54,6 +58,8 @@ __all__ = [
     "class_conditional_set_size",
     "size_stratified_coverage",
     "conditional_coverage_summary",
+    # Coverage report
+    "classification_coverage_report",
     # Set composition metrics
     "one_class_correct_score",
     "one_class_incorrect_score",
