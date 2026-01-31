@@ -1,0 +1,236 @@
+"""Tests for partial dependence computation functions."""
+
+import numpy as np
+import pytest
+
+from conformalpy.pdp import (
+    compute_outcome_pdp,
+    compute_outcome_pdp_smoothed,
+    compute_multi_feature_pdp,
+    compute_interaction_pdp,
+)
+
+
+@pytest.fixture
+def sample_data():
+    """Generate sample data for testing."""
+    np.random.seed(42)
+    n = 500
+
+    # Feature with clear relationship to outcomes
+    feature = np.random.randn(n)
+
+    # Prediction sets: confident when feature > 0, uncertain otherwise
+    prediction_sets = []
+    for f in feature:
+        if f > 0.5:
+            prediction_sets.append({0})  # Confident predict 0
+        elif f < -0.5:
+            prediction_sets.append({1})  # Confident predict 1
+        else:
+            prediction_sets.append({0, 1})  # Uncertain
+
+    # True labels: positive when feature > 0
+    y_true = (feature > 0).astype(int)
+
+    return feature, prediction_sets, y_true
+
+
+class TestComputeOutcomePdp:
+    """Tests for compute_outcome_pdp function."""
+
+    def test_output_structure(self, sample_data):
+        """Test that output has expected structure."""
+        feature, pred_sets, y_true = sample_data
+
+        result = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=20)
+
+        # Check required keys
+        assert "grid" in result
+        assert "SC" in result
+        assert "SI" in result
+        assert "TS0" in result
+        assert "TS1" in result
+        assert "Empty" in result
+        assert "n_samples" in result
+        assert "method" in result
+
+    def test_grid_shape(self, sample_data):
+        """Test that grid has correct shape."""
+        feature, pred_sets, y_true = sample_data
+
+        result = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=30)
+
+        assert result["grid"].shape == (30,)
+        assert result["SC"].shape == (30,)
+
+    def test_custom_grid(self, sample_data):
+        """Test with custom grid."""
+        feature, pred_sets, y_true = sample_data
+        custom_grid = np.linspace(-2, 2, 15)
+
+        result = compute_outcome_pdp(feature, pred_sets, y_true, grid=custom_grid)
+
+        np.testing.assert_array_equal(result["grid"], custom_grid)
+        assert result["SC"].shape == (15,)
+
+    def test_proportions_sum_to_one(self, sample_data):
+        """Test that outcome proportions approximately sum to 1."""
+        feature, pred_sets, y_true = sample_data
+
+        result = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=20)
+
+        total = result["SC"] + result["SI"] + result["TS0"] + result["TS1"] + result["Empty"]
+
+        # Allow small tolerance for numerical errors and empty bins
+        assert np.all((total >= 0.9) | (result["n_samples"] < 5))
+
+    def test_binned_method(self, sample_data):
+        """Test binned method specifically."""
+        feature, pred_sets, y_true = sample_data
+
+        result = compute_outcome_pdp(feature, pred_sets, y_true, method="binned", n_grid=20)
+
+        assert result["method"] == "binned"
+        assert len(result["SC"]) == 20
+
+    def test_kernel_method(self, sample_data):
+        """Test kernel method specifically."""
+        feature, pred_sets, y_true = sample_data
+
+        result = compute_outcome_pdp(feature, pred_sets, y_true, method="kernel", n_grid=20)
+
+        assert result["method"] == "kernel"
+        assert len(result["SC"]) == 20
+
+    def test_length_mismatch_raises_error(self, sample_data):
+        """Test that mismatched lengths raise ValueError."""
+        feature, pred_sets, y_true = sample_data
+
+        with pytest.raises(ValueError, match="Length mismatch"):
+            compute_outcome_pdp(feature[:-10], pred_sets, y_true)
+
+    def test_monotonicity_of_outcomes(self, sample_data):
+        """Test that outcomes follow expected pattern with synthetic data."""
+        feature, pred_sets, y_true = sample_data
+
+        result = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=20, method="binned")
+
+        # For our synthetic data:
+        # - When feature < -0.5: SI should be high (predicting 1, true is 0)
+        # - When feature > 0.5: SC should be high (predicting 0, true is 0)
+        # - In the middle: TS should be high
+
+        grid = result["grid"]
+        high_region = grid > 0.5
+        low_region = grid < -0.5
+        mid_region = (grid >= -0.5) & (grid <= 0.5)
+
+        # Check trend in middle region (uncertainty)
+        if np.sum(mid_region) > 0:
+            ts_in_mid = result["TS0"][mid_region].mean() + result["TS1"][mid_region].mean()
+            assert ts_in_mid > 0.3  # Should have some uncertainty in middle
+
+
+class TestComputeOutcomePdpSmoothed:
+    """Tests for smoothed PDP computation."""
+
+    def test_output_structure(self, sample_data):
+        """Test smoothed output structure."""
+        feature, pred_sets, y_true = sample_data
+
+        result = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50)
+
+        assert "grid" in result
+        assert result["method"] == "smoothed"
+        assert result["grid"].shape == (50,)
+
+    def test_smoother_than_binned(self, sample_data):
+        """Test that smoothed results are smoother."""
+        feature, pred_sets, y_true = sample_data
+
+        binned = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=50, method="binned")
+        smoothed = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50)
+
+        # Smoothed should have smaller second derivative (less jagged)
+        binned_diff = np.diff(np.diff(binned["SC"]))
+        smoothed_diff = np.diff(np.diff(smoothed["SC"]))
+
+        assert np.std(smoothed_diff) <= np.std(binned_diff)
+
+
+class TestComputeMultiFeaturePdp:
+    """Tests for multi-feature PDP computation."""
+
+    def test_multiple_features(self):
+        """Test computing PDPs for multiple features."""
+        np.random.seed(42)
+        n = 200
+        X = np.random.randn(n, 3)
+        feature_names = ["F1", "F2", "F3"]
+
+        pred_sets = [{0} if X[i, 0] > 0 else {0, 1} for i in range(n)]
+        y_true = np.random.randint(0, 2, n)
+
+        result = compute_multi_feature_pdp(X, feature_names, pred_sets, y_true, n_grid=20)
+
+        assert "F1" in result
+        assert "F2" in result
+        assert "F3" in result
+        assert result["F1"]["feature_name"] == "F1"
+
+    def test_column_name_mismatch_raises_error(self):
+        """Test that column/name mismatch raises error."""
+        X = np.random.randn(100, 3)
+        feature_names = ["F1", "F2"]  # Only 2 names for 3 columns
+
+        with pytest.raises(ValueError):
+            compute_multi_feature_pdp(X, feature_names, [{0}] * 100, np.zeros(100))
+
+
+class TestComputeInteractionPdp:
+    """Tests for 2D interaction PDP."""
+
+    def test_output_structure(self):
+        """Test 2D PDP output structure."""
+        np.random.seed(42)
+        n = 200
+        f1 = np.random.randn(n)
+        f2 = np.random.randn(n)
+        pred_sets = [{0} if f1[i] > 0 else {0, 1} for i in range(n)]
+        y_true = np.random.randint(0, 2, n)
+
+        result = compute_interaction_pdp(f1, f2, pred_sets, y_true, n_grid1=10, n_grid2=10)
+
+        assert "grid1" in result
+        assert "grid2" in result
+        assert "values" in result
+        assert "counts" in result
+        assert result["grid1"].shape == (10,)
+        assert result["grid2"].shape == (10,)
+        assert result["values"].shape == (10, 10)
+
+    def test_different_outcomes(self):
+        """Test computing for different outcomes."""
+        np.random.seed(42)
+        n = 200
+        f1 = np.random.randn(n)
+        f2 = np.random.randn(n)
+        pred_sets = [{0} for _ in range(n)]
+        y_true = np.random.randint(0, 2, n)
+
+        result_sc = compute_interaction_pdp(f1, f2, pred_sets, y_true, outcome="SC")
+        result_si = compute_interaction_pdp(f1, f2, pred_sets, y_true, outcome="SI")
+
+        assert result_sc["outcome"] == "SC"
+        assert result_si["outcome"] == "SI"
+
+    def test_invalid_outcome_raises_error(self):
+        """Test that invalid outcome raises error."""
+        f1 = np.random.randn(50)
+        f2 = np.random.randn(50)
+        pred_sets = [{0}] * 50
+        y_true = np.zeros(50, dtype=int)
+
+        with pytest.raises(ValueError, match="Unknown outcome"):
+            compute_interaction_pdp(f1, f2, pred_sets, y_true, outcome="INVALID")

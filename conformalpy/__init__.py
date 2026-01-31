@@ -16,6 +16,8 @@ outcomes
     Outcome categorization (SC, SI, TS0, TS1)
 pdp
     Partial Dependence Plots for outcomes
+framework
+    Operational decision framework (zones, rules, impact)
 attribution
     Feature attribution for conformal predictions
 plots
@@ -24,4 +26,4 @@ plots
 
 __version__ = "0.0.2"
 
-from . import attribution, classifier, evaluation, nonconformity, outcomes, pdp, plots
+from . import attribution, classifier, evaluation, framework, nonconformity, outcomes, pdp, plots
