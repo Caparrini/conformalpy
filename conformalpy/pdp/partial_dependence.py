@@ -28,6 +28,7 @@ def compute_outcome_pdp(
     method: Literal["binned", "kernel"] = "binned",
     bandwidth: Optional[float] = None,
     min_samples_per_bin: int = 10,
+    percentile_range: Optional[tuple] = None,
 ) -> dict:
     """
     Compute Partial Dependence of outcomes on a single feature.
@@ -51,7 +52,8 @@ def compute_outcome_pdp(
 
     grid : ndarray, optional
         Explicit grid points to use. If None, creates an evenly
-        spaced grid from min to max of feature_values.
+        spaced grid from min to max of feature_values (or within
+        percentile_range if specified).
 
     method : {"binned", "kernel"}, default="binned"
         Method for computing outcome proportions:
@@ -65,6 +67,12 @@ def compute_outcome_pdp(
     min_samples_per_bin : int, default=10
         Minimum samples per bin for reliable estimates.
         Only used when method="binned".
+
+    percentile_range : tuple of (float, float), optional
+        Percentile range for grid trimming, e.g., (5, 95) to use the
+        5th to 95th percentile of feature values. This helps reduce
+        noise at feature extremes where data is sparse. If None,
+        uses the full range (min to max). Ignored if grid is provided.
 
     Returns
     -------
@@ -111,11 +119,15 @@ def compute_outcome_pdp(
 
     # Create grid if not provided
     if grid is None:
-        grid = np.linspace(
-            feature_values.min(),
-            feature_values.max(),
-            n_grid
-        )
+        if percentile_range is not None:
+            # Use percentile-based range to avoid sparse extremes
+            low_pct, high_pct = percentile_range
+            grid_min = np.percentile(feature_values, low_pct)
+            grid_max = np.percentile(feature_values, high_pct)
+        else:
+            grid_min = feature_values.min()
+            grid_max = feature_values.max()
+        grid = np.linspace(grid_min, grid_max, n_grid)
     else:
         grid = np.asarray(grid)
 
@@ -228,6 +240,7 @@ def compute_outcome_pdp_smoothed(
     n_grid: int = 100,
     grid: Optional[np.ndarray] = None,
     sigma: float = 2.0,
+    percentile_range: Optional[tuple] = None,
 ) -> dict:
     """
     Compute PDP with Gaussian smoothing for publication-quality curves.
@@ -251,10 +264,17 @@ def compute_outcome_pdp_smoothed(
 
     grid : ndarray, optional
         Explicit grid points to use. If None, creates an evenly
-        spaced grid from min to max of feature_values.
+        spaced grid from min to max of feature_values (or within
+        percentile_range if specified).
 
     sigma : float, default=2.0
         Standard deviation for Gaussian smoothing (in grid units).
+
+    percentile_range : tuple of (float, float), optional
+        Percentile range for grid trimming, e.g., (5, 95) to use the
+        5th to 95th percentile of feature values. This helps reduce
+        noise at feature extremes where data is sparse. If None,
+        uses the full range (min to max). Ignored if grid is provided.
 
     Returns
     -------
@@ -270,6 +290,8 @@ def compute_outcome_pdp_smoothed(
     they sum to 1.0 at every grid point. This is essential for stacked
     area plots to display correctly (reaching 1.0 at the top).
     """
+    feature_values = np.asarray(feature_values)
+
     # Use provided grid or determine n_grid
     if grid is not None:
         n_grid = len(grid)
@@ -278,7 +300,8 @@ def compute_outcome_pdp_smoothed(
     n_fine = max(n_grid * 2, 200)
     raw_pdp = compute_outcome_pdp(
         feature_values, prediction_sets, y_true,
-        n_grid=n_fine, method="binned"
+        n_grid=n_fine, method="binned",
+        percentile_range=percentile_range,
     )
 
     # Apply Gaussian smoothing

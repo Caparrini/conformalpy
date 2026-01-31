@@ -202,6 +202,43 @@ for name, var in sorted(variances.items(), key=lambda x: x[1]['SC_var'], reverse
     print(f"{name}: SC var={var['SC_var']:.4f}, TS var={var['TS_var']:.4f}")
 
 # %%
+# Grid Trimming with Percentile Range
+# -----------------------------------
+# Feature extremes often have sparse data, leading to noisy estimates.
+# Use ``percentile_range`` to focus on the data-rich region.
+
+from conformalpy.pdp import compute_outcome_pdp_smoothed
+
+# Full range (default)
+pdp_full = compute_outcome_pdp_smoothed(
+    feature_values, prediction_sets, y_test, n_grid=50
+)
+
+# Trimmed to 5th-95th percentile
+pdp_trimmed = compute_outcome_pdp_smoothed(
+    feature_values, prediction_sets, y_test, n_grid=50,
+    percentile_range=(5, 95)
+)
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+# Full range plot
+ax1 = axes[0]
+plot_stacked_outcome_pdp(pdp_full, ax=ax1, xlabel=feature_names[feature_idx])
+ax1.set_title(f"Full Range: {feature_names[feature_idx]}")
+
+# Trimmed plot
+ax2 = axes[1]
+plot_stacked_outcome_pdp(pdp_trimmed, ax=ax2, xlabel=feature_names[feature_idx])
+ax2.set_title(f"5th-95th Percentile: {feature_names[feature_idx]}")
+
+plt.tight_layout()
+plt.show()
+
+print(f"Full range: [{pdp_full['grid'].min():.2f}, {pdp_full['grid'].max():.2f}]")
+print(f"Trimmed range: [{pdp_trimmed['grid'].min():.2f}, {pdp_trimmed['grid'].max():.2f}]")
+
+# %%
 # Interpretation
 # --------------
 # Key insights from outcome PDPs:

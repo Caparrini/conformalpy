@@ -131,6 +131,41 @@ class TestComputeOutcomePdp:
             ts_in_mid = result["TS0"][mid_region].mean() + result["TS1"][mid_region].mean()
             assert ts_in_mid > 0.3  # Should have some uncertainty in middle
 
+    def test_percentile_range_trims_grid(self, sample_data):
+        """Test that percentile_range limits the grid to specified percentiles."""
+        feature, pred_sets, y_true = sample_data
+
+        # Full range
+        result_full = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=20)
+
+        # Trimmed to 10th-90th percentile
+        result_trimmed = compute_outcome_pdp(
+            feature, pred_sets, y_true, n_grid=20, percentile_range=(10, 90)
+        )
+
+        # Trimmed grid should be narrower
+        assert result_trimmed["grid"].min() > result_full["grid"].min()
+        assert result_trimmed["grid"].max() < result_full["grid"].max()
+
+        # Trimmed grid should match percentiles
+        expected_min = np.percentile(feature, 10)
+        expected_max = np.percentile(feature, 90)
+        np.testing.assert_almost_equal(result_trimmed["grid"].min(), expected_min)
+        np.testing.assert_almost_equal(result_trimmed["grid"].max(), expected_max)
+
+    def test_percentile_range_ignored_with_custom_grid(self, sample_data):
+        """Test that percentile_range is ignored when custom grid is provided."""
+        feature, pred_sets, y_true = sample_data
+        custom_grid = np.linspace(-3, 3, 15)
+
+        result = compute_outcome_pdp(
+            feature, pred_sets, y_true,
+            grid=custom_grid,
+            percentile_range=(10, 90)  # Should be ignored
+        )
+
+        np.testing.assert_array_equal(result["grid"], custom_grid)
+
 
 class TestComputeOutcomePdpSmoothed:
     """Tests for smoothed PDP computation."""
@@ -206,6 +241,51 @@ class TestComputeOutcomePdpSmoothed:
         for outcome in ["SC", "SI", "TS0", "TS1", "Empty"]:
             assert np.all(result[outcome] >= 0), f"{outcome} has negative values"
             assert np.all(result[outcome] <= 1), f"{outcome} has values > 1"
+
+    def test_percentile_range_smoothed(self, sample_data):
+        """Test that percentile_range works with smoothed PDP."""
+        feature, pred_sets, y_true = sample_data
+
+        # Trimmed to 5th-95th percentile
+        result = compute_outcome_pdp_smoothed(
+            feature, pred_sets, y_true, n_grid=50, percentile_range=(5, 95)
+        )
+
+        # Grid should be within percentile bounds
+        expected_min = np.percentile(feature, 5)
+        expected_max = np.percentile(feature, 95)
+
+        # Allow small tolerance due to smoothing/resampling
+        assert result["grid"].min() >= expected_min - 0.1
+        assert result["grid"].max() <= expected_max + 0.1
+
+        # Proportions should still sum to 1
+        total = (
+            result["SC"] + result["SI"] + result["TS0"] +
+            result["TS1"] + result["Empty"]
+        )
+        np.testing.assert_allclose(total, 1.0, rtol=1e-10)
+
+    def test_percentile_range_reduces_extremes(self):
+        """Test that percentile_range helps with sparse extremes."""
+        np.random.seed(42)
+        n = 1000
+
+        # Feature with outliers
+        feature = np.concatenate([
+            np.random.randn(n - 10),  # Main distribution
+            np.array([-10, -9, -8, 8, 9, 10, 11, 12, -11, -12])  # Outliers
+        ])
+        pred_sets = [{0} if f > 0 else {0, 1} for f in feature]
+        y_true = (feature > 0).astype(int)
+
+        result_full = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50)
+        result_trimmed = compute_outcome_pdp_smoothed(
+            feature, pred_sets, y_true, n_grid=50, percentile_range=(5, 95)
+        )
+
+        # Trimmed should have narrower range
+        assert np.ptp(result_trimmed["grid"]) < np.ptp(result_full["grid"])
 
 
 class TestComputeMultiFeaturePdp:
