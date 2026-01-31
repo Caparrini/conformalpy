@@ -1378,9 +1378,10 @@ def plot_prediction_profiles_by_feature_class(
 
     split_by : {"true", "predicted"}, default="true"
         How to split the subplots:
+
         - "true": Split by true class (y=0 vs y=1)
-        - "predicted": Split by predicted class (pred=0 vs pred=1, including
-          two-class sets in both)
+        - "predicted": Split by predicted class (pred=0 vs pred=1,
+          including two-class sets in both)
 
     title : str, optional
         Main title. If None, uses a default based on `split_by`.

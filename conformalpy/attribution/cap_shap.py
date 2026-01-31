@@ -70,18 +70,16 @@ def compute_cap_values_decomposed(
     -------
     result : dict
         Dictionary containing:
-        - 'cap_values': ndarray of shape (n_samples, n_features)
-            Combined CAP values: φ(p_true) - λ·φ(p_other)
-        - 'shap_p_true': ndarray of shape (n_samples, n_features)
-            SHAP values for p_true surrogate
-        - 'shap_p_other': ndarray of shape (n_samples, n_features)
-            SHAP values for p_other surrogate
-        - 'r2_p_true': float
-            R² score of p_true surrogate model
-        - 'r2_p_other': float
-            R² score of p_other surrogate model
-        - 'feature_names': list
-            Feature names (from X.columns if DataFrame, else indices)
+
+        - 'cap_values': ndarray of shape (n_samples, n_features),
+          combined CAP values: φ(p_true) - λ·φ(p_other)
+        - 'shap_p_true': ndarray of shape (n_samples, n_features),
+          SHAP values for p_true surrogate
+        - 'shap_p_other': ndarray of shape (n_samples, n_features),
+          SHAP values for p_other surrogate
+        - 'r2_p_true': float, R² score of p_true surrogate model
+        - 'r2_p_other': float, R² score of p_other surrogate model
+        - 'feature_names': list, feature names (from X.columns if DataFrame)
 
     Raises
     ------
