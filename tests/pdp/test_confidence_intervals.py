@@ -152,6 +152,29 @@ class TestBootstrapPdpCi:
         np.testing.assert_array_equal(result1["SC"], result2["SC"])
         np.testing.assert_array_equal(result1["SC_lower"], result2["SC_lower"])
 
+    def test_bootstrap_proportions_sum_to_one(self, sample_data):
+        """Test that bootstrap PDP proportions sum to 1 at each grid point.
+
+        The smoothed PDP used internally must be normalized after smoothing
+        to ensure the stacked area plots correctly reach 1.0.
+        """
+        feature, pred_sets, y_true = sample_data
+
+        result = bootstrap_pdp_ci(
+            feature, pred_sets, y_true,
+            n_bootstrap=30,
+            n_grid=20,
+            random_state=42
+        )
+
+        total = (
+            result["SC"] + result["SI"] + result["TS0"] +
+            result["TS1"] + result["Empty"]
+        )
+
+        # Should sum to exactly 1 at every grid point
+        np.testing.assert_allclose(total, 1.0, rtol=1e-10)
+
 
 class TestPointwiseBinomialCi:
     """Tests for analytical binomial confidence intervals."""

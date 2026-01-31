@@ -8,6 +8,9 @@ showing how outcome proportions vary across feature values.
 Unlike traditional PDPs that show expected predictions, these PDPs show
 the proportion of each conformal outcome (SC, SI, TS0, TS1) as a function
 of feature values, with bootstrap confidence intervals.
+
+The smoothed PDP computation ensures that outcome proportions sum to 1.0
+at every grid point, making stacked area plots interpretable.
 """
 
 # %%

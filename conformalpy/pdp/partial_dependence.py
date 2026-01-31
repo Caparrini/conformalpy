@@ -265,6 +265,10 @@ def compute_outcome_pdp_smoothed(
     -----
     This is the recommended method for creating figures for papers.
     The smoothing removes noise while preserving the overall trend.
+
+    After smoothing, the outcome proportions are renormalized to ensure
+    they sum to 1.0 at every grid point. This is essential for stacked
+    area plots to display correctly (reaching 1.0 at the top).
     """
     # Use provided grid or determine n_grid
     if grid is not None:
@@ -287,6 +291,20 @@ def compute_outcome_pdp_smoothed(
         smoothed = gaussian_filter1d(values, sigma=sigma)
         result[outcome] = smoothed
 
+    # Normalize so proportions sum to 1 at each grid point
+    # Smoothing each outcome independently breaks this constraint
+    total = np.zeros_like(result[outcomes[0]])
+    for outcome in outcomes:
+        total += result[outcome]
+    # Handle edge cases where total is 0 (no data at extremes)
+    # In these cases, set uniform distribution across outcomes
+    zero_mask = total == 0
+    total = np.where(total > 0, total, 1.0)
+    for outcome in outcomes:
+        result[outcome] = result[outcome] / total
+        # For bins with no data, set uniform proportion
+        result[outcome] = np.where(zero_mask, 1.0 / len(outcomes), result[outcome])
+
     result["n_samples"] = raw_pdp["n_samples"]
     result["feature_name"] = None
     result["method"] = "smoothed"
@@ -301,6 +319,17 @@ def compute_outcome_pdp_smoothed(
                         bounds_error=False, fill_value='extrapolate')
             # Clip to [0, 1] to ensure valid proportions
             result[outcome] = np.clip(f(grid), 0, 1)
+        # Re-normalize after interpolation and clipping
+        total = np.zeros_like(result[outcomes[0]])
+        for outcome in outcomes:
+            total += result[outcome]
+        # Handle edge cases where total is 0 (no data at extremes)
+        zero_mask = total == 0
+        total = np.where(total > 0, total, 1.0)
+        for outcome in outcomes:
+            result[outcome] = result[outcome] / total
+            # For bins with no data, set uniform proportion
+            result[outcome] = np.where(zero_mask, 1.0 / len(outcomes), result[outcome])
         f_n = interp1d(raw_grid, result["n_samples"], kind='linear',
                       bounds_error=False, fill_value='extrapolate')
         result["n_samples"] = np.maximum(f_n(grid), 0)
