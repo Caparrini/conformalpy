@@ -19,6 +19,14 @@ in real-world decision systems like P2P lending platforms:
 - :func:`automation_accuracy_tradeoff`: Trade-off curves
 - :func:`find_optimal_threshold`: Optimal alpha selection
 
+**CP Value Analysis:**
+- :func:`compute_cp_value_analysis`: Compare CP scenarios vs baseline
+- :func:`compute_baseline_scenario`: Full automation without CP
+- :func:`compute_cp_perfect_review_scenario`: CP with perfect human review
+- :func:`compute_cp_realistic_review_scenario`: CP with realistic human review
+- :func:`compute_human_accuracy_sensitivity`: Sensitivity analysis
+- :func:`cp_value_report`: Formatted text report
+
 Example
 -------
 >>> from conformalpy.framework import (
@@ -41,6 +49,11 @@ Example
 ...     manual_review_cost=50,
 ... )
 >>> impact = compute_impact_summary(pred_sets, y_pred, y_true, costs)
+>>>
+>>> # Compare CP vs baseline
+>>> from conformalpy.framework import compute_cp_value_analysis
+>>> analysis = compute_cp_value_analysis(pred_sets, y_true, y_pred, costs)
+>>> print(f"Cost reduction: ${analysis['delta_cost']:.0f}")
 """
 
 from .decision_rules import (
@@ -60,6 +73,18 @@ from .impact import (
     compute_expected_cost,
     compute_impact_summary,
     find_optimal_threshold,
+)
+from .value_analysis import (
+    CPValueScenario,
+    compute_baseline_scenario,
+    compute_breakeven_accuracy,
+    compute_cp_perfect_review_scenario,
+    compute_cp_realistic_review_scenario,
+    compute_cp_value_analysis,
+    compute_human_accuracy_sensitivity,
+    cp_value_report,
+    plot_cp_value_comparison,
+    plot_human_accuracy_sensitivity,
 )
 from .zones import (
     Zone,
@@ -100,4 +125,15 @@ __all__ = [
     "automation_accuracy_tradeoff",
     "compute_impact_summary",
     "find_optimal_threshold",
+    # CP Value Analysis
+    "CPValueScenario",
+    "compute_baseline_scenario",
+    "compute_cp_perfect_review_scenario",
+    "compute_cp_realistic_review_scenario",
+    "compute_cp_value_analysis",
+    "compute_breakeven_accuracy",
+    "compute_human_accuracy_sensitivity",
+    "cp_value_report",
+    "plot_cp_value_comparison",
+    "plot_human_accuracy_sensitivity",
 ]
