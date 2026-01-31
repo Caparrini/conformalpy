@@ -31,7 +31,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import hinge_nonconformity
+from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.plots.classification import plot_conformal_by_true_class
 
 # Load data
@@ -63,7 +63,7 @@ model.fit(X_train, y_train)
 conformal_clf = ConformalClassifier(
     model=model,
     alpha=0.1,
-    nonconformity_function=hinge_nonconformity,
+    nonconformity_function=lac_nonconformity,
 )
 conformal_clf.calibrate(X_calib, y_calib)
 
@@ -124,7 +124,7 @@ plot_conformal_by_true_class(
 conformal_mondrian = ConformalClassifier(
     model=model,
     alpha=0.1,
-    nonconformity_function=hinge_nonconformity,
+    nonconformity_function=lac_nonconformity,
     mondrian=True,
 )
 conformal_mondrian.calibrate(X_calib, y_calib)

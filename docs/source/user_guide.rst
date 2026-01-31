@@ -39,14 +39,16 @@ Nonconformity Functions
 
 conformalpy provides three nonconformity functions:
 
-**Hinge (default)**
+**LAC (default)**
 
 .. code-block:: python
 
-   from conformalpy.nonconformity.classification import hinge_nonconformity
+   from conformalpy.nonconformity.classification import lac_nonconformity
 
-Uses ``1 - p_y`` where ``p_y`` is the probability of the true class.
-Simple and effective for well-calibrated models.
+The LAC (Least Ambiguous Classifier) score uses ``1 - p_y`` where ``p_y``
+is the probability of the true class. Produces the smallest prediction sets
+on average for well-calibrated models. Note: In binary classification,
+LAC is equivalent to the Hinge score.
 
 **APS (Adaptive Prediction Sets)**
 
@@ -322,7 +324,7 @@ For class-conditional coverage guarantees, use Mondrian mode:
    conf_clf = ConformalClassifier(
        model=model,
        alpha=0.10,
-       nonconformity_function=hinge_nonconformity,
+       nonconformity_function=lac_nonconformity,
        mondrian=True,  # Enable per-class calibration
    )
 

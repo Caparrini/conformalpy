@@ -55,7 +55,7 @@ from conformalpy.classifier import ConformalClassifier
 from conformalpy.evaluation import conformal_classification_summary
 from conformalpy.nonconformity.classification import (
     aps_nonconformity,
-    hinge_nonconformity,
+    lac_nonconformity,
     raps_nonconformity,
 )
 
@@ -94,7 +94,7 @@ probs_test = model.predict_proba(X_test)
 # Let's visualize how the three score functions differ.
 
 # Compute scores for calibration data
-scores_hinge = hinge_nonconformity(y_calib, probs_calib)
+scores_hinge = lac_nonconformity(y_calib, probs_calib)
 scores_aps = aps_nonconformity(y_calib, probs_calib, random_state=42)
 scores_raps = raps_nonconformity(y_calib, probs_calib, k_reg=1, lambda_reg=0.1, random_state=42)
 
@@ -129,7 +129,7 @@ alpha = 0.1  # Target 90% coverage
 cp_hinge = ConformalClassifier(
     model=model,
     alpha=alpha,
-    nonconformity_function=hinge_nonconformity,
+    nonconformity_function=lac_nonconformity,
 )
 cp_hinge.calibrate(X_calib, y_calib)
 sets_hinge = cp_hinge.predict(X_test)

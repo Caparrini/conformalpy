@@ -33,7 +33,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import hinge_nonconformity
+from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.plots.classification import plot_conformal_coverage_by_class
 
 # Load data
@@ -71,7 +71,7 @@ print(f"Base model accuracy: {accuracy:.3f}")
 conformal_clf = ConformalClassifier(
     model=model,
     alpha=0.1,  # 90% confidence level
-    nonconformity_function=hinge_nonconformity,
+    nonconformity_function=lac_nonconformity,
 )
 
 # Calibrate using the calibration set
@@ -127,7 +127,7 @@ plot_conformal_coverage_by_class(
 conformal_mondrian = ConformalClassifier(
     model=model,
     alpha=0.1,
-    nonconformity_function=hinge_nonconformity,
+    nonconformity_function=lac_nonconformity,
     mondrian=True,
 )
 conformal_mondrian.calibrate(X_calib, y_calib)

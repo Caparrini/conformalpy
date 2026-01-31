@@ -41,7 +41,7 @@ from sklearn.model_selection import train_test_split
 
 from conformalpy.attribution import continuous_cap_score, discrete_cap_score
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import hinge_nonconformity
+from conformalpy.nonconformity.classification import lac_nonconformity
 
 # Load data and split
 X, y = load_breast_cancer(return_X_y=True)
@@ -66,7 +66,7 @@ model.fit(X_train, y_train)
 conformal_clf = ConformalClassifier(
     model=model,
     alpha=0.1,
-    nonconformity_function=hinge_nonconformity,
+    nonconformity_function=lac_nonconformity,
     mondrian=True,  # Class-conditional calibration
 )
 conformal_clf.calibrate(X_calib, y_calib)

@@ -71,7 +71,7 @@ Quick Example
    from sklearn.linear_model import LogisticRegression
    from sklearn.model_selection import train_test_split
    from conformalpy.classifier import ConformalClassifier
-   from conformalpy.nonconformity.classification import hinge_nonconformity
+   from conformalpy.nonconformity.classification import lac_nonconformity
    from conformalpy.outcomes import outcome_summary
 
    # Train a base model
@@ -82,7 +82,7 @@ Quick Example
    conf_clf = ConformalClassifier(
        model=model,
        alpha=0.10,  # 90% coverage target
-       nonconformity_function=hinge_nonconformity,
+       nonconformity_function=lac_nonconformity,
    )
 
    # Calibrate on held-out data

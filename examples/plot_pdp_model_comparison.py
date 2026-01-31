@@ -24,7 +24,7 @@ from sklearn.ensemble import GradientBoostingClassifier
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import hinge_nonconformity
+from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.outcomes import outcome_proportions
 from conformalpy.pdp import (
     compute_pdp_with_ci,
@@ -73,14 +73,14 @@ alpha = 0.10
 conf_lr = ConformalClassifier(
     model=model_lr,
     alpha=alpha,
-    nonconformity_function=hinge_nonconformity,
+    nonconformity_function=lac_nonconformity,
 )
 conf_lr.calibrate(X_cal, y_cal)
 
 conf_gb = ConformalClassifier(
     model=model_gb,
     alpha=alpha,
-    nonconformity_function=hinge_nonconformity,
+    nonconformity_function=lac_nonconformity,
 )
 conf_gb.calibrate(X_cal, y_cal)
 

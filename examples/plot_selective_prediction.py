@@ -28,7 +28,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import hinge_nonconformity
+from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.evaluation import (
     compute_accuracy_coverage_curve,
     compute_accuracy_coverage_from_sets,
@@ -58,7 +58,7 @@ model.fit(X_train, y_train)
 conf_clf = ConformalClassifier(
     model=model,
     alpha=0.10,  # 90% confidence level
-    nonconformity_function=hinge_nonconformity,
+    nonconformity_function=lac_nonconformity,
 )
 
 # Get baseline accuracy
@@ -174,7 +174,7 @@ gb_model.fit(X_train, y_train)
 gb_clf = ConformalClassifier(
     model=gb_model,
     alpha=0.10,
-    nonconformity_function=hinge_nonconformity,
+    nonconformity_function=lac_nonconformity,
 )
 
 # Compute curves for both models

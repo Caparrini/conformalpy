@@ -26,7 +26,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import hinge_nonconformity
+from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.framework import (
     CostMatrix,
     compute_cp_value_analysis,
@@ -62,7 +62,7 @@ y_pred = model.predict(X_test)
 conf_clf = ConformalClassifier(
     model=model,
     alpha=0.10,  # 90% confidence level
-    nonconformity_function=hinge_nonconformity,
+    nonconformity_function=lac_nonconformity,
 )
 conf_clf.calibrate(X_cal, y_cal)
 

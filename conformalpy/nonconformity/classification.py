@@ -4,7 +4,7 @@ Nonconformity score functions for conformal classification.
 This module implements several nonconformity measures used in conformal
 prediction for classification tasks:
 
-- **Hinge** (Inverse Probability): ``hinge_nonconformity``
+- **LAC** (Least Ambiguous set-valued Classifier): ``lac_nonconformity``
 - **APS** (Adaptive Prediction Sets): ``aps_nonconformity``
 - **RAPS** (Regularized Adaptive Prediction Sets): ``raps_nonconformity``
 
@@ -66,9 +66,9 @@ def _validate_inputs(y_true, y_prob):
     return y_true, y_prob, n_classes
 
 
-def hinge_nonconformity(y_true, y_prob):
+def lac_nonconformity(y_true, y_prob):
     """
-    Compute nonconformity scores using the Hinge (Inverse Probability) method.
+    Compute nonconformity scores using the LAC (Least Ambiguous Classifier) method.
 
     This nonconformity function is defined as:
 
@@ -106,44 +106,40 @@ def hinge_nonconformity(y_true, y_prob):
 
     Notes
     -----
-    **Terminology clarification:**
+    **LAC** (Least Ambiguous set-valued Classifier) was introduced by
+    Sadinle et al. (2019). The score ``1 - P(y|x)`` produces the smallest
+    prediction sets on average when the classifier is well-calibrated,
+    but may produce empty sets when the model is uncertain.
 
-    - **Hinge** (or **Inverse Probability**): The score function ``1 - P(y|x)``
-    - **LAC** (Least Ambiguous set-valued Classifier): The *method* from
-      Sadinle et al. (2019) that uses the Hinge score
-    - **THR** (Threshold): Another name for this approach
+    **Note on terminology:**
 
-    The Hinge score produces the smallest prediction sets on average when the
-    classifier is well-calibrated, but may produce empty sets when the model
-    is uncertain (e.g., at class boundaries).
+    - **LAC**: Uses score ``1 - P(y|x)`` (this function)
+    - **Hinge**: Uses score ``max_{j≠y} P(j|x) - P(y|x)`` (margin-based)
+
+    In **binary classification**, LAC and Hinge are equivalent because:
+    ``max_{j≠y} P(j|x) - P(y|x) = (1 - P(y|x)) - P(y|x) = 1 - 2·P(y|x)``
+    is a monotonic transformation of LAC.
 
     For applications where empty sets are undesirable, consider using
     :func:`aps_nonconformity` or :func:`raps_nonconformity` instead.
 
-    When combined with Mondrian calibration (per-class), this is referred to
-    as "Mondrian Hinge" conformal prediction.
-
     References
     ----------
-    .. [Hinge-Johansson2014] Johansson, U., Boström, H., Löfström, T., &
-           Linusson, H. (2014). "Regression conformal prediction with
-           random forests." Machine Learning, 97(1-2), 155-176.
-
-    .. [Hinge-Sadinle2019] Sadinle, M., Lei, J., & Wasserman, L. (2019).
+    .. [LAC-Sadinle2019] Sadinle, M., Lei, J., & Wasserman, L. (2019).
            "Least Ambiguous Set-Valued Classifiers With Bounded Error Levels."
            Journal of the American Statistical Association, 114(525), 223-234.
 
     Examples
     --------
     >>> import numpy as np
-    >>> from conformalpy.nonconformity.classification import hinge_nonconformity
+    >>> from conformalpy.nonconformity.classification import lac_nonconformity
     >>> y_true = np.array([0, 1, 2])
     >>> y_prob = np.array([
     ...     [0.9, 0.05, 0.05],  # high confidence in true class
     ...     [0.1, 0.8, 0.1],    # high confidence in true class
     ...     [0.4, 0.4, 0.2],    # low confidence in true class
     ... ])
-    >>> scores = hinge_nonconformity(y_true, y_prob)
+    >>> scores = lac_nonconformity(y_true, y_prob)
     >>> scores
     array([0.1, 0.2, 0.8])
     """
@@ -157,11 +153,14 @@ def hinge_nonconformity(y_true, y_prob):
 
 
 # Aliases for backward compatibility and alternative naming conventions
-inverse_probability_nonconformity = hinge_nonconformity
-"""Alias for :func:`hinge_nonconformity`. Also known as Inverse Probability score."""
+hinge_nonconformity = lac_nonconformity
+"""Alias for :func:`lac_nonconformity`. In binary classification, LAC and Hinge are equivalent."""
 
-prob_complement_nonconformity = hinge_nonconformity
-"""Deprecated alias for :func:`hinge_nonconformity`. Use ``hinge_nonconformity`` instead."""
+inverse_probability_nonconformity = lac_nonconformity
+"""Alias for :func:`lac_nonconformity`. Also known as Inverse Probability score."""
+
+prob_complement_nonconformity = lac_nonconformity
+"""Deprecated alias for :func:`lac_nonconformity`. Use ``lac_nonconformity`` instead."""
 
 
 def aps_nonconformity(y_true, y_prob, random_state=None):
@@ -205,7 +204,7 @@ def aps_nonconformity(y_true, y_prob, random_state=None):
 
     See Also
     --------
-    hinge_nonconformity : Hinge score (may produce empty sets, smallest size).
+    lac_nonconformity : LAC score (may produce empty sets, smallest size).
     raps_nonconformity : Regularized APS (smaller sets than APS).
 
     Notes
@@ -318,7 +317,7 @@ def raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=Non
 
     See Also
     --------
-    hinge_nonconformity : Hinge score (may produce empty sets, smallest size).
+    lac_nonconformity : LAC score (may produce empty sets, smallest size).
     aps_nonconformity : APS without regularization.
 
     Notes

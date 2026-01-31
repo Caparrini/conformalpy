@@ -48,12 +48,12 @@ Wrap the model in a ``ConformalClassifier``:
 .. code-block:: python
 
    from conformalpy.classifier import ConformalClassifier
-   from conformalpy.nonconformity.classification import hinge_nonconformity
+   from conformalpy.nonconformity.classification import lac_nonconformity
 
    conf_clf = ConformalClassifier(
        model=model,
        alpha=0.10,  # Target 90% coverage
-       nonconformity_function=hinge_nonconformity,
+       nonconformity_function=lac_nonconformity,
    )
 
 Step 3: Calibrate

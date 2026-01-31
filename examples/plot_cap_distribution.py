@@ -45,7 +45,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import hinge_nonconformity
+from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.attribution.reliability import discrete_cap_score
 from conformalpy.plots.cap import plot_cap_distribution
 
@@ -69,7 +69,7 @@ model.fit(X_train, y_train)
 
 # Standard ICP
 conformal_clf = ConformalClassifier(
-    model=model, alpha=0.1, nonconformity_function=hinge_nonconformity
+    model=model, alpha=0.1, nonconformity_function=lac_nonconformity
 )
 conformal_clf.calibrate(X_calib, y_calib)
 
@@ -158,7 +158,7 @@ stats = plot_cap_distribution(
 
 for alpha in [0.05, 0.10, 0.20]:
     clf = ConformalClassifier(
-        model=model, alpha=alpha, nonconformity_function=hinge_nonconformity
+        model=model, alpha=alpha, nonconformity_function=lac_nonconformity
     )
     clf.calibrate(X_calib, y_calib)
     psets = clf.predict(X_test)
