@@ -12,6 +12,8 @@ from conformalpy.outcomes import (
     outcome_indicators,
     outcome_proportions,
     outcome_summary,
+    si_error_analysis,
+    si_error_report,
 )
 
 
@@ -425,3 +427,166 @@ class TestOutcomeEnum:
         """Test that enum inherits from str."""
         assert isinstance(Outcome.SC, str)
         assert Outcome.SC == "SC"
+
+
+class TestSIErrorAnalysis:
+    """Tests for si_error_analysis function."""
+
+    def test_basic_counts(self):
+        """Test basic SI counting and breakdown."""
+        # SI cases: {1} with y=0, {0} with y=1
+        prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+        y_true = [0, 0, 1, 1, 0]
+        # Outcomes: SC, SI(pred=1,true=0), SI(pred=0,true=1), SC, TS0
+
+        result = si_error_analysis(prediction_sets, y_true)
+
+        assert result["n_si"] == 2
+        assert result["by_predicted_class"][0] == 1  # pred=0, true=1
+        assert result["by_predicted_class"][1] == 1  # pred=1, true=0
+        assert result["by_true_class"][0] == 1  # true=0
+        assert result["by_true_class"][1] == 1  # true=1
+
+    def test_confusion_breakdown(self):
+        """Test false positive/negative breakdown."""
+        prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+        y_true = [0, 0, 1, 1, 0]
+
+        result = si_error_analysis(prediction_sets, y_true)
+
+        # false_positive: pred=1, true=0 -> {1} with y=0
+        assert result["confusion"]["false_positive"] == 1
+        # false_negative: pred=0, true=1 -> {0} with y=1
+        assert result["confusion"]["false_negative"] == 1
+
+    def test_si_rate(self):
+        """Test SI rate calculation."""
+        prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+        y_true = [0, 0, 1, 1, 0]
+
+        result = si_error_analysis(prediction_sets, y_true)
+
+        assert result["si_rate"] == 2 / 5  # 2 SI out of 5 samples
+
+    def test_proportions(self):
+        """Test proportion calculations."""
+        prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+        y_true = [0, 0, 1, 1, 0]
+
+        result = si_error_analysis(prediction_sets, y_true)
+
+        # 2 SI total, 1 each for pred=0 and pred=1
+        assert result["proportions"]["by_predicted_class"][0] == 0.5
+        assert result["proportions"]["by_predicted_class"][1] == 0.5
+        assert result["proportions"]["by_true_class"][0] == 0.5
+        assert result["proportions"]["by_true_class"][1] == 0.5
+
+    def test_no_si_cases(self):
+        """Test when there are no SI errors."""
+        # All SC or TS cases
+        prediction_sets = [{0}, {1}, {0, 1}]
+        y_true = [0, 1, 0]
+
+        result = si_error_analysis(prediction_sets, y_true)
+
+        assert result["n_si"] == 0
+        assert result["si_rate"] == 0.0
+        assert result["by_predicted_class"] == {0: 0, 1: 0}
+        assert result["confusion"] == {"false_positive": 0, "false_negative": 0}
+
+    def test_all_si_same_direction(self):
+        """Test when all SI errors are in one direction."""
+        # All false approvals: pred=0, true=1
+        prediction_sets = [{0}, {0}, {0}]
+        y_true = [1, 1, 1]
+
+        result = si_error_analysis(prediction_sets, y_true)
+
+        assert result["n_si"] == 3
+        assert result["by_predicted_class"][0] == 3
+        assert result["by_predicted_class"][1] == 0
+        assert result["confusion"]["false_positive"] == 0
+        assert result["confusion"]["false_negative"] == 3
+
+    def test_custom_class_names(self):
+        """Test that class_names are passed through."""
+        prediction_sets = [{0}, {1}]
+        y_true = [1, 0]
+
+        result = si_error_analysis(
+            prediction_sets, y_true,
+            class_names={0: "approve", 1: "reject"}
+        )
+
+        assert result["class_names"] == {0: "approve", 1: "reject"}
+
+    def test_confusion_math_is_correct(self):
+        """Test that confusion breakdown sums to n_si."""
+        prediction_sets = [{1}, {1}, {0}, {1}, {0}]
+        y_true = [0, 0, 1, 0, 1]  # All SI: 3 FP (pred=1,true=0), 2 FN (pred=0,true=1)
+
+        result = si_error_analysis(prediction_sets, y_true)
+
+        assert result["n_si"] == 5
+        assert result["confusion"]["false_positive"] == 3
+        assert result["confusion"]["false_negative"] == 2
+        total_confusion = result["confusion"]["false_positive"] + result["confusion"]["false_negative"]
+        assert total_confusion == result["n_si"]
+
+
+class TestSIErrorReport:
+    """Tests for si_error_report function."""
+
+    def test_report_structure(self):
+        """Test report has expected structure."""
+        prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+        y_true = [0, 0, 1, 1, 0]
+
+        report = si_error_report(prediction_sets, y_true)
+
+        assert "SI Error Analysis" in report
+        assert "Total SI errors: 2" in report
+        assert "By predicted class:" in report
+        assert "Confusion breakdown:" in report
+
+    def test_report_with_class_names(self):
+        """Test report uses custom class names."""
+        prediction_sets = [{0}, {1}, {0}, {1}]
+        y_true = [0, 0, 1, 1]
+
+        report = si_error_report(
+            prediction_sets, y_true,
+            class_names={0: "approve", 1: "reject"}
+        )
+
+        assert "Predicted approve:" in report
+        assert "Predicted reject:" in report
+
+    def test_report_no_si(self):
+        """Test report when no SI errors."""
+        prediction_sets = [{0}, {1}]
+        y_true = [0, 1]  # All SC
+
+        report = si_error_report(prediction_sets, y_true)
+
+        assert "Total SI errors: 0" in report
+        assert "No SI errors found." in report
+
+    def test_report_digits(self):
+        """Test that digits parameter controls decimal places."""
+        prediction_sets = [{1}]  # One SI
+        y_true = [0]
+
+        report = si_error_report(prediction_sets, y_true, digits=3)
+
+        # Should show 100.000%
+        assert "100.000%" in report
+
+    def test_report_returns_string(self):
+        """Test that report returns a string."""
+        prediction_sets = [{0}, {1}]
+        y_true = [0, 0]
+
+        report = si_error_report(prediction_sets, y_true)
+
+        assert isinstance(report, str)

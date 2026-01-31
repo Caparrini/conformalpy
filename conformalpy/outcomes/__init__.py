@@ -13,6 +13,10 @@ interpretable outcomes for binary classification:
 - :func:`outcome_proportions`: Proportion of samples per outcome
 - :func:`outcome_summary`: Comprehensive statistics
 
+**SI Error Analysis:**
+- :func:`si_error_analysis`: Breakdown of SI errors by predicted class
+- :func:`si_error_report`: Formatted text report of SI errors
+
 **Utility Functions:**
 - :func:`outcome_indicators`: Boolean arrays for each outcome
 - :func:`get_outcome_mask`: Filter samples by outcome(s)
@@ -54,6 +58,8 @@ from .categorization import (
     outcome_indicators,
     outcome_proportions,
     outcome_summary,
+    si_error_analysis,
+    si_error_report,
 )
 
 __all__ = [
@@ -66,6 +72,9 @@ __all__ = [
     "outcome_counts",
     "outcome_proportions",
     "outcome_summary",
+    # SI Error Analysis
+    "si_error_analysis",
+    "si_error_report",
     # Utilities
     "outcome_indicators",
     "get_outcome_mask",

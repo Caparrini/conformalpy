@@ -453,3 +453,263 @@ def get_outcome_mask(
         mask |= indicators[outcome]
 
     return mask
+
+
+# =============================================================================
+# SI (Single Incorrect) Error Analysis
+# =============================================================================
+
+
+def si_error_analysis(
+    prediction_sets: list,
+    y_true: np.ndarray,
+    *,
+    class_names: dict = None,
+) -> dict:
+    """
+    Analyze Single Incorrect (SI) outcomes by predicted class.
+
+    SI outcomes represent confident but wrong predictions - the failure mode
+    of conformal prediction. This function breaks down SI errors by the
+    predicted class to understand the nature of failures.
+
+    For binary classification (e.g., credit scoring):
+
+    - **SI with y_pred=0, y_true=1**: False approval - predicted "no default"
+      but the borrower defaulted. This is typically the costlier error.
+    - **SI with y_pred=1, y_true=0**: False rejection - predicted "default"
+      but the borrower would have repaid. Lost business opportunity.
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+
+    y_true : array-like of shape (n_samples,)
+        True binary labels (0 or 1).
+
+    class_names : dict, optional
+        Mapping from class labels to names for display.
+        E.g., ``{0: "no_default", 1: "default"}``.
+        If None, uses ``{0: "class_0", 1: "class_1"}``.
+
+    Returns
+    -------
+    result : dict
+        Dictionary with:
+            - n_si: Total SI count
+            - si_rate: SI / total samples
+            - by_predicted_class: Dict mapping predicted class to count
+            - by_true_class: Dict mapping true class to count
+            - confusion: Dict with FP/FN breakdown
+                - false_positive: Predicted 1, true 0 (false alarm)
+                - false_negative: Predicted 0, true 1 (missed detection)
+            - proportions: Same breakdown as proportions of total SI
+
+    See Also
+    --------
+    outcome_summary : General outcome statistics.
+    categorize_outcomes : Categorize all prediction sets.
+
+    Examples
+    --------
+    >>> prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+    >>> y_true = [0, 0, 1, 1, 0]
+    >>> result = si_error_analysis(prediction_sets, y_true)
+    >>> result['n_si']
+    2
+    >>> result['confusion']
+    {'false_positive': 1, 'false_negative': 1}
+
+    Notes
+    -----
+    For P2P lending applications:
+
+    - High false_negative rate (predicting 0 when true is 1) means approving
+      loans that will default - this leads to financial losses.
+    - High false_positive rate (predicting 1 when true is 0) means rejecting
+      good borrowers - this leads to lost revenue opportunities.
+
+    The relative cost of these errors depends on the business context:
+
+    - If default losses >> lost revenue: Focus on reducing false_negatives
+    - If customer acquisition is critical: Balance both error types
+    """
+    y_true = np.asarray(y_true)
+    n_samples = len(prediction_sets)
+
+    if class_names is None:
+        class_names = {0: "class_0", 1: "class_1"}
+
+    # Identify SI cases
+    outcomes = categorize_outcomes_vectorized(prediction_sets, y_true)
+    si_mask = outcomes == "SI"
+    n_si = int(np.sum(si_mask))
+
+    if n_si == 0:
+        return {
+            "n_si": 0,
+            "si_rate": 0.0,
+            "by_predicted_class": {0: 0, 1: 0},
+            "by_true_class": {0: 0, 1: 0},
+            "confusion": {"false_positive": 0, "false_negative": 0},
+            "proportions": {
+                "by_predicted_class": {0: 0.0, 1: 0.0},
+                "by_true_class": {0: 0.0, 1: 0.0},
+            },
+            "class_names": class_names,
+        }
+
+    # Extract predicted class for SI cases (the single element in the set)
+    y_pred_si = np.array([
+        list(prediction_sets[i])[0]
+        for i in range(n_samples)
+        if si_mask[i]
+    ])
+    y_true_si = y_true[si_mask]
+
+    # Count by predicted class
+    by_predicted = {
+        0: int(np.sum(y_pred_si == 0)),
+        1: int(np.sum(y_pred_si == 1)),
+    }
+
+    # Count by true class
+    by_true = {
+        0: int(np.sum(y_true_si == 0)),
+        1: int(np.sum(y_true_si == 1)),
+    }
+
+    # Confusion breakdown
+    # False positive: predicted 1 (positive/default), true 0 (negative/no-default)
+    # False negative: predicted 0 (negative/no-default), true 1 (positive/default)
+    false_positive = int(np.sum((y_pred_si == 1) & (y_true_si == 0)))
+    false_negative = int(np.sum((y_pred_si == 0) & (y_true_si == 1)))
+
+    # Proportions
+    prop_by_predicted = {
+        0: by_predicted[0] / n_si if n_si > 0 else 0.0,
+        1: by_predicted[1] / n_si if n_si > 0 else 0.0,
+    }
+    prop_by_true = {
+        0: by_true[0] / n_si if n_si > 0 else 0.0,
+        1: by_true[1] / n_si if n_si > 0 else 0.0,
+    }
+
+    return {
+        "n_si": n_si,
+        "si_rate": n_si / n_samples if n_samples > 0 else 0.0,
+        "by_predicted_class": by_predicted,
+        "by_true_class": by_true,
+        "confusion": {
+            "false_positive": false_positive,
+            "false_negative": false_negative,
+        },
+        "proportions": {
+            "by_predicted_class": prop_by_predicted,
+            "by_true_class": prop_by_true,
+        },
+        "class_names": class_names,
+    }
+
+
+def si_error_report(
+    prediction_sets: list,
+    y_true: np.ndarray,
+    *,
+    class_names: dict = None,
+    digits: int = 2,
+) -> str:
+    """
+    Generate a text report of SI (Single Incorrect) error analysis.
+
+    Similar to sklearn's classification_report, this provides a formatted
+    summary of SI errors broken down by predicted vs true class.
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+
+    y_true : array-like of shape (n_samples,)
+        True binary labels (0 or 1).
+
+    class_names : dict, optional
+        Mapping from class labels to names.
+        E.g., ``{0: "approve", 1: "reject"}``.
+
+    digits : int, default=2
+        Number of decimal places for proportions.
+
+    Returns
+    -------
+    report : str
+        Formatted text report.
+
+    Examples
+    --------
+    >>> prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+    >>> y_true = [0, 0, 1, 1, 0]
+    >>> print(si_error_report(prediction_sets, y_true,
+    ...                       class_names={0: "approve", 1: "reject"}))
+    SI Error Analysis
+    =================
+    Total SI errors: 2 (40.0% of samples)
+    <BLANKLINE>
+    By predicted class:
+      Predicted approve: 1 (50.0%)
+      Predicted reject:  1 (50.0%)
+    <BLANKLINE>
+    Confusion breakdown:
+      False approvals (pred=approve, true=reject): 1 (50.0%)
+      False rejections (pred=reject, true=approve): 1 (50.0%)
+    """
+    analysis = si_error_analysis(prediction_sets, y_true, class_names=class_names)
+
+    if class_names is None:
+        class_names = {0: "class_0", 1: "class_1"}
+
+    n_samples = len(prediction_sets)
+    n_si = analysis["n_si"]
+
+    lines = [
+        "SI Error Analysis",
+        "=================",
+        f"Total SI errors: {n_si} ({analysis['si_rate']:.{digits}%} of samples)",
+        "",
+    ]
+
+    if n_si == 0:
+        lines.append("No SI errors found.")
+        return "\n".join(lines)
+
+    # By predicted class
+    lines.append("By predicted class:")
+    for cls in [0, 1]:
+        count = analysis["by_predicted_class"][cls]
+        prop = analysis["proportions"]["by_predicted_class"][cls]
+        name = class_names.get(cls, f"class_{cls}")
+        lines.append(f"  Predicted {name}: {count} ({prop:.{digits}%})")
+
+    lines.append("")
+
+    # Confusion breakdown with domain-specific names
+    lines.append("Confusion breakdown:")
+    fp = analysis["confusion"]["false_positive"]
+    fn = analysis["confusion"]["false_negative"]
+    fp_prop = fp / n_si if n_si > 0 else 0.0
+    fn_prop = fn / n_si if n_si > 0 else 0.0
+
+    name_0 = class_names.get(0, "class_0")
+    name_1 = class_names.get(1, "class_1")
+
+    lines.append(
+        f"  False {name_0}s (pred={name_0}, true={name_1}): "
+        f"{fn} ({fn_prop:.{digits}%})"
+    )
+    lines.append(
+        f"  False {name_1}s (pred={name_1}, true={name_0}): "
+        f"{fp} ({fp_prop:.{digits}%})"
+    )
+
+    return "\n".join(lines)

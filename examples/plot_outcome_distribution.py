@@ -32,6 +32,8 @@ from conformalpy.outcomes import (
     outcome_counts,
     outcome_proportions,
     outcome_summary,
+    si_error_analysis,
+    si_error_report,
 )
 
 # Generate synthetic data
@@ -190,6 +192,73 @@ plt.tight_layout()
 plt.show()
 
 # %%
+# SI Error Analysis
+# -----------------
+# Single Incorrect (SI) outcomes are the failure mode of conformal prediction:
+# the model was confident but wrong. Understanding the breakdown helps identify
+# which types of errors dominate.
+
+# Reset to α=0.10 for SI analysis
+conf_clf.alpha = 0.10
+conf_clf.calibrate(X_cal, y_cal)
+prediction_sets = conf_clf.predict(X_test)
+
+# Get SI error breakdown
+si_result = si_error_analysis(
+    prediction_sets, y_test,
+    class_names={0: "negative", 1: "positive"}
+)
+
+print("\n" + "=" * 50)
+print("SI Error Analysis")
+print("=" * 50)
+print(f"Total SI errors: {si_result['n_si']} ({si_result['si_rate']:.1%} of samples)")
+print("\nBreakdown:")
+print(f"  False positives (pred=1, true=0): {si_result['confusion']['false_positive']}")
+print(f"  False negatives (pred=0, true=1): {si_result['confusion']['false_negative']}")
+
+# %%
+# SI Error Report
+# ---------------
+# Generate a formatted text report similar to sklearn's classification_report.
+
+print(si_error_report(
+    prediction_sets, y_test,
+    class_names={0: "negative", 1: "positive"}
+))
+
+# %%
+# Visualize SI Error Breakdown
+# ----------------------------
+# See which type of confident-but-wrong error is more common.
+
+if si_result['n_si'] > 0:
+    fig, ax = plt.subplots(figsize=(8, 4))
+
+    error_types = ["False Negative\n(pred=0, true=1)", "False Positive\n(pred=1, true=0)"]
+    error_counts = [
+        si_result['confusion']['false_negative'],
+        si_result['confusion']['false_positive'],
+    ]
+    error_colors = ["#e74c3c", "#c0392b"]  # Different red shades
+
+    bars = ax.bar(error_types, error_counts, color=error_colors, edgecolor='black')
+
+    ax.set_ylabel("Count")
+    ax.set_title("SI Error Breakdown: Confident but Wrong Predictions")
+
+    # Add value labels
+    for bar, count in zip(bars, error_counts):
+        prop = count / si_result['n_si'] * 100
+        ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.5,
+                f'{count} ({prop:.0f}%)', ha='center', va='bottom')
+
+    plt.tight_layout()
+    plt.show()
+else:
+    print("No SI errors to visualize.")
+
+# %%
 # Interpretation
 # --------------
 # Key insights from outcome analysis:
@@ -198,6 +267,14 @@ plt.show()
 # - **High SI rate** is concerning - the model is confidently wrong
 # - **High TS rate** indicates uncertainty - good for identifying hard cases
 # - **As α increases**, prediction sets shrink → more SC/SI, less TS
+#
+# For SI error analysis:
+#
+# - **False negatives** (predicted negative, true positive) may be costly
+#   if missing positive cases has serious consequences
+# - **False positives** (predicted positive, true negative) may cause
+#   unnecessary interventions or lost opportunities
+# - The breakdown helps prioritize which type of error to address
 #
 # For operational use:
 #

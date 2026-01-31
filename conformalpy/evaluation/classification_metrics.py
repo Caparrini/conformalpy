@@ -480,8 +480,6 @@ def classification_coverage_report(
     a formatted summary of coverage performance for conformal prediction,
     useful for validating Mondrian (class-conditional) conformal predictors.
 
-    Read more in the :ref:`User Guide <coverage_report>`.
-
     Parameters
     ----------
     prediction_sets : list of sets
