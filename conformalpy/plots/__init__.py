@@ -18,6 +18,7 @@ from .classification import (
     plot_prediction_set_profiles_by_category,
     plot_prediction_set_profiles_split_by_true,
     plot_prediction_profiles_by_feature_class,
+    plot_singleton_confusion_matrix,
 )
 
 __all__ = [
@@ -44,4 +45,6 @@ __all__ = [
     "plot_prediction_set_profiles_by_category",
     "plot_prediction_set_profiles_split_by_true",
     "plot_prediction_profiles_by_feature_class",
+    # Singleton confusion matrix
+    "plot_singleton_confusion_matrix",
 ]

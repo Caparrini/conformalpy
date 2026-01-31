@@ -17,6 +17,10 @@ interpretable outcomes for binary classification:
 - :func:`si_error_analysis`: Breakdown of SI errors by predicted class
 - :func:`si_error_report`: Formatted text report of SI errors
 
+**Singleton Confusion Matrix:**
+- :func:`singleton_confusion_matrix`: Confusion matrix for singleton predictions
+- :func:`singleton_confusion_report`: Formatted text report of singleton analysis
+
 **Utility Functions:**
 - :func:`outcome_indicators`: Boolean arrays for each outcome
 - :func:`get_outcome_mask`: Filter samples by outcome(s)
@@ -60,6 +64,8 @@ from .categorization import (
     outcome_summary,
     si_error_analysis,
     si_error_report,
+    singleton_confusion_matrix,
+    singleton_confusion_report,
 )
 
 __all__ = [
@@ -75,6 +81,9 @@ __all__ = [
     # SI Error Analysis
     "si_error_analysis",
     "si_error_report",
+    # Singleton Confusion Matrix
+    "singleton_confusion_matrix",
+    "singleton_confusion_report",
     # Utilities
     "outcome_indicators",
     "get_outcome_mask",

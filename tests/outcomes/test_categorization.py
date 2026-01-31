@@ -14,6 +14,8 @@ from conformalpy.outcomes import (
     outcome_summary,
     si_error_analysis,
     si_error_report,
+    singleton_confusion_matrix,
+    singleton_confusion_report,
 )
 
 
@@ -590,3 +592,246 @@ class TestSIErrorReport:
         report = si_error_report(prediction_sets, y_true)
 
         assert isinstance(report, str)
+
+
+class TestSingletonConfusionMatrix:
+    """Tests for singleton_confusion_matrix function."""
+
+    def test_basic_counts(self):
+        """Test basic confusion matrix counting."""
+        # {0} with y=0 -> TN
+        # {1} with y=0 -> FP
+        # {0} with y=1 -> FN
+        # {1} with y=1 -> TP
+        # {0,1} -> not singleton, excluded
+        prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+        y_true = [0, 0, 1, 1, 0]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        assert result["counts"]["TN"] == 1
+        assert result["counts"]["FP"] == 1
+        assert result["counts"]["FN"] == 1
+        assert result["counts"]["TP"] == 1
+
+    def test_sc_si_breakdown(self):
+        """Test that TN + TP = SC and FN + FP = SI."""
+        prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+        y_true = [0, 0, 1, 1, 0]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        counts = result["counts"]
+        assert result["n_sc"] == counts["TN"] + counts["TP"]
+        assert result["n_si"] == counts["FN"] + counts["FP"]
+
+    def test_n_singletons(self):
+        """Test singleton count."""
+        prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+        y_true = [0, 0, 1, 1, 0]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        assert result["n_singletons"] == 4  # excludes the two-set
+
+    def test_matrix_shape(self):
+        """Test that matrix has correct shape."""
+        prediction_sets = [{0}, {1}, {0, 1}]
+        y_true = [0, 0, 0]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        assert result["matrix"].shape == (2, 2)
+
+    def test_matrix_format(self):
+        """Test matrix format is [[TN, FP], [FN, TP]]."""
+        prediction_sets = [{0}, {1}, {0}, {1}]
+        y_true = [0, 0, 1, 1]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        # TN=1, FP=1, FN=1, TP=1
+        expected = np.array([[1, 1], [1, 1]])
+        np.testing.assert_array_equal(result["matrix"], expected)
+
+    def test_all_sc(self):
+        """Test when all singletons are correct."""
+        prediction_sets = [{0}, {1}, {0}]
+        y_true = [0, 1, 0]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        assert result["n_sc"] == 3
+        assert result["n_si"] == 0
+        assert result["counts"]["FN"] == 0
+        assert result["counts"]["FP"] == 0
+
+    def test_all_si(self):
+        """Test when all singletons are incorrect."""
+        prediction_sets = [{1}, {0}, {1}]
+        y_true = [0, 1, 0]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        assert result["n_sc"] == 0
+        assert result["n_si"] == 3
+        assert result["counts"]["TN"] == 0
+        assert result["counts"]["TP"] == 0
+
+    def test_no_singletons(self):
+        """Test when there are no singleton predictions."""
+        prediction_sets = [{0, 1}, {0, 1}, set()]
+        y_true = [0, 1, 0]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        assert result["n_singletons"] == 0
+        assert result["n_sc"] == 0
+        assert result["n_si"] == 0
+        np.testing.assert_array_equal(result["matrix"], np.zeros((2, 2)))
+
+    def test_precision_class_0(self):
+        """Test precision for class 0 (approvals)."""
+        # TN=3, FN=1 -> precision_0 = 3/4 = 0.75
+        prediction_sets = [{0}, {0}, {0}, {0}]
+        y_true = [0, 0, 0, 1]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        assert result["metrics"]["precision_class_0"] == 0.75
+
+    def test_precision_class_1(self):
+        """Test precision for class 1 (rejections)."""
+        # TP=2, FP=2 -> precision_1 = 2/4 = 0.5
+        prediction_sets = [{1}, {1}, {1}, {1}]
+        y_true = [1, 1, 0, 0]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        assert result["metrics"]["precision_class_1"] == 0.5
+
+    def test_sc_composition(self):
+        """Test SC composition ratios."""
+        # TN=3, TP=1 -> SC=4
+        prediction_sets = [{0}, {0}, {0}, {1}]
+        y_true = [0, 0, 0, 1]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        assert result["metrics"]["sc_composition"]["TN_ratio"] == 0.75
+        assert result["metrics"]["sc_composition"]["TP_ratio"] == 0.25
+
+    def test_si_composition(self):
+        """Test SI composition ratios."""
+        # FN=2, FP=1 -> SI=3
+        prediction_sets = [{0}, {0}, {1}]
+        y_true = [1, 1, 0]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        assert result["metrics"]["si_composition"]["FN_ratio"] == pytest.approx(2/3)
+        assert result["metrics"]["si_composition"]["FP_ratio"] == pytest.approx(1/3)
+
+    def test_nan_metrics_when_empty(self):
+        """Test NaN metrics when no singletons."""
+        prediction_sets = [{0, 1}]
+        y_true = [0]
+
+        result = singleton_confusion_matrix(prediction_sets, y_true)
+
+        assert np.isnan(result["metrics"]["precision_class_0"])
+        assert np.isnan(result["metrics"]["precision_class_1"])
+        assert np.isnan(result["metrics"]["sc_composition"]["TN_ratio"])
+
+    def test_custom_class_names(self):
+        """Test that class_names are passed through."""
+        prediction_sets = [{0}, {1}]
+        y_true = [0, 1]
+
+        result = singleton_confusion_matrix(
+            prediction_sets, y_true,
+            class_names={0: "approve", 1: "reject"}
+        )
+
+        assert result["class_names"] == {0: "approve", 1: "reject"}
+
+    def test_consistency_with_outcome_counts(self):
+        """Test that SC/SI counts match outcome_counts."""
+        prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+        y_true = [0, 0, 1, 1, 0]
+
+        cm_result = singleton_confusion_matrix(prediction_sets, y_true)
+        oc_result = outcome_counts(prediction_sets, y_true)
+
+        assert cm_result["n_sc"] == oc_result["SC"]
+        assert cm_result["n_si"] == oc_result["SI"]
+
+
+class TestSingletonConfusionReport:
+    """Tests for singleton_confusion_report function."""
+
+    def test_report_structure(self):
+        """Test report has expected structure."""
+        prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+        y_true = [0, 0, 1, 1, 0]
+
+        report = singleton_confusion_report(prediction_sets, y_true)
+
+        assert "Singleton Prediction Analysis" in report
+        assert "Total singletons: 4" in report
+        assert "Confusion Matrix" in report
+        assert "SC (Correct):" in report
+        assert "SI (Incorrect):" in report
+
+    def test_report_with_class_names(self):
+        """Test report uses custom class names."""
+        prediction_sets = [{0}, {1}, {0}, {1}]
+        y_true = [0, 0, 1, 1]
+
+        report = singleton_confusion_report(
+            prediction_sets, y_true,
+            class_names={0: "approve", 1: "reject"}
+        )
+
+        assert "pred=approve" in report
+        assert "pred=reject" in report
+        assert "true=approve" in report
+        assert "true=reject" in report
+
+    def test_report_no_singletons(self):
+        """Test report when no singleton predictions."""
+        prediction_sets = [{0, 1}, {0, 1}]
+        y_true = [0, 1]
+
+        report = singleton_confusion_report(prediction_sets, y_true)
+
+        assert "Total singletons: 0" in report
+        assert "No singleton predictions found." in report
+
+    def test_report_digits(self):
+        """Test that digits parameter controls decimal places."""
+        prediction_sets = [{0}]  # One singleton
+        y_true = [0]  # SC
+
+        report = singleton_confusion_report(prediction_sets, y_true, digits=3)
+
+        # Should show percentages with 3 decimal places
+        assert "100.000%" in report
+
+    def test_report_returns_string(self):
+        """Test that report returns a string."""
+        prediction_sets = [{0}, {1}]
+        y_true = [0, 0]
+
+        report = singleton_confusion_report(prediction_sets, y_true)
+
+        assert isinstance(report, str)
+
+    def test_costly_label_appears(self):
+        """Test that [COSTLY] label appears for FN."""
+        prediction_sets = [{0}]  # pred=0
+        y_true = [1]  # true=1 -> FN
+
+        report = singleton_confusion_report(prediction_sets, y_true)
+
+        assert "[COSTLY]" in report

@@ -1592,3 +1592,201 @@ def plot_prediction_profiles_by_feature_class(
     plt.show()
 
     return fig, axes
+
+
+# =============================================================================
+# Singleton Confusion Matrix Visualization
+# =============================================================================
+
+
+def plot_singleton_confusion_matrix(
+    prediction_sets: list,
+    y_true: np.ndarray,
+    *,
+    class_names: dict = None,
+    ax: plt.Axes = None,
+    cmap: str = "Blues",
+    show_percentages: bool = True,
+    show_composition: bool = True,
+    figsize: tuple = (12, 5),
+    title: str = None,
+) -> tuple:
+    """
+    Plot visualization of singleton prediction confusion matrix.
+
+    Creates a two-panel visualization:
+    1. Heatmap of the confusion matrix for singleton predictions
+    2. Stacked bar chart showing SC/SI composition
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+
+    y_true : array-like of shape (n_samples,)
+        True binary labels (0 or 1).
+
+    class_names : dict, optional
+        Mapping from class labels to names for display.
+        E.g., ``{0: "approve", 1: "reject"}``.
+        If None, uses ``{0: "class_0", 1: "class_1"}``.
+
+    ax : array of matplotlib.axes.Axes, optional
+        If provided, must be an array of 2 axes to plot on.
+        If None, creates a new figure with 2 subplots.
+
+    cmap : str, default="Blues"
+        Colormap for the heatmap.
+
+    show_percentages : bool, default=True
+        If True, show percentages alongside counts in heatmap cells.
+
+    show_composition : bool, default=True
+        If True, include the second subplot showing SC/SI composition.
+        If False, only plot the confusion matrix.
+
+    figsize : tuple, default=(12, 5)
+        Figure size if creating new figure.
+
+    title : str, optional
+        Main title for the figure.
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+        The figure object.
+
+    axes : array of matplotlib.axes.Axes
+        The axes objects.
+
+    See Also
+    --------
+    conformalpy.outcomes.singleton_confusion_matrix : Compute the confusion matrix.
+    conformalpy.outcomes.singleton_confusion_report : Text report.
+
+    Examples
+    --------
+    >>> from conformalpy.plots import plot_singleton_confusion_matrix
+    >>> prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+    >>> y_true = [0, 0, 1, 1, 0]
+    >>> fig, axes = plot_singleton_confusion_matrix(
+    ...     prediction_sets, y_true,
+    ...     class_names={0: "approve", 1: "reject"}
+    ... )
+    """
+    from ..outcomes import singleton_confusion_matrix
+
+    # Compute confusion matrix
+    result = singleton_confusion_matrix(
+        prediction_sets, y_true, class_names=class_names
+    )
+
+    if class_names is None:
+        class_names = {0: "class_0", 1: "class_1"}
+
+    name_0 = class_names.get(0, "class_0")
+    name_1 = class_names.get(1, "class_1")
+
+    counts = result["counts"]
+    n_sing = result["n_singletons"]
+    n_sc = result["n_sc"]
+    n_si = result["n_si"]
+
+    # Create figure
+    if ax is None:
+        if show_composition:
+            fig, axes = plt.subplots(1, 2, figsize=figsize)
+        else:
+            fig, axes = plt.subplots(1, 1, figsize=(figsize[0] // 2, figsize[1]))
+            axes = [axes]  # Make it iterable
+    else:
+        axes = ax
+        fig = axes[0].get_figure() if hasattr(axes, "__len__") else axes.get_figure()
+        if not hasattr(axes, "__len__"):
+            axes = [axes]
+
+    # Plot 1: Confusion Matrix Heatmap
+    ax1 = axes[0]
+
+    matrix = result["matrix"]
+
+    # Create annotation text with counts and percentages
+    if show_percentages and n_sing > 0:
+        annot = np.array([
+            [f"{counts['TN']}\n({counts['TN']/n_sing:.1%})",
+             f"{counts['FP']}\n({counts['FP']/n_sing:.1%})"],
+            [f"{counts['FN']}\n({counts['FN']/n_sing:.1%})",
+             f"{counts['TP']}\n({counts['TP']/n_sing:.1%})"],
+        ])
+    else:
+        annot = np.array([
+            [str(counts['TN']), str(counts['FP'])],
+            [str(counts['FN']), str(counts['TP'])],
+        ])
+
+    sns.heatmap(
+        matrix,
+        annot=annot,
+        fmt="",
+        cmap=cmap,
+        xticklabels=[f"pred={name_0}", f"pred={name_1}"],
+        yticklabels=[f"true={name_0}", f"true={name_1}"],
+        ax=ax1,
+        cbar=True,
+        square=True,
+    )
+    ax1.set_title("Singleton Confusion Matrix")
+    ax1.set_xlabel("Predicted Class")
+    ax1.set_ylabel("True Class")
+
+    # Plot 2: SC/SI Composition (stacked bar)
+    if show_composition and len(axes) > 1:
+        ax2 = axes[1]
+
+        # SC composition
+        sc_data = [counts["TN"], counts["TP"]]
+        # SI composition
+        si_data = [counts["FN"], counts["FP"]]
+
+        x = np.arange(2)
+        width = 0.5
+
+        # Colors
+        GREEN = "#31a354"
+        RED = "#e34a33"
+        GREEN_LIGHT = "#a1d99b"
+        RED_LIGHT = "#fc9272"
+
+        # SC bars (green)
+        bar1 = ax2.bar(0, counts["TN"], width, label=f"TN (true {name_0}s)", color=GREEN)
+        bar2 = ax2.bar(0, counts["TP"], width, bottom=counts["TN"],
+                       label=f"TP (true {name_1}s)", color=GREEN_LIGHT)
+
+        # SI bars (red)
+        bar3 = ax2.bar(1, counts["FN"], width, label=f"FN (false {name_0}s)", color=RED)
+        bar4 = ax2.bar(1, counts["FP"], width, bottom=counts["FN"],
+                       label=f"FP (false {name_1}s)", color=RED_LIGHT)
+
+        # Add total labels on top
+        if n_sc > 0:
+            ax2.text(0, n_sc + max(n_sc, n_si) * 0.02,
+                     f"SC={n_sc}\n({n_sc/n_sing:.1%})", ha="center", fontsize=10)
+        if n_si > 0:
+            ax2.text(1, n_si + max(n_sc, n_si) * 0.02,
+                     f"SI={n_si}\n({n_si/n_sing:.1%})", ha="center", fontsize=10)
+
+        ax2.set_xticks([0, 1])
+        ax2.set_xticklabels(["SC (Correct)", "SI (Incorrect)"])
+        ax2.set_ylabel("Count")
+        ax2.set_title("Singleton Composition")
+        ax2.legend(loc="upper right", fontsize=8)
+        ax2.set_ylim(0, max(n_sc, n_si) * 1.15)
+
+    # Main title
+    if title is None:
+        title = f"Singleton Prediction Analysis (n={n_sing} of {len(prediction_sets)})"
+    fig.suptitle(title, fontsize=12, y=1.02)
+
+    plt.tight_layout()
+
+    return fig, axes

@@ -34,7 +34,10 @@ from conformalpy.outcomes import (
     outcome_summary,
     si_error_analysis,
     si_error_report,
+    singleton_confusion_matrix,
+    singleton_confusion_report,
 )
+from conformalpy.plots import plot_singleton_confusion_matrix
 
 # Generate synthetic data
 np.random.seed(42)
@@ -258,6 +261,74 @@ else:
     print("No SI errors to visualize.")
 
 # %%
+# Singleton Confusion Matrix
+# --------------------------
+# The singleton confusion matrix provides a complete breakdown of all singleton
+# (confident) predictions, including both SC (correct) and SI (incorrect).
+# This answers: "When the model is confident, how is it performing?"
+
+cm_result = singleton_confusion_matrix(
+    prediction_sets, y_test,
+    class_names={0: "negative", 1: "positive"}
+)
+
+print("\n" + "=" * 50)
+print("Singleton Confusion Matrix")
+print("=" * 50)
+print(f"Total singletons: {cm_result['n_singletons']}")
+print(f"  SC (Correct): {cm_result['n_sc']}")
+print(f"  SI (Incorrect): {cm_result['n_si']}")
+print("\nConfusion matrix breakdown:")
+print(f"  TN (true negative): {cm_result['counts']['TN']}")
+print(f"  FP (false positive): {cm_result['counts']['FP']}")
+print(f"  FN (false negative): {cm_result['counts']['FN']}")
+print(f"  TP (true positive): {cm_result['counts']['TP']}")
+
+# %%
+# Singleton Confusion Report
+# --------------------------
+# Generate a formatted text report for singleton predictions.
+
+print(singleton_confusion_report(
+    prediction_sets, y_test,
+    class_names={0: "negative", 1: "positive"}
+))
+
+# %%
+# Visualize Singleton Confusion Matrix
+# ------------------------------------
+# Create a visual representation showing both the confusion matrix and
+# the composition of SC vs SI outcomes.
+
+fig, axes = plot_singleton_confusion_matrix(
+    prediction_sets, y_test,
+    class_names={0: "negative", 1: "positive"},
+    title="Singleton Prediction Analysis (α=0.10)"
+)
+
+# %%
+# Singleton Metrics
+# -----------------
+# Analyze the precision and composition metrics for singleton predictions.
+
+metrics = cm_result['metrics']
+
+print("\nSingleton Metrics:")
+print(f"  Precision for negative predictions: {metrics['precision_class_0']:.1%}")
+print(f"  Precision for positive predictions: {metrics['precision_class_1']:.1%}")
+
+print("\nSC Composition (within correct predictions):")
+sc_comp = metrics['sc_composition']
+print(f"  True Negatives: {sc_comp['TN_ratio']:.1%}")
+print(f"  True Positives: {sc_comp['TP_ratio']:.1%}")
+
+if cm_result['n_si'] > 0:
+    print("\nSI Composition (within incorrect predictions):")
+    si_comp = metrics['si_composition']
+    print(f"  False Negatives: {si_comp['FN_ratio']:.1%}")
+    print(f"  False Positives: {si_comp['FP_ratio']:.1%}")
+
+# %%
 # Interpretation
 # --------------
 # Key insights from outcome analysis:
@@ -274,6 +345,13 @@ else:
 # - **False positives** (predicted positive, true negative) may cause
 #   unnecessary interventions or lost opportunities
 # - The breakdown helps prioritize which type of error to address
+#
+# For singleton confusion matrix:
+#
+# - TN + TP = SC (all correct singletons)
+# - FN + FP = SI (all incorrect singletons)
+# - SC composition shows if confidence is balanced between classes
+# - Precision metrics show reliability of each predicted class
 #
 # For operational use:
 #

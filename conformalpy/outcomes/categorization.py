@@ -713,3 +713,295 @@ def si_error_report(
     )
 
     return "\n".join(lines)
+
+
+# =============================================================================
+# Singleton Confusion Matrix Analysis
+# =============================================================================
+
+
+def singleton_confusion_matrix(
+    prediction_sets: list,
+    y_true: np.ndarray,
+    *,
+    class_names: dict = None,
+) -> dict:
+    """
+    Compute confusion matrix for singleton (one-set) predictions only.
+
+    This function analyzes only the samples where the conformal predictor
+    made a confident decision (prediction set with exactly one class).
+    It breaks down SC (Single Correct) and SI (Single Incorrect) outcomes
+    into the standard confusion matrix components.
+
+    For binary classification (e.g., credit scoring):
+
+    - **TN (True Negative)**: Predicted 0, true 0 → Correct approval
+    - **FP (False Positive)**: Predicted 1, true 0 → Wrong rejection
+    - **FN (False Negative)**: Predicted 0, true 1 → Wrong approval (costly!)
+    - **TP (True Positive)**: Predicted 1, true 1 → Correct rejection
+
+    Note: SC = TN + TP (singleton correct), SI = FN + FP (singleton incorrect)
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+
+    y_true : array-like of shape (n_samples,)
+        True binary labels (0 or 1).
+
+    class_names : dict, optional
+        Mapping from class labels to names for display.
+        E.g., ``{0: "no_default", 1: "default"}``.
+        If None, uses ``{0: "class_0", 1: "class_1"}``.
+
+    Returns
+    -------
+    result : dict
+        Dictionary with:
+            - matrix: ndarray of shape (2, 2), confusion matrix [[TN, FP], [FN, TP]]
+            - counts: dict with TN, FP, FN, TP counts
+            - n_singletons: total number of singleton predictions
+            - n_sc: count of Single Correct (TN + TP)
+            - n_si: count of Single Incorrect (FN + FP)
+            - metrics: dict with derived metrics:
+                - precision_class_0: TN / (TN + FN) - precision for predicting class 0
+                - precision_class_1: TP / (TP + FP) - precision for predicting class 1
+                - sc_composition: dict with TN/SC and TP/SC proportions
+                - si_composition: dict with FN/SI and FP/SI proportions
+            - class_names: the class names used
+
+    See Also
+    --------
+    si_error_analysis : Detailed analysis of SI (incorrect) outcomes only.
+    outcome_summary : General outcome statistics.
+
+    Examples
+    --------
+    >>> prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+    >>> y_true = [0, 0, 1, 1, 0]
+    >>> result = singleton_confusion_matrix(prediction_sets, y_true)
+    >>> result['counts']
+    {'TN': 1, 'FP': 1, 'FN': 1, 'TP': 1}
+    >>> result['n_sc']
+    2
+    >>> result['n_si']
+    2
+
+    Notes
+    -----
+    For P2P lending applications:
+
+    - **High TN proportion in SC** means the model is confident mainly when
+      approving good borrowers (low-risk decisions).
+    - **High TP proportion in SC** means the model is confident mainly when
+      rejecting defaulters (catching bad loans).
+    - **High FN in SI** (false approvals) is typically the costliest error
+      as it leads to defaults.
+    - **High FP in SI** (false rejections) means lost business opportunities.
+
+    The ratio TN/TP within SC reveals whether model confidence is skewed
+    toward one class, which may indicate calibration issues or class imbalance.
+    """
+    y_true = np.asarray(y_true)
+    n_samples = len(prediction_sets)
+
+    if class_names is None:
+        class_names = {0: "class_0", 1: "class_1"}
+
+    # Identify singleton predictions
+    singleton_mask = np.array([len(ps) == 1 for ps in prediction_sets])
+    n_singletons = int(np.sum(singleton_mask))
+
+    if n_singletons == 0:
+        return {
+            "matrix": np.array([[0, 0], [0, 0]]),
+            "counts": {"TN": 0, "FP": 0, "FN": 0, "TP": 0},
+            "n_singletons": 0,
+            "n_sc": 0,
+            "n_si": 0,
+            "metrics": {
+                "precision_class_0": np.nan,
+                "precision_class_1": np.nan,
+                "sc_composition": {"TN_ratio": np.nan, "TP_ratio": np.nan},
+                "si_composition": {"FN_ratio": np.nan, "FP_ratio": np.nan},
+            },
+            "class_names": class_names,
+        }
+
+    # Extract predictions and true labels for singletons
+    y_pred_singleton = np.array([
+        list(prediction_sets[i])[0]
+        for i in range(n_samples)
+        if singleton_mask[i]
+    ])
+    y_true_singleton = y_true[singleton_mask]
+
+    # Compute confusion matrix components
+    # TN: pred=0, true=0
+    TN = int(np.sum((y_pred_singleton == 0) & (y_true_singleton == 0)))
+    # FP: pred=1, true=0
+    FP = int(np.sum((y_pred_singleton == 1) & (y_true_singleton == 0)))
+    # FN: pred=0, true=1
+    FN = int(np.sum((y_pred_singleton == 0) & (y_true_singleton == 1)))
+    # TP: pred=1, true=1
+    TP = int(np.sum((y_pred_singleton == 1) & (y_true_singleton == 1)))
+
+    # Verify counts
+    n_sc = TN + TP  # Singleton Correct
+    n_si = FN + FP  # Singleton Incorrect
+
+    # Build confusion matrix (standard sklearn format)
+    matrix = np.array([[TN, FP], [FN, TP]])
+
+    # Compute metrics
+    # Precision for class 0: of all predicted 0, how many are correct
+    pred_0_count = TN + FN
+    precision_class_0 = TN / pred_0_count if pred_0_count > 0 else np.nan
+
+    # Precision for class 1: of all predicted 1, how many are correct
+    pred_1_count = TP + FP
+    precision_class_1 = TP / pred_1_count if pred_1_count > 0 else np.nan
+
+    # SC composition: how SC is distributed between TN and TP
+    sc_composition = {
+        "TN_ratio": TN / n_sc if n_sc > 0 else np.nan,
+        "TP_ratio": TP / n_sc if n_sc > 0 else np.nan,
+    }
+
+    # SI composition: how SI is distributed between FN and FP
+    si_composition = {
+        "FN_ratio": FN / n_si if n_si > 0 else np.nan,
+        "FP_ratio": FP / n_si if n_si > 0 else np.nan,
+    }
+
+    return {
+        "matrix": matrix,
+        "counts": {"TN": TN, "FP": FP, "FN": FN, "TP": TP},
+        "n_singletons": n_singletons,
+        "n_sc": n_sc,
+        "n_si": n_si,
+        "metrics": {
+            "precision_class_0": precision_class_0,
+            "precision_class_1": precision_class_1,
+            "sc_composition": sc_composition,
+            "si_composition": si_composition,
+        },
+        "class_names": class_names,
+    }
+
+
+def singleton_confusion_report(
+    prediction_sets: list,
+    y_true: np.ndarray,
+    *,
+    class_names: dict = None,
+    digits: int = 2,
+) -> str:
+    """
+    Generate a text report of singleton prediction confusion matrix.
+
+    Similar to sklearn's classification_report, this provides a formatted
+    summary of the confusion matrix for singleton (confident) predictions.
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+
+    y_true : array-like of shape (n_samples,)
+        True binary labels (0 or 1).
+
+    class_names : dict, optional
+        Mapping from class labels to names.
+        E.g., ``{0: "approve", 1: "reject"}``.
+
+    digits : int, default=2
+        Number of decimal places for proportions.
+
+    Returns
+    -------
+    report : str
+        Formatted text report.
+
+    Examples
+    --------
+    >>> prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+    >>> y_true = [0, 0, 1, 1, 0]
+    >>> print(singleton_confusion_report(prediction_sets, y_true,
+    ...                                  class_names={0: "approve", 1: "reject"}))
+    Singleton Prediction Analysis
+    =============================
+    Total singletons: 4 (80.0% of samples)
+    <BLANKLINE>
+    Confusion Matrix (singleton predictions only):
+                      pred=approve  pred=reject
+      true=approve            1            1
+      true=reject             1            1
+    <BLANKLINE>
+    SC (Correct):  2 (50.0% of singletons)
+      - True approves (TN): 1 (50.0% of SC)
+      - True rejects (TP):  1 (50.0% of SC)
+    <BLANKLINE>
+    SI (Incorrect): 2 (50.0% of singletons)
+      - False approves (FN): 1 (50.0% of SI) [COSTLY]
+      - False rejects (FP):  1 (50.0% of SI)
+    """
+    result = singleton_confusion_matrix(prediction_sets, y_true, class_names=class_names)
+
+    if class_names is None:
+        class_names = {0: "class_0", 1: "class_1"}
+
+    n_samples = len(prediction_sets)
+    n_sing = result["n_singletons"]
+    counts = result["counts"]
+    n_sc = result["n_sc"]
+    n_si = result["n_si"]
+    metrics = result["metrics"]
+
+    name_0 = class_names.get(0, "class_0")
+    name_1 = class_names.get(1, "class_1")
+
+    lines = [
+        "Singleton Prediction Analysis",
+        "=============================",
+        f"Total singletons: {n_sing} ({n_sing/n_samples:.{digits}%} of samples)",
+        "",
+    ]
+
+    if n_sing == 0:
+        lines.append("No singleton predictions found.")
+        return "\n".join(lines)
+
+    # Confusion matrix display
+    lines.append("Confusion Matrix (singleton predictions only):")
+    col_width = max(len(f"pred={name_0}"), len(f"pred={name_1}")) + 2
+    header = f"{'':>{col_width}}  pred={name_0}  pred={name_1}"
+    lines.append(header)
+    lines.append(f"  true={name_0}  {counts['TN']:>{len(f'pred={name_0}')-2}}  "
+                 f"{counts['FP']:>{len(f'pred={name_1}')-2}}")
+    lines.append(f"  true={name_1}  {counts['FN']:>{len(f'pred={name_0}')-2}}  "
+                 f"{counts['TP']:>{len(f'pred={name_1}')-2}}")
+    lines.append("")
+
+    # SC breakdown
+    sc_pct = n_sc / n_sing if n_sing > 0 else 0
+    lines.append(f"SC (Correct):  {n_sc} ({sc_pct:.{digits}%} of singletons)")
+    if n_sc > 0:
+        tn_ratio = metrics["sc_composition"]["TN_ratio"]
+        tp_ratio = metrics["sc_composition"]["TP_ratio"]
+        lines.append(f"  - True {name_0}s (TN): {counts['TN']} ({tn_ratio:.{digits}%} of SC)")
+        lines.append(f"  - True {name_1}s (TP):  {counts['TP']} ({tp_ratio:.{digits}%} of SC)")
+    lines.append("")
+
+    # SI breakdown
+    si_pct = n_si / n_sing if n_sing > 0 else 0
+    lines.append(f"SI (Incorrect): {n_si} ({si_pct:.{digits}%} of singletons)")
+    if n_si > 0:
+        fn_ratio = metrics["si_composition"]["FN_ratio"]
+        fp_ratio = metrics["si_composition"]["FP_ratio"]
+        lines.append(f"  - False {name_0}s (FN): {counts['FN']} ({fn_ratio:.{digits}%} of SI) [COSTLY]")
+        lines.append(f"  - False {name_1}s (FP):  {counts['FP']} ({fp_ratio:.{digits}%} of SI)")
+
+    return "\n".join(lines)
