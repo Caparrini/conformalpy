@@ -7,9 +7,9 @@ regression, visualization, and operational decision-making.
 Modules
 -------
 classifier
-    Conformal classifiers (ICP, Mondrian)
+    Conformal classifiers (ICP, Mondrian, CV+)
 regressor
-    Conformal regressors (split conformal)
+    Conformal regressors (split conformal, CQR, Jackknife+)
 nonconformity
     Nonconformity score functions (LAC, APS, RAPS)
 evaluation
@@ -22,9 +22,11 @@ framework
     Operational decision framework (zones, rules, impact)
 plots
     Visualization functions
+persistence
+    Save/load calibrated models
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 from . import (
     classifier,
@@ -36,3 +38,5 @@ from . import (
     plots,
     regressor,
 )
+
+from .persistence import save_conformal_model, load_conformal_model

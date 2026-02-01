@@ -878,3 +878,49 @@ Visualize prediction intervals and coverage:
 
 See the :ref:`sphx_glr_auto_examples_plot_regression_basic.py` example for
 a complete regression workflow with the California Housing dataset.
+
+Model Persistence
+-----------------
+
+Save and load calibrated conformal models for production deployment:
+
+Saving Models
+~~~~~~~~~~~~~
+
+.. code-block:: python
+
+   from conformalpy import save_conformal_model
+
+   # After calibrating your model
+   cc.calibrate(X_calib, y_calib)
+
+   # Save for later use
+   save_conformal_model(cc, "models/my_conformal_model.pkl")
+
+Loading Models
+~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+   from conformalpy import load_conformal_model
+
+   # Load in production
+   loaded_model = load_conformal_model("models/my_conformal_model.pkl")
+
+   # Make predictions
+   pred_sets = loaded_model.predict(X_new)
+
+**What's saved:**
+
+- Base model (with all fitted parameters)
+- Calibration state (qhat_, calibration_scores_, etc.)
+- Configuration (alpha, nonconformity function, etc.)
+
+**Works with all conformal predictors:**
+
+- ConformalClassifier
+- ConformalRegressor
+- CVPlusClassifier
+- JackknifePlusRegressor
+- CQR
+- NormalizedConformalRegressor
