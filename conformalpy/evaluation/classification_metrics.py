@@ -259,8 +259,9 @@ def efficiency_score(
     sizes = np.array([len(s) for s in prediction_sets], dtype=np.float64)
 
     # Efficiency = 1/size for non-empty, 0 for empty
-    # Using np.where to avoid division by zero
-    efficiencies = np.where(sizes > 0, 1.0 / sizes, 0.0)
+    # Use np.divide with out/where to avoid division by zero warning
+    efficiencies = np.zeros_like(sizes)
+    np.divide(1.0, sizes, out=efficiencies, where=sizes > 0)
 
     return float(np.mean(efficiencies))
 
