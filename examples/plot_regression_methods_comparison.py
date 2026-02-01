@@ -125,7 +125,7 @@ widths_split = intervals_split[:, 1] - intervals_split[:, 0]
 widths_cqr = intervals_cqr[:, 1] - intervals_cqr[:, 0]
 widths_norm = intervals_norm[:, 1] - intervals_norm[:, 0]
 
-axes[0].hist(widths_split, bins=30, edgecolor='black', alpha=0.7, color='blue')
+axes[0].hist(widths_split, bins='auto', edgecolor='black', alpha=0.7, color='blue')
 axes[0].axvline(np.mean(widths_split), color='red', linestyle='--', label=f'Mean: {np.mean(widths_split):.2f}')
 axes[0].set_title(f'Split Conformal\n(Coverage: {summary_split["coverage"]:.1%})')
 axes[0].set_xlabel('Interval Width')

@@ -103,7 +103,13 @@ class ConformalClassifier(BaseEstimator):
         covered = np.array([y[i] in prediction_sets[i] for i in range(len(y))])
         return float(np.mean(covered))
 
-    def calibrate(self, X_calib: np.ndarray, y_calib: np.ndarray) -> np.ndarray:
+    def calibrate(
+        self,
+        X_calib: np.ndarray,
+        y_calib: np.ndarray,
+        *,
+        groups: Optional[np.ndarray] = None,
+    ) -> np.ndarray:
         """
         Calibrate the conformal classifier using a calibration set.
 
@@ -113,6 +119,10 @@ class ConformalClassifier(BaseEstimator):
             Calibration features.
         y_calib : array-like of shape (n_samples,)
             Calibration labels.
+        groups : array-like of shape (n_samples,), optional
+            Group labels for Flexible Mondrian calibration.
+            If provided, separate quantiles are computed for each group.
+            This enables per-group coverage guarantees.
 
         Returns
         -------
@@ -126,6 +136,8 @@ class ConformalClassifier(BaseEstimator):
         - ``classes_`` : ndarray of unique class labels
         - ``n_classes_`` : int, number of classes
         - ``qhat_`` : float or dict, calibrated quantile threshold(s)
+        - ``qhat_per_group_`` : dict (if groups provided), quantile per group
+        - ``groups_`` : ndarray (if groups provided), unique group labels
         """
         if self.nonconformity_function is None:
             raise ValueError("Nonconformity function must be set before calibration.")
@@ -152,15 +164,32 @@ class ConformalClassifier(BaseEstimator):
             raise ValueError("Calibration scores must match the number of calibration labels.")
 
         # Compute the quantile for the significance level
-        if self.mondrian:
-            # For Mondrian conformal prediction, compute quantile per class
+        if groups is not None:
+            # Flexible Mondrian: calibrate per group
+            groups = np.asarray(groups)
+            self.groups_ = np.unique(groups)
+            self.qhat_per_group_ = {}
+            for g in self.groups_:
+                mask = groups == g
+                scores_g = self._calibration_scores[mask]
+                self.qhat_per_group_[g] = float(np.quantile(scores_g, 1 - self.alpha))
+            # Also compute global qhat as fallback for unseen groups
+            self._qhat = float(np.quantile(self._calibration_scores, 1 - self.alpha))
+        elif self.mondrian:
+            # Class-conditional Mondrian: compute quantile per class
             classes = np.unique(y_calib)
             self._qhat = {
                 y: np.quantile(self._calibration_scores[self._y_calib == y], 1 - self.alpha)
                 for y in classes
             }
+            # For backward compatibility, also set qhat_per_group_ pointing to classes
+            self.qhat_per_group_ = self._qhat
+            self.qhat_per_class_ = self._qhat
         else:
             self._qhat = np.quantile(self._calibration_scores, 1 - self.alpha)
+
+        # Store qhat_ as public attribute (sklearn convention)
+        self.qhat_ = self._qhat
 
         return self._calibration_scores
 
@@ -177,7 +206,12 @@ class ConformalClassifier(BaseEstimator):
             raise ValueError("Calibration must be performed before getting qhat.")
         return self._qhat
 
-    def predict(self, X: np.ndarray) -> list[list[int]]:
+    def predict(
+        self,
+        X: np.ndarray,
+        *,
+        groups: Optional[np.ndarray] = None,
+    ) -> list[list[int]]:
         """
         Predict conformal prediction sets for the given input data.
 
@@ -185,6 +219,10 @@ class ConformalClassifier(BaseEstimator):
         ----------
         X : array-like of shape (n_samples, n_features)
             Input features.
+        groups : array-like of shape (n_samples,), optional
+            Group labels for Flexible Mondrian prediction.
+            If provided, uses group-specific qhat values.
+            For unseen groups, falls back to global qhat.
 
         Returns
         -------
@@ -203,9 +241,22 @@ class ConformalClassifier(BaseEstimator):
         # For LAC/hinge: nonconformity = 1 - probability
         nonconformity_scores = 1.0 - probas  # Shape: (n_samples, n_classes)
 
-        # Determine which classes are in each prediction set (vectorized)
-        if self.mondrian:
-            # Build qhat array for each class
+        # Determine which classes are in each prediction set
+        if groups is not None:
+            # Flexible Mondrian: use group-specific qhat
+            groups = np.asarray(groups)
+            if not hasattr(self, "qhat_per_group_"):
+                raise ValueError(
+                    "Groups provided at prediction but calibration was done without groups."
+                )
+            # Build per-sample qhat array based on group membership
+            qhat_per_sample = np.array([
+                self.qhat_per_group_.get(g, self._qhat) for g in groups
+            ])
+            # Compare: in_set[i, y] = True if nonconformity[i, y] <= qhat[i]
+            in_set = nonconformity_scores <= qhat_per_sample[:, np.newaxis]
+        elif self.mondrian:
+            # Class-conditional Mondrian: use class-specific qhat
             qhat_array = np.array([
                 self._qhat.get(y, 1.0) for y in range(n_classes)
             ])
@@ -216,7 +267,6 @@ class ConformalClassifier(BaseEstimator):
             in_set = nonconformity_scores <= self._qhat
 
         # Convert boolean matrix to list of lists
-        # This is the only remaining loop, but it's O(n_samples) not O(n_samples * n_classes)
         prediction_sets = [
             np.where(in_set[i])[0].tolist() for i in range(n_samples)
         ]

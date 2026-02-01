@@ -331,6 +331,44 @@ For class-conditional coverage guarantees, use Mondrian mode:
 This ensures coverage is maintained for each class separately,
 which is important for imbalanced datasets.
 
+Flexible Mondrian (Per-Group Coverage)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Beyond class-conditional coverage, you can achieve coverage guarantees
+for **any grouping variable** using Flexible Mondrian:
+
+.. code-block:: python
+
+   # Calibrate with groups (e.g., geographic regions)
+   cc = ConformalClassifier(
+       model=model,
+       alpha=0.10,
+       nonconformity_function=lac_nonconformity,
+   )
+
+   # Groups can be any categorical variable
+   regions = np.array(['north', 'south', 'west', ...])
+
+   cc.calibrate(X_calib, y_calib, groups=regions)
+
+   # Predict using group-specific thresholds
+   pred_sets = cc.predict(X_test, groups=regions_test)
+
+   # Access per-group quantiles
+   print(cc.qhat_per_group_)  # {'north': 0.23, 'south': 0.19, 'west': 0.21}
+   print(cc.groups_)          # ['north', 'south', 'west']
+
+This is useful when you need coverage guarantees within subpopulations,
+such as:
+
+- **Geographic regions**: Ensure equal coverage across locations
+- **Demographic groups**: Fairness-aware prediction sets
+- **Time periods**: Handle temporal drift
+- **Risk categories**: Different thresholds for high/low risk groups
+
+For unseen groups at prediction time, the global (pooled) threshold is used
+as a fallback.
+
 Multiclass Classification
 -------------------------
 
