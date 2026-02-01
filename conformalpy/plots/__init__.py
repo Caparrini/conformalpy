@@ -17,6 +17,12 @@ from .outcomes import (
     plot_outcome_distribution_by_bins,
     plot_outcome_distribution_by_category,
 )
+from .regression import (
+    plot_prediction_intervals,
+    plot_interval_widths,
+    plot_coverage_by_alpha,
+    plot_residuals_vs_intervals,
+)
 
 __all__ = [
     # Classification/coverage plots
@@ -38,4 +44,9 @@ __all__ = [
     # Outcome distribution plots
     "plot_outcome_distribution_by_bins",
     "plot_outcome_distribution_by_category",
+    # Regression plots
+    "plot_prediction_intervals",
+    "plot_interval_widths",
+    "plot_coverage_by_alpha",
+    "plot_residuals_vs_intervals",
 ]
