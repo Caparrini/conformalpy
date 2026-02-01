@@ -97,6 +97,11 @@ from .zones import (
     zone_proportions,
     zone_summary,
 )
+from .regression_zones import (
+    classify_regression_zones,
+    regression_zone_summary,
+    interval_confidence_score,
+)
 
 __all__ = [
     # Zones
@@ -136,4 +141,8 @@ __all__ = [
     "cp_value_report",
     "plot_cp_value_comparison",
     "plot_human_accuracy_sensitivity",
+    # Regression Zones
+    "classify_regression_zones",
+    "regression_zone_summary",
+    "interval_confidence_score",
 ]
