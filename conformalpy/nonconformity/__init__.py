@@ -1,7 +1,7 @@
 """
 Nonconformity score functions for conformal prediction.
 
-This module provides different nonconformity measures for classification:
+**Classification:**
 
 - :func:`lac_nonconformity` (LAC): Smallest sets, may be empty
 - :func:`aps_nonconformity` (APS): Adaptive, no empty sets
@@ -10,13 +10,18 @@ This module provides different nonconformity measures for classification:
 Note: In binary classification, LAC and Hinge are mathematically equivalent.
 ``hinge_nonconformity`` is provided as an alias for backward compatibility.
 
+**Regression:**
+
+- :func:`absolute_residual`: |y - y_pred| (standard, symmetric)
+- :func:`signed_residual`: y - y_pred (for asymmetric intervals)
+- :func:`normalized_residual`: |y - y_pred| / sigma (adaptive)
+- :func:`gamma_residual`: |y - y_pred| / |y_pred| (proportional)
+- :func:`compute_conformal_quantile`: quantile with finite-sample correction
+
 Example
 -------
->>> from conformalpy.nonconformity.classification import (
-...     lac_nonconformity,
-...     aps_nonconformity,
-...     raps_nonconformity,
-... )
+>>> from conformalpy.nonconformity.classification import lac_nonconformity
+>>> from conformalpy.nonconformity.regression import absolute_residual
 """
 
 from .classification import (
@@ -27,12 +32,26 @@ from .classification import (
     prob_complement_nonconformity,  # Deprecated alias
     raps_nonconformity,
 )
+from .regression import (
+    absolute_residual,
+    signed_residual,
+    normalized_residual,
+    gamma_residual,
+    compute_conformal_quantile,
+)
 
 __all__ = [
+    # Classification
     "lac_nonconformity",
     "hinge_nonconformity",  # Alias for backward compatibility
     "inverse_probability_nonconformity",
     "prob_complement_nonconformity",  # Deprecated alias
     "aps_nonconformity",
     "raps_nonconformity",
+    # Regression
+    "absolute_residual",
+    "signed_residual",
+    "normalized_residual",
+    "gamma_residual",
+    "compute_conformal_quantile",
 ]
