@@ -794,6 +794,41 @@ It scales residuals by a learned uncertainty estimate (sigma):
      - Adaptive
      - Sigma model
      - No quantile regression
+   * - JackknifePlusRegressor
+     - Fixed width
+     - Any regressor
+     - Limited data (no calibration set)
+
+Jackknife+ (LOO/CV+)
+~~~~~~~~~~~~~~~~~~~~
+
+Jackknife+ uses leave-one-out (LOO) cross-validation to compute residuals,
+allowing all data to be used for both training and calibration:
+
+.. code-block:: python
+
+   from sklearn.ensemble import RandomForestRegressor
+   from conformalpy.regressor import JackknifePlusRegressor
+
+   # No separate calibration set needed!
+   jp = JackknifePlusRegressor(
+       base_estimator=RandomForestRegressor(n_estimators=100),
+       alpha=0.10,
+   )
+
+   jp.fit(X_train, y_train)  # Uses LOO internally
+   intervals = jp.predict_interval(X_test)
+
+For large datasets, use K-fold CV mode for faster computation:
+
+.. code-block:: python
+
+   # Use 5-fold CV instead of LOO (faster for large datasets)
+   jp = JackknifePlusRegressor(
+       base_estimator=RandomForestRegressor(n_estimators=100),
+       alpha=0.10,
+       cv=5,  # Use K-fold instead of LOO
+   )
 
 Regression Nonconformity Functions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

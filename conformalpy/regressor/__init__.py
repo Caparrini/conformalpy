@@ -13,10 +13,18 @@ CQR
     Conformalized Quantile Regression with adaptive intervals.
 NormalizedConformalRegressor
     Normalized conformal prediction with adaptive intervals.
+JackknifePlusRegressor
+    Jackknife+ (LOO/CV+) conformal prediction.
 """
 
 from conformalpy.regressor.conformal_regressor import ConformalRegressor
 from conformalpy.regressor.cqr import CQR
+from conformalpy.regressor.jackknife_plus import JackknifePlusRegressor
 from conformalpy.regressor.normalized_conformal import NormalizedConformalRegressor
 
-__all__ = ["ConformalRegressor", "CQR", "NormalizedConformalRegressor"]
+__all__ = [
+    "ConformalRegressor",
+    "CQR",
+    "JackknifePlusRegressor",
+    "NormalizedConformalRegressor",
+]
