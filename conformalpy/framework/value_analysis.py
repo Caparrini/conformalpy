@@ -316,8 +316,9 @@ def compute_cp_realistic_review_scenario(
     Notes
     -----
     For two-set predictions with human_accuracy < 1.0:
-    - (human_accuracy) fraction of cases are decided correctly
-    - (1 - human_accuracy) fraction have errors distributed based on
+
+    - ``human_accuracy`` fraction of cases are decided correctly
+    - ``1 - human_accuracy`` fraction have errors distributed based on
       the class distribution in the reviewed cases
 
     The human reviewer's errors are assumed to be uniformly distributed

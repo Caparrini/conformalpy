@@ -330,3 +330,144 @@ For class-conditional coverage guarantees, use Mondrian mode:
 
 This ensures coverage is maintained for each class separately,
 which is important for imbalanced datasets.
+
+Multiclass Classification
+-------------------------
+
+conformalpy fully supports multiclass classification (K > 2 classes).
+All features work seamlessly with any number of classes.
+
+Basic Usage
+~~~~~~~~~~~
+
+The API is identical to binary classification:
+
+.. code-block:: python
+
+   from sklearn.datasets import load_iris
+   from sklearn.ensemble import RandomForestClassifier
+   from conformalpy.classifier import ConformalClassifier
+   from conformalpy.nonconformity.classification import lac_nonconformity
+
+   # Load multiclass data (3 classes)
+   X, y = load_iris(return_X_y=True)
+
+   # Train base classifier
+   model = RandomForestClassifier().fit(X_train, y_train)
+
+   # Create conformal classifier (same as binary)
+   cc = ConformalClassifier(
+       model=model,
+       alpha=0.10,
+       nonconformity_function=lac_nonconformity,
+   )
+
+   # Calibrate and predict
+   cc.calibrate(X_calib, y_calib)
+   prediction_sets = cc.predict(X_test)
+
+   # Access class information
+   print(f"Number of classes: {cc.n_classes_}")
+   print(f"Classes: {cc.classes_}")
+
+Coverage Guarantee
+~~~~~~~~~~~~~~~~~~
+
+The coverage guarantee holds for any number of classes:
+
+.. math::
+
+   P(Y_{test} \in C(X_{test})) \geq 1 - \alpha
+
+Verify with:
+
+.. code-block:: python
+
+   from conformalpy.evaluation import coverage_score, class_conditional_coverage
+
+   # Marginal coverage
+   print(f"Coverage: {coverage_score(prediction_sets, y_test):.1%}")
+
+   # Per-class coverage
+   for cls, cov in class_conditional_coverage(prediction_sets, y_test).items():
+       print(f"  Class {cls}: {cov:.1%}")
+
+Outcomes for Multiclass
+~~~~~~~~~~~~~~~~~~~~~~~
+
+For multiclass, prediction sets are categorized as:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 40 40
+
+   * - Outcome
+     - Condition
+     - Meaning
+   * - **SC**
+     - Singleton containing true class
+     - Confident and correct
+   * - **SI**
+     - Singleton NOT containing true class
+     - Confident but wrong
+   * - **TS0/TS1**
+     - Multi-set (2+ classes)
+     - Uncertain (hedged prediction)
+   * - **Empty**
+     - Empty set
+     - No class passed threshold
+
+For backward compatibility, multi-sets use TS0 when true=0 and TS1 otherwise.
+
+.. code-block:: python
+
+   from conformalpy.outcomes import categorize_outcomes, outcome_summary
+
+   outcomes = categorize_outcomes(prediction_sets, y_test)
+   summary = outcome_summary(prediction_sets, y_test)
+
+   print(f"SC rate: {summary['proportions']['SC']:.1%}")
+   print(f"SI rate: {summary['proportions']['SI']:.1%}")
+   print(f"Confidence rate: {summary['confidence_rate']:.1%}")
+
+Efficiency Metric
+~~~~~~~~~~~~~~~~~
+
+For multiclass, the **efficiency score** measures how informative predictions are:
+
+.. code-block:: python
+
+   from conformalpy.evaluation import efficiency_score
+
+   eff = efficiency_score(prediction_sets, n_classes=cc.n_classes_)
+   print(f"Efficiency: {eff:.1%}")
+
+- Efficiency = 1.0 when all predictions are singletons
+- Efficiency = 1/K when all predictions are full sets (K classes)
+
+High coverage with high efficiency indicates a well-calibrated predictor.
+
+Zones for Multiclass
+~~~~~~~~~~~~~~~~~~~~
+
+The operational framework works identically for multiclass:
+
+.. code-block:: python
+
+   from conformalpy.framework import classify_zones, zone_summary
+
+   zones = classify_zones(prediction_sets, y_test)
+   summary = zone_summary(prediction_sets, y_test)
+
+   for zone, prop in summary['proportions'].items():
+       print(f"  {zone}: {prop:.1%}")
+
+Zone assignments:
+
+- **Safe**: SC predictions (singleton, correct)
+- **Uncertain**: Multi-set predictions (2+ classes)
+- **Problematic**: SI predictions (singleton, incorrect)
+- **Unclassified**: Empty predictions
+
+See the :ref:`sphx_glr_auto_examples_plot_multiclass_iris.py` example for
+a complete multiclass workflow with the Iris dataset.
