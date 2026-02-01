@@ -20,6 +20,10 @@ from .classification import (
     plot_prediction_profiles_by_feature_class,
     plot_singleton_confusion_matrix,
 )
+from .outcomes import (
+    plot_outcome_distribution_by_bins,
+    plot_outcome_distribution_by_category,
+)
 
 __all__ = [
     # CAP plots
@@ -47,4 +51,7 @@ __all__ = [
     "plot_prediction_profiles_by_feature_class",
     # Singleton confusion matrix
     "plot_singleton_confusion_matrix",
+    # Outcome distribution plots
+    "plot_outcome_distribution_by_bins",
+    "plot_outcome_distribution_by_category",
 ]
