@@ -21,54 +21,181 @@ This module provides metrics for evaluating conformal prediction sets:
 - :func:`ks_statistic`: Kolmogorov-Smirnov statistic for discrimination
 """
 
+from typing import List, Set, Union
+
 import numpy as np
 from scipy.stats import ks_2samp
 
 
-def coverage_score(prediction_sets, true_labels):
+# =============================================================================
+# Helper functions for vectorized operations
+# =============================================================================
+
+
+def _precompute_set_properties(
+    prediction_sets: List[Union[Set, List]],
+    true_labels: np.ndarray,
+) -> tuple:
+    """
+    Precompute common properties of prediction sets for efficient metric computation.
+
+    Returns
+    -------
+    tuple of (set_sizes, covered, is_singleton)
+        - set_sizes: array of set sizes
+        - covered: boolean array indicating if true label is in prediction set
+        - is_singleton: boolean array indicating if set has exactly 1 element
+    """
+    n_samples = len(prediction_sets)
+    set_sizes = np.empty(n_samples, dtype=np.int32)
+    covered = np.empty(n_samples, dtype=bool)
+
+    for i in range(n_samples):
+        pset = prediction_sets[i]
+        set_sizes[i] = len(pset)
+        covered[i] = true_labels[i] in pset
+
+    is_singleton = set_sizes == 1
+    return set_sizes, covered, is_singleton
+
+
+def coverage_score(
+    prediction_sets: List[Union[Set, List]],
+    true_labels: np.ndarray,
+) -> float:
     """
     Compute empirical coverage: proportion of prediction sets that contain the true label.
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+    true_labels : array-like
+        True class labels.
+
+    Returns
+    -------
+    float
+        Empirical coverage (between 0 and 1).
     """
-    return np.mean([true_labels[i] in prediction_sets[i] for i in range(len(true_labels))])
+    true_labels = np.asarray(true_labels)
+    n_samples = len(prediction_sets)
+
+    # Vectorized coverage computation
+    covered = np.empty(n_samples, dtype=bool)
+    for i in range(n_samples):
+        covered[i] = true_labels[i] in prediction_sets[i]
+
+    return float(np.mean(covered))
 
 
-def average_set_size(prediction_sets):
+def average_set_size(prediction_sets: List[Union[Set, List]]) -> float:
     """
     Compute average size of prediction sets.
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+
+    Returns
+    -------
+    float
+        Mean prediction set size.
     """
-    return np.mean([len(s) for s in prediction_sets])
+    # Vectorized: compute all sizes at once
+    sizes = np.array([len(s) for s in prediction_sets], dtype=np.int32)
+    return float(np.mean(sizes))
 
 
-def one_class_correct_score(prediction_sets, true_labels):
+def one_class_correct_score(
+    prediction_sets: List[Union[Set, List]],
+    true_labels: np.ndarray,
+) -> float:
     """
-    Compute proportion of prediction sets with only the correct class.
+    Compute proportion of prediction sets with only the correct class (SC rate).
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+    true_labels : array-like
+        True class labels.
+
+    Returns
+    -------
+    float
+        Proportion of singleton sets containing the true label.
     """
-    return np.mean(
-        [len(prediction_sets[i]) == 1 and true_labels[i] in prediction_sets[i] for i in range(len(true_labels))]
-    )
+    true_labels = np.asarray(true_labels)
+    set_sizes, covered, is_singleton = _precompute_set_properties(prediction_sets, true_labels)
+
+    # SC = singleton AND covered
+    sc_mask = is_singleton & covered
+    return float(np.mean(sc_mask))
 
 
-def one_class_incorrect_score(prediction_sets, true_labels):
+def one_class_incorrect_score(
+    prediction_sets: List[Union[Set, List]],
+    true_labels: np.ndarray,
+) -> float:
     """
-    Compute proportion of prediction sets with only one (wrong) class.
+    Compute proportion of prediction sets with only one (wrong) class (SI rate).
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+    true_labels : array-like
+        True class labels.
+
+    Returns
+    -------
+    float
+        Proportion of singleton sets NOT containing the true label.
     """
-    return np.mean(
-        [len(prediction_sets[i]) == 1 and true_labels[i] not in prediction_sets[i] for i in range(len(true_labels))]
-    )
+    true_labels = np.asarray(true_labels)
+    set_sizes, covered, is_singleton = _precompute_set_properties(prediction_sets, true_labels)
+
+    # SI = singleton AND NOT covered
+    si_mask = is_singleton & ~covered
+    return float(np.mean(si_mask))
 
 
-def two_class_sets_score(prediction_sets):
+def two_class_sets_score(prediction_sets: List[Union[Set, List]]) -> float:
     """
     Compute proportion of prediction sets with exactly 2 classes.
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+
+    Returns
+    -------
+    float
+        Proportion of two-element sets.
     """
-    return np.mean([len(s) == 2 for s in prediction_sets])
+    sizes = np.array([len(s) for s in prediction_sets], dtype=np.int32)
+    return float(np.mean(sizes == 2))
 
 
-def empty_sets_score(prediction_sets):
+def empty_sets_score(prediction_sets: List[Union[Set, List]]) -> float:
     """
     Compute proportion of prediction sets that are empty.
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+
+    Returns
+    -------
+    float
+        Proportion of empty sets.
     """
-    return np.mean([len(s) == 0 for s in prediction_sets])
+    sizes = np.array([len(s) for s in prediction_sets], dtype=np.int32)
+    return float(np.mean(sizes == 0))
 
 
 def conformal_classification_summary(prediction_sets, true_labels, include_class_coverage=False):
@@ -118,18 +245,22 @@ def conformal_classification_summary(prediction_sets, true_labels, include_class
     }
 
     if include_class_coverage:
-        # Compute per-class coverage inline to avoid forward reference
+        # Compute per-class coverage using precomputed coverage array
         classes = np.unique(true_labels)
+        n_samples = len(prediction_sets)
+
+        # Precompute coverage for all samples once
+        covered = np.empty(n_samples, dtype=bool)
+        for i in range(n_samples):
+            covered[i] = true_labels[i] in prediction_sets[i]
+
         class_cov = {}
         for c in classes:
             mask = true_labels == c
             if mask.sum() == 0:
                 class_cov[c] = np.nan
             else:
-                class_cov[c] = np.mean([
-                    true_labels[i] in (set(prediction_sets[i]) if not isinstance(prediction_sets[i], set) else prediction_sets[i])
-                    for i in np.where(mask)[0]
-                ])
+                class_cov[c] = float(np.mean(covered[mask]))
         result["class_coverage"] = class_cov
 
     return result
@@ -187,20 +318,22 @@ def class_conditional_coverage(prediction_sets, true_labels, classes=None):
     {0: 1.0, 1: 1.0}
     """
     true_labels = np.asarray(true_labels)
+    n_samples = len(prediction_sets)
 
     if classes is None:
         classes = np.unique(true_labels)
+
+    # Precompute coverage for all samples once (avoids double indexing)
+    covered = np.empty(n_samples, dtype=bool)
+    for i in range(n_samples):
+        covered[i] = true_labels[i] in prediction_sets[i]
 
     coverage_by_class = {}
     for c in classes:
         mask = true_labels == c
         if mask.sum() == 0:
             continue
-
-        class_sets = [prediction_sets[i] for i in range(len(prediction_sets)) if mask[i]]
-        class_labels = true_labels[mask]
-
-        coverage_by_class[c] = coverage_score(class_sets, class_labels)
+        coverage_by_class[c] = float(np.mean(covered[mask]))
 
     return coverage_by_class
 
@@ -344,17 +477,20 @@ def size_stratified_coverage(prediction_sets, true_labels):
     {1: 0.5, 2: 1.0}
     """
     true_labels = np.asarray(true_labels)
-    sizes = np.array([len(s) for s in prediction_sets])
-    unique_sizes = np.unique(sizes)
+    n_samples = len(prediction_sets)
 
+    # Precompute sizes and coverage once
+    sizes = np.array([len(s) for s in prediction_sets], dtype=np.int32)
+    covered = np.empty(n_samples, dtype=bool)
+    for i in range(n_samples):
+        covered[i] = true_labels[i] in prediction_sets[i]
+
+    unique_sizes = np.unique(sizes)
     coverage_by_size = {}
     for size in unique_sizes:
         mask = sizes == size
-        size_sets = [prediction_sets[i] for i in range(len(prediction_sets)) if mask[i]]
-        size_labels = true_labels[mask]
-
-        if len(size_labels) > 0:
-            coverage_by_size[int(size)] = coverage_score(size_sets, size_labels)
+        if mask.sum() > 0:
+            coverage_by_size[int(size)] = float(np.mean(covered[mask]))
 
     return coverage_by_size
 
@@ -399,14 +535,15 @@ def class_conditional_set_size(prediction_sets, true_labels, classes=None):
     if classes is None:
         classes = np.unique(true_labels)
 
+    # Precompute all sizes once (avoids creating temporary lists per class)
+    sizes = np.array([len(s) for s in prediction_sets], dtype=np.int32)
+
     size_by_class = {}
     for c in classes:
         mask = true_labels == c
         if mask.sum() == 0:
             continue
-
-        class_sets = [prediction_sets[i] for i in range(len(prediction_sets)) if mask[i]]
-        size_by_class[c] = average_set_size(class_sets)
+        size_by_class[c] = float(np.mean(sizes[mask]))
 
     return size_by_class
 
