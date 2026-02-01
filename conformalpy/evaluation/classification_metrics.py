@@ -210,8 +210,9 @@ def efficiency_score(
     prediction has efficiency 1.0 (maximum information), while a prediction
     set containing all classes has efficiency 1/K (minimum information).
 
-    For each prediction set S, the efficiency is defined as:
-        efficiency(S) = 1 / |S| if |S| > 0, else 0
+    For each prediction set S, the efficiency is defined as::
+
+        efficiency(S) = 1 / len(S) if len(S) > 0, else 0
 
     The overall efficiency is the average across all prediction sets.
 
