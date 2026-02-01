@@ -369,6 +369,68 @@ such as:
 For unseen groups at prediction time, the global (pooled) threshold is used
 as a fallback.
 
+CV+ (Cross-Validation+)
+-----------------------
+
+CV+ uses cross-validation to compute nonconformity scores, allowing
+all data to be used for both training and calibration. This typically
+produces tighter prediction sets than split conformal.
+
+Basic Usage
+~~~~~~~~~~~
+
+.. code-block:: python
+
+   from sklearn.ensemble import RandomForestClassifier
+   from conformalpy.classifier import CVPlusClassifier
+   from conformalpy.nonconformity.classification import lac_nonconformity
+
+   # No need to split data for calibration!
+   cvp = CVPlusClassifier(
+       base_estimator=RandomForestClassifier(n_estimators=100),
+       alpha=0.10,
+       n_splits=5,  # Number of CV folds
+       nonconformity_function=lac_nonconformity,
+   )
+
+   # fit() handles CV and final model training
+   cvp.fit(X_train, y_train)
+
+   # Predict as usual
+   pred_sets = cvp.predict(X_test)
+   coverage = cvp.score(X_test, y_test)
+
+Advantages over Split Conformal
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Split Conformal (ICP):**
+
+- Requires separate calibration set
+- Less data for training model
+- Fewer samples for calibration
+
+**CV+:**
+
+- Uses all data for training AND calibration
+- Better model (more training data)
+- Tighter prediction sets (more calibration samples)
+- Same finite-sample coverage guarantee
+
+When to Use CV+
+~~~~~~~~~~~~~~~
+
+Use CV+ when:
+
+- You have limited data and want to maximize efficiency
+- You prefer a single ``fit()`` call over train/calibrate workflow
+- sklearn API compatibility is important (works in pipelines)
+
+Use split conformal when:
+
+- Training is expensive (CV trains K models)
+- You have abundant data
+- You need to swap base models without recalibration
+
 Multiclass Classification
 -------------------------
 
