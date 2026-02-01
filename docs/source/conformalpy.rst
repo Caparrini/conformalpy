@@ -14,7 +14,6 @@ Subpackages
    conformalpy.outcomes
    conformalpy.pdp
    conformalpy.plots
-   conformalpy.attribution
 
 Module contents
 ---------------

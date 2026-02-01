@@ -45,7 +45,6 @@ Built-in tools for production deployment:
 Understand *why* predictions are confident or uncertain:
 
 - **Partial Dependence Plots**: How outcomes vary with features
-- **CAP Scores**: Feature attribution for conformal predictions
 - **Singleton Confusion Matrix**: Breakdown of confident predictions
 
 **Evaluation Metrics**
@@ -118,10 +117,9 @@ Library Structure
 
    conformalpy/
    ├── classifier/      # ConformalClassifier (ICP + Mondrian)
-   ├── nonconformity/   # Score functions (hinge, APS, RAPS)
+   ├── nonconformity/   # Score functions (LAC, APS, RAPS)
    ├── evaluation/      # Metrics (coverage, set size, reports)
    ├── outcomes/        # Outcome categorization (SC, SI, TS, Empty)
    ├── framework/       # Operational decisions, zones, costs
-   ├── attribution/     # CAP scores (feature importance)
    ├── pdp/             # Partial Dependence Plots
    └── plots/           # Visualization functions
