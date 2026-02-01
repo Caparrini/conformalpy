@@ -11,9 +11,12 @@ ConformalRegressor
     Split conformal prediction with fixed-width intervals.
 CQR
     Conformalized Quantile Regression with adaptive intervals.
+NormalizedConformalRegressor
+    Normalized conformal prediction with adaptive intervals.
 """
 
 from conformalpy.regressor.conformal_regressor import ConformalRegressor
 from conformalpy.regressor.cqr import CQR
+from conformalpy.regressor.normalized_conformal import NormalizedConformalRegressor
 
-__all__ = ["ConformalRegressor", "CQR"]
+__all__ = ["ConformalRegressor", "CQR", "NormalizedConformalRegressor"]
