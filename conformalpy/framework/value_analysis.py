@@ -217,7 +217,7 @@ def compute_cp_perfect_review_scenario(
     y_pred_singleton = np.zeros(n_samples, dtype=int)
     for i, ps in enumerate(prediction_sets):
         if len(ps) == 1:
-            y_pred_singleton[i] = list(ps)[0]
+            y_pred_singleton[i] = next(iter(ps))
         else:
             y_pred_singleton[i] = y_pred[i]  # Use point prediction for non-singletons
 
@@ -345,7 +345,7 @@ def compute_cp_realistic_review_scenario(
     y_pred_singleton = np.zeros(n_samples, dtype=int)
     for i, ps in enumerate(prediction_sets):
         if len(ps) == 1:
-            y_pred_singleton[i] = list(ps)[0]
+            y_pred_singleton[i] = next(iter(ps))
         else:
             y_pred_singleton[i] = y_pred[i]
 

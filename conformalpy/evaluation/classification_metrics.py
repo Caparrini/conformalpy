@@ -915,7 +915,7 @@ def compute_accuracy_coverage_curve(
         if n_singletons > 0:
             # Extract singleton predictions
             y_pred_singleton = np.array([
-                list(prediction_sets[i])[0]
+                next(iter(prediction_sets[i]))
                 for i in range(len(prediction_sets))
                 if singleton_mask[i]
             ])
@@ -1008,7 +1008,7 @@ def compute_accuracy_coverage_from_sets(
 
         if n_singletons > 0:
             y_pred_singleton = np.array([
-                list(prediction_sets[i])[0]
+                next(iter(prediction_sets[i]))
                 for i in range(len(prediction_sets))
                 if singleton_mask[i]
             ])

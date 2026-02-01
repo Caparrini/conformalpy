@@ -807,8 +807,8 @@ def plot_prediction_set_profiles_by_feature(
         raise ValueError("feature_values, prediction_sets, and y_true must have the same length")
 
     # Classify types of prediction sets
-    one_class_correct = np.array([len(pset) == 1 and y == list(pset)[0] for y, pset in zip(y_true, prediction_sets)])
-    one_class_incorrect = np.array([len(pset) == 1 and y != list(pset)[0] for y, pset in zip(y_true, prediction_sets)])
+    one_class_correct = np.array([len(pset) == 1 and y == next(iter(pset)) for y, pset in zip(y_true, prediction_sets)])
+    one_class_incorrect = np.array([len(pset) == 1 and y != next(iter(pset)) for y, pset in zip(y_true, prediction_sets)])
     two_class_sets = np.array([len(pset) == 2 for pset in prediction_sets])
     no_sets = np.array([len(pset) == 0 for pset in prediction_sets])
 
@@ -963,8 +963,8 @@ def plot_prediction_set_profiles_by_category(
         raise ValueError("cat_values, prediction_sets, and y_true must have the same length")
 
     # Classify per-sample outcomes
-    one_class_correct = np.array([len(ps) == 1 and y == list(ps)[0] for y, ps in zip(y_true, prediction_sets)])
-    one_class_incorrect = np.array([len(ps) == 1 and y != list(ps)[0] for y, ps in zip(y_true, prediction_sets)])
+    one_class_correct = np.array([len(ps) == 1 and y == next(iter(ps)) for y, ps in zip(y_true, prediction_sets)])
+    one_class_incorrect = np.array([len(ps) == 1 and y != next(iter(ps)) for y, ps in zip(y_true, prediction_sets)])
     two_class_sets = np.array([len(ps) == 2 for ps in prediction_sets])
     no_sets = np.array([len(ps) == 0 for ps in prediction_sets])
 
@@ -1195,8 +1195,8 @@ def plot_prediction_set_profiles_split_by_true(
     if len(cat_values) != len(prediction_sets) or len(cat_values) != len(y_true):
         raise ValueError("cat_values, prediction_sets, and y_true must have the same length")
 
-    one_class_correct = np.array([len(ps) == 1 and y == list(ps)[0] for y, ps in zip(y_true, prediction_sets)])
-    one_class_incorrect = np.array([len(ps) == 1 and y != list(ps)[0] for y, ps in zip(y_true, prediction_sets)])
+    one_class_correct = np.array([len(ps) == 1 and y == next(iter(ps)) for y, ps in zip(y_true, prediction_sets)])
+    one_class_incorrect = np.array([len(ps) == 1 and y != next(iter(ps)) for y, ps in zip(y_true, prediction_sets)])
     two_class_sets = np.array([len(ps) == 2 for ps in prediction_sets])
     no_sets = np.array([len(ps) == 0 for ps in prediction_sets])
 
@@ -1455,7 +1455,7 @@ def plot_prediction_profiles_by_feature_class(
     for pset in prediction_sets:
         pset = set(pset) if not isinstance(pset, set) else pset
         if len(pset) == 1:
-            predicted.append(list(pset)[0])
+            predicted.append(next(iter(pset)))
         elif len(pset) == 2:
             predicted.append(2)  # Two-class: include in both subplots
         else:

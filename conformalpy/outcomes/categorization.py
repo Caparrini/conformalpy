@@ -562,7 +562,7 @@ def si_error_analysis(
 
     # Extract predicted class for SI cases (the single element in the set)
     y_pred_si = np.array([
-        list(prediction_sets[i])[0]
+        next(iter(prediction_sets[i]))
         for i in range(n_samples)
         if si_mask[i]
     ])
@@ -832,7 +832,7 @@ def singleton_confusion_matrix(
 
     # Extract predictions and true labels for singletons
     y_pred_singleton = np.array([
-        list(prediction_sets[i])[0]
+        next(iter(prediction_sets[i]))
         for i in range(n_samples)
         if singleton_mask[i]
     ])

@@ -13,7 +13,6 @@ averaging) to create continuous curves from discrete data points.
 from typing import Literal, Optional
 
 import numpy as np
-from scipy.stats import binned_statistic
 from scipy.ndimage import gaussian_filter1d
 
 from ..outcomes import categorize_outcomes_vectorized, outcome_indicators
@@ -158,7 +157,12 @@ def _compute_pdp_binned(
     grid: np.ndarray,
     min_samples_per_bin: int,
 ) -> dict:
-    """Compute PDP using binned statistics."""
+    """
+    Compute PDP using binned statistics with single-pass optimization.
+
+    Uses np.digitize + np.add.at for efficient O(n) accumulation instead of
+    calling binned_statistic multiple times.
+    """
     n_grid = len(grid)
 
     # Create bin edges centered on grid points
@@ -169,25 +173,26 @@ def _compute_pdp_binned(
         [grid[-1] + bin_width / 2]
     ])
 
-    result = {}
+    # Assign samples to bins ONCE (this is the expensive operation)
+    bin_indices = np.digitize(feature_values, bin_edges) - 1
+    bin_indices = np.clip(bin_indices, 0, n_grid - 1)
+
+    # Compute sample counts per bin using np.add.at
+    counts = np.zeros(n_grid, dtype=np.float64)
+    np.add.at(counts, bin_indices, 1)
+
+    result = {"n_samples": counts}
     outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
 
-    # Compute sample count per bin
-    counts, _, _ = binned_statistic(
-        feature_values, np.ones(len(feature_values)),
-        statistic='sum', bins=bin_edges
-    )
-    result["n_samples"] = counts
-
-    # Compute proportion per outcome
+    # Compute sum and mean for each outcome in single pass
     for outcome in outcomes:
-        indicator = indicators[outcome].astype(float)
-        means, _, _ = binned_statistic(
-            feature_values, indicator,
-            statistic='mean', bins=bin_edges
-        )
-        # Handle NaN (empty bins)
-        means = np.nan_to_num(means, nan=0.0)
+        indicator = indicators[outcome].astype(np.float64)
+        sums = np.zeros(n_grid, dtype=np.float64)
+        np.add.at(sums, bin_indices, indicator)
+
+        # Compute mean (proportion), handle empty bins
+        with np.errstate(divide='ignore', invalid='ignore'):
+            means = np.where(counts > 0, sums / counts, 0.0)
         result[outcome] = means
 
     return result
