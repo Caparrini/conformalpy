@@ -118,6 +118,14 @@ class ConformalClassifier(BaseEstimator):
         -------
         np.ndarray
             Nonconformity scores for the calibration set.
+
+        Notes
+        -----
+        After calibration, the following attributes are set:
+
+        - ``classes_`` : ndarray of unique class labels
+        - ``n_classes_`` : int, number of classes
+        - ``qhat_`` : float or dict, calibrated quantile threshold(s)
         """
         if self.nonconformity_function is None:
             raise ValueError("Nonconformity function must be set before calibration.")
@@ -129,6 +137,10 @@ class ConformalClassifier(BaseEstimator):
 
         # Store calibration labels for p-value computation (needed for Mondrian)
         self._y_calib = np.asarray(y_calib)
+
+        # Store class information (sklearn convention: trailing underscore for fitted attributes)
+        self.classes_ = np.unique(y_calib)
+        self.n_classes_ = len(self.classes_)
 
         # Get predictions and compute nonconformity scores
         probs = self.model.predict_proba(X_calib)

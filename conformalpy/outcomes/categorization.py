@@ -164,7 +164,8 @@ def categorize_outcomes_vectorized(
         Conformal prediction sets, one per sample.
 
     y_true : array-like of shape (n_samples,)
-        True binary labels (0 or 1).
+        True labels. For binary classification, should be 0 or 1.
+        For multiclass, can be any integer class labels.
 
     Returns
     -------
@@ -174,6 +175,18 @@ def categorize_outcomes_vectorized(
     See Also
     --------
     categorize_outcomes : Non-vectorized version with enum support.
+
+    Notes
+    -----
+    For binary classification (2 classes), outcomes are:
+    - SC: singleton correct
+    - SI: singleton incorrect
+    - TS0: two-set with true label 0
+    - TS1: two-set with true label 1
+    - Empty: empty set
+
+    For multiclass (>2 classes), multi-sets are still labeled TS0/TS1
+    based on whether true label is 0 or not, for backward compatibility.
     """
     y_true = np.asarray(y_true)
     n_samples = len(prediction_sets)
@@ -191,7 +204,7 @@ def categorize_outcomes_vectorized(
     # Classify based on size and correctness
     empty_mask = sizes == 0
     singleton_mask = sizes == 1
-    twoset_mask = sizes >= 2
+    multiset_mask = sizes >= 2
 
     # Empty sets
     outcomes[empty_mask] = "Empty"
@@ -200,9 +213,10 @@ def categorize_outcomes_vectorized(
     outcomes[singleton_mask & contains_true] = "SC"
     outcomes[singleton_mask & ~contains_true] = "SI"
 
-    # Two-set (or larger)
-    outcomes[twoset_mask & (y_true == 0)] = "TS0"
-    outcomes[twoset_mask & (y_true == 1)] = "TS1"
+    # Multi-sets (two or more classes)
+    # For backward compatibility with binary, use TS0 when y=0, TS1 otherwise
+    outcomes[multiset_mask & (y_true == 0)] = "TS0"
+    outcomes[multiset_mask & (y_true != 0)] = "TS1"
 
     return outcomes
 
