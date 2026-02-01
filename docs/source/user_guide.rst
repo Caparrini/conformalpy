@@ -471,3 +471,130 @@ Zone assignments:
 
 See the :ref:`sphx_glr_auto_examples_plot_multiclass_iris.py` example for
 a complete multiclass workflow with the Iris dataset.
+
+Conformal Regression
+--------------------
+
+conformalpy also supports conformal prediction for regression tasks,
+producing **prediction intervals** with coverage guarantees.
+
+The Coverage Guarantee (Regression)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For regression, the coverage guarantee ensures:
+
+.. math::
+
+   P(Y_{test} \in [\hat{y} - \hat{q}, \hat{y} + \hat{q}]) \geq 1 - \alpha
+
+This means: if you set ``alpha=0.10``, the prediction interval will contain
+the true value at least 90% of the time.
+
+Basic Usage
+~~~~~~~~~~~
+
+.. code-block:: python
+
+   from sklearn.ensemble import RandomForestRegressor
+   from conformalpy.regressor import ConformalRegressor
+
+   # Train base model
+   model = RandomForestRegressor().fit(X_train, y_train)
+
+   # Create conformal regressor
+   cr = ConformalRegressor(model=model, alpha=0.10)
+
+   # Calibrate on held-out data
+   cr.calibrate(X_calib, y_calib)
+
+   # Get prediction intervals
+   intervals = cr.predict_interval(X_test)
+   # intervals[:, 0] = lower bounds
+   # intervals[:, 1] = upper bounds
+
+   # Check coverage
+   print(f"Coverage: {cr.score(X_test, y_test):.1%}")
+
+The Split Conformal Method
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+ConformalRegressor uses **absolute residuals** as nonconformity scores:
+
+.. math::
+
+   s_i = |y_i - \hat{y}_i|
+
+The quantile threshold is computed to ensure finite-sample coverage:
+
+.. math::
+
+   \hat{q} = \text{Quantile}(s_1, ..., s_n; \lceil (n+1)(1-\alpha) \rceil / n)
+
+Prediction intervals are then symmetric around the point prediction:
+
+.. math::
+
+   C(x) = [\hat{y}(x) - \hat{q}, \hat{y}(x) + \hat{q}]
+
+Regression Evaluation Metrics
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+conformalpy provides metrics for evaluating prediction intervals:
+
+.. code-block:: python
+
+   from conformalpy.evaluation import (
+       interval_coverage_score,  # Proportion of true values in intervals
+       average_interval_width,   # Mean interval width
+       winkler_score,            # Penalized interval score
+       regression_summary,       # All metrics combined
+   )
+
+   # Evaluate intervals
+   coverage = interval_coverage_score(y_test, intervals)
+   width = average_interval_width(intervals)
+   winkler = winkler_score(y_test, intervals, alpha=0.1)
+
+   # Or get everything at once
+   summary = regression_summary(y_test, intervals, alpha=0.1)
+   print(f"Coverage: {summary['coverage']:.1%}")
+   print(f"Width: {summary['avg_width']:.2f}")
+
+**Winkler Score**
+
+The Winkler score penalizes both interval width and coverage failures:
+
+- When the true value is covered: score = interval width
+- When below the interval: score = width + (2/α) × distance below
+- When above the interval: score = width + (2/α) × distance above
+
+Lower Winkler score is better.
+
+Comparing Alpha Values
+~~~~~~~~~~~~~~~~~~~~~~
+
+The choice of alpha affects the trade-off between coverage and interval width:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 20 25 40
+
+   * - Alpha
+     - Target Coverage
+     - Interval Width
+     - Use Case
+   * - 0.05
+     - 95%
+     - Wider
+     - High-stakes decisions
+   * - 0.10
+     - 90%
+     - Medium
+     - Default choice
+   * - 0.20
+     - 80%
+     - Narrower
+     - Exploratory analysis
+
+See the :ref:`sphx_glr_auto_examples_plot_regression_basic.py` example for
+a complete regression workflow with the California Housing dataset.

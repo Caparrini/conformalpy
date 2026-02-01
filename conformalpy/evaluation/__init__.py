@@ -1,37 +1,47 @@
 """
 Evaluation metrics for conformal prediction.
 
-This module provides metrics for evaluating conformal prediction sets:
+This module provides metrics for evaluating conformal prediction sets and intervals.
 
-**Marginal Metrics:**
+**Classification Metrics:**
+
+*Marginal Metrics:*
 - :func:`coverage_score`: Proportion of sets containing the true label
 - :func:`average_set_size`: Mean size of prediction sets
 - :func:`efficiency_score`: Average efficiency (1/set_size), useful for multiclass
 - :func:`conformal_classification_summary`: All marginal metrics
 
-**Class-Conditional Metrics (Fairness):**
+*Class-Conditional Metrics (Fairness):*
 - :func:`class_conditional_coverage`: Coverage per class
 - :func:`worst_class_coverage`: Minimum coverage across classes
 - :func:`coverage_gap`: Disparity between best and worst class
 - :func:`class_conditional_set_size`: Set size per class
 - :func:`conditional_coverage_summary`: All conditional metrics
 
-**Coverage Report:**
+*Coverage Report:*
 - :func:`classification_coverage_report`: Text report of per-class coverage
 
-**Set Composition Metrics:**
+*Set Composition Metrics:*
 - :func:`one_class_correct_score`: Single correct predictions
 - :func:`one_class_incorrect_score`: Single incorrect predictions
 - :func:`empty_sets_score`: Empty prediction sets
 
-**Selective Prediction / Accuracy-Coverage Curve:**
+*Selective Prediction / Accuracy-Coverage Curve:*
 - :func:`compute_accuracy_coverage_curve`: Accuracy vs coverage at varying alpha
 - :func:`compute_accuracy_coverage_from_sets`: From pre-computed prediction sets
 - :func:`compute_accuracy_coverage_from_scores`: Vectorized computation from raw scores
 - :func:`plot_accuracy_coverage_curve`: Visualize the accuracy-coverage trade-off
 
-**Method Comparison:**
+*Method Comparison:*
 - :func:`compare_prediction_methods`: Compare prediction sets from two methods
+
+**Regression Metrics:**
+
+- :func:`interval_coverage_score`: Proportion of true values within intervals
+- :func:`average_interval_width`: Mean width of prediction intervals
+- :func:`interval_width_score`: Alias for average_interval_width
+- :func:`winkler_score`: Penalized interval scoring rule
+- :func:`regression_summary`: Combined regression summary statistics
 """
 
 from .classification_metrics import (
@@ -55,6 +65,13 @@ from .classification_metrics import (
     size_stratified_coverage,
     two_class_sets_score,
     worst_class_coverage,
+)
+from .regression_metrics import (
+    average_interval_width,
+    interval_coverage_score,
+    interval_width_score,
+    regression_summary,
+    winkler_score,
 )
 from .set_comparison import compare_prediction_methods
 
@@ -87,4 +104,10 @@ __all__ = [
     "ks_statistic",
     # Method comparison
     "compare_prediction_methods",
+    # Regression metrics
+    "interval_coverage_score",
+    "average_interval_width",
+    "interval_width_score",
+    "winkler_score",
+    "regression_summary",
 ]
