@@ -644,5 +644,102 @@ CQR uses the nonconformity score:
 
 This captures how much the true value exceeds the predicted quantile interval.
 
+Normalized Conformal Prediction
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For adaptive intervals **without quantile regression**, use NormalizedConformalRegressor.
+It scales residuals by a learned uncertainty estimate (sigma):
+
+.. code-block:: python
+
+   from sklearn.ensemble import RandomForestRegressor
+   from conformalpy.regressor import NormalizedConformalRegressor
+
+   # Train main model
+   model = RandomForestRegressor().fit(X_train, y_train)
+
+   # Train sigma model on absolute residuals
+   train_preds = model.predict(X_train)
+   abs_residuals = np.abs(y_train - train_preds)
+   sigma_model = RandomForestRegressor().fit(X_train, abs_residuals)
+
+   # Create and calibrate
+   ncr = NormalizedConformalRegressor(
+       model=model, sigma_model=sigma_model, alpha=0.10
+   )
+   ncr.calibrate(X_calib, y_calib)
+
+   # Get adaptive intervals
+   intervals = ncr.predict_interval(X_test)
+
+**Comparison of Regression Methods:**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 25 25 25
+
+   * - Method
+     - Intervals
+     - Requirements
+     - Use Case
+   * - ConformalRegressor
+     - Fixed width
+     - Any regressor
+     - Simple, homoscedastic
+   * - CQR
+     - Adaptive
+     - Quantile regression
+     - Best efficiency
+   * - NormalizedConformalRegressor
+     - Adaptive
+     - Sigma model
+     - No quantile regression
+
+Regression Nonconformity Functions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+conformalpy provides several nonconformity score functions for regression:
+
+.. code-block:: python
+
+   from conformalpy.nonconformity.regression import (
+       absolute_residual,      # |y - y_pred| (standard)
+       signed_residual,        # y - y_pred (asymmetric)
+       normalized_residual,    # |y - y_pred| / sigma
+       gamma_residual,         # |y - y_pred| / |y_pred| (proportional)
+       compute_conformal_quantile,  # Quantile with finite-sample correction
+   )
+
+**When to use each:**
+
+- ``absolute_residual``: Default choice, symmetric intervals
+- ``signed_residual``: When errors are asymmetric (e.g., always positive)
+- ``normalized_residual``: For adaptive intervals with NormalizedConformalRegressor
+- ``gamma_residual``: When relative error matters (e.g., prices, counts)
+
+Regression Visualization
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Visualize prediction intervals and coverage:
+
+.. code-block:: python
+
+   from conformalpy.plots import (
+       plot_prediction_intervals,  # Intervals with true values
+       plot_interval_widths,       # Width distribution histogram
+       plot_coverage_by_alpha,     # Coverage vs alpha trade-off
+       plot_residuals_vs_intervals,  # Residuals vs interval bounds
+   )
+
+   # Plot intervals sorted by true value
+   fig, ax = plot_prediction_intervals(y_test, intervals, sort_by='y_true')
+
+   # Coverage vs alpha sensitivity analysis
+   fig, ax = plot_coverage_by_alpha(
+       alphas=[0.05, 0.10, 0.15, 0.20],
+       coverages=[0.96, 0.91, 0.87, 0.82],
+       widths=[2.5, 2.0, 1.7, 1.4],  # Optional: show width on secondary axis
+   )
+
 See the :ref:`sphx_glr_auto_examples_plot_regression_basic.py` example for
 a complete regression workflow with the California Housing dataset.
