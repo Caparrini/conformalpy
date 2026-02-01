@@ -897,6 +897,140 @@ def compute_accuracy_coverage_from_sets(
     }
 
 
+def compute_accuracy_coverage_from_scores(
+    calibration_scores,
+    test_probs,
+    y_test,
+    *,
+    alpha_range=(0.01, 0.30),
+    n_points=30,
+    alphas=None,
+):
+    """
+    Compute accuracy-coverage curve efficiently from nonconformity scores.
+
+    This is a vectorized alternative to compute_accuracy_coverage_curve that
+    avoids repeated calibration by computing all quantiles at once. Use this
+    when you have direct access to calibration scores and test probabilities.
+
+    Parameters
+    ----------
+    calibration_scores : array-like of shape (n_cal_samples,)
+        Nonconformity scores from the calibration set.
+    test_probs : array-like of shape (n_test_samples, n_classes)
+        Predicted probabilities for the test set.
+    y_test : array-like of shape (n_test_samples,)
+        True test labels.
+    alpha_range : tuple, default=(0.01, 0.30)
+        Range of alpha values to evaluate.
+    n_points : int, default=30
+        Number of alpha values to test.
+    alphas : array-like, optional
+        Explicit alpha values to use. If provided, alpha_range and n_points
+        are ignored.
+
+    Returns
+    -------
+    curve_data : dict
+        Dictionary with:
+            - alpha: Array of alpha values
+            - coverage: Array of coverage rates (proportion of singletons)
+            - accuracy: Array of accuracy on singletons only
+            - n_singletons: Array of singleton counts at each alpha
+            - baseline_accuracy: Overall model accuracy (reference point)
+            - baseline_coverage: Always 1.0 (full automation reference)
+
+    Notes
+    -----
+    This function assumes LAC (hinge) nonconformity scores where
+    score = 1 - prob[true_class]. It computes quantiles once using
+    sorted scores for efficiency.
+
+    Examples
+    --------
+    >>> # Get scores from calibration
+    >>> cal_probs = model.predict_proba(X_cal)
+    >>> cal_scores = 1 - cal_probs[np.arange(len(y_cal)), y_cal]
+    >>> test_probs = model.predict_proba(X_test)
+    >>> curve = compute_accuracy_coverage_from_scores(
+    ...     cal_scores, test_probs, y_test
+    ... )
+    """
+    calibration_scores = np.asarray(calibration_scores)
+    test_probs = np.asarray(test_probs)
+    y_test = np.asarray(y_test)
+
+    if alphas is None:
+        alphas = np.linspace(alpha_range[0], alpha_range[1], n_points)
+    else:
+        alphas = np.asarray(alphas)
+
+    n_cal = len(calibration_scores)
+    n_test = len(y_test)
+
+    # Sort calibration scores once
+    sorted_scores = np.sort(calibration_scores)
+
+    # Compute all quantiles at once using vectorized indexing
+    # For conformal prediction: quantile at level (1-alpha)
+    # Using "higher" interpolation: index = ceil((1-alpha) * (n+1)) - 1
+    quantile_levels = 1 - alphas
+    indices = np.ceil(quantile_levels * (n_cal + 1)).astype(int) - 1
+    indices = np.clip(indices, 0, n_cal - 1)
+    qhats = sorted_scores[indices]  # Shape: (n_alphas,)
+
+    # Compute nonconformity scores for all test samples
+    # For LAC: score for class k = 1 - prob[k]
+    test_scores = 1 - test_probs  # Shape: (n_test, n_classes)
+
+    # For each alpha, determine which classes are in the prediction set
+    # Class k is in set if test_scores[:, k] <= qhat
+    # Shape: (n_alphas, n_test, n_classes)
+    in_set = test_scores[np.newaxis, :, :] <= qhats[:, np.newaxis, np.newaxis]
+
+    # Count set sizes: (n_alphas, n_test)
+    set_sizes = in_set.sum(axis=2)
+
+    # Singleton mask: (n_alphas, n_test)
+    singleton_mask = set_sizes == 1
+
+    # For singletons, get the predicted class
+    # singleton_pred[a, i] = class if singleton, else -1
+    singleton_pred = np.where(singleton_mask, np.argmax(in_set, axis=2), -1)
+
+    # Compute metrics for each alpha
+    coverages = np.zeros(len(alphas))
+    accuracies = np.zeros(len(alphas))
+    n_singletons_arr = np.zeros(len(alphas), dtype=int)
+
+    for i, alpha in enumerate(alphas):
+        mask = singleton_mask[i]
+        n_sing = mask.sum()
+        n_singletons_arr[i] = n_sing
+        coverages[i] = n_sing / n_test if n_test > 0 else 0.0
+
+        if n_sing > 0:
+            pred = singleton_pred[i, mask]
+            true = y_test[mask]
+            accuracies[i] = np.mean(pred == true)
+        else:
+            accuracies[i] = np.nan
+
+    # Baseline: point predictions
+    y_pred_all = np.argmax(test_probs, axis=1)
+    baseline_accuracy = np.mean(y_pred_all == y_test)
+
+    return {
+        "alpha": alphas,
+        "coverage": coverages,
+        "accuracy": accuracies,
+        "n_singletons": n_singletons_arr,
+        "baseline_accuracy": baseline_accuracy,
+        "baseline_coverage": 1.0,
+        "n_test_samples": n_test,
+    }
+
+
 def plot_accuracy_coverage_curve(
     curve_data,
     *,

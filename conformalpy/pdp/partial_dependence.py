@@ -212,23 +212,28 @@ def _compute_pdp_kernel(
     result = {}
     outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
 
-    # Compute kernel-weighted estimates
+    # Vectorized: compute all weights at once (n_samples x n_grid)
+    # Using broadcasting: feature_values[:, np.newaxis] - grid[np.newaxis, :]
+    diffs = (feature_values[:, np.newaxis] - grid[np.newaxis, :]) / bandwidth
+    W = np.exp(-0.5 * diffs ** 2)  # Shape: (n_samples, n_grid)
+    weights_sum = W.sum(axis=0)  # Shape: (n_grid,)
+
+    # Normalize weights (avoid division by zero)
+    W_norm = np.divide(
+        W, weights_sum[np.newaxis, :],
+        out=np.zeros_like(W),
+        where=weights_sum[np.newaxis, :] > 0
+    )
+
+    # Compute estimates for all outcomes using matrix multiply
     for outcome in outcomes:
         indicator = indicators[outcome].astype(float)
-        estimates = np.zeros(n_grid)
-        weights = np.zeros(n_grid)
-
-        for i, g in enumerate(grid):
-            # Gaussian kernel weights
-            w = np.exp(-0.5 * ((feature_values - g) / bandwidth) ** 2)
-            weights[i] = w.sum()
-            if weights[i] > 0:
-                estimates[i] = (w * indicator).sum() / weights[i]
-
-        result[outcome] = estimates
+        # Matrix multiply: (1, n_samples) @ (n_samples, n_grid) = (1, n_grid)
+        result[outcome] = indicator @ W_norm
 
     # Effective sample count (sum of weights)
-    result["n_samples"] = weights / np.max(weights) * len(feature_values) / n_grid
+    max_weight = np.max(weights_sum) if np.max(weights_sum) > 0 else 1.0
+    result["n_samples"] = weights_sum / max_weight * len(feature_values) / n_grid
 
     return result
 
@@ -531,11 +536,9 @@ def compute_interaction_pdp(
     bin1 = np.clip(bin1, 0, n_grid1 - 1)
     bin2 = np.clip(bin2, 0, n_grid2 - 1)
 
-    # Compute statistics
-    for i in range(len(indicator)):
-        b1, b2 = bin1[i], bin2[i]
-        counts[b1, b2] += 1
-        values[b1, b2] += indicator[i]
+    # Compute statistics using vectorized accumulation
+    np.add.at(counts, (bin1, bin2), 1)
+    np.add.at(values, (bin1, bin2), indicator)
 
     # Convert to proportions
     with np.errstate(divide='ignore', invalid='ignore'):

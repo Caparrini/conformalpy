@@ -812,18 +812,34 @@ def plot_prediction_set_profiles_by_feature(
     two_class_sets = np.array([len(pset) == 2 for pset in prediction_sets])
     no_sets = np.array([len(pset) == 0 for pset in prediction_sets])
 
-    # Compute bin centers and averages
-    bin_centers = (binned_statistic(feature_values, feature_values, bins=bins)[1][:-1] +
-                   binned_statistic(feature_values, feature_values, bins=bins)[1][1:]) / 2
-    bin_counts, bin_edges, _ = binned_statistic(feature_values, np.ones_like(feature_values), statistic='count', bins=bins)
+    # Compute bin edges once
+    bin_edges = np.histogram_bin_edges(feature_values, bins=bins)
+    bin_centers = 0.5 * (bin_edges[:-1] + bin_edges[1:])
 
-    def bin_avg(values):
-        return binned_statistic(feature_values, values, statistic='mean', bins=bin_edges)[0]
+    # Assign samples to bins once
+    bin_indices = np.digitize(feature_values, bin_edges) - 1
+    bin_indices = np.clip(bin_indices, 0, len(bin_centers) - 1)
+    n_bins = len(bin_centers)
 
-    y1 = bin_avg(one_class_correct)
-    y2 = bin_avg(one_class_incorrect)
-    y3 = bin_avg(two_class_sets)
-    y4 = bin_avg(no_sets)
+    # Vectorized accumulation using np.add.at
+    bin_counts = np.zeros(n_bins)
+    sum_correct = np.zeros(n_bins)
+    sum_incorrect = np.zeros(n_bins)
+    sum_two_class = np.zeros(n_bins)
+    sum_no_set = np.zeros(n_bins)
+
+    np.add.at(bin_counts, bin_indices, 1)
+    np.add.at(sum_correct, bin_indices, one_class_correct.astype(float))
+    np.add.at(sum_incorrect, bin_indices, one_class_incorrect.astype(float))
+    np.add.at(sum_two_class, bin_indices, two_class_sets.astype(float))
+    np.add.at(sum_no_set, bin_indices, no_sets.astype(float))
+
+    # Compute means (avoiding division by zero)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        y1 = np.where(bin_counts > 0, sum_correct / bin_counts, np.nan)
+        y2 = np.where(bin_counts > 0, sum_incorrect / bin_counts, np.nan)
+        y3 = np.where(bin_counts > 0, sum_two_class / bin_counts, np.nan)
+        y4 = np.where(bin_counts > 0, sum_no_set / bin_counts, np.nan)
 
     # Plot
     fig, ax1 = plt.subplots(figsize=figsize)
@@ -841,7 +857,8 @@ def plot_prediction_set_profiles_by_feature(
 
     # Add secondary y-axis for count
     ax2 = ax1.twinx()
-    ax2.bar(bin_centers, bin_counts, width=np.diff(bin_edges), color='gray', alpha=0.2, label='Sample Count')
+    bar_width = bin_edges[1] - bin_edges[0] if len(bin_edges) > 1 else 1.0
+    ax2.bar(bin_centers, bin_counts, width=bar_width, color='gray', alpha=0.2, label='Sample Count')
     ax2.set_ylabel("Sample Count")
 
     # Legends

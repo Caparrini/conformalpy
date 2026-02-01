@@ -8,6 +8,7 @@ allowing assessment of uncertainty in the estimated outcome proportions.
 from typing import Literal, Optional
 
 import numpy as np
+from joblib import Parallel, delayed
 
 from .partial_dependence import compute_outcome_pdp, compute_outcome_pdp_smoothed
 
@@ -110,23 +111,34 @@ def bootstrap_pdp_ci(
     grid = full_pdp["grid"]
     outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
 
-    # Storage for bootstrap samples
-    bootstrap_results = {outcome: [] for outcome in outcomes}
+    # Pre-convert prediction_sets to array for faster indexing
+    prediction_sets_arr = np.array(prediction_sets, dtype=object)
 
-    # Bootstrap resampling
-    for _ in range(n_bootstrap):
-        # Sample with replacement
-        indices = rng.choice(n_samples, size=n_samples, replace=True)
+    def _single_bootstrap(seed):
+        """Compute PDP for a single bootstrap sample."""
+        boot_rng = np.random.default_rng(seed)
+        indices = boot_rng.choice(n_samples, size=n_samples, replace=True)
 
         boot_feature = feature_values[indices]
-        boot_sets = [prediction_sets[i] for i in indices]
+        boot_sets = list(prediction_sets_arr[indices])
         boot_y = y_true[indices]
 
-        # Compute PDP on bootstrap sample
         boot_pdp = compute_func(
             boot_feature, boot_sets, boot_y, n_grid=n_grid, grid=grid, **kwargs
         )
+        return {outcome: boot_pdp[outcome] for outcome in outcomes}
 
+    # Generate seeds for reproducibility
+    seeds = rng.integers(0, 2**31, size=n_bootstrap)
+
+    # Parallel bootstrap execution
+    bootstrap_pdps = Parallel(n_jobs=-1, prefer="threads")(
+        delayed(_single_bootstrap)(seed) for seed in seeds
+    )
+
+    # Reorganize results by outcome
+    bootstrap_results = {outcome: [] for outcome in outcomes}
+    for boot_pdp in bootstrap_pdps:
         for outcome in outcomes:
             bootstrap_results[outcome].append(boot_pdp[outcome])
 

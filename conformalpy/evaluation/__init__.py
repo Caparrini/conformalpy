@@ -26,6 +26,7 @@ This module provides metrics for evaluating conformal prediction sets:
 **Selective Prediction / Accuracy-Coverage Curve:**
 - :func:`compute_accuracy_coverage_curve`: Accuracy vs coverage at varying alpha
 - :func:`compute_accuracy_coverage_from_sets`: From pre-computed prediction sets
+- :func:`compute_accuracy_coverage_from_scores`: Vectorized computation from raw scores
 - :func:`plot_accuracy_coverage_curve`: Visualize the accuracy-coverage trade-off
 
 **Method Comparison:**
@@ -38,6 +39,7 @@ from .classification_metrics import (
     class_conditional_set_size,
     classification_coverage_report,
     compute_accuracy_coverage_curve,
+    compute_accuracy_coverage_from_scores,
     compute_accuracy_coverage_from_sets,
     conditional_coverage_summary,
     conformal_classification_summary,
@@ -76,6 +78,7 @@ __all__ = [
     # Selective prediction / accuracy-coverage curve
     "compute_accuracy_coverage_curve",
     "compute_accuracy_coverage_from_sets",
+    "compute_accuracy_coverage_from_scores",
     "plot_accuracy_coverage_curve",
     # Statistical tests
     "ks_statistic",
