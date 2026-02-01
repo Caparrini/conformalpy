@@ -209,6 +209,9 @@ instance/
 docs/_build/
 doc/_build/
 
+# Sphinx Gallery execution times (auto-generated)
+**/sg_execution_times.rst
+
 # PyBuilder
 target/
 
