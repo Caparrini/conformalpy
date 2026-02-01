@@ -6,6 +6,7 @@ This module provides metrics for evaluating conformal prediction sets:
 **Marginal Metrics:**
 - :func:`coverage_score`: Proportion of sets containing the true label
 - :func:`average_set_size`: Mean size of prediction sets
+- :func:`efficiency_score`: Average efficiency (1/set_size), useful for multiclass
 - :func:`conformal_classification_summary`: All marginal metrics
 
 **Class-Conditional Metrics (Fairness):**
@@ -45,6 +46,7 @@ from .classification_metrics import (
     conformal_classification_summary,
     coverage_gap,
     coverage_score,
+    efficiency_score,
     empty_sets_score,
     ks_statistic,
     one_class_correct_score,
@@ -60,6 +62,7 @@ __all__ = [
     # Marginal metrics
     "coverage_score",
     "average_set_size",
+    "efficiency_score",
     "conformal_classification_summary",
     # Class-conditional metrics
     "class_conditional_coverage",

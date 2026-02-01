@@ -198,6 +198,73 @@ def empty_sets_score(prediction_sets: List[Union[Set, List]]) -> float:
     return float(np.mean(sizes == 0))
 
 
+def efficiency_score(
+    prediction_sets: List[Union[Set, List]],
+    *,
+    n_classes: int,
+) -> float:
+    """
+    Compute efficiency of prediction sets.
+
+    Efficiency measures how informative the prediction sets are. A singleton
+    prediction has efficiency 1.0 (maximum information), while a prediction
+    set containing all classes has efficiency 1/K (minimum information).
+
+    For each prediction set S, the efficiency is defined as:
+        efficiency(S) = 1 / |S| if |S| > 0, else 0
+
+    The overall efficiency is the average across all prediction sets.
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets, one per sample.
+
+    n_classes : int
+        Number of classes in the classification problem. Used for
+        interpreting efficiency values (1/n_classes is the minimum).
+
+    Returns
+    -------
+    float
+        Average efficiency score (between 1/n_classes and 1.0 for non-empty sets).
+        Empty sets contribute 0 to the efficiency.
+
+    Notes
+    -----
+    Efficiency is particularly useful for multiclass problems where
+    set sizes can vary significantly. A model that produces mostly
+    singleton predictions has high efficiency, while one that produces
+    mostly full sets has low efficiency.
+
+    The metric complements coverage: high coverage with high efficiency
+    indicates a well-calibrated conformal predictor.
+
+    See Also
+    --------
+    average_set_size : Alternative metric for set informativeness.
+    one_class_correct_score : Proportion of efficient AND correct predictions.
+
+    Examples
+    --------
+    >>> prediction_sets = [{0}, {0, 1}, {0, 1, 2}]
+    >>> efficiency_score(prediction_sets, n_classes=3)
+    0.611...  # (1/1 + 1/2 + 1/3) / 3
+    """
+    n_samples = len(prediction_sets)
+    if n_samples == 0:
+        return 0.0
+
+    # Compute sizes once
+    sizes = np.array([len(s) for s in prediction_sets], dtype=np.float64)
+
+    # Efficiency = 1/size for non-empty, 0 for empty
+    # Using np.where to avoid division by zero
+    efficiencies = np.where(sizes > 0, 1.0 / sizes, 0.0)
+
+    return float(np.mean(efficiencies))
+
+
 def conformal_classification_summary(prediction_sets, true_labels, include_class_coverage=False):
     """
     Compute all standard conformal classification evaluation metrics.
