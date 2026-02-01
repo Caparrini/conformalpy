@@ -212,6 +212,9 @@ doc/_build/
 # Sphinx Gallery execution times (auto-generated)
 **/sg_execution_times.rst
 
+# Sphinx Gallery generated examples
+**/auto_examples/
+
 # PyBuilder
 target/
 
