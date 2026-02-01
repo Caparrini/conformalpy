@@ -596,5 +596,53 @@ The choice of alpha affects the trade-off between coverage and interval width:
      - Narrower
      - Exploratory analysis
 
+Conformalized Quantile Regression (CQR)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For **adaptive prediction intervals** that are narrower where the model is
+confident, use CQR:
+
+.. code-block:: python
+
+   from sklearn.ensemble import GradientBoostingRegressor
+   from conformalpy.regressor import CQR
+
+   # Train quantile regression models (5th and 95th percentiles)
+   model_lo = GradientBoostingRegressor(loss='quantile', alpha=0.05)
+   model_hi = GradientBoostingRegressor(loss='quantile', alpha=0.95)
+   model_lo.fit(X_train, y_train)
+   model_hi.fit(X_train, y_train)
+
+   # Create and calibrate CQR
+   cqr = CQR(model_lower=model_lo, model_upper=model_hi, alpha=0.10)
+   cqr.calibrate(X_calib, y_calib)
+
+   # Get adaptive intervals
+   intervals = cqr.predict_interval(X_test)
+
+**CQR vs Split Conformal:**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 40 40
+
+   * - Method
+     - Interval Width
+     - Best For
+   * - Split Conformal
+     - Fixed (same for all samples)
+     - Simple, any base model
+   * - CQR
+     - Adaptive (varies by sample)
+     - Heteroscedastic data
+
+CQR uses the nonconformity score:
+
+.. math::
+
+   E_i = \max(\hat{q}_{lo}(X_i) - Y_i, Y_i - \hat{q}_{hi}(X_i))
+
+This captures how much the true value exceeds the predicted quantile interval.
+
 See the :ref:`sphx_glr_auto_examples_plot_regression_basic.py` example for
 a complete regression workflow with the California Housing dataset.
