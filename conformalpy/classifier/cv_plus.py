@@ -246,3 +246,77 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
             raise ValueError("Model must be fit before calling predict_proba().")
 
         return self.model_.predict_proba(X)
+
+    def predict_top_k(self, X, k: int) -> list[list[int]]:
+        """
+        Predict top-K prediction sets for the given input data.
+
+        Unlike threshold-based conformal prediction, this returns exactly K classes
+        for each sample (the K classes with highest probability / lowest nonconformity
+        score). This is useful when you need fixed-size prediction sets.
+
+        Note: Top-K sets do not provide the same coverage guarantees as standard
+        conformal prediction. Use this when fixed set size is more important than
+        coverage guarantees.
+
+        Parameters
+        ----------
+        X : array-like of shape (n_samples, n_features)
+            Input features.
+        k : int
+            Number of classes to include in each prediction set.
+            Must be between 1 and n_classes_.
+
+        Returns
+        -------
+        list of list of int
+            List of prediction sets, each containing exactly k class labels
+            sorted by decreasing probability (increasing nonconformity).
+
+        Examples
+        --------
+        >>> # Get top-3 classes for each sample
+        >>> top3_sets = cvp.predict_top_k(X_test, k=3)
+        >>> print(top3_sets[0])  # e.g., [2, 1, 0] - class 2 most likely
+
+        See Also
+        --------
+        predict : Threshold-based prediction sets with coverage guarantees.
+        """
+        if not hasattr(self, "model_"):
+            raise ValueError("Model must be fit before calling predict_top_k().")
+
+        if not isinstance(k, (int, np.integer)) or k < 1:
+            raise ValueError(f"k must be a positive integer, got {k}")
+
+        X = np.asarray(X)
+
+        # Get predicted probabilities
+        probas = self.model_.predict_proba(X)
+        n_samples, n_classes = probas.shape
+
+        if k > n_classes:
+            raise ValueError(
+                f"k={k} exceeds number of classes ({n_classes}). "
+                f"k must be between 1 and {n_classes}."
+            )
+
+        # Compute nonconformity scores (lower = more conforming = higher probability)
+        nonconformity_scores = 1.0 - probas  # Shape: (n_samples, n_classes)
+
+        # For each sample, get indices of k smallest nonconformity scores
+        if k == n_classes:
+            # Special case: return all classes sorted by probability
+            top_k_indices = np.argsort(nonconformity_scores, axis=1)
+        else:
+            # Get the k smallest indices (not sorted)
+            partitioned_indices = np.argpartition(nonconformity_scores, k, axis=1)[:, :k]
+            # Sort these k indices by their nonconformity scores
+            top_k_indices = np.zeros_like(partitioned_indices)
+            for i in range(n_samples):
+                idx = partitioned_indices[i]
+                scores = nonconformity_scores[i, idx]
+                sorted_order = np.argsort(scores)
+                top_k_indices[i] = idx[sorted_order]
+
+        return [top_k_indices[i].tolist() for i in range(n_samples)]
