@@ -55,6 +55,12 @@ Documentation = "https://caparrini.github.io/conformalpy/"
 requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
+[dependency-groups]
+dev = [
+    "crepes>=0.8.0",
+    "mapie>=1.2.0",
+]
+
 [tool.ruff]
 line-length = 120
 target-version = "py39"
