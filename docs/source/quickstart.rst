@@ -168,9 +168,45 @@ See how outcomes vary across features:
    plot_stacked_outcome_pdp(pdp, ax=ax, xlabel="Feature 0")
    plt.show()
 
+Regression Quickstart
+---------------------
+
+For regression tasks, use ``ConformalRegressor``:
+
+.. code-block:: python
+
+   from sklearn.datasets import fetch_california_housing
+   from sklearn.ensemble import GradientBoostingRegressor
+   from conformalpy.regressor import ConformalRegressor
+   from conformalpy.evaluation import interval_coverage_score, average_interval_width
+
+   # Load data
+   X, y = fetch_california_housing(return_X_y=True)
+   X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4)
+   X_cal, X_test, y_cal, y_test = train_test_split(X_temp, y_temp, test_size=0.5)
+
+   # Train model
+   model = GradientBoostingRegressor(n_estimators=100)
+   model.fit(X_train, y_train)
+
+   # Create and calibrate conformal regressor
+   conf_reg = ConformalRegressor(model=model, alpha=0.10)
+   conf_reg.calibrate(X_cal, y_cal)
+
+   # Get prediction intervals
+   intervals = conf_reg.predict_interval(X_test)
+
+   # Evaluate
+   print(f"Coverage: {interval_coverage_score(intervals, y_test):.1%}")
+   print(f"Avg width: {average_interval_width(intervals):.2f}")
+
+   # Runtime alpha: multiple confidence levels
+   intervals_multi = conf_reg.predict_interval(X_test, alpha=[0.05, 0.10, 0.20])
+   # Shape: (n_samples, 2, 3) for 3 alpha values
+
 Next Steps
 ----------
 
 - See the :doc:`auto_examples/index` for more detailed examples
-- Read the :doc:`api` for complete function documentation
-- Check the :doc:`conformalpy.framework` for decision framework details
+- Read the :doc:`user_guide` for in-depth documentation
+- Check the API reference for complete function documentation

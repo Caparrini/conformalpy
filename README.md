@@ -7,15 +7,16 @@
 ![Python Version](https://img.shields.io/pypi/pyversions/conformalpy)
 [![Shield: Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-Support-yellow?logo=buymeacoffee)](https://www.buymeacoffee.com/caparrini)
 
-A Python library for **Conformal Prediction** with a focus on classification, visualization, and explainability.
+A Python library for **Conformal Prediction** with a focus on operational deployment, visualization, and explainability.
 
 ## Features
 
-- **Inductive Conformal Prediction (ICP)** for classification
-- **Mondrian Conformal Prediction** for class-conditional coverage
-- **Comprehensive evaluation metrics** for prediction sets
-- **Rich visualization tools** for coverage analysis
-- **CAP (Conformal Attribution for Prediction)** - reliability scores and feature attribution
+- **Classification**: Binary and multiclass with ICP, CV+, and Mondrian methods
+- **Regression**: Split conformal, CQR, Normalized, and Jackknife+ methods
+- **Runtime Alpha**: Change confidence level at prediction time without recalibration
+- **Operational Framework**: Outcome categorization (SC/SI/TS), decision rules, cost-benefit analysis
+- **Rich Visualization**: Coverage analysis, prediction intervals, outcome PDPs
+- **sklearn Compatible**: Follows scikit-learn API conventions
 
 ## Installation
 
@@ -31,13 +32,15 @@ pip install conformalpy[dev]
 
 ## Quick Start
 
+### Classification
+
 ```python
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import hinge_nonconformity
+from conformalpy.nonconformity.classification import lac_nonconformity
 
 # Load data and split
 X, y = load_iris(return_X_y=True)
@@ -52,7 +55,7 @@ model.fit(X_train, y_train)
 conformal = ConformalClassifier(
     model=model,
     alpha=0.1,  # 90% coverage target
-    nonconformity_function=hinge_nonconformity
+    nonconformity_function=lac_nonconformity
 )
 
 # Calibrate on held-out data
@@ -61,188 +64,146 @@ conformal.calibrate(X_calib, y_calib)
 # Get prediction sets
 prediction_sets = conformal.predict(X_test)
 # Example output: [{0}, {1, 2}, {2}, ...]
+
+# Runtime alpha: get sets at different confidence levels without recalibration
+sets_95 = conformal.predict(X_test, alpha=0.05)  # 95% coverage
+sets_80 = conformal.predict(X_test, alpha=0.20)  # 80% coverage
+```
+
+### Regression
+
+```python
+from sklearn.datasets import fetch_california_housing
+from sklearn.ensemble import GradientBoostingRegressor
+
+from conformalpy.regressor import ConformalRegressor
+
+# Load data
+X, y = fetch_california_housing(return_X_y=True)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
+
+# Train model
+model = GradientBoostingRegressor(random_state=42)
+model.fit(X_train, y_train)
+
+# Create conformal regressor
+conformal = ConformalRegressor(model=model, alpha=0.1)
+conformal.calibrate(X_calib, y_calib)
+
+# Get prediction intervals
+intervals = conformal.predict_interval(X_test)
+# intervals.shape = (n_samples, 2) -> [lower, upper]
+
+# Runtime alpha: multiple confidence levels at once
+intervals_multi = conformal.predict_interval(X_test, alpha=[0.05, 0.10, 0.20])
+# intervals_multi.shape = (n_samples, 2, 3)
 ```
 
 ## Main Components
 
-### ConformalClassifier
-
-The core class for conformal prediction. Supports both standard ICP and Mondrian conformal prediction.
+### Classification
 
 ```python
 from conformalpy.classifier import ConformalClassifier
-
-# Standard ICP with Hinge score
-icp = ConformalClassifier(model, alpha=0.1, nonconformity_function=hinge_nonconformity)
-
-# Mondrian (class-conditional) - "Mondrian Hinge"
-mondrian = ConformalClassifier(model, alpha=0.1, nonconformity_function=hinge_nonconformity, mondrian=True)
-```
-
-### Nonconformity Functions
-
-Three score functions are available, each with different trade-offs:
-
-```python
 from conformalpy.nonconformity.classification import (
-    hinge_nonconformity,   # Hinge (Inverse Probability): smallest sets, may be empty
-    aps_nonconformity,     # APS: no empty sets, adaptive
-    raps_nonconformity,    # RAPS: smaller than APS, recommended
+    lac_nonconformity,   # LAC (Least Ambiguous Classifier): smallest sets
+    aps_nonconformity,   # APS (Adaptive Prediction Sets): no empty sets
+    raps_nonconformity,  # RAPS (Regularized APS): balanced
 )
 
-# Hinge (Inverse Probability) - used in the LAC method (Sadinle et al. 2019)
-scores_hinge = hinge_nonconformity(y_true, y_prob)
+# Standard ICP
+icp = ConformalClassifier(model, alpha=0.1, nonconformity_function=lac_nonconformity)
 
-# APS (Adaptive Prediction Sets) - Romano et al. 2020
-scores_aps = aps_nonconformity(y_true, y_prob, random_state=42)
+# Mondrian (class-conditional coverage)
+mondrian = ConformalClassifier(model, alpha=0.1, nonconformity_function=lac_nonconformity, mondrian=True)
 
-# RAPS (Regularized APS) - Angelopoulos et al. 2021
-scores_raps = raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=42)
+# Flexible Mondrian (arbitrary groups)
+conformal.calibrate(X_calib, y_calib, groups=group_labels)
+conformal.predict(X_test, groups=test_groups)
+
+# CV+ (cross-validation based)
+from conformalpy.classifier import CVPlusClassifier
+cv_plus = CVPlusClassifier(model, alpha=0.1, cv=5)
+cv_plus.fit(X_train, y_train)  # No separate calibration needed
 ```
 
-| Method | Empty Sets | Set Size | Best For |
-|--------|------------|----------|----------|
-| Hinge | Possible | Smallest | When empty sets are acceptable |
-| APS | Never | Larger | When adaptiveness is important |
-| RAPS | Never | Small | General use (recommended) |
+### Regression
 
-**Terminology note:** The Hinge score (`1 - P(y|x)`) is also known as "Inverse Probability".
-The LAC (Least Ambiguous set-valued Classifier) *method* from Sadinle et al. (2019) uses this score.
+```python
+from conformalpy.regressor import ConformalRegressor, CQRRegressor, NormalizedConformalRegressor
 
-### Evaluation Metrics
+# Split conformal (symmetric intervals)
+split = ConformalRegressor(model, alpha=0.1)
 
-**Marginal metrics:**
+# CQR (adaptive intervals via quantile regression)
+cqr = CQRRegressor(quantile_model, alpha=0.1)
+
+# Normalized (scaled by predicted uncertainty)
+normalized = NormalizedConformalRegressor(model, sigma_model, alpha=0.1)
+```
+
+### Evaluation
 
 ```python
 from conformalpy.evaluation import (
     coverage_score,
     average_set_size,
-    conformal_classification_summary
+    class_conditional_coverage,
+    interval_coverage_score,
+    average_interval_width,
+    winkler_score,
 )
 
-# Get all marginal metrics at once
-summary = conformal_classification_summary(prediction_sets, y_test)
-# {'coverage': 0.93, 'avg_set_size': 1.2, 'one_class_correct': 0.85, ...}
-```
-
-**Class-conditional metrics (fairness):**
-
-```python
-from conformalpy.evaluation import (
-    class_conditional_coverage,  # Coverage per class
-    worst_class_coverage,        # Minimum coverage (fairness floor)
-    coverage_gap,                # Max - min coverage (disparity)
-    conditional_coverage_summary # All conditional metrics
-)
-
-# Detect class-level disparities
+# Classification metrics
+coverage = coverage_score(prediction_sets, y_test)
+avg_size = average_set_size(prediction_sets)
 class_cov = class_conditional_coverage(prediction_sets, y_test)
-# {0: 0.95, 1: 0.72, 2: 0.98}  <- Class 1 is undercovered!
 
-worst = worst_class_coverage(prediction_sets, y_test)  # 0.72
-gap = coverage_gap(prediction_sets, y_test)            # 0.26
+# Regression metrics
+cov = interval_coverage_score(intervals, y_test)
+width = average_interval_width(intervals)
+winkler = winkler_score(intervals, y_test, alpha=0.1)
 ```
 
-| Metric | Description | Use Case |
-|--------|-------------|----------|
-| `worst_class_coverage` | Minimum coverage | Fairness floor |
-| `coverage_gap` | Max - min coverage | Disparity detection |
-| `class_conditional_set_size` | Set size per class | Uncertainty analysis |
-
-### Visualization
+### Operational Framework
 
 ```python
-from conformalpy.plots.classification import (
-    plot_conformal_coverage_by_class,
-    plot_balanced_conformal_coverage,
-    plot_conformal_by_true_class
-)
+from conformalpy.outcomes import categorize_outcomes, outcome_summary
+from conformalpy.framework import classify_zones, compute_expected_cost
 
-# Coverage analysis by class
-plot_conformal_coverage_by_class(
-    calibration_scores=conformal._calibration_scores,
-    probs_test=model.predict_proba(X_test),
-    y_test=y_test,
-    cutoff_confidence=0.9
-)
+# Categorize predictions: SC (correct), SI (incorrect), TS (uncertain)
+outcomes = categorize_outcomes(prediction_sets, y_test)
 
-# Balanced view for imbalanced datasets
-plot_balanced_conformal_coverage(
-    calibration_scores=conformal._calibration_scores,
-    probs_test=model.predict_proba(X_test),
-    y_test=y_test
-)
+# Operational zones: Safe, Uncertain, Problematic
+zones = classify_zones(prediction_sets, y_test)
 
-# Side-by-side comparison by true class
-plot_conformal_by_true_class(
-    calibration_scores=conformal._calibration_scores,
-    probs_test=model.predict_proba(X_test),
-    y_test=y_test,
-    class_names=("Negative", "Positive")
-)
+# Cost-benefit analysis
+cost = compute_expected_cost(outcomes, costs={'si': 100, 'review': 10})
 ```
 
-### CAP: Conformal Attribution for Prediction
+## Score Function Comparison
 
-Understand **why** predictions are reliable (or not) through feature attribution.
-
-#### Reliability Score
-
-```python
-from conformalpy.attribution import reliability_score
-
-# r = c - λ(s-1) where c=coverage, s=set_size
-r_scores = reliability_score(y_test, prediction_sets, lam=0.5)
-```
-
-#### CAP Basic (Univariate Analysis)
-
-```python
-from conformalpy.attribution import compute_cap_basic
-from conformalpy.plots.cap import plot_cap_basic
-
-# Measure feature impact on reliability
-cap_scores, cap_bins = compute_cap_basic(X_test, r_scores, n_bins=10)
-plot_cap_basic(cap_scores)
-```
-
-#### CAP Local Linear (SHAP-style Attribution)
-
-```python
-from conformalpy.attribution import compute_cap_local_linear
-from conformalpy.plots.cap import plot_cap_summary_beeswarm
-
-# Local contributions to reliability
-cap_local, coef = compute_cap_local_linear(X_test, r_scores)
-plot_cap_summary_beeswarm(X_test, cap_local)
-```
-
-#### Categorical Feature Analysis
-
-```python
-from conformalpy.plots import (
-    plot_cap_by_category,
-    plot_reliability_by_category,
-    plot_category_bucket_distribution
-)
-
-plot_cap_by_category(X_test, cap_local, "category_column")
-plot_reliability_by_category(X_test, r_scores, "category_column")
-```
-
-## Visualization Gallery
-
-| Plot | Description |
-|------|-------------|
-| `plot_conformal_coverage_by_class` | Coverage and set composition across confidence levels |
-| `plot_balanced_conformal_coverage` | Class-balanced view (50% each class) |
-| `plot_conformal_by_true_class` | Side-by-side panels for each true class |
-| `plot_cap_basic` | Global feature importance for reliability |
-| `plot_cap_summary_beeswarm` | SHAP-style beeswarm for CAP values |
+| Method | Empty Sets | Set Size | Best For |
+|--------|------------|----------|----------|
+| LAC | Possible | Smallest | When empty sets are acceptable |
+| APS | Never | Larger | When adaptiveness is important |
+| RAPS | Never | Small | General use (recommended) |
 
 ## Documentation
 
-Full documentation is available at [caparrini.github.io/conformalpy](https://caparrini.github.io/conformalpy/)
+Full documentation: [caparrini.github.io/conformalpy](https://caparrini.github.io/conformalpy/)
+
+## Benchmarks
+
+conformalpy achieves equivalent coverage to established libraries while being faster:
+
+| Library | Avg Time (Classification) | Coverage |
+|---------|---------------------------|----------|
+| conformalpy | **0.04s** | Valid |
+| Crepes | 0.11s | Valid |
+
+See `benchmarks/` for full comparison.
 
 ## References
 
@@ -251,10 +212,10 @@ Full documentation is available at [caparrini.github.io/conformalpy](https://cap
 - Angelopoulos, A. N., & Bates, S. (2023). *Conformal Prediction: A Gentle Introduction*. Foundations and Trends in ML.
 
 **Score Functions:**
-- Johansson, U., et al. (2014). *Regression conformal prediction with random forests*. Machine Learning. (Hinge score analysis)
-- Sadinle, M., Lei, J., & Wasserman, L. (2019). *Least Ambiguous Set-Valued Classifiers*. JASA. (LAC method using Hinge)
+- Sadinle, M., Lei, J., & Wasserman, L. (2019). *Least Ambiguous Set-Valued Classifiers*. JASA. (LAC)
 - Romano, Y., Sesia, M., & Candès, E. J. (2020). *Classification with Valid and Adaptive Coverage*. NeurIPS. (APS)
 - Angelopoulos, A. N., et al. (2021). *Uncertainty Sets for Image Classifiers using Conformal Prediction*. ICLR. (RAPS)
+- Romano, Y., Patterson, E., & Candès, E. J. (2019). *Conformalized Quantile Regression*. NeurIPS. (CQR)
 
 ## Contributing
 
@@ -265,14 +226,14 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 git clone https://github.com/Caparrini/conformalpy.git
 cd conformalpy
 
-# Install development dependencies
-pip install -e ".[dev]"
+# Install with uv
+uv sync --all-extras
 
 # Run tests
-pytest
+uv run pytest tests/
 
-# Run linting
-ruff check .
+# Build docs
+cd docs && uv run sphinx-build -b html source _build/html
 ```
 
 ## License

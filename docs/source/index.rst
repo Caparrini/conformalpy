@@ -1,8 +1,17 @@
 Welcome to conformalpy's documentation!
 =======================================
 
-**conformalpy** is a Python library for conformal prediction focused on
-binary classification with a complete operational framework.
+**conformalpy** is a Python library for conformal prediction with support for
+classification (binary and multiclass), regression, and a complete operational framework.
+
+**Key Features:**
+
+- **Classification**: ICP, CV+, Mondrian (class-conditional and flexible groups)
+- **Regression**: Split conformal, CQR, Normalized, Jackknife+
+- **Runtime Alpha**: Change confidence level at prediction time without recalibration
+- **Operational Framework**: Outcome categorization, decision rules, cost-benefit analysis
+- **Rich Visualization**: Coverage plots, prediction intervals, outcome PDPs
+- **sklearn Compatible**: Follows scikit-learn API conventions
 
 .. toctree::
    :maxdepth: 2

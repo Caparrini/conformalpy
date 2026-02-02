@@ -1,26 +1,60 @@
 Introduction
 ============
 
-**conformalpy** is a Python library for conformal prediction focused on
-binary classification with a complete operational framework for real-world
-decision systems like P2P lending platforms.
+**conformalpy** is a Python library for conformal prediction with support for
+classification (binary and multiclass), regression, and a complete operational
+framework for real-world decision systems.
 
 What is Conformal Prediction?
 -----------------------------
 
-Conformal prediction is a framework for creating prediction sets with
-guaranteed coverage. Instead of outputting a single predicted class,
-conformal classifiers output a *set of classes* that is guaranteed to
-contain the true label with probability at least ``1 - α``.
+Conformal prediction is a framework for creating prediction sets (classification)
+or intervals (regression) with guaranteed coverage. Instead of outputting a single
+prediction, conformal methods output a *set of classes* or an *interval* that is
+guaranteed to contain the true value with probability at least ``1 - α``.
 
-For example, with ``α = 0.10``:
+**Classification Example** (with ``α = 0.10``):
 
 - A **singleton set** ``{0}`` means the model is confident the label is 0
 - A **two-set** ``{0, 1}`` means the model is uncertain between classes
 - The true label is guaranteed to be in the set ~90% of the time
 
+**Regression Example** (with ``α = 0.10``):
+
+- An interval ``[2.3, 4.7]`` means the true value is likely between these bounds
+- The true value is guaranteed to be in the interval ~90% of the time
+
 Key Features
 ------------
+
+**Multiple Methods**
+
+Classification:
+
+- **ICP** (Inductive Conformal Prediction): Standard split conformal
+- **CV+**: Cross-validation based, more data-efficient
+- **Mondrian**: Class-conditional or arbitrary group-conditional coverage
+
+Regression:
+
+- **Split Conformal**: Symmetric intervals around point prediction
+- **CQR**: Conformalized Quantile Regression for adaptive intervals
+- **Normalized**: Intervals scaled by predicted uncertainty
+- **Jackknife+**: Leave-one-out based, no calibration set needed
+
+**Runtime Alpha**
+
+Change the confidence level at prediction time without recalibration:
+
+.. code-block:: python
+
+   # Calibrate once
+   conformal.calibrate(X_cal, y_cal)
+
+   # Predict at multiple confidence levels
+   sets_95 = conformal.predict(X_test, alpha=0.05)  # 95% coverage
+   sets_90 = conformal.predict(X_test, alpha=0.10)  # 90% coverage
+   sets_80 = conformal.predict(X_test, alpha=0.20)  # 80% coverage
 
 **Outcome Categorization**
 
@@ -28,7 +62,7 @@ conformalpy uniquely categorizes predictions into operational outcomes:
 
 - **SC (Single Correct)**: Confident AND correct → safe to automate
 - **SI (Single Incorrect)**: Confident but wrong → failure mode
-- **TS0/TS1 (Two-Set)**: Uncertain predictions → need manual review
+- **TS (Two-Set)**: Uncertain predictions → need manual review
 - **Empty**: No class meets threshold → edge case
 
 **Operational Framework**
@@ -51,9 +85,8 @@ Understand *why* predictions are confident or uncertain:
 
 Comprehensive metrics following sklearn conventions:
 
-- Marginal and class-conditional coverage
-- Set size distributions
-- Coverage reports (``classification_coverage_report``)
+- Classification: coverage, set size, class-conditional coverage, efficiency
+- Regression: interval coverage, width, Winkler score
 
 Installation
 ------------
@@ -65,16 +98,17 @@ Installation
 Quick Example
 -------------
 
+**Classification:**
+
 .. code-block:: python
 
-   from sklearn.linear_model import LogisticRegression
+   from sklearn.ensemble import RandomForestClassifier
    from sklearn.model_selection import train_test_split
    from conformalpy.classifier import ConformalClassifier
    from conformalpy.nonconformity.classification import lac_nonconformity
-   from conformalpy.outcomes import outcome_summary
 
    # Train a base model
-   model = LogisticRegression()
+   model = RandomForestClassifier()
    model.fit(X_train, y_train)
 
    # Create conformal classifier
@@ -91,24 +125,35 @@ Quick Example
    prediction_sets = conf_clf.predict(X_test)
    # Returns: [{0}, {1}, {0, 1}, {0}, ...]
 
-   # Analyze outcomes
-   summary = outcome_summary(prediction_sets, y_test)
-   print(f"Coverage: {summary['coverage']:.1%}")
-   print(f"Confidence rate: {summary['confidence_rate']:.1%}")
-   print(f"Accuracy when confident: {summary['accuracy_when_confident']:.1%}")
+**Regression:**
+
+.. code-block:: python
+
+   from sklearn.ensemble import GradientBoostingRegressor
+   from conformalpy.regressor import ConformalRegressor
+
+   # Train a base model
+   model = GradientBoostingRegressor()
+   model.fit(X_train, y_train)
+
+   # Create conformal regressor
+   conf_reg = ConformalRegressor(model=model, alpha=0.10)
+   conf_reg.calibrate(X_cal, y_cal)
+
+   # Get prediction intervals
+   intervals = conf_reg.predict_interval(X_test)
+   # Returns: array of shape (n_samples, 2) with [lower, upper]
 
 When to Use conformalpy
 -----------------------
 
 conformalpy is ideal for:
 
-- **Binary classification** with asymmetric costs (e.g., loan default prediction)
+- **Classification and regression** with coverage guarantees
 - **Human-AI collaboration** where uncertain cases go to manual review
-- **Production systems** needing reliable coverage guarantees
+- **Production systems** needing reliable uncertainty quantification
 - **Interpretable ML** where you need to explain prediction uncertainty
-
-For multiclass, regression, or time series conformal prediction,
-consider `MAPIE <https://mapie.readthedocs.io/>`_.
+- **Cost-sensitive applications** like credit scoring, medical diagnosis
 
 Library Structure
 -----------------
@@ -116,9 +161,10 @@ Library Structure
 .. code-block:: text
 
    conformalpy/
-   ├── classifier/      # ConformalClassifier (ICP + Mondrian)
+   ├── classifier/      # ConformalClassifier, CVPlusClassifier
+   ├── regressor/       # ConformalRegressor, CQRRegressor, NormalizedConformalRegressor
    ├── nonconformity/   # Score functions (LAC, APS, RAPS)
-   ├── evaluation/      # Metrics (coverage, set size, reports)
+   ├── evaluation/      # Metrics (coverage, set size, intervals, reports)
    ├── outcomes/        # Outcome categorization (SC, SI, TS, Empty)
    ├── framework/       # Operational decisions, zones, costs
    ├── pdp/             # Partial Dependence Plots
