@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Any, Optional
+from typing import Any, Optional, Union
 
 import numpy as np
 from sklearn.base import BaseEstimator
@@ -168,18 +168,26 @@ class ConformalClassifier(BaseEstimator):
             # Flexible Mondrian: calibrate per group
             groups = np.asarray(groups)
             self.groups_ = np.unique(groups)
+            # Store scores per group for runtime alpha computation
+            self._scores_per_group_ = {}
             self.qhat_per_group_ = {}
             for g in self.groups_:
                 mask = groups == g
                 scores_g = self._calibration_scores[mask]
+                self._scores_per_group_[g] = scores_g
                 self.qhat_per_group_[g] = float(np.quantile(scores_g, 1 - self.alpha))
             # Also compute global qhat as fallback for unseen groups
             self._qhat = float(np.quantile(self._calibration_scores, 1 - self.alpha))
         elif self.mondrian:
             # Class-conditional Mondrian: compute quantile per class
             classes = np.unique(y_calib)
+            # Store scores per class for runtime alpha computation
+            self._scores_per_group_ = {
+                y: self._calibration_scores[self._y_calib == y]
+                for y in classes
+            }
             self._qhat = {
-                y: np.quantile(self._calibration_scores[self._y_calib == y], 1 - self.alpha)
+                y: np.quantile(self._scores_per_group_[y], 1 - self.alpha)
                 for y in classes
             }
             # For backward compatibility, also set qhat_per_group_ pointing to classes
@@ -206,12 +214,63 @@ class ConformalClassifier(BaseEstimator):
             raise ValueError("Calibration must be performed before getting qhat.")
         return self._qhat
 
+    def _compute_qhat_for_alpha(
+        self,
+        alpha: float,
+        groups: Optional[np.ndarray] = None,
+    ) -> Union[float, dict]:
+        """
+        Compute or recompute qhat for a given alpha value.
+
+        Parameters
+        ----------
+        alpha : float
+            Significance level for the quantile computation.
+        groups : array-like of shape (n_samples,), optional
+            Group labels for Flexible Mondrian prediction.
+
+        Returns
+        -------
+        float or dict
+            The quantile threshold. Returns a dict for Mondrian/group-based CP.
+        """
+        if self._calibration_scores is None:
+            raise RuntimeError("Must call calibrate() before computing qhat.")
+
+        n_cal = len(self._calibration_scores)
+        # Use the finite-sample correction: ceil((n+1)(1-alpha))/n
+        quantile_level = np.ceil((n_cal + 1) * (1 - alpha)) / n_cal
+        quantile_level = min(quantile_level, 1.0)
+
+        if groups is not None and hasattr(self, "_scores_per_group_"):
+            # Flexible Mondrian: recompute per-group qhats
+            qhat_dict = {}
+            for group, scores in self._scores_per_group_.items():
+                n_g = len(scores)
+                level = np.ceil((n_g + 1) * (1 - alpha)) / n_g
+                level = min(level, 1.0)
+                qhat_dict[group] = float(np.quantile(scores, level))
+            return qhat_dict
+        elif self.mondrian and hasattr(self, "_scores_per_group_"):
+            # Class-conditional Mondrian: recompute per-class qhats
+            qhat_dict = {}
+            for cls, scores in self._scores_per_group_.items():
+                n_c = len(scores)
+                level = np.ceil((n_c + 1) * (1 - alpha)) / n_c
+                level = min(level, 1.0)
+                qhat_dict[cls] = float(np.quantile(scores, level))
+            return qhat_dict
+        else:
+            # Standard ICP: single global qhat
+            return float(np.quantile(self._calibration_scores, quantile_level))
+
     def predict(
         self,
         X: np.ndarray,
         *,
+        alpha: Optional[Union[float, list[float], np.ndarray]] = None,
         groups: Optional[np.ndarray] = None,
-    ) -> list[list[int]]:
+    ) -> Union[list[list[int]], np.ndarray]:
         """
         Predict conformal prediction sets for the given input data.
 
@@ -219,6 +278,12 @@ class ConformalClassifier(BaseEstimator):
         ----------
         X : array-like of shape (n_samples, n_features)
             Input features.
+        alpha : float, list of float, or None, default=None
+            Significance level(s) for prediction. If None, uses self.alpha from init.
+            If scalar, returns list[list[int]] as before.
+            If array-like, returns (n_samples, n_classes, n_alphas) bool array
+            where result[i, k, a] = True means class k is in the prediction set
+            for sample i at alpha level a.
         groups : array-like of shape (n_samples,), optional
             Group labels for Flexible Mondrian prediction.
             If provided, uses group-specific qhat values.
@@ -226,9 +291,9 @@ class ConformalClassifier(BaseEstimator):
 
         Returns
         -------
-        list of list of int
-            List of prediction sets, one per input instance.
-            Each prediction set contains class labels that conform to the threshold.
+        list of list of int or np.ndarray
+            If alpha is None or scalar: list of prediction sets per sample.
+            If alpha is array: boolean array of shape (n_samples, n_classes, n_alphas).
         """
         if self._qhat is None:
             raise ValueError("Model must be calibrated before calling predict().")
@@ -241,37 +306,61 @@ class ConformalClassifier(BaseEstimator):
         # For LAC/hinge: nonconformity = 1 - probability
         nonconformity_scores = 1.0 - probas  # Shape: (n_samples, n_classes)
 
-        # Determine which classes are in each prediction set
+        # Handle alpha parameter
+        if alpha is None:
+            alpha_values = np.array([self.alpha])
+            is_scalar_alpha = True
+        elif np.isscalar(alpha):
+            alpha_values = np.array([alpha])
+            is_scalar_alpha = True
+        else:
+            alpha_values = np.atleast_1d(alpha)
+            is_scalar_alpha = False
+
+        n_alphas = len(alpha_values)
+
+        # Process groups if provided
         if groups is not None:
-            # Flexible Mondrian: use group-specific qhat
             groups = np.asarray(groups)
-            if not hasattr(self, "qhat_per_group_"):
+            if not hasattr(self, "_scores_per_group_"):
                 raise ValueError(
                     "Groups provided at prediction but calibration was done without groups."
                 )
-            # Build per-sample qhat array based on group membership
-            qhat_per_sample = np.array([
-                self.qhat_per_group_.get(g, self._qhat) for g in groups
-            ])
-            # Compare: in_set[i, y] = True if nonconformity[i, y] <= qhat[i]
-            in_set = nonconformity_scores <= qhat_per_sample[:, np.newaxis]
-        elif self.mondrian:
-            # Class-conditional Mondrian: use class-specific qhat
-            qhat_array = np.array([
-                self._qhat.get(y, 1.0) for y in range(n_classes)
-            ])
-            # Compare: in_set[i, y] = True if nonconformity[i, y] <= qhat[y]
-            in_set = nonconformity_scores <= qhat_array[np.newaxis, :]
+
+        # Build result array for all alphas
+        result = np.zeros((n_samples, n_classes, n_alphas), dtype=bool)
+
+        for a_idx, a in enumerate(alpha_values):
+            # Compute qhat for this alpha
+            qhat = self._compute_qhat_for_alpha(a, groups if groups is not None else None)
+
+            if groups is not None:
+                # Flexible Mondrian: use group-specific qhat
+                # Get the global fallback for unseen groups
+                global_qhat = self._compute_qhat_for_alpha(a, None)
+                for i in range(n_samples):
+                    g = groups[i]
+                    q = qhat.get(g, global_qhat)
+                    result[i, :, a_idx] = nonconformity_scores[i] <= q
+            elif self.mondrian:
+                # Class-conditional Mondrian: use class-specific qhat
+                qhat_array = np.array([
+                    qhat.get(y, 1.0) for y in range(n_classes)
+                ])
+                result[:, :, a_idx] = nonconformity_scores <= qhat_array[np.newaxis, :]
+            else:
+                # Standard ICP: same threshold for all classes
+                result[:, :, a_idx] = nonconformity_scores <= qhat
+
+        if is_scalar_alpha:
+            # Return list[list[int]] format for backward compatibility
+            in_set = result[:, :, 0]
+            return [
+                np.where(in_set[i])[0].tolist() for i in range(n_samples)
+            ]
         else:
-            # Standard ICP: same threshold for all classes
-            in_set = nonconformity_scores <= self._qhat
-
-        # Convert boolean matrix to list of lists
-        prediction_sets = [
-            np.where(in_set[i])[0].tolist() for i in range(n_samples)
-        ]
-
-        return prediction_sets
+            # Return (n_samples, n_classes, n_alphas) bool array
+            return result
 
     def predict_p_values(self, X: np.ndarray) -> np.ndarray:
         """
