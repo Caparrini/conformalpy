@@ -64,6 +64,9 @@ when the model is confident.
 APS with regularization to further reduce set sizes. Useful when
 you want to minimize two-sets at the cost of slightly lower coverage.
 
+See the :ref:`sphx_glr_auto_examples_classification_plot_score_functions_comparison.py`
+example for a detailed comparison of LAC, APS, and RAPS.
+
 Outcome Categorization
 ----------------------
 
@@ -135,6 +138,9 @@ For singleton (confident) predictions, analyze the confusion matrix:
 
 This shows: among the predictions you would automate, how many are correct?
 
+See the :ref:`sphx_glr_auto_examples_outcomes_plot_outcome_distribution.py`
+example for visualizing outcome distributions.
+
 Operational Framework
 ---------------------
 
@@ -184,6 +190,9 @@ The analysis compares:
 1. **Baseline**: Full automation using point predictions
 2. **CP + Perfect Review**: CP with human reviewers who are 100% accurate
 3. **CP + Realistic Review**: CP with realistic human accuracy
+
+See the :ref:`sphx_glr_auto_examples_operational_plot_cp_value_analysis.py`
+example for a complete cost-benefit analysis workflow.
 
 Accuracy-Coverage Curve
 ~~~~~~~~~~~~~~~~~~~~~~~
@@ -251,6 +260,10 @@ Use ``percentile_range`` to focus on data-rich regions:
        feature, pred_sets, y_test,
        percentile_range=(5, 95)
    )
+
+See the :ref:`sphx_glr_auto_examples_pdp_plot_outcome_pdp.py` example for
+PDP visualizations and :ref:`sphx_glr_auto_examples_pdp_plot_pdp_model_comparison.py`
+for comparing models.
 
 Evaluation Metrics
 ------------------
@@ -365,7 +378,7 @@ Regression
 This works with all conformal predictors: ConformalClassifier, ConformalRegressor,
 CQR, and NormalizedConformalRegressor.
 
-See the :ref:`sphx_glr_auto_examples_plot_runtime_alpha.py` example for
+See the :ref:`sphx_glr_auto_examples_getting_started_plot_runtime_alpha.py` example for
 a complete demonstration.
 
 Mondrian Conformal Prediction
@@ -422,6 +435,9 @@ such as:
 
 For unseen groups at prediction time, the global (pooled) threshold is used
 as a fallback.
+
+See the :ref:`sphx_glr_auto_examples_classification_plot_flexible_mondrian.py`
+example for a complete Flexible Mondrian workflow.
 
 CV+ (Cross-Validation+)
 -----------------------
@@ -484,6 +500,9 @@ Use split conformal when:
 - Training is expensive (CV trains K models)
 - You have abundant data
 - You need to swap base models without recalibration
+
+See the :ref:`sphx_glr_auto_examples_classification_plot_cv_plus_comparison.py`
+example for a comparison of CV+ vs split conformal.
 
 Multiclass Classification
 -------------------------
@@ -623,7 +642,7 @@ Zone assignments:
 - **Problematic**: SI predictions (singleton, incorrect)
 - **Unclassified**: Empty predictions
 
-See the :ref:`sphx_glr_auto_examples_plot_multiclass_iris.py` example for
+See the :ref:`sphx_glr_auto_examples_getting_started_plot_multiclass_iris.py` example for
 a complete multiclass workflow with the Iris dataset.
 
 Conformal Regression
@@ -798,6 +817,9 @@ CQR uses the nonconformity score:
 
 This captures how much the true value exceeds the predicted quantile interval.
 
+See the :ref:`sphx_glr_auto_examples_regression_plot_regression_methods_comparison.py`
+example for a comparison of Split Conformal, CQR, and Normalized CP.
+
 Normalized Conformal Prediction
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -884,6 +906,9 @@ For large datasets, use K-fold CV mode for faster computation:
        cv=5,  # Use K-fold instead of LOO
    )
 
+See the :ref:`sphx_glr_auto_examples_regression_plot_jackknife_plus.py`
+example for a complete Jackknife+ workflow.
+
 Regression Nonconformity Functions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -930,7 +955,7 @@ Visualize prediction intervals and coverage:
        widths=[2.5, 2.0, 1.7, 1.4],  # Optional: show width on secondary axis
    )
 
-See the :ref:`sphx_glr_auto_examples_plot_regression_basic.py` example for
+See the :ref:`sphx_glr_auto_examples_getting_started_plot_regression_basic.py` example for
 a complete regression workflow with the California Housing dataset.
 
 Model Persistence

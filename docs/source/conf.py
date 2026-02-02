@@ -59,19 +59,27 @@ source_suffix = {
 html_theme = "furo"
 html_static_path = []  # No custom static files yet
 
-from sphinx_gallery.sorting import ExampleTitleSortKey
+from sphinx_gallery.sorting import ExampleTitleSortKey, ExplicitOrder
 
 sphinx_gallery_conf = {
     # Where your example scripts live (relative to conf.py)
-    "examples_dirs": ["../../examples"],       # e.g. docs/examples/ or top-level /examples
+    "examples_dirs": ["../../examples"],
     # Where to put the generated gallery (relative to conf.py)
-    "gallery_dirs": ["auto_examples"],      # docs/source/auto_examples
+    "gallery_dirs": ["auto_examples"],
+
+    # Order of subsections in the gallery
+    "subsection_order": ExplicitOrder([
+        "../../examples/getting_started",
+        "../../examples/classification",
+        "../../examples/regression",
+        "../../examples/coverage",
+        "../../examples/outcomes",
+        "../../examples/pdp",
+        "../../examples/operational",
+    ]),
 
     # Only build files that match this pattern
-    "filename_pattern": r"\.py",            # every .py in examples_dirs
-
-    # Optional: ignore some files
-    # "ignore_patterns": ["__init__.py"],
+    "filename_pattern": r"\.py",
 
     # How to order examples inside sections
     "within_subsection_order": ExampleTitleSortKey,
