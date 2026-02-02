@@ -125,23 +125,33 @@ widths_split = intervals_split[:, 1] - intervals_split[:, 0]
 widths_cqr = intervals_cqr[:, 1] - intervals_cqr[:, 0]
 widths_norm = intervals_norm[:, 1] - intervals_norm[:, 0]
 
-axes[0].hist(widths_split, bins='auto', edgecolor='black', alpha=0.7, color='blue')
-axes[0].axvline(np.mean(widths_split), color='red', linestyle='--', label=f'Mean: {np.mean(widths_split):.2f}')
-axes[0].set_title(f'Split Conformal\n(Coverage: {summary_split["coverage"]:.1%})')
-axes[0].set_xlabel('Interval Width')
-axes[0].legend()
 
-axes[1].hist(widths_cqr, bins=30, edgecolor='black', alpha=0.7, color='green')
-axes[1].axvline(np.mean(widths_cqr), color='red', linestyle='--', label=f'Mean: {np.mean(widths_cqr):.2f}')
-axes[1].set_title(f'CQR\n(Coverage: {summary_cqr["coverage"]:.1%})')
-axes[1].set_xlabel('Interval Width')
-axes[1].legend()
+def plot_width_hist(ax, widths, color, title, coverage):
+    """Plot histogram handling zero-variance case (fixed-width intervals)."""
+    mean_width = np.mean(widths)
+    if np.std(widths) < 1e-10:
+        # Fixed-width intervals: use a bar chart instead
+        ax.bar([mean_width], [len(widths)], width=mean_width * 0.1,
+               edgecolor='black', alpha=0.7, color=color)
+        ax.set_xlim(mean_width * 0.8, mean_width * 1.2)
+        ax.annotate(f'Fixed width\n{mean_width:.2f}',
+                    xy=(mean_width, len(widths)),
+                    ha='center', va='bottom', fontsize=10)
+    else:
+        ax.hist(widths, bins=30, edgecolor='black', alpha=0.7, color=color)
+        ax.axvline(mean_width, color='red', linestyle='--',
+                   label=f'Mean: {mean_width:.2f}')
+        ax.legend()
+    ax.set_title(f'{title}\n(Coverage: {coverage:.1%})')
+    ax.set_xlabel('Interval Width')
 
-axes[2].hist(widths_norm, bins=30, edgecolor='black', alpha=0.7, color='orange')
-axes[2].axvline(np.mean(widths_norm), color='red', linestyle='--', label=f'Mean: {np.mean(widths_norm):.2f}')
-axes[2].set_title(f'Normalized CP\n(Coverage: {summary_norm["coverage"]:.1%})')
-axes[2].set_xlabel('Interval Width')
-axes[2].legend()
+
+plot_width_hist(axes[0], widths_split, 'blue', 'Split Conformal',
+                summary_split["coverage"])
+plot_width_hist(axes[1], widths_cqr, 'green', 'CQR',
+                summary_cqr["coverage"])
+plot_width_hist(axes[2], widths_norm, 'orange', 'Normalized CP',
+                summary_norm["coverage"])
 
 plt.suptitle('Interval Width Distributions by Method', fontsize=14)
 plt.tight_layout()

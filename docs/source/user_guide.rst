@@ -3,10 +3,6 @@ User Guide
 
 This guide explains the key concepts and modules in conformalpy.
 
-.. contents:: Table of Contents
-   :local:
-   :depth: 2
-
 Understanding Conformal Prediction
 ----------------------------------
 
@@ -313,6 +309,64 @@ Output::
        marginal      0.91       400       +0.01
 
    target: 0.90   worst class: 0.88
+
+Runtime Alpha (v0.3.0)
+----------------------
+
+Starting with v0.3.0, you can specify alpha at prediction time without
+recalibrating. This is useful for:
+
+- Comparing predictions at multiple confidence levels
+- Building interactive applications
+- Performing sensitivity analysis efficiently
+
+Classification
+~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+   # Calibrate once
+   cc = ConformalClassifier(
+       model=model,
+       alpha=0.1,  # Default alpha
+       nonconformity_function=lac_nonconformity,
+   )
+   cc.calibrate(X_calib, y_calib)
+
+   # Predict at different alphas without recalibrating
+   sets_default = cc.predict(X_test)              # Uses alpha=0.1
+   sets_strict = cc.predict(X_test, alpha=0.05)   # 95% coverage
+   sets_loose = cc.predict(X_test, alpha=0.20)    # 80% coverage
+
+   # Predict at multiple alphas simultaneously
+   # Returns (n_samples, n_classes, n_alphas) boolean array
+   result = cc.predict(X_test, alpha=[0.05, 0.10, 0.20])
+   # result[i, k, a] = True means class k is in set for sample i at alpha a
+
+Regression
+~~~~~~~~~~
+
+.. code-block:: python
+
+   # Calibrate once
+   cr = ConformalRegressor(model=model, alpha=0.1)
+   cr.calibrate(X_calib, y_calib)
+
+   # Predict at different alphas
+   intervals = cr.predict_interval(X_test)              # Uses alpha=0.1
+   intervals = cr.predict_interval(X_test, alpha=0.05)  # Wider intervals
+
+   # Multiple alphas simultaneously
+   # Returns (n_samples, 2, n_alphas) array
+   intervals = cr.predict_interval(X_test, alpha=[0.05, 0.10, 0.20])
+   # intervals[:, 0, i] = lower bounds for alpha[i]
+   # intervals[:, 1, i] = upper bounds for alpha[i]
+
+This works with all conformal predictors: ConformalClassifier, ConformalRegressor,
+CQR, and NormalizedConformalRegressor.
+
+See the :ref:`sphx_glr_auto_examples_plot_runtime_alpha.py` example for
+a complete demonstration.
 
 Mondrian Conformal Prediction
 -----------------------------
