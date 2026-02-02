@@ -6,9 +6,10 @@ Normalized CP scales residuals by a local uncertainty estimate,
 producing adaptive intervals without requiring quantile regression.
 """
 
+from typing import Optional, Union
+
 import numpy as np
 from sklearn.base import BaseEstimator, RegressorMixin
-from typing import Optional
 
 
 class NormalizedConformalRegressor(BaseEstimator, RegressorMixin):
@@ -191,7 +192,31 @@ class NormalizedConformalRegressor(BaseEstimator, RegressorMixin):
         self.calibrate(X, y)
         return self
 
-    def predict_interval(self, X) -> np.ndarray:
+    def _compute_qhat_for_alpha(self, alpha: float) -> float:
+        """
+        Compute qhat for a given alpha value using stored calibration scores.
+
+        Parameters
+        ----------
+        alpha : float
+            Significance level for the quantile computation.
+
+        Returns
+        -------
+        float
+            The quantile threshold for normalized scores at the given alpha.
+        """
+        n = self.n_calib_
+        quantile_level = np.ceil((n + 1) * (1 - alpha)) / n
+        quantile_level = min(quantile_level, 1.0)
+        return float(np.quantile(self.calibration_scores_, quantile_level))
+
+    def predict_interval(
+        self,
+        X,
+        *,
+        alpha: Optional[Union[float, list[float], np.ndarray]] = None,
+    ) -> np.ndarray:
         """
         Predict adaptive intervals for new samples.
 
@@ -199,11 +224,17 @@ class NormalizedConformalRegressor(BaseEstimator, RegressorMixin):
         ----------
         X : array-like of shape (n_samples, n_features)
             Features of samples to predict.
+        alpha : float, list of float, or None, default=None
+            Significance level(s) for prediction. If None, uses self.alpha from init.
+            If scalar, returns (n_samples, 2).
+            If array-like, returns (n_samples, 2, n_alphas).
 
         Returns
         -------
-        intervals : np.ndarray of shape (n_samples, 2)
-            Prediction intervals. Column 0 is lower bound, column 1 is upper bound.
+        intervals : np.ndarray
+            If alpha is None or scalar: shape (n_samples, 2).
+            If alpha is array: shape (n_samples, 2, n_alphas).
+            Column 0 is lower bound, column 1 is upper bound.
 
         Raises
         ------
@@ -220,16 +251,39 @@ class NormalizedConformalRegressor(BaseEstimator, RegressorMixin):
         # Get predictions and local scales
         predictions = self.model.predict(X)
         sigmas = self.sigma_model.predict(X)
+        n_samples = len(predictions)
 
         # Ensure sigmas are positive
         sigmas = np.maximum(sigmas, self.sigma_min)
 
-        # Construct adaptive intervals
-        margin = self.qhat_ * sigmas
-        lower = predictions - margin
-        upper = predictions + margin
+        # Handle alpha parameter
+        if alpha is None:
+            alpha_values = np.array([self.alpha])
+            is_scalar_alpha = True
+        elif np.isscalar(alpha):
+            alpha_values = np.array([alpha])
+            is_scalar_alpha = True
+        else:
+            alpha_values = np.atleast_1d(alpha)
+            is_scalar_alpha = False
 
-        return np.column_stack([lower, upper])
+        n_alphas = len(alpha_values)
+
+        if is_scalar_alpha:
+            qhat = self._compute_qhat_for_alpha(float(alpha_values[0]))
+            margin = qhat * sigmas
+            lower = predictions - margin
+            upper = predictions + margin
+            return np.column_stack([lower, upper])
+        else:
+            # Multiple alphas: return (n_samples, 2, n_alphas)
+            result = np.zeros((n_samples, 2, n_alphas))
+            for a_idx, a in enumerate(alpha_values):
+                qhat = self._compute_qhat_for_alpha(a)
+                margin = qhat * sigmas
+                result[:, 0, a_idx] = predictions - margin
+                result[:, 1, a_idx] = predictions + margin
+            return result
 
     def predict(self, X) -> np.ndarray:
         """
