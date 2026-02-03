@@ -439,6 +439,118 @@ as a fallback.
 See the :ref:`sphx_glr_auto_examples_classification_plot_flexible_mondrian.py`
 example for a complete Flexible Mondrian workflow.
 
+Clustered Conformal Prediction
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For problems with **many classes** (K > 20) and limited calibration data per
+class, standard Mondrian CP may under-cover due to high variance in per-class
+quantile estimates. Clustered CP addresses this by grouping similar classes
+into clusters and computing cluster-level quantiles.
+
+.. code-block:: python
+
+   from sklearn.ensemble import RandomForestClassifier
+   from conformalpy.classifier import ClusteredConformalClassifier
+   from conformalpy.nonconformity.classification import lac_nonconformity
+
+   # Train base model on many-class problem
+   model = RandomForestClassifier(n_estimators=100)
+   model.fit(X_train, y_train)
+
+   # Create clustered conformal classifier
+   ccc = ClusteredConformalClassifier(
+       model=model,
+       alpha=0.1,
+       nonconformity_function=lac_nonconformity,
+       n_clusters="auto",  # Uses min(K//2, 10) clusters
+       gamma="auto",       # Uses K/(K+75) for split ratio
+   )
+
+   # Calibrate and predict
+   ccc.calibrate(X_calib, y_calib)
+   pred_sets = ccc.predict(X_test)
+
+   # Inspect clustering
+   print(f"Number of clusters: {ccc.n_clusters_}")
+   print(f"Cluster assignments: {ccc.cluster_assignments_}")
+   print(f"Null cluster classes: {ccc.null_cluster_classes_}")
+
+**How Clustered CP Works:**
+
+1. **Split calibration data**: D1 (γ fraction for clustering) and D2 (1-γ for quantiles)
+2. **Compute quantile embeddings**: For each class, compute a vector of quantiles
+3. **Cluster classes**: Weighted k-means groups classes with similar score distributions
+4. **Compute cluster quantiles**: Pool samples in each cluster for more stable estimates
+
+**Key Parameters:**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 15 65
+
+   * - Parameter
+     - Default
+     - Description
+   * - ``n_clusters``
+     - "auto"
+     - Number of clusters. Auto uses min(K//2, 10)
+   * - ``gamma``
+     - "auto"
+     - Clustering split ratio. Auto uses K/(K+75)
+   * - ``min_samples_per_class``
+     - 5
+     - Classes with fewer samples go to null cluster
+
+**Null Cluster:**
+
+Classes with insufficient samples in D1 are assigned to a special "null cluster"
+(ID = -1), which uses a conservative global quantile. Check which classes are
+affected:
+
+.. code-block:: python
+
+   # Classes with insufficient data
+   print(f"Null cluster: {ccc.null_cluster_classes_}")
+
+   # Get detailed cluster information
+   info = ccc.get_cluster_info()
+   for cluster_id, classes in info["classes_per_cluster"].items():
+       print(f"Cluster {cluster_id}: {len(classes)} classes")
+
+**When to Use Clustered CP:**
+
+- Many classes (K > 20) where Mondrian CP is unstable
+- Limited calibration samples per class (< 50)
+- Need class-conditional coverage guarantees
+- Want to balance efficiency and coverage stability
+
+**Comparison:**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 40 40
+
+   * - Method
+     - Coverage Guarantee
+     - Best For
+   * - Standard CP
+     - Marginal only
+     - Few classes, simple use case
+   * - Mondrian CP
+     - Per-class
+     - Few classes, many samples/class
+   * - Clustered CP
+     - Per-cluster
+     - Many classes, limited samples/class
+
+**Reference:**
+
+    Ding, T., Angelopoulos, A. N., Bates, S., Jordan, M. I., & Tibshirani, R. J. (2023).
+    "Class-Conditional Conformal Prediction with Many Classes." NeurIPS.
+
+See the :ref:`sphx_glr_auto_examples_classification_plot_clustered_conformal.py`
+example for a complete Clustered CP workflow.
+
 CV+ (Cross-Validation+)
 -----------------------
 
