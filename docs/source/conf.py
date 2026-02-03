@@ -19,7 +19,7 @@ sys.path.insert(0, PROJECT_ROOT)
 project = 'conformalpy'
 copyright = '2025, Antonio Caparrini'
 author = 'Antonio Caparrini'
-release = '0.0.2'
+release = '0.3.0'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -72,6 +72,7 @@ sphinx_gallery_conf = {
         "../../examples/getting_started",
         "../../examples/classification",
         "../../examples/regression",
+        "../../examples/timeseries",
         "../../examples/coverage",
         "../../examples/outcomes",
         "../../examples/pdp",

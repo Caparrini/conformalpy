@@ -8,6 +8,8 @@ Subpackages
    :maxdepth: 4
 
    conformalpy.classifier
+   conformalpy.regressor
+   conformalpy.timeseries
    conformalpy.evaluation
    conformalpy.framework
    conformalpy.nonconformity

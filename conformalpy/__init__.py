@@ -7,9 +7,11 @@ regression, visualization, and operational decision-making.
 Modules
 -------
 classifier
-    Conformal classifiers (ICP, Mondrian, CV+)
+    Conformal classifiers (ICP, Mondrian, CV+, Jackknife+)
 regressor
     Conformal regressors (split conformal, CQR, Jackknife+)
+timeseries
+    Time series and online conformal prediction (ACI)
 nonconformity
     Nonconformity score functions (LAC, APS, RAPS)
 evaluation
@@ -37,6 +39,7 @@ from . import (
     pdp,
     plots,
     regressor,
+    timeseries,
 )
 
 from .persistence import save_conformal_model, load_conformal_model

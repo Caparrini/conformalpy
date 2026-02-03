@@ -112,7 +112,7 @@ fig, axes = plt.subplots(2, 2, figsize=(12, 10))
 
 # Alpha over time
 ax = axes[0, 0]
-ax.plot(aci.alpha_history, color="#3498db", linewidth=1.5)
+ax.plot(aci.alpha_history_, color="#3498db", linewidth=1.5)
 ax.axhline(0.1, color="red", linestyle="--", alpha=0.7, label="Target alpha (0.1)")
 ax.set_xlabel("Time step")
 ax.set_ylabel("Alpha")
@@ -122,7 +122,7 @@ ax.grid(True, alpha=0.3)
 
 # Coverage over time
 ax = axes[0, 1]
-ax.plot(aci.coverage_history, color="#2ecc71", linewidth=1.5)
+ax.plot(aci.coverage_history_, color="#2ecc71", linewidth=1.5)
 ax.axhline(0.9, color="red", linestyle="--", alpha=0.7, label="Target coverage (90%)")
 ax.set_xlabel("Time step")
 ax.set_ylabel("Cumulative Coverage")
@@ -133,7 +133,7 @@ ax.grid(True, alpha=0.3)
 # Error history (smoothed)
 ax = axes[1, 0]
 window = 20
-errors = np.array(aci.error_history)
+errors = np.array(aci.error_history_)
 if len(errors) >= window:
     smoothed = np.convolve(errors, np.ones(window)/window, mode='valid')
     ax.plot(range(window-1, len(errors)), smoothed, color="#e74c3c", linewidth=1.5)
@@ -148,10 +148,10 @@ ax.grid(True, alpha=0.3)
 
 # Alpha distribution
 ax = axes[1, 1]
-ax.hist(aci.alpha_history, bins=30, color="#9b59b6", edgecolor="white", alpha=0.8)
+ax.hist(aci.alpha_history_, bins=30, color="#9b59b6", edgecolor="white", alpha=0.8)
 ax.axvline(0.1, color="red", linestyle="--", alpha=0.7, label="Target alpha")
-ax.axvline(np.mean(aci.alpha_history), color="blue", linestyle="-",
-           linewidth=2, label=f"Mean: {np.mean(aci.alpha_history):.3f}")
+ax.axvline(np.mean(aci.alpha_history_), color="blue", linestyle="-",
+           linewidth=2, label=f"Mean: {np.mean(aci.alpha_history_):.3f}")
 ax.set_xlabel("Alpha")
 ax.set_ylabel("Frequency")
 ax.set_title("Alpha Distribution")
@@ -219,7 +219,7 @@ fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 
 # Alpha over time
 ax = axes[0]
-ax.plot(acr.alpha_history, color="#3498db", linewidth=1.5)
+ax.plot(acr.alpha_history_, color="#3498db", linewidth=1.5)
 ax.axhline(0.1, color="red", linestyle="--", alpha=0.7, label="Target alpha (0.1)")
 ax.set_xlabel("Time step")
 ax.set_ylabel("Alpha")
@@ -229,7 +229,7 @@ ax.grid(True, alpha=0.3)
 
 # Coverage over time
 ax = axes[1]
-ax.plot(acr.coverage_history, color="#2ecc71", linewidth=1.5)
+ax.plot(acr.coverage_history_, color="#2ecc71", linewidth=1.5)
 ax.axhline(0.9, color="red", linestyle="--", alpha=0.7, label="Target coverage (90%)")
 ax.set_xlabel("Time step")
 ax.set_ylabel("Cumulative Coverage")
@@ -266,11 +266,11 @@ for gamma, color in zip(gammas, colors):
         aci_temp.update(X_test[i:i+1], y_test[i:i+1])
 
     # Plot alpha
-    axes[0].plot(aci_temp.alpha_history, color=color, linewidth=1.5,
+    axes[0].plot(aci_temp.alpha_history_, color=color, linewidth=1.5,
                  label=f"gamma={gamma}", alpha=0.8)
 
     # Plot coverage
-    axes[1].plot(aci_temp.coverage_history, color=color, linewidth=1.5,
+    axes[1].plot(aci_temp.coverage_history_, color=color, linewidth=1.5,
                  label=f"gamma={gamma}", alpha=0.8)
 
 axes[0].axhline(0.1, color="black", linestyle="--", alpha=0.5)
