@@ -33,7 +33,7 @@ calibration samples have nonconformity scores below ``q``.
 Nonconformity Functions
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-conformalpy provides three nonconformity functions:
+conformalpy provides four nonconformity functions for classification:
 
 **LAC (default)**
 
@@ -52,8 +52,8 @@ LAC is equivalent to the Hinge score.
 
    from conformalpy.nonconformity.classification import aps_nonconformity
 
-Cumulative probability approach that tends to produce smaller sets
-when the model is confident.
+Cumulative probability approach that never produces empty sets.
+Sums probabilities from highest to lowest until the true class is reached.
 
 **RAPS (Regularized APS)**
 
@@ -64,8 +64,62 @@ when the model is confident.
 APS with regularization to further reduce set sizes. Useful when
 you want to minimize two-sets at the cost of slightly lower coverage.
 
+**SAPS (Sorted Adaptive Prediction Sets)**
+
+.. code-block:: python
+
+   from conformalpy.nonconformity.classification import saps_nonconformity
+
+SAPS uses only the maximum probability and the rank of the true class,
+making it more robust to probability miscalibration common in deep learning
+models. Recommended for neural networks and large-scale classification.
+
+.. code-block:: python
+
+   # SAPS formula:
+   # If true class is rank 1: score = u * max_prob
+   # Otherwise: score = max_prob + (rank - 2 + u) * lambda
+
+   def saps_func(y, p):
+       return saps_nonconformity(y, p, lambda_reg=0.01, random_state=42)
+
+   cc = ConformalClassifier(
+       model=model,
+       alpha=0.1,
+       nonconformity_function=saps_func,
+   )
+
+**Choosing a Score Function:**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 25 30 30
+
+   * - Score
+     - Best For
+     - Pros
+     - Cons
+   * - LAC
+     - Well-calibrated models
+     - Smallest sets
+     - May produce empty sets
+   * - APS
+     - General use
+     - No empty sets
+     - Larger sets for uncertain samples
+   * - RAPS
+     - Reducing set size
+     - Smaller than APS
+     - Requires tuning k_reg, lambda
+   * - SAPS
+     - Deep learning models
+     - Robust to miscalibration
+     - Requires tuning lambda
+
 See the :ref:`sphx_glr_auto_examples_classification_plot_score_functions_comparison.py`
-example for a detailed comparison of LAC, APS, and RAPS.
+example for a detailed comparison, and
+:ref:`sphx_glr_auto_examples_classification_plot_saps_comparison.py`
+for SAPS-specific analysis.
 
 Outcome Categorization
 ----------------------

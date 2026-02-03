@@ -7,6 +7,7 @@ prediction for classification tasks:
 - **LAC** (Least Ambiguous set-valued Classifier): ``lac_nonconformity``
 - **APS** (Adaptive Prediction Sets): ``aps_nonconformity``
 - **RAPS** (Regularized Adaptive Prediction Sets): ``raps_nonconformity``
+- **SAPS** (Sorted Adaptive Prediction Sets): ``saps_nonconformity``
 
 See individual function docstrings for references.
 """
@@ -413,5 +414,156 @@ def raps_nonconformity(
             scores[i] = _raps_single_sample(
                 y_prob[i], y_true[i], u[i], k_reg, lambda_reg
             )
+
+    return scores
+
+
+def _saps_single_sample(probs, true_label, u_val, lambda_reg):
+    """Compute SAPS score for a single sample (helper for parallelization)."""
+    # Get max probability and rank of true class
+    max_prob = np.max(probs)
+    sorted_idx = np.argsort(probs)[::-1]  # Descending order
+    rank = np.where(sorted_idx == true_label)[0][0] + 1  # 1-indexed rank
+
+    if rank == 1:
+        # True class is top-ranked: score = u * max_prob
+        return u_val * max_prob
+    else:
+        # Otherwise: score = max_prob + (rank - 2 + u) * lambda
+        return max_prob + (rank - 2 + u_val) * lambda_reg
+
+
+def saps_nonconformity(
+    y_true, y_prob, lambda_reg=0.01, random_state=None, parallel=False, n_jobs=-1
+):
+    """
+    Compute nonconformity scores using Sorted Adaptive Prediction Sets (SAPS).
+
+    SAPS is designed for deep learning classifiers where probability estimates
+    may be miscalibrated. Unlike APS/RAPS which sum all probabilities up to
+    the true class, SAPS uses only the maximum probability and the rank of
+    the true class, making it more robust to miscalibration.
+
+    The nonconformity score is defined as:
+
+    .. math::
+
+        s(x, y) = \\begin{cases}
+            u \\cdot \\hat{\\pi}_{\\max}(x) & \\text{if } o(y) = 1 \\\\
+            \\hat{\\pi}_{\\max}(x) + (o(y) - 2 + u) \\cdot \\lambda & \\text{otherwise}
+        \\end{cases}
+
+    where:
+
+    - :math:`\\hat{\\pi}_{\\max}(x)` is the maximum softmax probability
+    - :math:`o(y)` is the rank of the true class (1 = highest probability)
+    - :math:`u \\sim \\text{Uniform}(0, 1)` is a random tie-breaker
+    - :math:`\\lambda` is a hyperparameter weighting the rank information
+
+    Parameters
+    ----------
+    y_true : array-like of shape (n_samples,)
+        True class labels (integers from 0 to n_classes - 1).
+
+    y_prob : array-like of shape (n_samples, n_classes)
+        Predicted class probabilities from the classifier.
+
+    lambda_reg : float, default=0.01
+        Weight for the rank-based penalty term. Controls the trade-off between
+        the maximum probability and rank information:
+
+        - Smaller values (0.001-0.01): Rely more on max probability
+        - Larger values (0.1-0.5): Rely more on rank information
+
+        For ImageNet-scale problems, 0.01 is recommended.
+
+    random_state : int, RandomState instance or None, default=None
+        Controls the randomization for tie-breaking. Pass an int for
+        reproducible results.
+
+    parallel : bool, default=False
+        If True, use parallel processing for large datasets.
+        Can provide speedup on datasets > 100,000 samples.
+
+    n_jobs : int, default=-1
+        Number of parallel jobs. -1 uses all available cores.
+        Only used when parallel=True.
+
+    Returns
+    -------
+    np.ndarray of shape (n_samples,)
+        Nonconformity scores for each instance.
+
+    Raises
+    ------
+    ValueError
+        If inputs are not of compatible shapes or contain invalid values.
+
+    See Also
+    --------
+    lac_nonconformity : LAC score (may produce empty sets, smallest size).
+    aps_nonconformity : APS (uses all probabilities up to true class).
+    raps_nonconformity : Regularized APS (smaller sets than APS).
+
+    Notes
+    -----
+    SAPS was introduced by Huang et al. (2024) [SAPS-Huang2024]_. The key insight
+    is that probability values from deep classifiers are often miscalibrated,
+    especially for lower-ranked classes. By using only the maximum probability
+    and discarding other probability values, SAPS minimizes the dependence on
+    unreliable probability estimates.
+
+    **Advantages over APS/RAPS:**
+
+    - More robust to probability miscalibration
+    - Produces significantly smaller prediction sets (up to 7x smaller on ImageNet)
+    - Better conditional coverage (more uniform across classes)
+
+    **Recommended settings:**
+
+    - For ImageNet (1000 classes): ``lambda_reg=0.01``
+    - For smaller problems: ``lambda_reg=0.01`` to ``0.1``
+
+    References
+    ----------
+    .. [SAPS-Huang2024] Huang, J., Xi, H., Zhang, L., Yao, H., Qiu, Y., & Wei, H. (2024).
+           "Conformal Prediction for Deep Classifier via Label Ranking."
+           International Conference on Machine Learning (ICML).
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from conformalpy.nonconformity.classification import saps_nonconformity
+    >>> y_true = np.array([0, 1, 2])
+    >>> y_prob = np.array([
+    ...     [0.7, 0.2, 0.1],  # true class rank 1, score = u * 0.7
+    ...     [0.1, 0.6, 0.3],  # true class rank 1, score = u * 0.6
+    ...     [0.5, 0.4, 0.1],  # true class rank 3, score = 0.5 + (3-2+u) * 0.01
+    ... ])
+    >>> scores = saps_nonconformity(y_true, y_prob, lambda_reg=0.01, random_state=42)
+    >>> # First two samples have low scores (true class is top-ranked)
+    >>> # Third sample has higher score (true class is rank 3)
+    """
+    y_true, y_prob, n_classes = _validate_inputs(y_true, y_prob)
+    n_samples = len(y_true)
+
+    if lambda_reg < 0:
+        raise ValueError(f"`lambda_reg` must be >= 0, got {lambda_reg}.")
+
+    rng = np.random.default_rng(random_state)
+    u = rng.uniform(size=n_samples)
+
+    # Use parallel processing for large datasets
+    if parallel and n_samples > 100000:
+        scores = np.array(
+            Parallel(n_jobs=n_jobs, prefer="threads")(
+                delayed(_saps_single_sample)(y_prob[i], y_true[i], u[i], lambda_reg)
+                for i in range(n_samples)
+            )
+        )
+    else:
+        scores = np.zeros(n_samples)
+        for i in range(n_samples):
+            scores[i] = _saps_single_sample(y_prob[i], y_true[i], u[i], lambda_reg)
 
     return scores

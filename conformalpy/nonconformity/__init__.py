@@ -6,6 +6,7 @@ Nonconformity score functions for conformal prediction.
 - :func:`lac_nonconformity` (LAC): Smallest sets, may be empty
 - :func:`aps_nonconformity` (APS): Adaptive, no empty sets
 - :func:`raps_nonconformity` (RAPS): Regularized APS, smaller sets
+- :func:`saps_nonconformity` (SAPS): Sorted APS, robust to miscalibration
 
 Note: In binary classification, LAC and Hinge are mathematically equivalent.
 ``hinge_nonconformity`` is provided as an alias for backward compatibility.
@@ -31,6 +32,7 @@ from .classification import (
     lac_nonconformity,
     prob_complement_nonconformity,  # Deprecated alias
     raps_nonconformity,
+    saps_nonconformity,
 )
 from .regression import (
     absolute_residual,
@@ -48,6 +50,7 @@ __all__ = [
     "prob_complement_nonconformity",  # Deprecated alias
     "aps_nonconformity",
     "raps_nonconformity",
+    "saps_nonconformity",
     # Regression
     "absolute_residual",
     "signed_residual",

@@ -384,7 +384,7 @@ class ConformalClassifier(BaseEstimator):
             Input features.
         k : int
             Number of classes to include in each prediction set.
-            Must be between 1 and n_classes_.
+            Must be between 1 and ``n_classes_``.
 
         Returns
         -------

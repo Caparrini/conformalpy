@@ -78,6 +78,7 @@ sphinx_gallery_conf = {
         "../../examples/outcomes",
         "../../examples/pdp",
         "../../examples/operational",
+        "../../examples/deep_learning",
         "../../examples/performance",
     ]),
 
