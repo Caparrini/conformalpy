@@ -11,6 +11,7 @@ Subpackages
    conformalpy.regressor
    conformalpy.timeseries
    conformalpy.risk_control
+   conformalpy.deep_learning
    conformalpy.backends
    conformalpy.evaluation
    conformalpy.framework

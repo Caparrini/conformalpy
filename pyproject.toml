@@ -36,6 +36,15 @@ docs = [
 gpu = [
     "cupy-cuda12x>=12.0",  # CUDA 12.x, user can install cupy-cuda11x for CUDA 11
 ]
+torch = [
+    "torch>=2.0",
+]
+keras = [
+    "tensorflow>=2.12",  # Includes Keras
+]
+deep-learning = [
+    "conformalpy[torch,keras]",
+]
 all = [
     "conformalpy[dev,docs]",
 ]

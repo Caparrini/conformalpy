@@ -14,6 +14,10 @@ timeseries
     Time series and online conformal prediction (ACI)
 risk_control
     Conformal Risk Control for arbitrary loss functions
+deep_learning
+    PyTorch and Keras model wrappers (optional)
+backends
+    GPU acceleration with CuPy (optional)
 nonconformity
     Nonconformity score functions (LAC, APS, RAPS)
 evaluation
@@ -35,6 +39,7 @@ __version__ = "0.3.0"
 from . import (
     backends,
     classifier,
+    deep_learning,
     evaluation,
     framework,
     nonconformity,

@@ -1525,3 +1525,197 @@ requirements.
 
 See the :ref:`sphx_glr_auto_examples_performance_plot_gpu_acceleration.py`
 example for performance benchmarks.
+
+Deep Learning Integration (Optional)
+------------------------------------
+
+conformalpy supports PyTorch and Keras/TensorFlow models through
+wrapper classes that adapt them to the sklearn-like interface.
+
+Installation
+~~~~~~~~~~~~
+
+PyTorch and Keras are optional dependencies:
+
+.. code-block:: bash
+
+   # PyTorch support
+   pip install conformalpy[torch]
+   # or: pip install torch
+
+   # Keras/TensorFlow support
+   pip install conformalpy[keras]
+   # or: pip install tensorflow
+
+   # Both
+   pip install conformalpy[deep-learning]
+
+Check Availability
+~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+   from conformalpy.deep_learning import is_torch_available, is_keras_available
+
+   print(f"PyTorch available: {is_torch_available()}")
+   print(f"Keras available: {is_keras_available()}")
+
+PyTorch Wrappers
+~~~~~~~~~~~~~~~~
+
+For PyTorch models, use TorchClassifierWrapper or TorchRegressorWrapper:
+
+.. code-block:: python
+
+   import torch
+   import torch.nn as nn
+   from conformalpy.deep_learning import TorchClassifierWrapper
+   from conformalpy.classifier import ConformalClassifier
+   from conformalpy.nonconformity.classification import lac_nonconformity
+
+   # Define your PyTorch model
+   class Classifier(nn.Module):
+       def __init__(self, n_features, n_classes):
+           super().__init__()
+           self.fc1 = nn.Linear(n_features, 64)
+           self.fc2 = nn.Linear(64, n_classes)
+
+       def forward(self, x):
+           x = torch.relu(self.fc1(x))
+           return self.fc2(x)
+
+   # Create and train model
+   model = Classifier(20, 3)
+   # ... train the model ...
+   model.eval()
+
+   # Wrap for conformal prediction
+   wrapped = TorchClassifierWrapper(
+       model,
+       output_activation="softmax",  # Apply softmax to outputs
+       device="cuda",                # Use GPU if available
+       batch_size=256,               # Batch size for inference
+   )
+
+   # Use with ConformalClassifier
+   cc = ConformalClassifier(
+       model=wrapped,
+       alpha=0.1,
+       nonconformity_function=lac_nonconformity,
+   )
+   cc.calibrate(X_calib, y_calib)
+   pred_sets = cc.predict(X_test)
+
+For regression:
+
+.. code-block:: python
+
+   from conformalpy.deep_learning import TorchRegressorWrapper
+   from conformalpy.regressor import ConformalRegressor
+
+   wrapped = TorchRegressorWrapper(
+       pytorch_regressor,
+       device="cuda",
+       batch_size=256,
+   )
+
+   cr = ConformalRegressor(model=wrapped, alpha=0.1)
+   cr.calibrate(X_calib, y_calib)
+   intervals = cr.predict_interval(X_test)
+
+Keras Wrappers
+~~~~~~~~~~~~~~
+
+For Keras/TensorFlow models, use KerasClassifierWrapper or KerasRegressorWrapper:
+
+.. code-block:: python
+
+   from keras.models import Sequential
+   from keras.layers import Dense
+   from conformalpy.deep_learning import KerasClassifierWrapper
+   from conformalpy.classifier import ConformalClassifier
+
+   # Build Keras model
+   keras_model = Sequential([
+       Dense(64, activation='relu', input_shape=(20,)),
+       Dense(32, activation='relu'),
+       Dense(3, activation='softmax'),
+   ])
+   keras_model.compile(optimizer='adam', loss='sparse_categorical_crossentropy')
+   # keras_model.fit(X_train, y_train, epochs=50)
+
+   # Wrap for conformal prediction
+   wrapped = KerasClassifierWrapper(
+       keras_model,
+       batch_size=256,
+       output_activation="auto",  # Auto-detect from final layer
+   )
+
+   # Use with ConformalClassifier
+   cc = ConformalClassifier(model=wrapped, alpha=0.1)
+   cc.calibrate(X_calib, y_calib)
+   pred_sets = cc.predict(X_test)
+
+Output Activation Options
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The wrappers handle different model output formats:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 40 40
+
+   * - Setting
+     - Behavior
+     - Use When
+   * - "auto"
+     - Detect from model architecture
+     - Default choice
+   * - "softmax"
+     - Apply softmax (classification)
+     - Logits output
+   * - "sigmoid"
+     - Apply sigmoid (binary)
+     - Binary logits
+   * - "none"
+     - No transformation
+     - Already probabilities
+
+Key Features
+~~~~~~~~~~~~
+
+**Lazy Loading**: PyTorch and Keras are only imported when you use
+the corresponding wrapper, not when importing conformalpy.
+
+.. code-block:: python
+
+   import conformalpy  # Does NOT require PyTorch/Keras
+
+   # Only imports PyTorch when you need it
+   from conformalpy.deep_learning import TorchClassifierWrapper
+
+**sklearn Compatibility**: Wrappers implement ``__sklearn_is_fitted__``
+to pass sklearn's fitted checks.
+
+**Batch Processing**: Both wrappers support configurable ``batch_size``
+for efficient inference on large datasets.
+
+**Device Management**: PyTorch wrapper supports GPU acceleration
+via the ``device`` parameter.
+
+When to Use Wrappers
+~~~~~~~~~~~~~~~~~~~~
+
+**Use wrappers when:**
+
+- You have a trained deep learning model
+- You want conformal prediction guarantees
+- You need the sklearn-like interface
+
+**No wrapper needed if:**
+
+- Your model already has ``predict_proba`` method
+- You're using sklearn-compatible deep learning (e.g., skorch, scikeras)
+
+See the :ref:`sphx_glr_auto_examples_deep_learning_plot_deep_learning.py`
+example for a complete deep learning workflow.
