@@ -605,6 +605,108 @@ affected:
 See the :ref:`sphx_glr_auto_examples_classification_plot_clustered_conformal.py`
 example for a complete Clustered CP workflow.
 
+Weighted Conformal Prediction
+-----------------------------
+
+Weighted Conformal Prediction handles **covariate shift** - when the test
+distribution differs from the calibration distribution. This is common in:
+
+- Deploying models to new populations
+- Temporal drift in data over time
+- Domain adaptation scenarios
+
+.. code-block:: python
+
+   from sklearn.ensemble import RandomForestClassifier
+   from conformalpy.classifier import WeightedConformalClassifier
+   from conformalpy.nonconformity.classification import lac_nonconformity
+
+   # Train base model
+   model = RandomForestClassifier(n_estimators=100)
+   model.fit(X_train, y_train)
+
+   # Create weighted conformal classifier
+   wcc = WeightedConformalClassifier(
+       model=model,
+       alpha=0.1,
+       nonconformity_function=lac_nonconformity,
+   )
+
+   # Estimate importance weights (density ratio P_test / P_cal)
+   # Example: using logistic regression
+   weights = estimate_importance_weights(X_calib, X_test)
+
+   # Calibrate with weights
+   wcc.calibrate(X_calib, y_calib, weights=weights)
+
+   # Predict
+   pred_sets = wcc.predict(X_test)
+
+**How It Works:**
+
+Standard conformal prediction assumes calibration and test data are exchangeable
+(same distribution). When this assumption is violated, coverage may be incorrect.
+
+Weighted CP corrects for distribution shift by:
+
+1. Estimating importance weights: ``w_i = P_test(x_i) / P_cal(x_i)``
+2. Computing weighted quantile of calibration scores
+3. The weights upweight calibration samples that are more "test-like"
+
+**Estimating Importance Weights:**
+
+Several methods can estimate density ratios:
+
+- **Logistic regression**: Classify calibration vs test samples
+- **Kernel density estimation**: Estimate P_cal and P_test directly
+- **KLIEP/uLSIF**: Density ratio estimation methods
+
+.. code-block:: python
+
+   def estimate_weights_logistic(X_cal, X_test):
+       """Estimate weights using logistic regression."""
+       from sklearn.linear_model import LogisticRegression
+
+       X = np.vstack([X_cal, X_test])
+       y = np.concatenate([np.zeros(len(X_cal)), np.ones(len(X_test))])
+
+       clf = LogisticRegression()
+       clf.fit(X, y)
+
+       p = clf.predict_proba(X_cal)[:, 1]
+       p = np.clip(p, 0.01, 0.99)  # Avoid extreme weights
+       return p / (1 - p)
+
+**Important Considerations:**
+
+1. **Weight quality matters**: Poorly estimated weights can worsen coverage
+2. **Clip extreme weights**: Values > 10 or < 0.1 can cause instability
+3. **Distribution overlap**: Distributions must overlap sufficiently
+4. **Effective sample size**: High weight variance reduces precision
+
+**When to Use:**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Situation
+     - Recommendation
+   * - Same distribution
+     - Use standard CP (no weights needed)
+   * - Mild shift, good overlap
+     - Weighted CP can help
+   * - Severe shift, little overlap
+     - Collect new calibration data
+
+**Reference:**
+
+    Tibshirani, R. J., Barber, R. F., Candès, E. J., & Ramdas, A. (2019).
+    "Conformal Prediction Under Covariate Shift." NeurIPS.
+
+See the :ref:`sphx_glr_auto_examples_classification_plot_weighted_conformal.py`
+example for a complete Weighted CP workflow.
+
 CV+ (Cross-Validation+)
 -----------------------
 
@@ -1158,7 +1260,7 @@ Loading Models
 **What's saved:**
 
 - Base model (with all fitted parameters)
-- Calibration state (qhat_, calibration_scores_, etc.)
+- Calibration state (``qhat_``, ``calibration_scores_``, etc.)
 - Configuration (alpha, nonconformity function, etc.)
 
 **Works with all conformal predictors:**
