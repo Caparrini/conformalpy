@@ -21,10 +21,16 @@ from conformalpy.regressor.conformal_regressor import ConformalRegressor
 from conformalpy.regressor.cqr import CQR
 from conformalpy.regressor.jackknife_plus import JackknifePlusRegressor
 from conformalpy.regressor.normalized_conformal import NormalizedConformalRegressor
+from conformalpy.regressor.conformal_predictive import (
+    ConformalPredictiveDistribution,
+    PredictiveDistribution,
+)
 
 __all__ = [
     "ConformalRegressor",
     "CQR",
     "JackknifePlusRegressor",
     "NormalizedConformalRegressor",
+    "ConformalPredictiveDistribution",
+    "PredictiveDistribution",
 ]

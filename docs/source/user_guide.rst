@@ -1142,6 +1142,78 @@ It scales residuals by a learned uncertainty estimate (sigma):
      - Fixed width
      - Any regressor
      - Limited data (no calibration set)
+   * - ConformalPredictiveDistribution
+     - Full CDF
+     - Any regressor
+     - Complete uncertainty quantification
+
+Conformal Predictive Distributions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Unlike standard conformal regression which outputs prediction intervals,
+Conformal Predictive Distributions (CPD) provide a **full probability
+distribution** for each prediction. This enables:
+
+- Computing P(Y <= threshold) for any threshold
+- Extracting any quantile (not just symmetric intervals)
+- Asymmetric prediction intervals
+- Complete uncertainty characterization
+
+.. code-block:: python
+
+   from sklearn.ensemble import RandomForestRegressor
+   from conformalpy.regressor import ConformalPredictiveDistribution
+
+   # Train base model
+   model = RandomForestRegressor().fit(X_train, y_train)
+
+   # Create CPD
+   cpd = ConformalPredictiveDistribution(model=model, alpha=0.1)
+   cpd.calibrate(X_calib, y_calib)
+
+   # Get predictive distribution for a test sample
+   distributions = cpd.predict_distribution(X_test[0:1])
+   dist = distributions[0]
+
+   # Evaluate CDF: What's P(Y <= 100)?
+   prob = dist.cdf(100.0)
+
+   # Get any quantile
+   median = dist.quantile(0.5)
+   q95 = dist.quantile(0.95)
+
+   # Get prediction interval
+   lower, upper = dist.interval(alpha=0.1)
+
+**Batch operations:**
+
+.. code-block:: python
+
+   # Evaluate CDF at multiple thresholds
+   thresholds = np.array([50, 100, 150])
+   cdf_matrix = cpd.predict_cdf(X_test, thresholds)  # (n_samples, 3)
+
+   # Get multiple quantiles
+   quantiles = cpd.predict_quantile(X_test, [0.25, 0.5, 0.75])  # (n_samples, 3)
+
+   # Standard prediction intervals
+   intervals = cpd.predict_interval(X_test, alpha=0.1)  # (n_samples, 2)
+
+**When to use CPD:**
+
+- Need complete uncertainty quantification
+- Decision-making based on probability thresholds
+- Want asymmetric prediction intervals
+- Need to communicate uncertainty to stakeholders
+
+**Reference:**
+
+    Vovk, V., Shen, J., Manokhin, V., & Xie, M. (2017).
+    "Nonparametric Predictive Distributions Based on Conformal Prediction."
+    Machine Learning.
+
+See the :ref:`sphx_glr_auto_examples_regression_plot_conformal_predictive.py`
+example for a complete CPD workflow.
 
 Jackknife+ (LOO/CV+)
 ~~~~~~~~~~~~~~~~~~~~
