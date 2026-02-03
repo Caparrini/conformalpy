@@ -11,6 +11,7 @@ Subpackages
    conformalpy.regressor
    conformalpy.timeseries
    conformalpy.risk_control
+   conformalpy.backends
    conformalpy.evaluation
    conformalpy.framework
    conformalpy.nonconformity

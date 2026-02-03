@@ -33,6 +33,7 @@ persistence
 __version__ = "0.3.0"
 
 from . import (
+    backends,
     classifier,
     evaluation,
     framework,

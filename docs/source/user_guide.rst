@@ -1403,3 +1403,125 @@ CRC vs Standard CP: Key Difference
 
 See the :ref:`sphx_glr_auto_examples_risk_control_plot_risk_control.py`
 example for a complete CRC workflow with FNR control.
+
+GPU Acceleration (Optional)
+---------------------------
+
+conformalpy supports optional GPU acceleration using CuPy for
+large-scale applications where performance is critical.
+
+Installation
+~~~~~~~~~~~~
+
+CuPy is an optional dependency:
+
+.. code-block:: bash
+
+   # Install conformalpy with GPU support
+   pip install conformalpy[gpu]
+
+   # Or install CuPy directly for your CUDA version
+   pip install cupy-cuda12x  # CUDA 12.x
+   pip install cupy-cuda11x  # CUDA 11.x
+
+Check GPU Availability
+~~~~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+   from conformalpy.backends import is_gpu_available, get_device_info
+
+   # Check if GPU is available
+   if is_gpu_available():
+       print("GPU acceleration available!")
+
+   # Get detailed device info
+   info = get_device_info()
+   print(f"GPU: {info['gpu_name']}")
+   print(f"Memory: {info['gpu_memory'] / 1e9:.1f} GB")
+
+Backend Configuration
+~~~~~~~~~~~~~~~~~~~~~
+
+Configure the compute backend globally:
+
+.. code-block:: python
+
+   from conformalpy.backends import set_backend, get_backend
+
+   # Force CPU (useful for testing)
+   set_backend("cpu")
+
+   # Force GPU (raises error if unavailable)
+   set_backend("gpu")
+
+   # Auto-detect (default): uses GPU if available
+   set_backend("auto")
+
+   # Check current backend
+   print(get_backend())
+
+Using the Array Module
+~~~~~~~~~~~~~~~~~~~~~~
+
+The array module provides a unified interface for NumPy/CuPy:
+
+.. code-block:: python
+
+   from conformalpy.backends import get_array_module, to_numpy
+
+   # Get the appropriate module (numpy or cupy)
+   xp = get_array_module()
+
+   # Create arrays using the selected backend
+   arr = xp.array([1.0, 2.0, 3.0])
+
+   # Perform operations
+   result = xp.sum(arr)
+
+   # Convert back to NumPy (always works)
+   np_arr = to_numpy(arr)
+
+GPU Accelerator
+~~~~~~~~~~~~~~~
+
+For optimized conformal prediction operations:
+
+.. code-block:: python
+
+   from conformalpy.backends.array_backend import GPUAccelerator
+
+   # Initialize (falls back to CPU if no GPU)
+   accel = GPUAccelerator(use_gpu=True)
+
+   # Compute LAC scores
+   scores = accel.compute_lac_scores(y_true, probas)
+
+   # Compute quantile
+   qhat = accel.compute_quantile(scores, alpha=0.1)
+
+   # Generate prediction sets
+   pred_sets = accel.predict_sets_batch(probas_test, qhat)
+
+When to Use GPU
+~~~~~~~~~~~~~~~
+
+**GPU acceleration helps with:**
+
+- Large calibration sets (>10,000 samples)
+- Large batch predictions
+- Repeated operations (hyperparameter tuning)
+- Real-time applications
+
+**CPU is sufficient for:**
+
+- Small to medium datasets (<10,000 samples)
+- One-time calibration and prediction
+- Development and prototyping
+
+For most use cases, the standard NumPy-based implementation is
+fast enough. Consider GPU for production systems with high throughput
+requirements.
+
+See the :ref:`sphx_glr_auto_examples_performance_plot_gpu_acceleration.py`
+example for performance benchmarks.
