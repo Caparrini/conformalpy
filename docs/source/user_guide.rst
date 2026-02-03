@@ -1237,3 +1237,169 @@ not too rapid relative to the learning rate :math:`\gamma`.
 
 See the :ref:`sphx_glr_auto_examples_timeseries_plot_adaptive_conformal.py`
 example for a complete ACI workflow with visualization.
+
+Conformal Risk Control
+----------------------
+
+Standard conformal prediction controls **coverage**: P(Y in C(X)) >= 1-alpha.
+Conformal Risk Control (CRC) extends this to control **expected loss**:
+E[L(Y, C(X))] <= alpha for any monotone loss function L.
+
+The Risk Control Guarantee
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For any monotone loss function L (where larger sets reduce loss):
+
+.. math::
+
+   \mathbb{E}[L(Y_{n+1}, C(X_{n+1}))] \leq \alpha
+
+This holds with finite-sample correction for exchangeable data.
+
+Basic Usage
+~~~~~~~~~~~
+
+.. code-block:: python
+
+   from sklearn.ensemble import RandomForestClassifier
+   from conformalpy.risk_control import ConformalRiskController, fnr_loss
+
+   # Train base model
+   model = RandomForestClassifier().fit(X_train, y_train)
+
+   # Control False Negative Rate at 5%
+   crc = ConformalRiskController(
+       model=model,
+       loss_function=fnr_loss,
+       alpha=0.05,  # Target: E[FNR] <= 5%
+   )
+   crc.calibrate(X_calib, y_calib)
+
+   # Get prediction sets with controlled FNR
+   pred_sets = crc.predict(X_test)
+
+   # Verify: FNR should be <= 5%
+   from conformalpy.risk_control import fnr_loss
+   fnr = fnr_loss(y_test, pred_sets)[y_test == 1].mean()
+   print(f"FNR: {fnr:.1%}")
+
+Available Loss Functions
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+conformalpy provides several loss functions:
+
+.. code-block:: python
+
+   from conformalpy.risk_control import (
+       miscoverage_loss,  # Standard 0/1 loss (equivalent to coverage)
+       fnr_loss,          # False Negative Rate
+       fdr_loss,          # False Discovery Rate
+       precision_loss,    # Same as FDR
+       recall_loss,       # Same as FNR
+   )
+
+**When to use each:**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 40 40
+
+   * - Loss
+     - Controls
+     - Use Case
+   * - miscoverage_loss
+     - P(Y not in C(X))
+     - Standard coverage
+   * - fnr_loss
+     - Miss rate for positives
+     - Medical diagnosis, fraud detection
+   * - fdr_loss
+     - False discovery rate
+     - Scientific testing, precision-critical
+
+The Monotonicity Requirement
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Loss functions must be **monotone non-increasing** in set size:
+
+- As prediction sets grow, loss should decrease
+- This ensures the optimization is well-behaved
+
+For example, FNR decreases when we include more classes (larger sets
+are less likely to miss the positive class).
+
+Custom Loss Functions
+~~~~~~~~~~~~~~~~~~~~~
+
+You can define custom loss functions:
+
+.. code-block:: python
+
+   def custom_loss(y_true, prediction_sets, **kwargs):
+       """
+       Compute loss for each sample.
+
+       Parameters
+       ----------
+       y_true : ndarray
+           True labels.
+       prediction_sets : list of list of int
+           Prediction sets.
+
+       Returns
+       -------
+       losses : ndarray
+           Loss value for each sample.
+       """
+       losses = np.zeros(len(y_true))
+       for i, (y, s) in enumerate(zip(y_true, prediction_sets)):
+           # Your loss logic here
+           if y not in s:
+               losses[i] = some_cost[y]
+       return losses
+
+   # Use custom loss
+   crc = ConformalRiskController(
+       model=model,
+       loss_function=custom_loss,
+       alpha=0.1,
+   )
+
+When to Use CRC
+~~~~~~~~~~~~~~~
+
+**Use CRC when:**
+
+- You need to control a specific loss (FNR, FDR, custom)
+- Some errors are more costly than others
+- Coverage alone doesn't capture your goals
+- Safety-critical domains (medical, fraud, security)
+
+**Use standard conformal when:**
+
+- Coverage is your primary concern
+- All errors are equally important
+- Simpler interpretation needed
+
+CRC vs Standard CP: Key Difference
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 35 40
+
+   * - Aspect
+     - Standard CP
+     - Conformal Risk Control
+   * - Target
+     - P(Y in C(X)) >= 1-alpha
+     - E[L(Y, C(X))] <= alpha
+   * - Loss
+     - Miscoverage (implicit)
+     - Any monotone loss
+   * - Use case
+     - General coverage
+     - Domain-specific risk
+
+See the :ref:`sphx_glr_auto_examples_risk_control_plot_risk_control.py`
+example for a complete CRC workflow with FNR control.

@@ -73,6 +73,7 @@ sphinx_gallery_conf = {
         "../../examples/classification",
         "../../examples/regression",
         "../../examples/timeseries",
+        "../../examples/risk_control",
         "../../examples/coverage",
         "../../examples/outcomes",
         "../../examples/pdp",

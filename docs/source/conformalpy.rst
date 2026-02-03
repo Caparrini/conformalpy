@@ -10,6 +10,7 @@ Subpackages
    conformalpy.classifier
    conformalpy.regressor
    conformalpy.timeseries
+   conformalpy.risk_control
    conformalpy.evaluation
    conformalpy.framework
    conformalpy.nonconformity

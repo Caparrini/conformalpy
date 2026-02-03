@@ -12,6 +12,8 @@ regressor
     Conformal regressors (split conformal, CQR, Jackknife+)
 timeseries
     Time series and online conformal prediction (ACI)
+risk_control
+    Conformal Risk Control for arbitrary loss functions
 nonconformity
     Nonconformity score functions (LAC, APS, RAPS)
 evaluation
@@ -39,6 +41,7 @@ from . import (
     pdp,
     plots,
     regressor,
+    risk_control,
     timeseries,
 )
 
