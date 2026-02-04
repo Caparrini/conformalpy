@@ -42,6 +42,7 @@ classification (binary and multiclass), regression, and a complete operational f
    :maxdepth: 1
    :caption: Additional:
 
+   landscape
    publishing
 
 Indices and tables
