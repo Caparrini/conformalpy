@@ -18,8 +18,10 @@ deep_learning
     PyTorch and Keras model wrappers (optional)
 backends
     GPU acceleration with CuPy (optional)
+diagnostics
+    Exchangeability testing and conformal diagnostics
 nonconformity
-    Nonconformity score functions (LAC, APS, RAPS)
+    Nonconformity score functions (LAC, APS, RAPS, SAPS)
 evaluation
     Evaluation metrics (coverage, set size, fairness)
 outcomes
@@ -40,6 +42,7 @@ from . import (
     backends,
     classifier,
     deep_learning,
+    diagnostics,
     evaluation,
     framework,
     nonconformity,
