@@ -1298,6 +1298,62 @@ Visualize prediction intervals and coverage:
 See the :ref:`sphx_glr_auto_examples_getting_started_plot_regression_basic.py` example for
 a complete regression workflow with the California Housing dataset.
 
+Multi-Output Conformal Regression
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+When predicting multiple targets simultaneously, ``MultiOutputConformalRegressor``
+provides prediction intervals with joint or marginal coverage guarantees.
+
+.. code-block:: python
+
+   from conformalpy.regressor import MultiOutputConformalRegressor
+
+   cr = MultiOutputConformalRegressor(
+       model=multi_output_model,  # sklearn-compatible multi-output model
+       alpha=0.1,
+       strategy='bonferroni',  # 'marginal', 'bonferroni', or 'max_residual'
+   )
+   cr.calibrate(X_calib, y_calib)  # y_calib shape: (n_samples, n_targets)
+
+   # Prediction intervals: shape (n_samples, 2, n_targets)
+   intervals = cr.predict_interval(X_test)
+
+   # Joint coverage (all targets simultaneously)
+   joint_cov = cr.score(X_test, y_test)
+
+   # Per-target marginal coverage
+   marginal_covs = cr.marginal_coverage(X_test, y_test)
+
+**Coverage Strategies:**
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 30 25 30
+
+   * - Strategy
+     - Coverage Guarantee
+     - Interval Width
+     - Best For
+   * - ``marginal``
+     - Per-target only
+     - Narrowest
+     - Independent targets
+   * - ``bonferroni``
+     - Joint (conservative)
+     - Medium
+     - Few targets, simple
+   * - ``max_residual``
+     - Joint (exact)
+     - Tightest joint
+     - Different scales
+
+The ``max_residual`` strategy normalizes residuals by each target's MAD
+(Median Absolute Deviation), making it scale-invariant and suitable for
+targets with very different magnitudes.
+
+See :ref:`sphx_glr_auto_examples_regression_plot_multi_output.py` for a
+complete multi-output regression example.
+
 Model Persistence
 -----------------
 

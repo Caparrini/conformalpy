@@ -15,6 +15,8 @@ NormalizedConformalRegressor
     Normalized conformal prediction with adaptive intervals.
 JackknifePlusRegressor
     Jackknife+ (LOO/CV+) conformal prediction.
+MultiOutputConformalRegressor
+    Multi-output conformal prediction with joint coverage.
 """
 
 from conformalpy.regressor.conformal_regressor import ConformalRegressor
@@ -25,6 +27,7 @@ from conformalpy.regressor.conformal_predictive import (
     ConformalPredictiveDistribution,
     PredictiveDistribution,
 )
+from conformalpy.regressor.multi_output import MultiOutputConformalRegressor
 
 __all__ = [
     "ConformalRegressor",
@@ -33,4 +36,5 @@ __all__ = [
     "NormalizedConformalRegressor",
     "ConformalPredictiveDistribution",
     "PredictiveDistribution",
+    "MultiOutputConformalRegressor",
 ]
