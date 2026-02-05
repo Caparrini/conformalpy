@@ -313,8 +313,15 @@ Advanced Methods
      - \-
      - \-
      - \-
-   * - Multi-label (RCPS/LTT)
+   * - Group Fairness (Equalized Coverage)
+     - Yes
      - \-
+     - \-
+     - \-
+     - \-
+     - \-
+   * - Multi-label (RCPS/LTT)
+     - Yes
      - Yes
      - \-
      - \-

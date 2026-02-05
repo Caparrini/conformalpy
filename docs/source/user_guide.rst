@@ -1634,6 +1634,94 @@ not too rapid relative to the learning rate :math:`\gamma`.
 See the :ref:`sphx_glr_auto_examples_timeseries_plot_adaptive_conformal.py`
 example for a complete ACI workflow with visualization.
 
+Fairness-Aware Conformal Prediction
+------------------------------------
+
+Standard conformal prediction guarantees **marginal** coverage, but this can
+mask disparities across sensitive groups (race, gender, income bracket, etc.).
+conformalpy provides both evaluation metrics and a fairness-aware classifier.
+
+Fairness Evaluation Metrics
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Evaluate coverage across arbitrary groups:
+
+.. code-block:: python
+
+   from conformalpy.evaluation import (
+       group_conditional_coverage,
+       worst_group_coverage,
+       coverage_disparity,
+       equalized_coverage_score,
+       group_conditional_set_size,
+       fairness_coverage_report,
+       coverage_parity_test,
+   )
+
+   # Per-group coverage
+   group_cov = group_conditional_coverage(prediction_sets, y_test, groups)
+   # {'male': 0.92, 'female': 0.85}
+
+   # Worst-case coverage
+   worst = worst_group_coverage(prediction_sets, y_test, groups)  # 0.85
+
+   # Disparity (max - min coverage)
+   gap = coverage_disparity(prediction_sets, y_test, groups)  # 0.07
+
+   # Equality score (1 = perfect parity)
+   eq_score = equalized_coverage_score(prediction_sets, y_test, groups)
+
+   # Statistical test for equal coverage
+   result = coverage_parity_test(prediction_sets, y_test, groups)
+   if result['rejected']:
+       print("Coverage differs significantly across groups!")
+
+   # Formatted report
+   print(fairness_coverage_report(prediction_sets, y_test, groups))
+
+GroupBalancedConformalClassifier
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For guaranteed per-group coverage, use ``GroupBalancedConformalClassifier``.
+It calibrates separate thresholds per group and uses the most conservative
+threshold when group labels are unavailable at prediction time.
+
+.. code-block:: python
+
+   from conformalpy.classifier import GroupBalancedConformalClassifier
+
+   gbcc = GroupBalancedConformalClassifier(model=model, alpha=0.1)
+   gbcc.calibrate(X_calib, y_calib, groups=groups_calib)
+
+   # With group labels: per-group coverage guarantees
+   pred_sets = gbcc.predict(X_test, groups=groups_test)
+
+   # Without group labels: conservative (covers ALL groups)
+   pred_sets = gbcc.predict(X_test)
+
+   # Inspect per-group thresholds
+   print(gbcc.qhat_per_group_)   # {'A': 0.23, 'B': 0.31}
+   print(gbcc.qhat_global_)      # 0.31 (max of per-group)
+
+**Key design decision**: When group labels are unavailable at test time,
+the classifier uses ``max(qhat_per_group)``, which is the most conservative
+threshold. This guarantees coverage for every group simultaneously, at the
+cost of larger prediction sets.
+
+**When to use:**
+
+- Regulatory compliance (fair lending, healthcare)
+- When group labels may not be available at deployment time
+- When you need auditable per-group coverage guarantees
+
+**Reference**:
+
+    Romano, Y., Sesia, M., & Candès, E. J. (2020).
+    "With Malice Toward None: Assessing Uncertainty via Equalized Coverage."
+
+See the :ref:`sphx_glr_auto_examples_classification_plot_fair_conformal.py`
+example for a complete fairness-aware workflow.
+
 Conformal Risk Control
 ----------------------
 
@@ -1799,6 +1887,100 @@ CRC vs Standard CP: Key Difference
 
 See the :ref:`sphx_glr_auto_examples_risk_control_plot_risk_control.py`
 example for a complete CRC workflow with FNR control.
+
+Multi-Label Risk Control
+------------------------
+
+For **multi-label classification** (document tagging, medical diagnosis
+with comorbidities, etc.), conformalpy provides ``MultiLabelConformalClassifier``
+with three calibration methods:
+
+Methods
+~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 30 25 30
+
+   * - Method
+     - Guarantee
+     - Loss Requirement
+     - Best For
+   * - **CRC**
+     - E[L] <= alpha
+     - Monotone only
+     - Tightest sets
+   * - **RCPS**
+     - P(R <= alpha) >= 1-delta
+     - Monotone only
+     - Strongest guarantee
+   * - **LTT**
+     - Hypothesis testing
+     - Any bounded loss
+     - Non-monotone losses
+
+Loss Functions
+~~~~~~~~~~~~~~
+
+.. code-block:: python
+
+   from conformalpy.risk_control import (
+       multilabel_recall_loss,     # 1 - recall (MONOTONE)
+       multilabel_precision_loss,  # 1 - precision (non-monotone)
+       multilabel_hamming_loss,    # symmetric diff / K (non-monotone)
+       multilabel_f1_loss,         # 1 - F1 (non-monotone)
+   )
+
+Basic Usage
+~~~~~~~~~~~
+
+.. code-block:: python
+
+   from conformalpy.risk_control import MultiLabelConformalClassifier
+
+   # CRC: control recall at 10% loss
+   mlcc = MultiLabelConformalClassifier(
+       model=multilabel_model,  # must have predict_proba()
+       alpha=0.1,
+       method='crc',
+       loss='recall',
+   )
+   mlcc.calibrate(X_calib, y_calib)  # y_calib: (n_samples, n_labels) binary
+   pred = mlcc.predict(X_test)        # returns (n_samples, n_labels) binary
+
+   # Verify risk is controlled
+   risk = mlcc.compute_risk(X_test, y_test)
+   print(f"Empirical recall: {1 - risk:.3f}")
+
+   # RCPS: stronger guarantee with delta parameter
+   rcps = MultiLabelConformalClassifier(
+       model=model, alpha=0.1, method='rcps', delta=0.1
+   )
+
+   # LTT: control precision (non-monotone loss!)
+   ltt = MultiLabelConformalClassifier(
+       model=model, alpha=0.2, method='ltt', loss='precision'
+   )
+
+Risk Curves
+~~~~~~~~~~~
+
+Visualize how risk varies with the threshold:
+
+.. code-block:: python
+
+   lambdas, risks = mlcc.get_risk_curve()
+   plt.plot(lambdas, risks)
+   plt.axhline(y=alpha, color='red', linestyle='--')
+   plt.axvline(x=mlcc.lambda_, color='blue', linestyle='--')
+
+**References:**
+
+    Angelopoulos et al. (2022). "Conformal Risk Control." ICLR 2024.
+    Bates et al. (2021). "Distribution-Free, Risk-Controlling Prediction Sets." JASA.
+
+See the :ref:`sphx_glr_auto_examples_risk_control_plot_multilabel_risk_control.py`
+example for a complete multi-label risk control workflow.
 
 GPU Acceleration (Optional)
 ---------------------------

@@ -9,29 +9,32 @@ Instead of controlling coverage P(Y ∈ C(X)) ≥ 1-α, Conformal Risk Control
 allows you to control expected loss: E[L(Y, C(X))] ≤ α for any monotone
 loss function L.
 
-Classes
--------
-ConformalRiskController
-    Main class for calibrating and applying risk control.
+**Single-label:**
 
-Functions
----------
-fnr_loss
-    False Negative Rate loss for binary classification.
-fdr_loss
-    False Discovery Rate loss.
-precision_loss
-    1 - precision as a loss function.
-recall_loss
-    1 - recall (same as FNR for binary).
-miscoverage_loss
-    Standard conformal miscoverage (1 if not covered, 0 otherwise).
+- :class:`ConformalRiskController`: Risk control for single-label classification.
+
+**Multi-label:**
+
+- :class:`MultiLabelConformalClassifier`: CRC/RCPS/LTT for multi-label problems.
+
+**Single-label losses:**
+
+- :func:`fnr_loss`, :func:`fdr_loss`, :func:`precision_loss`, :func:`recall_loss`
+- :func:`miscoverage_loss`, :func:`set_size_loss`
+
+**Multi-label losses:**
+
+- :func:`multilabel_recall_loss` (monotone, CRC/RCPS compatible)
+- :func:`multilabel_precision_loss` (non-monotone, requires LTT)
+- :func:`multilabel_hamming_loss` (non-monotone, requires LTT)
+- :func:`multilabel_f1_loss` (non-monotone, requires LTT)
 
 References
 ----------
 .. [1] Angelopoulos, A. N., Bates, S., Candès, E. J., Jordan, M. I., & Lei, L.
        (2022). "Conformal Risk Control." ICLR 2024.
-       https://arxiv.org/abs/2208.02814
+.. [2] Bates, S., Angelopoulos, A. N., Lei, L., Malik, J., & Jordan, M. I.
+       (2021). "Distribution-Free, Risk-Controlling Prediction Sets." JASA.
 """
 
 from .risk_controller import ConformalRiskController
@@ -43,6 +46,13 @@ from .losses import (
     miscoverage_loss,
     set_size_loss,
 )
+from .multilabel import MultiLabelConformalClassifier
+from .multilabel_losses import (
+    multilabel_recall_loss,
+    multilabel_precision_loss,
+    multilabel_hamming_loss,
+    multilabel_f1_loss,
+)
 
 __all__ = [
     "ConformalRiskController",
@@ -52,4 +62,10 @@ __all__ = [
     "recall_loss",
     "miscoverage_loss",
     "set_size_loss",
+    # Multi-label
+    "MultiLabelConformalClassifier",
+    "multilabel_recall_loss",
+    "multilabel_precision_loss",
+    "multilabel_hamming_loss",
+    "multilabel_f1_loss",
 ]
