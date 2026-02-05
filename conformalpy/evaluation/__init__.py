@@ -35,6 +35,16 @@ This module provides metrics for evaluating conformal prediction sets and interv
 *Method Comparison:*
 - :func:`compare_prediction_methods`: Compare prediction sets from two methods
 
+**Group Fairness Metrics:**
+
+- :func:`group_conditional_coverage`: Coverage per arbitrary sensitive group
+- :func:`worst_group_coverage`: Minimum coverage across groups
+- :func:`coverage_disparity`: Max - min coverage across groups
+- :func:`equalized_coverage_score`: Equality score (1 = perfect parity)
+- :func:`group_conditional_set_size`: Average set size per group
+- :func:`fairness_coverage_report`: Text report of per-group fairness metrics
+- :func:`coverage_parity_test`: Statistical test for equal coverage across groups
+
 **Regression Metrics:**
 
 - :func:`interval_coverage_score`: Proportion of true values within intervals
@@ -73,6 +83,15 @@ from .regression_metrics import (
     regression_summary,
     winkler_score,
 )
+from .fairness import (
+    coverage_disparity,
+    coverage_parity_test,
+    equalized_coverage_score,
+    fairness_coverage_report,
+    group_conditional_coverage,
+    group_conditional_set_size,
+    worst_group_coverage,
+)
 from .set_comparison import compare_prediction_methods
 
 __all__ = [
@@ -104,6 +123,14 @@ __all__ = [
     "ks_statistic",
     # Method comparison
     "compare_prediction_methods",
+    # Group fairness metrics
+    "group_conditional_coverage",
+    "worst_group_coverage",
+    "coverage_disparity",
+    "equalized_coverage_score",
+    "group_conditional_set_size",
+    "fairness_coverage_report",
+    "coverage_parity_test",
     # Regression metrics
     "interval_coverage_score",
     "average_interval_width",
