@@ -32,7 +32,7 @@ def classify_regression_zones(
     mode : {'absolute', 'relative', 'percentile'}, default='percentile'
         How to compute thresholds:
         - 'absolute': Use raw interval widths
-        - 'relative': Use width / |midpoint| (relative width)
+        - 'relative': Use width / abs(midpoint) (relative width)
         - 'percentile': Use percentiles of width distribution
     narrow_threshold : float
         Threshold for narrow zone. Interpretation depends on mode:

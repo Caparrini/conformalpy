@@ -15,16 +15,48 @@ classification (binary and multiclass), regression, and a complete operational f
 
 .. toctree::
    :maxdepth: 2
-   :caption: Getting Started:
+   :caption: Part I — Get Started:
 
+   why_conformalpy
    introduction
    quickstart
+   choose_method
 
 .. toctree::
    :maxdepth: 2
-   :caption: User Guide:
+   :caption: Part II — Core Workflows:
 
-   user_guide
+   guide/classification
+   guide/regression
+   guide/evaluation
+   guide/advanced_classification
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Part III — Unique Features:
+
+   guide/outcomes
+   guide/operational_framework
+   guide/fairness
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Part IV — Advanced Topics:
+
+   guide/timeseries
+   guide/risk_control
+   guide/deep_learning
+   guide/diagnostics
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Part V — Production & Reference:
+
+   guide/production
+   faq
+   cheatsheet
+   migration
+   landscape
 
 .. toctree::
    :maxdepth: 2
@@ -40,9 +72,8 @@ classification (binary and multiclass), regression, and a complete operational f
 
 .. toctree::
    :maxdepth: 1
-   :caption: Additional:
+   :caption: Developer:
 
-   landscape
    publishing
 
 Indices and tables

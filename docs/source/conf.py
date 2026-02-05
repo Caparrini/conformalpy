@@ -69,15 +69,13 @@ sphinx_gallery_conf = {
 
     # Order of subsections in the gallery
     "subsection_order": ExplicitOrder([
-        "../../examples/getting_started",
+        "../../examples/quickstart",
         "../../examples/classification",
         "../../examples/regression",
-        "../../examples/timeseries",
-        "../../examples/risk_control",
-        "../../examples/coverage",
-        "../../examples/outcomes",
-        "../../examples/pdp",
-        "../../examples/operational",
+        "../../examples/decision_framework",
+        "../../examples/fairness",
+        "../../examples/advanced_methods",
+        "../../examples/visualization",
         "../../examples/deep_learning",
         "../../examples/performance",
     ]),

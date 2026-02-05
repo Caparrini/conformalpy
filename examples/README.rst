@@ -6,10 +6,12 @@ for conformal prediction in classification and regression tasks.
 
 The examples are organized into the following categories:
 
-- **Getting Started**: Introductory tutorials for classification and regression
-- **Classification**: Methods for conformal classification (LAC, APS, RAPS, CV+, Mondrian)
-- **Regression**: Methods for conformal regression (Split, CQR, Normalized, Jackknife+)
-- **Coverage Analysis**: Evaluating coverage guarantees
-- **Outcome Analysis**: Understanding prediction outcomes (SC, SI, TS0, TS1)
-- **Partial Dependence**: Interpretability through PDPs
-- **Operational Framework**: Decision-making and cost-benefit analysis
+- **Quickstart**: Get up and running in minutes with introductory tutorials
+- **Classification**: Score functions, CV+, Top-K, and advanced classification methods
+- **Regression**: Split conformal, CQR, Normalized, Jackknife+
+- **Decision Framework**: Outcome analysis, operational zones, and cost-benefit analysis
+- **Fairness**: Mondrian, weighted conformal, balanced coverage, and group-conditional methods
+- **Advanced Methods**: Adaptive conformal inference, risk control, clustered CP, and diagnostics
+- **Visualization**: Coverage plots, outcome PDPs, and model comparison
+- **Deep Learning**: GPU acceleration and neural network integration
+- **Performance**: Benchmarks and scalability analysis

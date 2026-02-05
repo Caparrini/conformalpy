@@ -13,10 +13,10 @@ Note: In binary classification, LAC and Hinge are mathematically equivalent.
 
 **Regression:**
 
-- :func:`absolute_residual`: |y - y_pred| (standard, symmetric)
-- :func:`signed_residual`: y - y_pred (for asymmetric intervals)
-- :func:`normalized_residual`: |y - y_pred| / sigma (adaptive)
-- :func:`gamma_residual`: |y - y_pred| / |y_pred| (proportional)
+- :func:`absolute_residual`: ``|y - y_pred|`` (standard, symmetric)
+- :func:`signed_residual`: ``y - y_pred`` (for asymmetric intervals)
+- :func:`normalized_residual`: ``|y - y_pred| / sigma`` (adaptive)
+- :func:`gamma_residual`: ``|y - y_pred| / |y_pred|`` (proportional)
 - :func:`compute_conformal_quantile`: quantile with finite-sample correction
 
 Example
