@@ -18,6 +18,8 @@ import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin, clone
 from sklearn.model_selection import KFold
 
+from conformalpy.logging import get_logger
+
 
 class CVPlusClassifier(BaseEstimator, ClassifierMixin):
     """
@@ -92,12 +94,54 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
         n_splits: int = 5,
         nonconformity_function: Optional[Callable] = None,
         random_state: Optional[int] = None,
+        verbose: int = 0,
     ):
+        """
+        Initialize the CV+ classifier.
+
+        Parameters
+        ----------
+        base_estimator : estimator
+            Base classifier that implements fit() and predict_proba().
+            Will be cloned for each CV fold.
+        alpha : float, default=0.1
+            Significance level. Target coverage is 1 - alpha.
+        n_splits : int, default=5
+            Number of cross-validation folds.
+        nonconformity_function : callable, optional
+            Function to compute nonconformity scores.
+            Signature: func(y_true, y_prob) -> scores
+        random_state : int, optional
+            Random seed for cross-validation splits.
+        verbose : int, default=0
+            Verbosity level:
+            - 0: Silent (default)
+            - 1: Key events (fit start/end, fold progress)
+            - 2: Statistics (qhat, score distributions)
+            - 3+: Debug (per-fold details)
+        """
         self.base_estimator = base_estimator
         self.alpha = alpha
         self.n_splits = n_splits
         self.nonconformity_function = nonconformity_function
         self.random_state = random_state
+        self.verbose = verbose
+        self._logger = None
+
+    def _get_logger(self):
+        """Get or create the logger for this estimator."""
+        if self._logger is None:
+            self._logger = get_logger("conformalpy.CVPlusClassifier", self.verbose)
+        return self._logger
+
+    def _log(self, level: int, message: str) -> None:
+        """Log a message if verbose level is sufficient."""
+        if self.verbose >= level:
+            logger = self._get_logger()
+            if level >= 3:
+                logger.debug(message)
+            else:
+                logger.info(message)
 
     def fit(self, X, y):
         """
@@ -132,6 +176,9 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
         self.classes_ = np.unique(y)
         self.n_classes_ = len(self.classes_)
 
+        # Log fit start
+        self._log(1, f"Fitting CV+ with {self.n_splits} folds on {len(y)} samples, alpha={self.alpha}")
+
         # Cross-validation to compute calibration scores
         kfold = KFold(
             n_splits=self.n_splits,
@@ -141,9 +188,12 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
 
         calibration_scores = np.zeros(len(y))
 
-        for train_idx, val_idx in kfold.split(X):
+        for fold_idx, (train_idx, val_idx) in enumerate(kfold.split(X)):
             X_train_fold, X_val_fold = X[train_idx], X[val_idx]
             y_train_fold, y_val_fold = y[train_idx], y[val_idx]
+
+            self._log(3, f"Fold {fold_idx + 1}/{self.n_splits}: "
+                     f"train={len(train_idx)}, val={len(val_idx)}")
 
             # Clone and fit estimator on this fold
             estimator = clone(self.base_estimator)
@@ -164,9 +214,18 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
         quantile_level = min(1.0, (1 - self.alpha) * (1 + 1 / n))
         self.qhat_ = float(np.quantile(calibration_scores, quantile_level))
 
+        # Log calibration statistics
+        if self.verbose >= 2:
+            self._log(2, f"qhat={self.qhat_:.4f}, "
+                     f"score_mean={np.mean(calibration_scores):.4f}, "
+                     f"score_std={np.std(calibration_scores):.4f}")
+
         # Refit model on full training data
+        self._log(1, "Refitting model on full training data")
         self.model_ = clone(self.base_estimator)
         self.model_.fit(X, y)
+
+        self._log(1, "CV+ fitting complete")
 
         return self
 

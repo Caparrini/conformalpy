@@ -12,6 +12,8 @@ from typing import Optional, Union
 import numpy as np
 from sklearn.base import BaseEstimator, RegressorMixin
 
+from conformalpy.logging import get_logger
+
 
 class CQR(BaseEstimator, RegressorMixin):
     """
@@ -93,10 +95,43 @@ class CQR(BaseEstimator, RegressorMixin):
            Advances in Neural Information Processing Systems, 32.
     """
 
-    def __init__(self, model_lower, model_upper, alpha: float = 0.1):
+    def __init__(
+        self,
+        model_lower,
+        model_upper,
+        alpha: float = 0.1,
+        verbose: int = 0,
+        callbacks: Optional[list] = None,
+    ):
+        """
+        Initialize CQR.
+
+        Parameters
+        ----------
+        model_lower : object
+            A fitted quantile regression model for the lower quantile.
+            Must have a `predict` method.
+        model_upper : object
+            A fitted quantile regression model for the upper quantile.
+            Must have a `predict` method.
+        alpha : float, default=0.1
+            Miscoverage level. The prediction intervals will contain the true
+            value with probability at least 1 - alpha. Must be in (0, 1).
+        verbose : int, default=0
+            Verbosity level:
+            - 0: Silent (default)
+            - 1: Key events (calibration start/end)
+            - 2: Statistics (qhat, score distributions)
+            - 3+: Debug information
+        callbacks : list, optional
+            List of callback objects for experiment tracking integration.
+        """
         self.model_lower = model_lower
         self.model_upper = model_upper
         self.alpha = alpha
+        self.verbose = verbose
+        self.callbacks = callbacks if callbacks is not None else []
+        self._logger = None
         self._validate_params()
 
     def _validate_params(self) -> None:
@@ -116,6 +151,28 @@ class CQR(BaseEstimator, RegressorMixin):
             raise ValueError(
                 "model_upper must have a predict method"
             )
+
+    def _get_logger(self):
+        """Get or create the logger for this estimator."""
+        if self._logger is None:
+            self._logger = get_logger("conformalpy.CQR", self.verbose)
+        return self._logger
+
+    def _log(self, level: int, message: str) -> None:
+        """Log a message if verbose level is sufficient."""
+        if self.verbose >= level:
+            logger = self._get_logger()
+            if level >= 3:
+                logger.debug(message)
+            else:
+                logger.info(message)
+
+    def _notify_callbacks(self, event: str, **kwargs) -> None:
+        """Notify all callbacks of an event."""
+        method_name = f"on_{event}"
+        for callback in self.callbacks:
+            if hasattr(callback, method_name):
+                getattr(callback, method_name)(**kwargs)
 
     def calibrate(self, X, y) -> np.ndarray:
         """
@@ -139,6 +196,9 @@ class CQR(BaseEstimator, RegressorMixin):
         X = np.asarray(X)
         y = np.asarray(y)
 
+        # Log calibration start
+        self._log(1, f"Calibrating CQR on {len(y)} samples, alpha={self.alpha}")
+
         # Get quantile predictions on calibration set
         pred_lower = self.model_lower.predict(X)
         pred_upper = self.model_upper.predict(X)
@@ -158,6 +218,14 @@ class CQR(BaseEstimator, RegressorMixin):
         quantile_level = min(quantile_level, 1.0)  # Cap at 1.0
 
         self.qhat_ = np.quantile(scores, quantile_level)
+
+        # Log calibration statistics
+        if self.verbose >= 2:
+            self._log(2, f"qhat={self.qhat_:.4f}, "
+                     f"score_mean={np.mean(scores):.4f}, score_std={np.std(scores):.4f}")
+
+        # Notify callbacks
+        self._notify_callbacks("calibrate_end", estimator=self, scores=scores)
 
         return scores
 

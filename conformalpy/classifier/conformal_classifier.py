@@ -6,6 +6,8 @@ from sklearn.base import BaseEstimator
 from sklearn.exceptions import NotFittedError
 from sklearn.utils.validation import check_is_fitted
 
+from conformalpy.logging import get_logger
+
 
 class ConformalClassifier(BaseEstimator):
     def __init__(
@@ -14,6 +16,8 @@ class ConformalClassifier(BaseEstimator):
         alpha: float = 0.1,
         nonconformity_function: Optional[Callable] = None,
         mondrian: bool = False,
+        verbose: int = 0,
+        callbacks: Optional[list] = None,
     ):
         """
         Initialize the conformal classifier.
@@ -33,16 +37,30 @@ class ConformalClassifier(BaseEstimator):
         mondrian : bool, default=False
             Whether to use Mondrian (class-conditional) conformal prediction.
             If True, separate quantiles are computed for each class.
+        verbose : int, default=0
+            Verbosity level:
+            - 0: Silent (default)
+            - 1: Key events (calibration start/end, prediction start/end)
+            - 2: Statistics (qhat, score distributions, set sizes)
+            - 3+: Debug (per-class breakdowns, timing)
+        callbacks : list, optional
+            List of callback objects for experiment tracking integration.
+            Callbacks can implement `on_calibrate_end(estimator, scores)` and
+            `on_predict_end(prediction_sets, y_true)` methods.
+            See `conformalpy.integrations.mlflow.ConformalMLflowCallback`.
         """
         self.model = model
         self.alpha = alpha
         self.nonconformity_function = nonconformity_function
         self.mondrian = mondrian
+        self.verbose = verbose
+        self.callbacks = callbacks if callbacks is not None else []
 
         # Internal state (set during calibration)
         self._calibration_scores = None
         self._qhat = None
         self._y_calib = None
+        self._logger = None
 
         # Validate model if provided
         if model is not None:
@@ -59,6 +77,46 @@ class ConformalClassifier(BaseEstimator):
             raise NotFittedError(
                 "The model must be fitted before using ConformalClassifier."
             ) from None
+
+    def _get_logger(self):
+        """Get or create the logger for this estimator."""
+        if self._logger is None:
+            self._logger = get_logger("conformalpy.ConformalClassifier", self.verbose)
+        return self._logger
+
+    def _log(self, level: int, message: str) -> None:
+        """
+        Log a message if verbose level is sufficient.
+
+        Parameters
+        ----------
+        level : int
+            Minimum verbose level required to emit this message.
+        message : str
+            Message to log.
+        """
+        if self.verbose >= level:
+            logger = self._get_logger()
+            if level >= 3:
+                logger.debug(message)
+            else:
+                logger.info(message)
+
+    def _notify_callbacks(self, event: str, **kwargs) -> None:
+        """
+        Notify all callbacks of an event.
+
+        Parameters
+        ----------
+        event : str
+            Event name (e.g., "calibrate_end", "predict_end").
+        **kwargs : dict
+            Event-specific arguments to pass to callbacks.
+        """
+        method_name = f"on_{event}"
+        for callback in self.callbacks:
+            if hasattr(callback, method_name):
+                getattr(callback, method_name)(**kwargs)
 
     def fit(self, X_calib: np.ndarray, y_calib: np.ndarray):
         """
@@ -147,6 +205,12 @@ class ConformalClassifier(BaseEstimator):
 
         self._validate_model()
 
+        # Log calibration start
+        mode = "Mondrian" if self.mondrian else "standard"
+        if groups is not None:
+            mode = "Flexible Mondrian"
+        self._log(1, f"Calibrating on {len(y_calib)} samples, alpha={self.alpha}, mode={mode}")
+
         # Store calibration labels for p-value computation (needed for Mondrian)
         self._y_calib = np.asarray(y_calib)
 
@@ -198,6 +262,25 @@ class ConformalClassifier(BaseEstimator):
 
         # Store qhat_ as public attribute (sklearn convention)
         self.qhat_ = self._qhat
+
+        # Log calibration statistics
+        if self.verbose >= 2:
+            score_mean = float(np.mean(self._calibration_scores))
+            score_std = float(np.std(self._calibration_scores))
+            if isinstance(self._qhat, dict):
+                qhat_values = list(self._qhat.values())
+                self._log(2, f"qhat_mean={np.mean(qhat_values):.4f}, "
+                         f"score_mean={score_mean:.4f}, score_std={score_std:.4f}")
+                if self.verbose >= 3:
+                    for cls, q in self._qhat.items():
+                        n_cls = np.sum(self._y_calib == cls)
+                        self._log(3, f"  class {cls}: qhat={q:.4f}, n={n_cls}")
+            else:
+                self._log(2, f"qhat={self._qhat:.4f}, "
+                         f"score_mean={score_mean:.4f}, score_std={score_std:.4f}")
+
+        # Notify callbacks
+        self._notify_callbacks("calibrate_end", estimator=self, scores=self._calibration_scores)
 
         return self._calibration_scores
 
@@ -355,11 +438,31 @@ class ConformalClassifier(BaseEstimator):
         if is_scalar_alpha:
             # Return list[list[int]] format for backward compatibility
             in_set = result[:, :, 0]
-            return [
+            prediction_sets = [
                 np.where(in_set[i])[0].tolist() for i in range(n_samples)
             ]
+
+            # Log prediction statistics
+            if self.verbose >= 1:
+                self._log(1, f"Predicted {n_samples} samples")
+            if self.verbose >= 2:
+                set_sizes = [len(s) for s in prediction_sets]
+                avg_size = float(np.mean(set_sizes))
+                singleton_rate = float(np.mean([s == 1 for s in set_sizes]))
+                empty_rate = float(np.mean([s == 0 for s in set_sizes]))
+                self._log(2, f"avg_set_size={avg_size:.2f}, "
+                         f"singleton_rate={singleton_rate:.2%}, empty_rate={empty_rate:.2%}")
+
+            # Notify callbacks (only for scalar alpha)
+            self._notify_callbacks("predict_end", prediction_sets=prediction_sets, y_true=None)
+
+            return prediction_sets
         else:
             # Return (n_samples, n_classes, n_alphas) bool array
+            # Log for multi-alpha case
+            if self.verbose >= 1:
+                self._log(1, f"Predicted {n_samples} samples at {n_alphas} alpha levels")
+
             return result
 
     def predict_top_k(

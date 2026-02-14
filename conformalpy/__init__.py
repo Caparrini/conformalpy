@@ -34,6 +34,10 @@ plots
     Visualization functions
 persistence
     Save/load calibrated models
+logging
+    Logging infrastructure with verbose parameter support
+integrations
+    Optional integrations (MLflow, etc.)
 """
 
 __version__ = "0.3.0"
@@ -45,6 +49,8 @@ from . import (
     diagnostics,
     evaluation,
     framework,
+    integrations,
+    logging,
     nonconformity,
     outcomes,
     pdp,
@@ -54,4 +60,5 @@ from . import (
     timeseries,
 )
 
+from .logging import get_logger, VerboseMixin
 from .persistence import save_conformal_model, load_conformal_model

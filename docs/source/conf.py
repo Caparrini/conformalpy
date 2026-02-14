@@ -36,14 +36,34 @@ extensions = [
 ]
 autosummary_generate = True
 
-templates_path = ['_templates']
-exclude_patterns = []
+# Mock imports for optional dependencies (torch, tensorflow, mlflow, cupy)
+# This allows documentation to build without these packages installed
+autodoc_mock_imports = [
+    "torch",
+    "tensorflow",
+    "keras",
+    "mlflow",
+    "cupy",
+]
 
-# Suppress warnings for duplicate citations from re-exported functions
+templates_path = ['_templates']
+exclude_patterns = [
+    "readme_link.md",  # Exclude standalone readme link from toctree warning
+]
+
+# Suppress warnings for duplicate citations, re-exported functions, and duplicate autodoc
 suppress_warnings = [
     'ref.citation',    # Suppress duplicate citation warnings
     'ref.footnote',    # Suppress duplicate footnote warnings
+    'ref.python',      # Suppress ambiguous cross-reference warnings (re-exported classes)
+    'ref.term',        # Suppress missing glossary term warnings (from sklearn docstrings)
+    'ref.ref',         # Suppress undefined label warnings (from sklearn metadata_routing)
+    'config.cache',    # Suppress unpickleable config warning (sphinx_gallery)
+    'autodoc',         # Suppress duplicate object description warnings
 ]
+
+# Also suppress docutils warnings about duplicate target names in references
+nitpicky = False  # Don't be too strict about references
 
 
 
@@ -78,6 +98,7 @@ sphinx_gallery_conf = {
         "../../examples/visualization",
         "../../examples/deep_learning",
         "../../examples/performance",
+        "../../examples/production",
     ]),
 
     # Only build files that match this pattern

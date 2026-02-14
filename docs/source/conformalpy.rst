@@ -20,6 +20,8 @@ Subpackages
    conformalpy.outcomes
    conformalpy.pdp
    conformalpy.plots
+   conformalpy.logging
+   conformalpy.integrations
 
 Module contents
 ---------------

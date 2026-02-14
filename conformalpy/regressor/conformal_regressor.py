@@ -11,6 +11,8 @@ from typing import Optional, Union
 import numpy as np
 from sklearn.base import BaseEstimator, RegressorMixin
 
+from conformalpy.logging import get_logger
+
 
 class ConformalRegressor(BaseEstimator, RegressorMixin):
     """
@@ -85,9 +87,39 @@ class ConformalRegressor(BaseEstimator, RegressorMixin):
            Journal of the American Statistical Association, 113(523), 1094-1111.
     """
 
-    def __init__(self, model, alpha: float = 0.1):
+    def __init__(
+        self,
+        model,
+        alpha: float = 0.1,
+        verbose: int = 0,
+        callbacks: Optional[list] = None,
+    ):
+        """
+        Initialize the conformal regressor.
+
+        Parameters
+        ----------
+        model : object
+            A fitted regression model with a `predict` method.
+        alpha : float, default=0.1
+            Miscoverage level. The prediction intervals will contain the true
+            value with probability at least 1 - alpha. Must be in (0, 1).
+        verbose : int, default=0
+            Verbosity level:
+            - 0: Silent (default)
+            - 1: Key events (calibration start/end, prediction start/end)
+            - 2: Statistics (qhat, score distributions, interval widths)
+            - 3+: Debug (detailed information)
+        callbacks : list, optional
+            List of callback objects for experiment tracking integration.
+            Callbacks can implement `on_calibrate_end(estimator, scores)` and
+            `on_predict_interval_end(intervals, y_true)` methods.
+        """
         self.model = model
         self.alpha = alpha
+        self.verbose = verbose
+        self.callbacks = callbacks if callbacks is not None else []
+        self._logger = None
         self._validate_params()
 
     def _validate_params(self) -> None:
@@ -103,6 +135,28 @@ class ConformalRegressor(BaseEstimator, RegressorMixin):
             raise ValueError(
                 "model must have a predict method for regression"
             )
+
+    def _get_logger(self):
+        """Get or create the logger for this estimator."""
+        if self._logger is None:
+            self._logger = get_logger("conformalpy.ConformalRegressor", self.verbose)
+        return self._logger
+
+    def _log(self, level: int, message: str) -> None:
+        """Log a message if verbose level is sufficient."""
+        if self.verbose >= level:
+            logger = self._get_logger()
+            if level >= 3:
+                logger.debug(message)
+            else:
+                logger.info(message)
+
+    def _notify_callbacks(self, event: str, **kwargs) -> None:
+        """Notify all callbacks of an event."""
+        method_name = f"on_{event}"
+        for callback in self.callbacks:
+            if hasattr(callback, method_name):
+                getattr(callback, method_name)(**kwargs)
 
     def calibrate(self, X, y) -> np.ndarray:
         """
@@ -126,6 +180,9 @@ class ConformalRegressor(BaseEstimator, RegressorMixin):
         X = np.asarray(X)
         y = np.asarray(y)
 
+        # Log calibration start
+        self._log(1, f"Calibrating on {len(y)} samples, alpha={self.alpha}")
+
         # Compute predictions on calibration set
         predictions = self.model.predict(X)
 
@@ -143,6 +200,14 @@ class ConformalRegressor(BaseEstimator, RegressorMixin):
         quantile_level = min(quantile_level, 1.0)  # Cap at 1.0
 
         self.qhat_ = np.quantile(scores, quantile_level)
+
+        # Log calibration statistics
+        if self.verbose >= 2:
+            self._log(2, f"qhat={self.qhat_:.4f}, "
+                     f"score_mean={np.mean(scores):.4f}, score_std={np.std(scores):.4f}")
+
+        # Notify callbacks
+        self._notify_callbacks("calibrate_end", estimator=self, scores=scores)
 
         return scores
 
@@ -241,7 +306,19 @@ class ConformalRegressor(BaseEstimator, RegressorMixin):
             qhat = self._compute_qhat_for_alpha(float(alpha_values[0]))
             lower = predictions - qhat
             upper = predictions + qhat
-            return np.column_stack([lower, upper])
+            intervals = np.column_stack([lower, upper])
+
+            # Log prediction statistics
+            if self.verbose >= 1:
+                self._log(1, f"Predicted intervals for {n_samples} samples")
+            if self.verbose >= 2:
+                widths = upper - lower
+                self._log(2, f"interval_width={np.mean(widths):.4f} (±{np.std(widths):.4f})")
+
+            # Notify callbacks
+            self._notify_callbacks("predict_interval_end", intervals=intervals, y_true=None)
+
+            return intervals
         else:
             # Multiple alphas: return (n_samples, 2, n_alphas)
             result = np.zeros((n_samples, 2, n_alphas))
@@ -249,6 +326,11 @@ class ConformalRegressor(BaseEstimator, RegressorMixin):
                 qhat = self._compute_qhat_for_alpha(a)
                 result[:, 0, a_idx] = predictions - qhat
                 result[:, 1, a_idx] = predictions + qhat
+
+            # Log for multi-alpha case
+            if self.verbose >= 1:
+                self._log(1, f"Predicted intervals for {n_samples} samples at {n_alphas} alpha levels")
+
             return result
 
     def predict(self, X) -> np.ndarray:

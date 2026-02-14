@@ -45,8 +45,11 @@ keras = [
 deep-learning = [
     "conformalpy[torch,keras]",
 ]
+mlflow = [
+    "mlflow>=2.0",
+]
 all = [
-    "conformalpy[dev,docs]",
+    "conformalpy[dev,docs,mlflow]",
 ]
 
 # 🔑 Only include conformalpy (and its subpackages) as packages

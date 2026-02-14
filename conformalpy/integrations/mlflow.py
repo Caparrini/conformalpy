@@ -1,0 +1,484 @@
+"""
+Optional MLflow integration for conformalpy.
+
+This module provides experiment tracking capabilities for conformal prediction
+using MLflow. It logs calibration parameters, nonconformity score statistics,
+and prediction metrics to the active MLflow run.
+
+The integration is optional and requires MLflow to be installed:
+
+    pip install conformalpy[mlflow]
+
+Or directly:
+
+    pip install mlflow>=2.0
+
+Examples
+--------
+Basic verbose output (no MLflow):
+
+>>> clf = ConformalClassifier(model, alpha=0.1, verbose=2)
+>>> clf.calibrate(X_calib, y_calib)
+[conformalpy] Calibrating on 10000 samples, alpha=0.1
+[conformalpy] qhat=0.8234, score_mean=0.4521, score_std=0.2103
+
+With MLflow integration:
+
+>>> import mlflow
+>>> from conformalpy.integrations.mlflow import ConformalMLflowCallback
+>>>
+>>> mlflow.set_experiment("conformal_lending_club")
+>>>
+>>> with mlflow.start_run():
+...     clf = ConformalClassifier(
+...         model,
+...         alpha=0.1,
+...         callbacks=[ConformalMLflowCallback()]
+...     )
+...     clf.calibrate(X_calib, y_calib)
+...     preds = clf.predict(X_test)
+...     # All params and metrics auto-logged to MLflow
+
+Works with mlflow.autolog():
+
+>>> mlflow.autolog()  # sklearn autolog captures get_params()
+>>> clf = ConformalClassifier(model, alpha=0.1)
+>>> clf.calibrate(X_calib, y_calib)
+>>> # MLflow captures: alpha, mondrian, nonconformity_function, etc.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Optional
+
+import numpy as np
+
+if TYPE_CHECKING:
+    from conformalpy.classifier import ConformalClassifier
+    from conformalpy.regressor import ConformalRegressor, CQR
+
+# Check if mlflow is available
+try:
+    import mlflow
+
+    MLFLOW_AVAILABLE = True
+except ImportError:
+    mlflow = None  # type: ignore
+    MLFLOW_AVAILABLE = False
+
+
+def _is_active_run() -> bool:
+    """Check if there's an active MLflow run."""
+    if not MLFLOW_AVAILABLE or mlflow is None:
+        return False
+    return mlflow.active_run() is not None
+
+
+def log_calibration(
+    estimator: Any,
+    scores: np.ndarray,
+    *,
+    log_params: bool = True,
+    log_metrics: bool = True,
+    prefix: str = "",
+) -> None:
+    """
+    Log calibration metrics to active MLflow run.
+
+    Parameters
+    ----------
+    estimator : ConformalClassifier or ConformalRegressor
+        The calibrated conformal estimator. Must have `get_params()` method.
+    scores : np.ndarray
+        Nonconformity scores from calibration.
+    log_params : bool, default=True
+        Whether to log estimator parameters.
+    log_metrics : bool, default=True
+        Whether to log calibration metrics.
+    prefix : str, default=""
+        Prefix for metric names (e.g., "train_" for "train_qhat").
+
+    Notes
+    -----
+    Logged parameters (if log_params=True):
+        - All parameters from `estimator.get_params(deep=False)`
+
+    Logged metrics (if log_metrics=True):
+        - `{prefix}alpha`: Significance level
+        - `{prefix}qhat`: Calibrated quantile threshold
+        - `{prefix}calib_n_samples`: Number of calibration samples
+        - `{prefix}score_mean`: Mean nonconformity score
+        - `{prefix}score_std`: Std of nonconformity scores
+        - `{prefix}score_min`: Minimum score
+        - `{prefix}score_max`: Maximum score
+        - `{prefix}score_median`: Median score
+
+    Examples
+    --------
+    >>> from conformalpy.integrations.mlflow import log_calibration
+    >>> import mlflow
+    >>>
+    >>> with mlflow.start_run():
+    ...     clf.calibrate(X_calib, y_calib)
+    ...     log_calibration(clf, clf._calibration_scores)
+    """
+    if not _is_active_run():
+        return
+
+    # Log parameters
+    if log_params:
+        try:
+            params = estimator.get_params(deep=False)
+            # Filter out non-serializable params (like the model itself)
+            serializable_params = {}
+            for key, value in params.items():
+                if isinstance(value, (bool, int, float, str, type(None))):
+                    serializable_params[key] = value
+                elif hasattr(value, "__name__"):
+                    # Function/callable: log the name
+                    serializable_params[key] = value.__name__
+                elif hasattr(value, "__class__"):
+                    # Object: log the class name
+                    serializable_params[key] = value.__class__.__name__
+            mlflow.log_params(serializable_params)
+        except Exception:
+            # Don't fail calibration if param logging fails
+            pass
+
+    # Log metrics
+    if log_metrics:
+        metrics = {}
+
+        # Alpha
+        alpha = getattr(estimator, "alpha", None)
+        if alpha is not None:
+            metrics[f"{prefix}alpha"] = float(alpha)
+
+        # qhat
+        qhat = getattr(estimator, "qhat_", None)
+        if qhat is not None:
+            if isinstance(qhat, (int, float, np.floating)):
+                metrics[f"{prefix}qhat"] = float(qhat)
+            elif isinstance(qhat, dict):
+                # Mondrian: log global stats
+                qhat_values = list(qhat.values())
+                metrics[f"{prefix}qhat_mean"] = float(np.mean(qhat_values))
+                metrics[f"{prefix}qhat_min"] = float(np.min(qhat_values))
+                metrics[f"{prefix}qhat_max"] = float(np.max(qhat_values))
+
+        # Score statistics
+        if len(scores) > 0:
+            metrics[f"{prefix}calib_n_samples"] = len(scores)
+            metrics[f"{prefix}score_mean"] = float(np.mean(scores))
+            metrics[f"{prefix}score_std"] = float(np.std(scores))
+            metrics[f"{prefix}score_min"] = float(np.min(scores))
+            metrics[f"{prefix}score_max"] = float(np.max(scores))
+            metrics[f"{prefix}score_median"] = float(np.median(scores))
+
+        try:
+            mlflow.log_metrics(metrics)
+        except Exception:
+            # Don't fail if metric logging fails
+            pass
+
+
+def log_prediction(
+    prediction_sets: list[list[int]] | np.ndarray,
+    y_true: Optional[np.ndarray] = None,
+    *,
+    prefix: str = "",
+    n_classes: Optional[int] = None,
+) -> None:
+    """
+    Log prediction metrics to active MLflow run.
+
+    Parameters
+    ----------
+    prediction_sets : list of list of int, or np.ndarray
+        Prediction sets for each sample. Can be:
+        - List of lists (classification)
+        - Boolean array of shape (n_samples, n_classes) or (n_samples, n_classes, n_alphas)
+    y_true : np.ndarray, optional
+        True labels for computing coverage. If None, only set size metrics
+        are logged.
+    prefix : str, default=""
+        Prefix for metric names (e.g., "test_" for "test_coverage").
+    n_classes : int, optional
+        Number of classes (for computing relative set size). Inferred from
+        prediction_sets if not provided.
+
+    Notes
+    -----
+    Logged metrics:
+        - `{prefix}avg_set_size`: Mean prediction set size
+        - `{prefix}singleton_rate`: Proportion of single-class predictions
+        - `{prefix}empty_rate`: Proportion of empty prediction sets
+        - `{prefix}coverage`: Coverage (if y_true provided)
+
+    Examples
+    --------
+    >>> from conformalpy.integrations.mlflow import log_prediction
+    >>> import mlflow
+    >>>
+    >>> with mlflow.start_run():
+    ...     pred_sets = clf.predict(X_test)
+    ...     log_prediction(pred_sets, y_test, prefix="test_")
+    """
+    if not _is_active_run():
+        return
+
+    metrics = {}
+
+    # Handle different input formats
+    if isinstance(prediction_sets, np.ndarray):
+        # Boolean array format
+        if prediction_sets.ndim == 2:
+            # (n_samples, n_classes)
+            set_sizes = prediction_sets.sum(axis=1)
+        elif prediction_sets.ndim == 3:
+            # (n_samples, n_classes, n_alphas) - use first alpha
+            set_sizes = prediction_sets[:, :, 0].sum(axis=1)
+        else:
+            return
+        n_samples = len(set_sizes)
+        if n_classes is None:
+            n_classes = prediction_sets.shape[1] if prediction_sets.ndim >= 2 else 2
+    else:
+        # List of lists format
+        set_sizes = np.array([len(s) for s in prediction_sets])
+        n_samples = len(set_sizes)
+        if n_classes is None:
+            n_classes = max((max(s) if s else 0 for s in prediction_sets), default=0) + 1
+
+    # Set size metrics
+    metrics[f"{prefix}avg_set_size"] = float(np.mean(set_sizes))
+    metrics[f"{prefix}singleton_rate"] = float(np.mean(set_sizes == 1))
+    metrics[f"{prefix}empty_rate"] = float(np.mean(set_sizes == 0))
+    if n_classes > 0:
+        metrics[f"{prefix}avg_set_size_relative"] = float(np.mean(set_sizes) / n_classes)
+
+    # Coverage (if y_true provided)
+    if y_true is not None:
+        y_true = np.asarray(y_true)
+        if isinstance(prediction_sets, np.ndarray):
+            # Boolean array: coverage = prediction_sets[i, y_true[i]]
+            if prediction_sets.ndim == 2:
+                covered = prediction_sets[np.arange(n_samples), y_true.astype(int)]
+            else:
+                covered = prediction_sets[np.arange(n_samples), y_true.astype(int), 0]
+        else:
+            # List of lists
+            covered = np.array([y_true[i] in prediction_sets[i] for i in range(n_samples)])
+        metrics[f"{prefix}coverage"] = float(np.mean(covered))
+
+    try:
+        mlflow.log_metrics(metrics)
+    except Exception:
+        pass
+
+
+def log_interval_prediction(
+    intervals: np.ndarray,
+    y_true: Optional[np.ndarray] = None,
+    *,
+    prefix: str = "",
+) -> None:
+    """
+    Log regression interval metrics to active MLflow run.
+
+    Parameters
+    ----------
+    intervals : np.ndarray of shape (n_samples, 2)
+        Prediction intervals. Column 0 is lower bound, column 1 is upper bound.
+    y_true : np.ndarray, optional
+        True values for computing coverage.
+    prefix : str, default=""
+        Prefix for metric names.
+
+    Notes
+    -----
+    Logged metrics:
+        - `{prefix}avg_interval_width`: Mean interval width
+        - `{prefix}interval_width_std`: Std of interval widths
+        - `{prefix}interval_coverage`: Coverage (if y_true provided)
+    """
+    if not _is_active_run():
+        return
+
+    metrics = {}
+
+    # Interval width statistics
+    widths = intervals[:, 1] - intervals[:, 0]
+    metrics[f"{prefix}avg_interval_width"] = float(np.mean(widths))
+    metrics[f"{prefix}interval_width_std"] = float(np.std(widths))
+    metrics[f"{prefix}interval_width_min"] = float(np.min(widths))
+    metrics[f"{prefix}interval_width_max"] = float(np.max(widths))
+
+    # Coverage
+    if y_true is not None:
+        y_true = np.asarray(y_true)
+        covered = (y_true >= intervals[:, 0]) & (y_true <= intervals[:, 1])
+        metrics[f"{prefix}interval_coverage"] = float(np.mean(covered))
+
+    try:
+        mlflow.log_metrics(metrics)
+    except Exception:
+        pass
+
+
+class ConformalMLflowCallback:
+    """
+    Callback for automatic MLflow logging during conformal prediction.
+
+    This callback automatically logs parameters and metrics to the active
+    MLflow run when calibration and prediction methods are called.
+
+    Parameters
+    ----------
+    log_params : bool, default=True
+        Whether to log estimator parameters after calibration.
+    log_metrics : bool, default=True
+        Whether to log metrics after calibration and prediction.
+    prefix : str, default=""
+        Prefix for all logged metrics (e.g., "cv_fold_1_").
+
+    Attributes
+    ----------
+    _calibration_logged : bool
+        Whether calibration has been logged (to avoid duplicate logs).
+
+    Examples
+    --------
+    >>> import mlflow
+    >>> from conformalpy.integrations.mlflow import ConformalMLflowCallback
+    >>>
+    >>> mlflow.set_experiment("conformal_lending_club")
+    >>>
+    >>> with mlflow.start_run():
+    ...     clf = ConformalClassifier(
+    ...         model,
+    ...         alpha=0.1,
+    ...         callbacks=[ConformalMLflowCallback()]
+    ...     )
+    ...     clf.calibrate(X_calib, y_calib)
+    ...     preds = clf.predict(X_test)
+
+    With custom prefix for multiple models:
+
+    >>> with mlflow.start_run():
+    ...     clf_90 = ConformalClassifier(
+    ...         model,
+    ...         alpha=0.1,
+    ...         callbacks=[ConformalMLflowCallback(prefix="alpha_90_")]
+    ...     )
+    ...     clf_95 = ConformalClassifier(
+    ...         model,
+    ...         alpha=0.05,
+    ...         callbacks=[ConformalMLflowCallback(prefix="alpha_95_")]
+    ...     )
+
+    See Also
+    --------
+    log_calibration : Standalone function for logging calibration.
+    log_prediction : Standalone function for logging prediction.
+    """
+
+    def __init__(
+        self,
+        log_params: bool = True,
+        log_metrics: bool = True,
+        prefix: str = "",
+    ):
+        self.log_params = log_params
+        self.log_metrics = log_metrics
+        self.prefix = prefix
+        self._calibration_logged = False
+
+    def on_calibrate_end(
+        self,
+        estimator: Any,
+        scores: np.ndarray,
+    ) -> None:
+        """
+        Called after calibration completes.
+
+        Parameters
+        ----------
+        estimator : estimator
+            The calibrated conformal estimator.
+        scores : np.ndarray
+            Nonconformity scores from calibration.
+        """
+        if not MLFLOW_AVAILABLE:
+            return
+
+        # Only log params on first calibration
+        log_params = self.log_params and not self._calibration_logged
+
+        log_calibration(
+            estimator,
+            scores,
+            log_params=log_params,
+            log_metrics=self.log_metrics,
+            prefix=self.prefix,
+        )
+        self._calibration_logged = True
+
+    def on_predict_end(
+        self,
+        prediction_sets: list[list[int]] | np.ndarray,
+        y_true: Optional[np.ndarray] = None,
+        *,
+        n_classes: Optional[int] = None,
+    ) -> None:
+        """
+        Called after prediction completes.
+
+        Parameters
+        ----------
+        prediction_sets : list of list of int, or np.ndarray
+            Prediction sets for each sample.
+        y_true : np.ndarray, optional
+            True labels for computing coverage.
+        n_classes : int, optional
+            Number of classes.
+        """
+        if not MLFLOW_AVAILABLE:
+            return
+
+        if not self.log_metrics:
+            return
+
+        log_prediction(
+            prediction_sets,
+            y_true,
+            prefix=self.prefix,
+            n_classes=n_classes,
+        )
+
+    def on_predict_interval_end(
+        self,
+        intervals: np.ndarray,
+        y_true: Optional[np.ndarray] = None,
+    ) -> None:
+        """
+        Called after interval prediction completes (regression).
+
+        Parameters
+        ----------
+        intervals : np.ndarray of shape (n_samples, 2)
+            Prediction intervals.
+        y_true : np.ndarray, optional
+            True values for computing coverage.
+        """
+        if not MLFLOW_AVAILABLE:
+            return
+
+        if not self.log_metrics:
+            return
+
+        log_interval_prediction(
+            intervals,
+            y_true,
+            prefix=self.prefix,
+        )

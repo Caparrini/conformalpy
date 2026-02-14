@@ -17,7 +17,11 @@ _cupy = None
 
 try:
     import cupy as _cupy
-    _CUPY_AVAILABLE = True
+    # Verify it's a real cupy module, not a mock (e.g., from sphinx autodoc_mock_imports)
+    if hasattr(_cupy, 'ndarray') and isinstance(_cupy.ndarray, type):
+        _CUPY_AVAILABLE = True
+    else:
+        _cupy = None
 except ImportError:
     pass
 
