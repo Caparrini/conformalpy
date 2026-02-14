@@ -28,6 +28,7 @@ from conformalpy.regressor.conformal_predictive import (
     PredictiveDistribution,
 )
 from conformalpy.regressor.multi_output import MultiOutputConformalRegressor
+from conformalpy.regressor.split_conformal import SplitConformalRegressor
 
 __all__ = [
     "ConformalRegressor",
@@ -37,4 +38,5 @@ __all__ = [
     "ConformalPredictiveDistribution",
     "PredictiveDistribution",
     "MultiOutputConformalRegressor",
+    "SplitConformalRegressor",
 ]

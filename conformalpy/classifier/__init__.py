@@ -4,6 +4,7 @@ from .fair_conformal import GroupBalancedConformalClassifier
 from .jackknife_plus import JackknifePlusClassifier
 from .clustered_conformal import ClusteredConformalClassifier
 from .weighted_conformal import WeightedConformalClassifier
+from .split_conformal import SplitConformalClassifier
 
 __all__ = [
     "ConformalClassifier",
@@ -12,4 +13,5 @@ __all__ = [
     "ClusteredConformalClassifier",
     "WeightedConformalClassifier",
     "GroupBalancedConformalClassifier",
+    "SplitConformalClassifier",
 ]

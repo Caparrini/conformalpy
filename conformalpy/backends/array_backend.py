@@ -184,8 +184,14 @@ def get_array_module(array: Optional[np.ndarray] = None) -> Any:
     """
     # If array provided, match its type
     if array is not None:
-        if _CUPY_AVAILABLE and isinstance(array, _cupy.ndarray):
-            return _cupy
+        if _CUPY_AVAILABLE:
+            try:
+                if isinstance(array, _cupy.ndarray):
+                    return _cupy
+            except TypeError:
+                # Handle case where _cupy.ndarray is not a valid type
+                # (e.g., sphinx autodoc_mock_imports)
+                pass
         return np
 
     # Use configuration
@@ -232,8 +238,14 @@ def to_numpy(array: Any) -> np.ndarray:
     >>> type(np_arr)
     <class 'numpy.ndarray'>
     """
-    if _CUPY_AVAILABLE and isinstance(array, _cupy.ndarray):
-        return _cupy.asnumpy(array)
+    if _CUPY_AVAILABLE:
+        try:
+            if isinstance(array, _cupy.ndarray):
+                return _cupy.asnumpy(array)
+        except TypeError:
+            # Handle case where _cupy.ndarray is not a valid type
+            # (e.g., sphinx autodoc_mock_imports)
+            pass
     return np.asarray(array)
 
 
@@ -276,8 +288,13 @@ def to_device(array: np.ndarray, device: Optional[str] = None) -> Any:
     if xp is np:
         return to_numpy(array)
     else:
-        if isinstance(array, _cupy.ndarray):
-            return array
+        try:
+            if isinstance(array, _cupy.ndarray):
+                return array
+        except TypeError:
+            # Handle case where _cupy.ndarray is not a valid type
+            # (e.g., sphinx autodoc_mock_imports)
+            pass
         return _cupy.asarray(array)
 
 
