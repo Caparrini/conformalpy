@@ -228,6 +228,7 @@ class ConformalClassifier(BaseEstimator):
             raise ValueError("Calibration scores must match the number of calibration labels.")
 
         # Compute the quantile for the significance level
+        # Use finite-sample correction: ceil((n+1)(1-α))/n for coverage guarantee
         if groups is not None:
             # Flexible Mondrian: calibrate per group
             groups = np.asarray(groups)
@@ -239,9 +240,16 @@ class ConformalClassifier(BaseEstimator):
                 mask = groups == g
                 scores_g = self._calibration_scores[mask]
                 self._scores_per_group_[g] = scores_g
-                self.qhat_per_group_[g] = float(np.quantile(scores_g, 1 - self.alpha))
+                # Finite-sample correction per group
+                n_g = len(scores_g)
+                quantile_level_g = np.ceil((n_g + 1) * (1 - self.alpha)) / n_g
+                quantile_level_g = min(quantile_level_g, 1.0)
+                self.qhat_per_group_[g] = float(np.quantile(scores_g, quantile_level_g))
             # Also compute global qhat as fallback for unseen groups
-            self._qhat = float(np.quantile(self._calibration_scores, 1 - self.alpha))
+            n_cal = len(self._calibration_scores)
+            quantile_level = np.ceil((n_cal + 1) * (1 - self.alpha)) / n_cal
+            quantile_level = min(quantile_level, 1.0)
+            self._qhat = float(np.quantile(self._calibration_scores, quantile_level))
         elif self.mondrian:
             # Class-conditional Mondrian: compute quantile per class
             classes = np.unique(y_calib)
@@ -250,15 +258,23 @@ class ConformalClassifier(BaseEstimator):
                 y: self._calibration_scores[self._y_calib == y]
                 for y in classes
             }
-            self._qhat = {
-                y: np.quantile(self._scores_per_group_[y], 1 - self.alpha)
-                for y in classes
-            }
+            self._qhat = {}
+            for y in classes:
+                scores_y = self._scores_per_group_[y]
+                n_y = len(scores_y)
+                # Finite-sample correction per class
+                quantile_level_y = np.ceil((n_y + 1) * (1 - self.alpha)) / n_y
+                quantile_level_y = min(quantile_level_y, 1.0)
+                self._qhat[y] = float(np.quantile(scores_y, quantile_level_y))
             # For backward compatibility, also set qhat_per_group_ pointing to classes
             self.qhat_per_group_ = self._qhat
             self.qhat_per_class_ = self._qhat
         else:
-            self._qhat = np.quantile(self._calibration_scores, 1 - self.alpha)
+            # Standard ICP: finite-sample correction
+            n_cal = len(self._calibration_scores)
+            quantile_level = np.ceil((n_cal + 1) * (1 - self.alpha)) / n_cal
+            quantile_level = min(quantile_level, 1.0)
+            self._qhat = float(np.quantile(self._calibration_scores, quantile_level))
 
         # Store qhat_ as public attribute (sklearn convention)
         self.qhat_ = self._qhat

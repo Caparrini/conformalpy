@@ -359,3 +359,6 @@ dmypy.json
 # Project-specific ignores
 *.md
 !README.md
+
+# Audit directory (not part of library)
+audit/
