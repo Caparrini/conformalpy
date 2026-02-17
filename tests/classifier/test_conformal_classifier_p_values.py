@@ -244,7 +244,7 @@ class TestPredictPValuesFormula:
         clf = object.__new__(ConformalClassifier)
         clf.model = model
         clf._alpha = 0.1
-        clf._nonconformity_function = hinge_nonconformity
+        clf.nonconformity_function = hinge_nonconformity
         clf.mondrian = False
 
         # Manually set calibration data
@@ -290,7 +290,7 @@ class TestPredictPValuesFormula:
         clf = object.__new__(ConformalClassifier)
         clf.model = model
         clf._alpha = 0.1
-        clf._nonconformity_function = hinge_nonconformity
+        clf.nonconformity_function = hinge_nonconformity
         clf.mondrian = True
 
         # Calibration: 2 samples of class 0, 2 samples of class 1

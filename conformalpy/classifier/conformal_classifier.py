@@ -7,6 +7,24 @@ from sklearn.exceptions import NotFittedError
 from sklearn.utils.validation import check_is_fitted
 
 from conformalpy.logging import get_logger
+from conformalpy.nonconformity.classification import (
+    lac_nonconformity,
+    aps_nonconformity,
+    raps_nonconformity,
+    saps_nonconformity,
+    hinge_nonconformity,
+    inverse_probability_nonconformity,
+    prob_complement_nonconformity,
+)
+
+
+# Set of LAC-equivalent functions (simple 1 - prob formula)
+_LAC_FUNCTIONS = {
+    lac_nonconformity,
+    hinge_nonconformity,
+    inverse_probability_nonconformity,
+    prob_complement_nonconformity,
+}
 
 
 class ConformalClassifier(BaseEstimator):
@@ -363,6 +381,95 @@ class ConformalClassifier(BaseEstimator):
             # Standard ICP: single global qhat
             return float(np.quantile(self._calibration_scores, quantile_level))
 
+    def _compute_test_nonconformity_scores(
+        self,
+        probas: np.ndarray,
+        random_state: Optional[int] = None,
+    ) -> np.ndarray:
+        """
+        Compute nonconformity scores for all (sample, class) pairs at test time.
+
+        For LAC-type scores, this is simply 1 - probas.
+        For APS/RAPS/SAPS, we need to compute the score assuming each class
+        is the true label, which requires iterating over classes.
+
+        Parameters
+        ----------
+        probas : np.ndarray of shape (n_samples, n_classes)
+            Predicted class probabilities.
+        random_state : int, optional
+            Random state for APS/RAPS/SAPS (for reproducibility).
+
+        Returns
+        -------
+        np.ndarray of shape (n_samples, n_classes)
+            Nonconformity scores for each (sample, class) pair.
+        """
+        n_samples, n_classes = probas.shape
+
+        # Check if we're using a LAC-equivalent function (fast path)
+        if self.nonconformity_function in _LAC_FUNCTIONS:
+            return 1.0 - probas
+
+        # For APS/RAPS/SAPS, we need to compute scores for each class
+        # This is more expensive but necessary for correct coverage
+        scores = np.zeros((n_samples, n_classes))
+
+        if self.nonconformity_function is aps_nonconformity:
+            # APS: cumulative sum of sorted probs up to the assumed class
+            rng = np.random.default_rng(random_state)
+            u = rng.uniform(size=(n_samples, n_classes))
+            for i in range(n_samples):
+                sorted_idx = np.argsort(probas[i])[::-1]
+                sorted_probs = probas[i, sorted_idx]
+                cumsum = np.cumsum(sorted_probs)
+                for y in range(n_classes):
+                    rank_0idx = np.where(sorted_idx == y)[0][0]
+                    cumsum_before = cumsum[rank_0idx - 1] if rank_0idx > 0 else 0.0
+                    scores[i, y] = cumsum_before + u[i, y] * sorted_probs[rank_0idx]
+
+        elif self.nonconformity_function is raps_nonconformity:
+            # RAPS: APS + regularization penalty
+            # Use default RAPS parameters (k_reg=1, lambda_reg=0.1)
+            k_reg = 1
+            lambda_reg = 0.1
+            rng = np.random.default_rng(random_state)
+            u = rng.uniform(size=(n_samples, n_classes))
+            for i in range(n_samples):
+                sorted_idx = np.argsort(probas[i])[::-1]
+                sorted_probs = probas[i, sorted_idx]
+                cumsum = np.cumsum(sorted_probs)
+                for y in range(n_classes):
+                    rank_0idx = np.where(sorted_idx == y)[0][0]
+                    rank = rank_0idx + 1  # 1-indexed
+                    cumsum_before = cumsum[rank_0idx - 1] if rank_0idx > 0 else 0.0
+                    aps_score = cumsum_before + u[i, y] * sorted_probs[rank_0idx]
+                    penalty = lambda_reg * max(0, rank - k_reg)
+                    scores[i, y] = aps_score + penalty
+
+        elif self.nonconformity_function is saps_nonconformity:
+            # SAPS: uses max probability and rank
+            lambda_reg = 0.01  # default SAPS parameter
+            rng = np.random.default_rng(random_state)
+            u = rng.uniform(size=(n_samples, n_classes))
+            for i in range(n_samples):
+                max_prob = np.max(probas[i])
+                sorted_idx = np.argsort(probas[i])[::-1]
+                for y in range(n_classes):
+                    rank = np.where(sorted_idx == y)[0][0] + 1  # 1-indexed
+                    if rank == 1:
+                        scores[i, y] = u[i, y] * max_prob
+                    else:
+                        scores[i, y] = max_prob + (rank - 2 + u[i, y]) * lambda_reg
+
+        else:
+            # Unknown nonconformity function - fall back to LAC
+            # This handles custom functions that may be LAC-like
+            self._log(2, "Unknown nonconformity function, using LAC formula for prediction")
+            return 1.0 - probas
+
+        return scores
+
     def predict(
         self,
         X: np.ndarray,
@@ -401,9 +508,9 @@ class ConformalClassifier(BaseEstimator):
         probas = self.model.predict_proba(X)
         n_samples, n_classes = probas.shape
 
-        # Compute nonconformity scores for all samples and classes at once
-        # For LAC/hinge: nonconformity = 1 - probability
-        nonconformity_scores = 1.0 - probas  # Shape: (n_samples, n_classes)
+        # Compute nonconformity scores for all samples and classes
+        # Uses the same nonconformity function as calibration
+        nonconformity_scores = self._compute_test_nonconformity_scores(probas)
 
         # Handle alpha parameter
         if alpha is None:
@@ -539,7 +646,7 @@ class ConformalClassifier(BaseEstimator):
             )
 
         # Compute nonconformity scores (lower = more conforming = higher probability)
-        nonconformity_scores = 1.0 - probas  # Shape: (n_samples, n_classes)
+        nonconformity_scores = self._compute_test_nonconformity_scores(probas)
 
         # For each sample, get indices of k smallest nonconformity scores
         # np.argpartition is O(n) vs O(n log n) for full sort
@@ -591,9 +698,8 @@ class ConformalClassifier(BaseEstimator):
         n_samples, n_classes = probas.shape
 
         # Compute nonconformity scores for each sample assuming each class
-        # For hinge score: s(x, y) = 1 - P(y | x)
-        # We compute this for all classes at once
-        test_scores = 1.0 - probas  # shape: (n_samples, n_classes)
+        # Uses the same nonconformity function as calibration
+        test_scores = self._compute_test_nonconformity_scores(probas)
 
         p_values = np.zeros((n_samples, n_classes))
 
