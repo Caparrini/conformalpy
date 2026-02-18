@@ -1,0 +1,1 @@
+"""Tests for fcod module."""

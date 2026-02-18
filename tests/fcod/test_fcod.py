@@ -1,13 +1,13 @@
-"""Tests for partial dependence computation functions."""
+"""Tests for Feature-Conditioned Outcome Distribution computation functions."""
 
 import numpy as np
 import pytest
 
-from conformalpy.pdp import (
-    compute_interaction_pdp,
-    compute_multi_feature_pdp,
-    compute_outcome_pdp,
-    compute_outcome_pdp_smoothed,
+from conformalpy.fcod import (
+    compute_fcod,
+    compute_fcod_smoothed,
+    compute_interaction_fcod,
+    compute_multi_feature_fcod,
 )
 
 
@@ -36,14 +36,14 @@ def sample_data():
     return feature, prediction_sets, y_true
 
 
-class TestComputeOutcomePdp:
-    """Tests for compute_outcome_pdp function."""
+class TestComputeFcod:
+    """Tests for compute_fcod function."""
 
     def test_output_structure(self, sample_data):
         """Test that output has expected structure."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=20)
+        result = compute_fcod(feature, pred_sets, y_true, n_grid=20)
 
         # Check required keys
         assert "grid" in result
@@ -59,7 +59,7 @@ class TestComputeOutcomePdp:
         """Test that grid has correct shape."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=30)
+        result = compute_fcod(feature, pred_sets, y_true, n_grid=30)
 
         assert result["grid"].shape == (30,)
         assert result["SC"].shape == (30,)
@@ -69,7 +69,7 @@ class TestComputeOutcomePdp:
         feature, pred_sets, y_true = sample_data
         custom_grid = np.linspace(-2, 2, 15)
 
-        result = compute_outcome_pdp(feature, pred_sets, y_true, grid=custom_grid)
+        result = compute_fcod(feature, pred_sets, y_true, grid=custom_grid)
 
         np.testing.assert_array_equal(result["grid"], custom_grid)
         assert result["SC"].shape == (15,)
@@ -78,7 +78,7 @@ class TestComputeOutcomePdp:
         """Test that outcome proportions approximately sum to 1."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=20)
+        result = compute_fcod(feature, pred_sets, y_true, n_grid=20)
 
         total = result["SC"] + result["SI"] + result["TS0"] + result["TS1"] + result["Empty"]
 
@@ -89,7 +89,7 @@ class TestComputeOutcomePdp:
         """Test binned method specifically."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_outcome_pdp(feature, pred_sets, y_true, method="binned", n_grid=20)
+        result = compute_fcod(feature, pred_sets, y_true, method="binned", n_grid=20)
 
         assert result["method"] == "binned"
         assert len(result["SC"]) == 20
@@ -98,7 +98,7 @@ class TestComputeOutcomePdp:
         """Test kernel method specifically."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_outcome_pdp(feature, pred_sets, y_true, method="kernel", n_grid=20)
+        result = compute_fcod(feature, pred_sets, y_true, method="kernel", n_grid=20)
 
         assert result["method"] == "kernel"
         assert len(result["SC"]) == 20
@@ -108,13 +108,13 @@ class TestComputeOutcomePdp:
         feature, pred_sets, y_true = sample_data
 
         with pytest.raises(ValueError, match="Length mismatch"):
-            compute_outcome_pdp(feature[:-10], pred_sets, y_true)
+            compute_fcod(feature[:-10], pred_sets, y_true)
 
     def test_monotonicity_of_outcomes(self, sample_data):
         """Test that outcomes follow expected pattern with synthetic data."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=20, method="binned")
+        result = compute_fcod(feature, pred_sets, y_true, n_grid=20, method="binned")
 
         # For our synthetic data:
         # - When feature < -0.5: SI should be high (predicting 1, true is 0)
@@ -134,10 +134,10 @@ class TestComputeOutcomePdp:
         feature, pred_sets, y_true = sample_data
 
         # Full range
-        result_full = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=20)
+        result_full = compute_fcod(feature, pred_sets, y_true, n_grid=20)
 
         # Trimmed to 10th-90th percentile
-        result_trimmed = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=20, percentile_range=(10, 90))
+        result_trimmed = compute_fcod(feature, pred_sets, y_true, n_grid=20, percentile_range=(10, 90))
 
         # Trimmed grid should be narrower
         assert result_trimmed["grid"].min() > result_full["grid"].min()
@@ -154,7 +154,7 @@ class TestComputeOutcomePdp:
         feature, pred_sets, y_true = sample_data
         custom_grid = np.linspace(-3, 3, 15)
 
-        result = compute_outcome_pdp(
+        result = compute_fcod(
             feature,
             pred_sets,
             y_true,
@@ -165,14 +165,14 @@ class TestComputeOutcomePdp:
         np.testing.assert_array_equal(result["grid"], custom_grid)
 
 
-class TestComputeOutcomePdpSmoothed:
-    """Tests for smoothed PDP computation."""
+class TestComputeFcodSmoothed:
+    """Tests for smoothed FCOD computation."""
 
     def test_output_structure(self, sample_data):
         """Test smoothed output structure."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50)
+        result = compute_fcod_smoothed(feature, pred_sets, y_true, n_grid=50)
 
         assert "grid" in result
         assert result["method"] == "smoothed"
@@ -182,8 +182,8 @@ class TestComputeOutcomePdpSmoothed:
         """Test that smoothed results are smoother."""
         feature, pred_sets, y_true = sample_data
 
-        binned = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=50, method="binned")
-        smoothed = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50)
+        binned = compute_fcod(feature, pred_sets, y_true, n_grid=50, method="binned")
+        smoothed = compute_fcod_smoothed(feature, pred_sets, y_true, n_grid=50)
 
         # Smoothed should have smaller second derivative (less jagged)
         # Use TS0 which typically has more variation than SC in synthetic data
@@ -203,7 +203,7 @@ class TestComputeOutcomePdpSmoothed:
         """
         feature, pred_sets, y_true = sample_data
 
-        result = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50)
+        result = compute_fcod_smoothed(feature, pred_sets, y_true, n_grid=50)
 
         total = result["SC"] + result["SI"] + result["TS0"] + result["TS1"] + result["Empty"]
 
@@ -215,7 +215,7 @@ class TestComputeOutcomePdpSmoothed:
         feature, pred_sets, y_true = sample_data
         custom_grid = np.linspace(-2, 2, 30)
 
-        result = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, grid=custom_grid)
+        result = compute_fcod_smoothed(feature, pred_sets, y_true, grid=custom_grid)
 
         total = result["SC"] + result["SI"] + result["TS0"] + result["TS1"] + result["Empty"]
 
@@ -226,18 +226,18 @@ class TestComputeOutcomePdpSmoothed:
         """Test that all proportions are between 0 and 1."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50)
+        result = compute_fcod_smoothed(feature, pred_sets, y_true, n_grid=50)
 
         for outcome in ["SC", "SI", "TS0", "TS1", "Empty"]:
             assert np.all(result[outcome] >= 0), f"{outcome} has negative values"
             assert np.all(result[outcome] <= 1), f"{outcome} has values > 1"
 
     def test_percentile_range_smoothed(self, sample_data):
-        """Test that percentile_range works with smoothed PDP."""
+        """Test that percentile_range works with smoothed FCOD."""
         feature, pred_sets, y_true = sample_data
 
         # Trimmed to 5th-95th percentile
-        result = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50, percentile_range=(5, 95))
+        result = compute_fcod_smoothed(feature, pred_sets, y_true, n_grid=50, percentile_range=(5, 95))
 
         # Grid should be within percentile bounds
         expected_min = np.percentile(feature, 5)
@@ -266,18 +266,18 @@ class TestComputeOutcomePdpSmoothed:
         pred_sets = [{0} if f > 0 else {0, 1} for f in feature]
         y_true = (feature > 0).astype(int)
 
-        result_full = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50)
-        result_trimmed = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50, percentile_range=(5, 95))
+        result_full = compute_fcod_smoothed(feature, pred_sets, y_true, n_grid=50)
+        result_trimmed = compute_fcod_smoothed(feature, pred_sets, y_true, n_grid=50, percentile_range=(5, 95))
 
         # Trimmed should have narrower range
         assert np.ptp(result_trimmed["grid"]) < np.ptp(result_full["grid"])
 
 
-class TestComputeMultiFeaturePdp:
-    """Tests for multi-feature PDP computation."""
+class TestComputeMultiFeatureFcod:
+    """Tests for multi-feature FCOD computation."""
 
     def test_multiple_features(self):
-        """Test computing PDPs for multiple features."""
+        """Test computing FCODs for multiple features."""
         np.random.seed(42)
         n = 200
         X = np.random.randn(n, 3)
@@ -286,7 +286,7 @@ class TestComputeMultiFeaturePdp:
         pred_sets = [{0} if X[i, 0] > 0 else {0, 1} for i in range(n)]
         y_true = np.random.randint(0, 2, n)
 
-        result = compute_multi_feature_pdp(X, feature_names, pred_sets, y_true, n_grid=20)
+        result = compute_multi_feature_fcod(X, feature_names, pred_sets, y_true, n_grid=20)
 
         assert "F1" in result
         assert "F2" in result
@@ -299,14 +299,14 @@ class TestComputeMultiFeaturePdp:
         feature_names = ["F1", "F2"]  # Only 2 names for 3 columns
 
         with pytest.raises(ValueError):
-            compute_multi_feature_pdp(X, feature_names, [{0}] * 100, np.zeros(100))
+            compute_multi_feature_fcod(X, feature_names, [{0}] * 100, np.zeros(100))
 
 
-class TestComputeInteractionPdp:
-    """Tests for 2D interaction PDP."""
+class TestComputeInteractionFcod:
+    """Tests for 2D interaction FCOD."""
 
     def test_output_structure(self):
-        """Test 2D PDP output structure."""
+        """Test 2D FCOD output structure."""
         np.random.seed(42)
         n = 200
         f1 = np.random.randn(n)
@@ -314,7 +314,7 @@ class TestComputeInteractionPdp:
         pred_sets = [{0} if f1[i] > 0 else {0, 1} for i in range(n)]
         y_true = np.random.randint(0, 2, n)
 
-        result = compute_interaction_pdp(f1, f2, pred_sets, y_true, n_grid1=10, n_grid2=10)
+        result = compute_interaction_fcod(f1, f2, pred_sets, y_true, n_grid1=10, n_grid2=10)
 
         assert "grid1" in result
         assert "grid2" in result
@@ -333,8 +333,8 @@ class TestComputeInteractionPdp:
         pred_sets = [{0} for _ in range(n)]
         y_true = np.random.randint(0, 2, n)
 
-        result_sc = compute_interaction_pdp(f1, f2, pred_sets, y_true, outcome="SC")
-        result_si = compute_interaction_pdp(f1, f2, pred_sets, y_true, outcome="SI")
+        result_sc = compute_interaction_fcod(f1, f2, pred_sets, y_true, outcome="SC")
+        result_si = compute_interaction_fcod(f1, f2, pred_sets, y_true, outcome="SI")
 
         assert result_sc["outcome"] == "SC"
         assert result_si["outcome"] == "SI"
@@ -347,4 +347,4 @@ class TestComputeInteractionPdp:
         y_true = np.zeros(50, dtype=int)
 
         with pytest.raises(ValueError, match="Unknown outcome"):
-            compute_interaction_pdp(f1, f2, pred_sets, y_true, outcome="INVALID")
+            compute_interaction_fcod(f1, f2, pred_sets, y_true, outcome="INVALID")

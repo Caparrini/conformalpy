@@ -1,15 +1,17 @@
 """
-Partial Dependence Plots for Outcomes
-=====================================
+Feature-Conditioned Outcome Distributions
+==========================================
 
-This example demonstrates how to create Partial Dependence Plots (PDPs)
-showing how outcome proportions vary across feature values.
+This example demonstrates how to create Feature-Conditioned Outcome
+Distributions (FCODs) showing how outcome proportions vary across feature
+values.
 
-Unlike traditional PDPs that show expected predictions, these PDPs show
-the proportion of each conformal outcome (SC, SI, TS0, TS1) as a function
-of feature values, with bootstrap confidence intervals.
+Unlike traditional Partial Dependence Plots (Friedman, 2001) that show
+expected predictions, FCODs show the conditional empirical distribution of
+each conformal outcome (SC, SI, TS0, TS1) as a function of feature values,
+with bootstrap confidence intervals.
 
-The smoothed PDP computation ensures that outcome proportions sum to 1.0
+The smoothed FCOD computation ensures that outcome proportions sum to 1.0
 at every grid point, making stacked area plots interpretable.
 """
 
@@ -25,15 +27,15 @@ from sklearn.ensemble import GradientBoostingClassifier
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import lac_nonconformity
-from conformalpy.pdp import (
-    compute_outcome_pdp,
-    compute_pdp_with_ci,
-    plot_outcome_pdp,
-    plot_stacked_outcome_pdp,
-    plot_multi_feature_pdp,
-    compute_multi_feature_pdp,
+from conformalpy.fcod import (
+    compute_fcod,
+    compute_fcod_with_ci,
+    compute_multi_feature_fcod,
+    plot_fcod,
+    plot_multi_feature_fcod,
+    plot_stacked_fcod,
 )
+from conformalpy.nonconformity.classification import lac_nonconformity
 
 # Generate synthetic data
 np.random.seed(42)
@@ -70,14 +72,14 @@ print(f"Test samples: {len(y_test)}")
 print(f"Base model accuracy: {model.score(X_test, y_test):.3f}")
 
 # %%
-# Basic PDP Computation
-# ---------------------
+# Basic FCOD Computation
+# ----------------------
 # Compute how outcomes vary with a single feature.
 
 feature_idx = 0
 feature_values = X_test[:, feature_idx]
 
-pdp = compute_outcome_pdp(
+fcod = compute_fcod(
     feature_values,
     prediction_sets,
     y_test,
@@ -85,15 +87,15 @@ pdp = compute_outcome_pdp(
     method="binned"
 )
 
-print(f"Grid shape: {pdp['grid'].shape}")
-print(f"SC range: [{pdp['SC'].min():.2f}, {pdp['SC'].max():.2f}]")
+print(f"Grid shape: {fcod['grid'].shape}")
+print(f"SC range: [{fcod['SC'].min():.2f}, {fcod['SC'].max():.2f}]")
 
 # %%
-# Plot PDP with Confidence Intervals
-# ----------------------------------
+# Plot FCOD with Confidence Intervals
+# ------------------------------------
 # Bootstrap confidence intervals show uncertainty in the estimates.
 
-pdp_ci = compute_pdp_with_ci(
+fcod_ci = compute_fcod_with_ci(
     feature_values,
     prediction_sets,
     y_test,
@@ -103,12 +105,12 @@ pdp_ci = compute_pdp_with_ci(
 )
 
 fig, ax = plt.subplots(figsize=(10, 6))
-plot_outcome_pdp(
-    pdp_ci,
+plot_fcod(
+    fcod_ci,
     ax=ax,
     show_ci=True,
     xlabel=feature_names[feature_idx],
-    title=f"Outcome PDP: {feature_names[feature_idx]}",
+    title=f"Outcome FCOD: {feature_names[feature_idx]}",
 )
 plt.show()
 
@@ -118,8 +120,8 @@ plt.show()
 # Show how the full outcome distribution changes across the feature range.
 
 fig, ax = plt.subplots(figsize=(10, 5))
-plot_stacked_outcome_pdp(
-    pdp_ci,
+plot_stacked_fcod(
+    fcod_ci,
     ax=ax,
     xlabel=feature_names[feature_idx],
     title=f"Outcome Distribution: {feature_names[feature_idx]}",
@@ -127,12 +129,12 @@ plot_stacked_outcome_pdp(
 plt.show()
 
 # %%
-# Multi-Feature PDPs
-# ------------------
-# Compute and plot PDPs for multiple features at once.
+# Multi-Feature FCODs
+# -------------------
+# Compute and plot FCODs for multiple features at once.
 
-# Compute PDPs for all features
-pdps = compute_multi_feature_pdp(
+# Compute FCODs for all features
+fcods = compute_multi_feature_fcod(
     X_test,
     feature_names,
     prediction_sets,
@@ -142,14 +144,14 @@ pdps = compute_multi_feature_pdp(
 )
 
 # Plot grid
-fig = plot_multi_feature_pdp(
-    pdps,
+fig = plot_multi_feature_fcod(
+    fcods,
     outcomes=["SC", "SI", "TS0", "TS1"],
     n_cols=3,
     show_ci=False,  # No CI for quick visualization
     figsize_per_plot=(4, 3),
 )
-plt.suptitle("Outcome PDPs for All Features", y=1.02)
+plt.suptitle("Outcome FCODs for All Features", y=1.02)
 plt.show()
 
 # %%
@@ -162,8 +164,8 @@ fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
 # Plot SC (confidence)
 ax1 = axes[0]
-for name, pdp in pdps.items():
-    ax1.plot(pdp['grid'], pdp['SC'], label=name, linewidth=2)
+for name, fcod in fcods.items():
+    ax1.plot(fcod['grid'], fcod['SC'], label=name, linewidth=2)
 ax1.set_xlabel("Feature Value (standardized)")
 ax1.set_ylabel("SC Proportion")
 ax1.set_title("Where is the model confident and correct?")
@@ -172,9 +174,9 @@ ax1.grid(True, alpha=0.3)
 
 # Plot TS (uncertainty)
 ax2 = axes[1]
-for name, pdp in pdps.items():
-    ts = pdp['TS0'] + pdp['TS1']
-    ax2.plot(pdp['grid'], ts, label=name, linewidth=2)
+for name, fcod in fcods.items():
+    ts = fcod['TS0'] + fcod['TS1']
+    ax2.plot(fcod['grid'], ts, label=name, linewidth=2)
 ax2.set_xlabel("Feature Value (standardized)")
 ax2.set_ylabel("TS Proportion (TS0 + TS1)")
 ax2.set_title("Where is the model uncertain?")
@@ -185,37 +187,37 @@ plt.tight_layout()
 plt.show()
 
 # %%
-# Feature Importance via PDP Variance
-# -----------------------------------
-# Features with high PDP variance are more influential on outcomes.
+# Feature Importance via FCOD Variance
+# -------------------------------------
+# Features with high FCOD variance are more influential on outcomes.
 
 variances = {}
-for name, pdp in pdps.items():
+for name, fcod in fcods.items():
     variances[name] = {
-        "SC_var": np.var(pdp['SC']),
-        "TS_var": np.var(pdp['TS0'] + pdp['TS1']),
+        "SC_var": np.var(fcod['SC']),
+        "TS_var": np.var(fcod['TS0'] + fcod['TS1']),
     }
 
-print("Feature Importance (PDP Variance):")
+print("Feature Importance (FCOD Variance):")
 print("-" * 40)
 for name, var in sorted(variances.items(), key=lambda x: x[1]['SC_var'], reverse=True):
     print(f"{name}: SC var={var['SC_var']:.4f}, TS var={var['TS_var']:.4f}")
 
 # %%
 # Grid Trimming with Percentile Range
-# -----------------------------------
+# ------------------------------------
 # Feature extremes often have sparse data, leading to noisy estimates.
 # Use ``percentile_range`` to focus on the data-rich region.
 
-from conformalpy.pdp import compute_outcome_pdp_smoothed
+from conformalpy.fcod import compute_fcod_smoothed
 
 # Full range (default)
-pdp_full = compute_outcome_pdp_smoothed(
+fcod_full = compute_fcod_smoothed(
     feature_values, prediction_sets, y_test, n_grid=50
 )
 
 # Trimmed to 5th-95th percentile
-pdp_trimmed = compute_outcome_pdp_smoothed(
+fcod_trimmed = compute_fcod_smoothed(
     feature_values, prediction_sets, y_test, n_grid=50,
     percentile_range=(5, 95)
 )
@@ -224,64 +226,64 @@ fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
 # Full range plot
 ax1 = axes[0]
-plot_stacked_outcome_pdp(pdp_full, ax=ax1, xlabel=feature_names[feature_idx])
+plot_stacked_fcod(fcod_full, ax=ax1, xlabel=feature_names[feature_idx])
 ax1.set_title(f"Full Range: {feature_names[feature_idx]}")
 
 # Trimmed plot
 ax2 = axes[1]
-plot_stacked_outcome_pdp(pdp_trimmed, ax=ax2, xlabel=feature_names[feature_idx])
+plot_stacked_fcod(fcod_trimmed, ax=ax2, xlabel=feature_names[feature_idx])
 ax2.set_title(f"5th-95th Percentile: {feature_names[feature_idx]}")
 
 plt.tight_layout()
 plt.show()
 
-print(f"Full range: [{pdp_full['grid'].min():.2f}, {pdp_full['grid'].max():.2f}]")
-print(f"Trimmed range: [{pdp_trimmed['grid'].min():.2f}, {pdp_trimmed['grid'].max():.2f}]")
+print(f"Full range: [{fcod_full['grid'].min():.2f}, {fcod_full['grid'].max():.2f}]")
+print(f"Trimmed range: [{fcod_trimmed['grid'].min():.2f}, {fcod_trimmed['grid'].max():.2f}]")
 
 # %%
 # Data Density Visualization
 # --------------------------
-# PDPs can be misleading in regions with sparse data. Adding density
+# FCODs can be misleading in regions with sparse data. Adding density
 # visualization helps readers identify unreliable regions.
 #
 # Two options are available:
 #
-# - **Histogram**: Marginal histogram below the PDP showing data distribution
+# - **Histogram**: Marginal histogram below the FCOD showing data distribution
 # - **Rug plot**: Vertical marks on the x-axis showing individual observations
 
 # Histogram density (default)
-fig_main, fig_density = plot_outcome_pdp(
-    pdp_ci,
+fig_main, fig_density = plot_fcod(
+    fcod_ci,
     show_density=True,
     density_type="histogram",
     feature_values=feature_values,
     xlabel=feature_names[feature_idx],
-    title=f"PDP with Density Histogram: {feature_names[feature_idx]}",
+    title=f"FCOD with Density Histogram: {feature_names[feature_idx]}",
 )
 plt.tight_layout()
 plt.show()
 
 # Rug plot density
 fig, ax = plt.subplots(figsize=(10, 6))
-plot_outcome_pdp(
-    pdp_ci,
+plot_fcod(
+    fcod_ci,
     ax=ax,
     show_density=True,
     density_type="rug",
     feature_values=feature_values,
     xlabel=feature_names[feature_idx],
-    title=f"PDP with Rug Plot: {feature_names[feature_idx]}",
+    title=f"FCOD with Rug Plot: {feature_names[feature_idx]}",
 )
 plt.show()
 
 # Stacked area with density
-fig_main, fig_density = plot_stacked_outcome_pdp(
-    pdp_ci,
+fig_main, fig_density = plot_stacked_fcod(
+    fcod_ci,
     show_density=True,
     density_type="histogram",
     feature_values=feature_values,
     xlabel=feature_names[feature_idx],
-    title=f"Stacked PDP with Density: {feature_names[feature_idx]}",
+    title=f"Stacked FCOD with Density: {feature_names[feature_idx]}",
 )
 plt.tight_layout()
 plt.show()
@@ -289,13 +291,13 @@ plt.show()
 # %%
 # Interpretation
 # --------------
-# Key insights from outcome PDPs:
+# Key insights from outcome FCODs:
 #
 # - **Flat SC curve**: Model confidence is stable across feature range
 # - **Rising SC curve**: Model becomes more reliable at higher values
 # - **High TS region**: Feature range where model is uncertain
 # - **SI spikes**: Dangerous regions where model is confidently wrong
-# - **Low density regions**: PDP estimates may be unreliable
+# - **Low density regions**: FCOD estimates may be unreliable
 #
 # Operational implications:
 #

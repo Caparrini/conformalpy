@@ -10,7 +10,7 @@ classification (binary and multiclass), regression, and a complete operational f
 - **Regression**: Split conformal, CQR, Normalized, Jackknife+
 - **Runtime Alpha**: Change confidence level at prediction time without recalibration
 - **Operational Framework**: Outcome categorization, decision rules, cost-benefit analysis
-- **Rich Visualization**: Coverage plots, prediction intervals, outcome PDPs
+- **Rich Visualization**: Coverage plots, prediction intervals, outcome FCODs
 - **sklearn Compatible**: Follows scikit-learn API conventions
 
 .. toctree::

@@ -491,16 +491,16 @@ classification:
 Includes ``si_error_analysis``, ``singleton_confusion_matrix``, and vectorized
 categorization for large datasets.
 
-Partial Dependence Plots for Conformal Outcomes
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Feature-Conditioned Outcome Distributions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Feature-level explanations of how conformal set composition varies across input
 features:
 
-- ``compute_outcome_pdp`` and ``compute_outcome_pdp_smoothed`` for individual
-  and publication-ready PDPs
-- ``compute_interaction_pdp`` for 2D feature interactions
-- ``bootstrap_pdp_ci`` and ``pointwise_binomial_ci`` for confidence intervals
+- ``compute_fcod`` and ``compute_fcod_smoothed`` for individual
+  and publication-ready FCODs
+- ``compute_interaction_fcod`` for 2D feature interactions
+- ``bootstrap_fcod_ci`` and ``pointwise_binomial_ci`` for confidence intervals
 - Stacked area charts, model comparison plots, and uncertainty zone
   visualizations
 

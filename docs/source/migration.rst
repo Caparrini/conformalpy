@@ -46,7 +46,7 @@ in API design and feature scope.
 **Key Differences:**
 
 1. conformalpy separates training from calibration (explicit ``calibrate()`` step)
-2. conformalpy provides outcome categorization, operational framework, PDPs
+2. conformalpy provides outcome categorization, operational framework, FCODs
 3. conformalpy supports runtime alpha natively
 4. Nonconformity functions are passed as callable arguments
 
@@ -82,7 +82,7 @@ If you're currently implementing conformal prediction manually:
    cc.calibrate(X_cal, y_cal)
    prediction_sets = cc.predict(X_test)
 
-   # Plus: outcomes, zones, coverage metrics, PDPs -- all built in
+   # Plus: outcomes, zones, coverage metrics, FCODs -- all built in
    from conformalpy.outcomes import outcome_summary
    summary = outcome_summary(prediction_sets, y_test)
 

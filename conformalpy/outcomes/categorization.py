@@ -19,7 +19,7 @@ These outcomes are fundamental for:
 1. Understanding where the model is confident vs uncertain
 2. Identifying failure modes (SI cases)
 3. Building operational frameworks with decision zones
-4. Computing Partial Dependence Plots (PDPs) of uncertainty
+4. Computing Feature-Conditioned Outcome Distributions (FCODs)
 """
 
 from enum import Enum
@@ -306,7 +306,7 @@ def outcome_indicators(
     Compute binary indicator arrays for each outcome.
 
     This is useful for computing outcome-specific statistics, such as
-    outcome rates across bins of a feature (for PDPs).
+    outcome rates across bins of a feature (for FCODs).
 
     Parameters
     ----------

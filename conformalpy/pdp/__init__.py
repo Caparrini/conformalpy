@@ -1,71 +1,43 @@
 """
-Partial Dependence Plots for conformal prediction outcomes.
+Deprecated: Use ``conformalpy.fcod`` instead.
 
-This module provides tools for computing and visualizing Partial Dependence
-Plots (PDPs) that show how the proportion of each conformal outcome
-(SC, SI, TS0, TS1) varies with feature values.
-
-**Core PDP Computation:**
-- :func:`compute_outcome_pdp`: Basic PDP computation
-- :func:`compute_outcome_pdp_smoothed`: Smoothed PDPs for publication
-- :func:`compute_multi_feature_pdp`: PDPs for multiple features
-- :func:`compute_interaction_pdp`: 2D interaction PDPs
-
-**Confidence Intervals:**
-- :func:`bootstrap_pdp_ci`: Bootstrap-based confidence intervals
-- :func:`pointwise_binomial_ci`: Analytical binomial intervals
-- :func:`compute_pdp_with_ci`: Convenience wrapper
-- :func:`multi_feature_pdp_with_ci`: Multiple features with CI
-
-**Visualization:**
-- :func:`plot_outcome_pdp`: Plot PDP curves with CI bands
-- :func:`plot_stacked_outcome_pdp`: Stacked area chart
-- :func:`plot_model_comparison_pdp`: Compare models
-- :func:`plot_multi_feature_pdp`: Grid of feature PDPs
-- :func:`plot_interaction_pdp`: 2D interaction heatmap
-- :func:`plot_uncertainty_zones`: Decision zone visualization
-
-Example
--------
->>> import numpy as np
->>> from conformalpy.pdp import compute_pdp_with_ci, plot_outcome_pdp
->>>
->>> # Compute PDP with bootstrap confidence intervals
->>> feature = np.random.randn(1000)
->>> pred_sets = [{0} if f > 0 else {0, 1} for f in feature]
->>> y_true = np.random.randint(0, 2, 1000)
->>>
->>> pdp = compute_pdp_with_ci(feature, pred_sets, y_true, n_bootstrap=100)
->>> ax = plot_outcome_pdp(pdp, xlabel="Feature X")
->>> plt.show()
+The ``pdp`` module has been renamed to ``fcod`` (Feature-Conditioned Outcome
+Distribution). This shim provides backward compatibility and will be removed
+in v0.5.0.
 """
 
-from .confidence_intervals import (
-    bootstrap_pdp_ci,
-    compute_pdp_with_ci,
-    multi_feature_pdp_with_ci,
-    pointwise_binomial_ci,
+import warnings
+
+warnings.warn(
+    "The 'pdp' module has been renamed to 'fcod'. "
+    "Import from 'conformalpy.fcod' instead. "
+    "The 'pdp' module will be removed in v0.5.0.",
+    DeprecationWarning,
+    stacklevel=2,
 )
-from .partial_dependence import (
-    compute_interaction_pdp,
-    compute_multi_feature_pdp,
-    compute_outcome_pdp,
-    compute_outcome_pdp_smoothed,
-)
-from .plots import (
+
+from ..fcod import (  # noqa: E402
     OUTCOME_COLORS,
     OUTCOME_LABELS,
     OUTCOME_LABELS_SHORT,
-    plot_interaction_pdp,
-    plot_model_comparison_pdp,
-    plot_multi_feature_pdp,
-    plot_outcome_pdp,
-    plot_stacked_outcome_pdp,
     plot_uncertainty_zones,
+    pointwise_binomial_ci,
 )
+from ..fcod import bootstrap_fcod_ci as bootstrap_pdp_ci  # noqa: E402
+from ..fcod import compute_fcod as compute_outcome_pdp  # noqa: E402
+from ..fcod import compute_fcod_smoothed as compute_outcome_pdp_smoothed  # noqa: E402
+from ..fcod import compute_fcod_with_ci as compute_pdp_with_ci  # noqa: E402
+from ..fcod import compute_interaction_fcod as compute_interaction_pdp  # noqa: E402
+from ..fcod import compute_multi_feature_fcod as compute_multi_feature_pdp  # noqa: E402
+from ..fcod import multi_feature_fcod_with_ci as multi_feature_pdp_with_ci  # noqa: E402
+from ..fcod import plot_fcod as plot_outcome_pdp  # noqa: E402
+from ..fcod import plot_interaction_fcod as plot_interaction_pdp  # noqa: E402
+from ..fcod import plot_model_comparison_fcod as plot_model_comparison_pdp  # noqa: E402
+from ..fcod import plot_multi_feature_fcod as plot_multi_feature_pdp  # noqa: E402
+from ..fcod import plot_stacked_fcod as plot_stacked_outcome_pdp  # noqa: E402
 
 __all__ = [
-    # Core PDP computation
+    # Core PDP computation (deprecated names)
     "compute_outcome_pdp",
     "compute_outcome_pdp_smoothed",
     "compute_multi_feature_pdp",

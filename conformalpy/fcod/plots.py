@@ -1,7 +1,7 @@
 """
-Visualization functions for Partial Dependence Plots of conformal outcomes.
+Visualization functions for Feature-Conditioned Outcome Distributions.
 
-This module provides publication-quality plotting functions for PDPs,
+This module provides publication-quality plotting functions for FCODs,
 including confidence interval visualization and model comparison plots.
 """
 
@@ -36,8 +36,8 @@ OUTCOME_LABELS_SHORT = {
 }
 
 
-def plot_outcome_pdp(
-    pdp_result: dict,
+def plot_fcod(
+    fcod_result: dict,
     outcomes: Optional[list[str]] = None,
     ax: Optional[plt.Axes] = None,
     show_ci: bool = True,
@@ -59,12 +59,12 @@ def plot_outcome_pdp(
     n_density_bins: int = 30,
 ) -> Union[plt.Axes, tuple[plt.Axes, plt.Axes]]:
     """
-    Plot Partial Dependence curves for conformal outcomes.
+    Plot Feature-Conditioned Outcome Distribution curves.
 
     Parameters
     ----------
-    pdp_result : dict
-        Result from compute_outcome_pdp, compute_pdp_with_ci, or similar.
+    fcod_result : dict
+        Result from compute_fcod, compute_fcod_with_ci, or similar.
         Must contain 'grid' and outcome arrays.
 
     outcomes : list of str, optional
@@ -87,10 +87,10 @@ def plot_outcome_pdp(
         Custom label mapping for outcomes in legend.
 
     linewidth : float, default=2.0
-        Line width for PDP curves.
+        Line width for FCOD curves.
 
     xlabel : str, optional
-        X-axis label. If None, uses feature_name from pdp_result.
+        X-axis label. If None, uses feature_name from fcod_result.
 
     ylabel : str, default="Proportion"
         Y-axis label.
@@ -106,11 +106,11 @@ def plot_outcome_pdp(
 
     show_density : bool, default=False
         Whether to show data density visualization. Helps identify
-        regions with sparse data where PDP estimates may be unreliable.
+        regions with sparse data where FCOD estimates may be unreliable.
 
     density_type : {"histogram", "rug"}, default="histogram"
         Type of density visualization:
-        - "histogram": Marginal histogram below the PDP
+        - "histogram": Marginal histogram below the FCOD
         - "rug": Rug plot marks on the x-axis
 
     feature_values : array-like, optional
@@ -139,17 +139,17 @@ def plot_outcome_pdp(
     Examples
     --------
     >>> import numpy as np
-    >>> from conformalpy.pdp import compute_pdp_with_ci, plot_outcome_pdp
+    >>> from conformalpy.fcod import compute_fcod_with_ci, plot_fcod
     >>> feature = np.random.randn(500)
     >>> pred_sets = [{0} if f > 0 else {0, 1} for f in feature]
     >>> y_true = np.random.randint(0, 2, 500)
-    >>> pdp = compute_pdp_with_ci(feature, pred_sets, y_true, n_bootstrap=50)
-    >>> ax = plot_outcome_pdp(pdp)
+    >>> fcod = compute_fcod_with_ci(feature, pred_sets, y_true, n_bootstrap=50)
+    >>> ax = plot_fcod(fcod)
     >>> plt.show()
 
     With density visualization:
 
-    >>> ax = plot_outcome_pdp(pdp, show_density=True, feature_values=feature)
+    >>> ax = plot_fcod(fcod, show_density=True, feature_values=feature)
     >>> plt.show()
     """
     # Validate density parameters
@@ -177,15 +177,15 @@ def plot_outcome_pdp(
     if labels is None:
         labels = OUTCOME_LABELS
 
-    grid = pdp_result["grid"]
+    grid = fcod_result["grid"]
 
     for outcome in outcomes:
-        if outcome not in pdp_result:
+        if outcome not in fcod_result:
             continue
 
         color = colors.get(outcome, "#333333")
         label = labels.get(outcome, outcome)
-        values = pdp_result[outcome]
+        values = fcod_result[outcome]
 
         # Plot main line
         ax.plot(grid, values, color=color, linewidth=linewidth, label=label)
@@ -194,11 +194,11 @@ def plot_outcome_pdp(
         if show_ci:
             lower_key = f"{outcome}_lower"
             upper_key = f"{outcome}_upper"
-            if lower_key in pdp_result and upper_key in pdp_result:
+            if lower_key in fcod_result and upper_key in fcod_result:
                 ax.fill_between(
                     grid,
-                    pdp_result[lower_key],
-                    pdp_result[upper_key],
+                    fcod_result[lower_key],
+                    fcod_result[upper_key],
                     color=color,
                     alpha=ci_alpha,
                 )
@@ -250,7 +250,7 @@ def plot_outcome_pdp(
 
     # Labels and formatting
     if xlabel is None:
-        xlabel = pdp_result.get("feature_name", "Feature Value")
+        xlabel = fcod_result.get("feature_name", "Feature Value")
 
     # Set xlabel on density_ax if it exists, otherwise on main ax
     if density_ax is not None:
@@ -261,8 +261,8 @@ def plot_outcome_pdp(
     ax.set_ylabel(ylabel)
 
     if title is None:
-        feature_name = pdp_result.get("feature_name", "Feature")
-        title = f"Outcome PDP: {feature_name}"
+        feature_name = fcod_result.get("feature_name", "Feature")
+        title = f"Outcome FCOD: {feature_name}"
     ax.set_title(title)
 
     ax.legend(loc=legend_loc)
@@ -278,8 +278,8 @@ def plot_outcome_pdp(
     return ax
 
 
-def plot_stacked_outcome_pdp(
-    pdp_result: dict,
+def plot_stacked_fcod(
+    fcod_result: dict,
     outcomes: Optional[list[str]] = None,
     ax: Optional[plt.Axes] = None,
     colors: Optional[dict[str, str]] = None,
@@ -298,15 +298,15 @@ def plot_stacked_outcome_pdp(
     n_density_bins: int = 30,
 ) -> Union[plt.Axes, tuple[plt.Axes, plt.Axes]]:
     """
-    Plot stacked area chart of outcome PDPs.
+    Plot stacked area chart of outcome FCODs.
 
     Shows how the proportion of each outcome varies across the feature
     range, with areas stacking to 1.0.
 
     Parameters
     ----------
-    pdp_result : dict
-        Result from compute_outcome_pdp or similar.
+    fcod_result : dict
+        Result from compute_fcod or similar.
 
     outcomes : list of str, optional
         Which outcomes to include. Default: ["SC", "SI", "TS0", "TS1"].
@@ -337,7 +337,7 @@ def plot_stacked_outcome_pdp(
 
     show_density : bool, default=False
         Whether to show data density visualization. Helps identify
-        regions with sparse data where PDP estimates may be unreliable.
+        regions with sparse data where FCOD estimates may be unreliable.
 
     density_type : {"histogram", "rug"}, default="histogram"
         Type of density visualization:
@@ -392,17 +392,17 @@ def plot_stacked_outcome_pdp(
     if labels is None:
         labels = OUTCOME_LABELS_SHORT
 
-    grid = pdp_result["grid"]
+    grid = fcod_result["grid"]
 
     # Stack the outcome values
-    y_stack = np.vstack([pdp_result[outcome] for outcome in outcomes if outcome in pdp_result])
+    y_stack = np.vstack([fcod_result[outcome] for outcome in outcomes if outcome in fcod_result])
 
     # Plot stacked area
     ax.stackplot(
         grid,
         y_stack,
-        labels=[labels.get(o, o) for o in outcomes if o in pdp_result],
-        colors=[colors.get(o, "#333333") for o in outcomes if o in pdp_result],
+        labels=[labels.get(o, o) for o in outcomes if o in fcod_result],
+        colors=[colors.get(o, "#333333") for o in outcomes if o in fcod_result],
         alpha=0.8,
     )
 
@@ -453,7 +453,7 @@ def plot_stacked_outcome_pdp(
 
     # Labels and formatting
     if xlabel is None:
-        xlabel = pdp_result.get("feature_name", "Feature Value")
+        xlabel = fcod_result.get("feature_name", "Feature Value")
 
     # Set xlabel on density_ax if it exists, otherwise on main ax
     if density_ax is not None:
@@ -464,7 +464,7 @@ def plot_stacked_outcome_pdp(
     ax.set_ylabel(ylabel)
 
     if title is None:
-        feature_name = pdp_result.get("feature_name", "Feature")
+        feature_name = fcod_result.get("feature_name", "Feature")
         title = f"Outcome Distribution: {feature_name}"
     ax.set_title(title)
 
@@ -479,8 +479,8 @@ def plot_stacked_outcome_pdp(
     return ax
 
 
-def plot_model_comparison_pdp(
-    pdp_results: dict[str, dict],
+def plot_model_comparison_fcod(
+    fcod_results: dict[str, dict],
     outcome: str = "SC",
     ax: Optional[plt.Axes] = None,
     show_ci: bool = True,
@@ -495,13 +495,13 @@ def plot_model_comparison_pdp(
     figsize: tuple[float, float] = (8, 5),
 ) -> plt.Axes:
     """
-    Compare PDPs from multiple models for a single outcome.
+    Compare FCODs from multiple models for a single outcome.
 
     Parameters
     ----------
-    pdp_results : dict of dict
-        Dictionary mapping model names to their PDP results.
-        Example: {"Logistic": pdp_lr, "XGBoost": pdp_xgb}
+    fcod_results : dict of dict
+        Dictionary mapping model names to their FCOD results.
+        Example: {"Logistic": fcod_lr, "XGBoost": fcod_xgb}
 
     outcome : str, default="SC"
         Which outcome to compare across models.
@@ -546,10 +546,10 @@ def plot_model_comparison_pdp(
 
     Examples
     --------
-    >>> pdp_lr = compute_pdp_with_ci(feature, pred_sets_lr, y_true)
-    >>> pdp_xgb = compute_pdp_with_ci(feature, pred_sets_xgb, y_true)
-    >>> plot_model_comparison_pdp(
-    ...     {"Logistic Regression": pdp_lr, "XGBoost": pdp_xgb},
+    >>> fcod_lr = compute_fcod_with_ci(feature, pred_sets_lr, y_true)
+    >>> fcod_xgb = compute_fcod_with_ci(feature, pred_sets_xgb, y_true)
+    >>> plot_model_comparison_fcod(
+    ...     {"Logistic Regression": fcod_lr, "XGBoost": fcod_xgb},
     ...     outcome="SC"
     ... )
     """
@@ -559,30 +559,30 @@ def plot_model_comparison_pdp(
     # Default colors for models
     default_colors = plt.cm.tab10.colors
     if colors is None:
-        colors = {name: default_colors[i % len(default_colors)] for i, name in enumerate(pdp_results.keys())}
+        colors = {name: default_colors[i % len(default_colors)] for i, name in enumerate(fcod_results.keys())}
 
     if linestyles is None:
-        linestyles = {name: "-" for name in pdp_results}
+        linestyles = {name: "-" for name in fcod_results}
 
-    for model_name, pdp in pdp_results.items():
+    for model_name, fcod in fcod_results.items():
         color = colors.get(model_name, "#333333")
         ls = linestyles.get(model_name, "-")
-        grid = pdp["grid"]
-        values = pdp[outcome]
+        grid = fcod["grid"]
+        values = fcod[outcome]
 
         ax.plot(grid, values, color=color, linestyle=ls, linewidth=linewidth, label=model_name)
 
         if show_ci:
             lower_key = f"{outcome}_lower"
             upper_key = f"{outcome}_upper"
-            if lower_key in pdp and upper_key in pdp:
-                ax.fill_between(grid, pdp[lower_key], pdp[upper_key], color=color, alpha=ci_alpha)
+            if lower_key in fcod and upper_key in fcod:
+                ax.fill_between(grid, fcod[lower_key], fcod[upper_key], color=color, alpha=ci_alpha)
 
     # Labels and formatting
     if xlabel is None:
-        # Get feature name from first PDP
-        first_pdp = next(iter(pdp_results.values()))
-        xlabel = first_pdp.get("feature_name", "Feature Value")
+        # Get feature name from first FCOD
+        first_fcod = next(iter(fcod_results.values()))
+        xlabel = first_fcod.get("feature_name", "Feature Value")
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
 
@@ -598,8 +598,8 @@ def plot_model_comparison_pdp(
     return ax
 
 
-def plot_multi_feature_pdp(
-    pdp_results: dict[str, dict],
+def plot_multi_feature_fcod(
+    fcod_results: dict[str, dict],
     outcomes: Optional[list[str]] = None,
     n_cols: int = 2,
     show_ci: bool = True,
@@ -608,12 +608,12 @@ def plot_multi_feature_pdp(
     share_y: bool = False,
 ) -> plt.Figure:
     """
-    Create a grid of PDP plots for multiple features.
+    Create a grid of FCOD plots for multiple features.
 
     Parameters
     ----------
-    pdp_results : dict of dict
-        Dictionary mapping feature names to their PDP results.
+    fcod_results : dict of dict
+        Dictionary mapping feature names to their FCOD results.
 
     outcomes : list of str, optional
         Which outcomes to show. Default: ["SC", "SI", "TS0", "TS1"].
@@ -640,12 +640,12 @@ def plot_multi_feature_pdp(
 
     Examples
     --------
-    >>> pdps = compute_multi_feature_pdp(X, feature_names, pred_sets, y_true)
-    >>> fig = plot_multi_feature_pdp(pdps)
+    >>> fcods = compute_multi_feature_fcod(X, feature_names, pred_sets, y_true)
+    >>> fig = plot_multi_feature_fcod(fcods)
     >>> plt.tight_layout()
     >>> plt.show()
     """
-    n_features = len(pdp_results)
+    n_features = len(fcod_results)
     n_rows = int(np.ceil(n_features / n_cols))
 
     figsize = (figsize_per_plot[0] * n_cols, figsize_per_plot[1] * n_rows)
@@ -656,10 +656,10 @@ def plot_multi_feature_pdp(
         axes = np.array([axes])
     axes = axes.flatten()
 
-    for i, (feature_name, pdp) in enumerate(pdp_results.items()):
+    for i, (feature_name, fcod) in enumerate(fcod_results.items()):
         ax = axes[i]
-        plot_outcome_pdp(
-            pdp,
+        plot_fcod(
+            fcod,
             outcomes=outcomes,
             ax=ax,
             show_ci=show_ci,
@@ -681,7 +681,7 @@ def plot_multi_feature_pdp(
     return fig
 
 
-def plot_interaction_pdp(
+def plot_interaction_fcod(
     interaction_result: dict,
     ax: Optional[plt.Axes] = None,
     cmap: str = "RdYlGn",
@@ -694,12 +694,12 @@ def plot_interaction_pdp(
     figsize: tuple[float, float] = (7, 6),
 ) -> plt.Axes:
     """
-    Plot 2D interaction PDP as a heatmap.
+    Plot 2D interaction FCOD as a heatmap.
 
     Parameters
     ----------
     interaction_result : dict
-        Result from compute_interaction_pdp.
+        Result from compute_interaction_fcod.
 
     ax : matplotlib.axes.Axes, optional
         Axes to plot on.
@@ -761,14 +761,14 @@ def plot_interaction_pdp(
 
     if title is None:
         outcome_label = OUTCOME_LABELS.get(outcome, outcome)
-        title = f"Interaction PDP: {outcome_label}"
+        title = f"Interaction FCOD: {outcome_label}"
     ax.set_title(title)
 
     return ax
 
 
 def plot_uncertainty_zones(
-    pdp_result: dict,
+    fcod_result: dict,
     ax: Optional[plt.Axes] = None,
     safe_threshold: float = 0.7,
     uncertain_threshold: float = 0.3,
@@ -778,15 +778,15 @@ def plot_uncertainty_zones(
     figsize: tuple[float, float] = (10, 4),
 ) -> plt.Axes:
     """
-    Visualize decision zones based on outcome PDPs.
+    Visualize decision zones based on outcome FCODs.
 
     Shows regions where the model is confident (high SC), uncertain
     (high TS0+TS1), or problematic (high SI).
 
     Parameters
     ----------
-    pdp_result : dict
-        Result from compute_outcome_pdp with CI.
+    fcod_result : dict
+        Result from compute_fcod with CI.
 
     ax : matplotlib.axes.Axes, optional
         Axes to plot on.
@@ -824,10 +824,10 @@ def plot_uncertainty_zones(
             "problematic": "#e74c3c",
         }
 
-    grid = pdp_result["grid"]
-    sc = pdp_result["SC"]
-    si = pdp_result["SI"]
-    ts = pdp_result["TS0"] + pdp_result["TS1"]
+    grid = fcod_result["grid"]
+    sc = fcod_result["SC"]
+    si = fcod_result["SI"]
+    ts = fcod_result["TS0"] + fcod_result["TS1"]
 
     # Classify zones
     safe_mask = sc >= safe_threshold
@@ -856,12 +856,12 @@ def plot_uncertainty_zones(
 
     # Labels
     if xlabel is None:
-        xlabel = pdp_result.get("feature_name", "Feature Value")
+        xlabel = fcod_result.get("feature_name", "Feature Value")
     ax.set_xlabel(xlabel)
     ax.set_ylabel("Proportion")
 
     if title is None:
-        feature_name = pdp_result.get("feature_name", "Feature")
+        feature_name = fcod_result.get("feature_name", "Feature")
         title = f"Decision Zones: {feature_name}"
     ax.set_title(title)
 

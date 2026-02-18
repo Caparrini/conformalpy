@@ -18,7 +18,7 @@ Subpackages
    conformalpy.framework
    conformalpy.nonconformity
    conformalpy.outcomes
-   conformalpy.pdp
+   conformalpy.fcod
    conformalpy.plots
    conformalpy.logging
    conformalpy.integrations

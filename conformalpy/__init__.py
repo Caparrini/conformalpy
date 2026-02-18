@@ -26,8 +26,10 @@ evaluation
     Evaluation metrics (coverage, set size, fairness)
 outcomes
     Outcome categorization (SC, SI, TS0, TS1)
+fcod
+    Feature-Conditioned Outcome Distribution
 pdp
-    Partial Dependence Plots for outcomes
+    Deprecated alias for fcod (backward compatibility)
 framework
     Operational decision framework (zones, rules, impact)
 plots
@@ -48,6 +50,7 @@ from . import (
     deep_learning,
     diagnostics,
     evaluation,
+    fcod,
     framework,
     integrations,
     logging,
@@ -73,6 +76,7 @@ __all__ = [
     "logging",
     "nonconformity",
     "outcomes",
+    "fcod",
     "pdp",
     "plots",
     "regressor",

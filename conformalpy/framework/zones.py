@@ -155,7 +155,7 @@ def classify_zones_by_threshold(
     """
     Classify samples into zones based on outcome probability thresholds.
 
-    This is useful for PDP-based zone classification where you have
+    This is useful for FCOD-based zone classification where you have
     smoothed outcome probabilities rather than discrete outcomes.
 
     Parameters

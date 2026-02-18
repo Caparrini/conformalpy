@@ -1,10 +1,13 @@
 """
-Partial Dependence computation for conformal prediction outcomes.
+Feature-Conditioned Outcome Distribution (FCOD) computation.
 
-This module computes Partial Dependence Plots (PDPs) for conformal prediction
-outcomes (SC, SI, TS0, TS1). Unlike traditional PDPs that show expected
-predictions, these PDPs show how the proportion of each outcome varies
-with feature values.
+This module computes Feature-Conditioned Outcome Distributions (FCODs) for
+conformal prediction outcomes (SC, SI, TS0, TS1). FCODs show how the
+conditional empirical distribution of each outcome varies with feature values.
+
+Unlike traditional Partial Dependence Plots (Friedman, 2001) that marginalize
+over other features, FCODs directly compute outcome proportions conditioned
+on observed feature values.
 
 The implementation uses a smoothing approach (kernel density or local
 averaging) to create continuous curves from discrete data points.
@@ -18,7 +21,7 @@ from scipy.ndimage import gaussian_filter1d
 from ..outcomes import outcome_indicators
 
 
-def compute_outcome_pdp(
+def compute_fcod(
     feature_values: np.ndarray,
     prediction_sets: list,
     y_true: np.ndarray,
@@ -30,7 +33,7 @@ def compute_outcome_pdp(
     percentile_range: Optional[tuple] = None,
 ) -> dict:
     """
-    Compute Partial Dependence of outcomes on a single feature.
+    Compute Feature-Conditioned Outcome Distribution on a single feature.
 
     For each point on a grid of feature values, compute the proportion
     of samples in each outcome category (SC, SI, TS0, TS1, Empty).
@@ -93,15 +96,15 @@ def compute_outcome_pdp(
     >>> feature = np.random.randn(1000)
     >>> pred_sets = [{0} if f > 0 else {0, 1} for f in feature]
     >>> y_true = np.random.randint(0, 2, 1000)
-    >>> pdp = compute_outcome_pdp(feature, pred_sets, y_true)
-    >>> pdp['grid'].shape
+    >>> fcod = compute_fcod(feature, pred_sets, y_true)
+    >>> fcod['grid'].shape
     (50,)
-    >>> pdp['SC'].shape
+    >>> fcod['SC'].shape
     (50,)
 
     Notes
     -----
-    The PDP shows how outcome proportions change across the feature range.
+    The FCOD shows how outcome proportions change across the feature range.
     High SC proportion indicates the model is confident and correct.
     High TS0/TS1 proportion indicates uncertainty (both classes predicted).
     High SI proportion indicates confident but incorrect predictions.
@@ -134,9 +137,9 @@ def compute_outcome_pdp(
     indicators = outcome_indicators(prediction_sets, y_true)
 
     if method == "binned":
-        result = _compute_pdp_binned(feature_values, indicators, grid, min_samples_per_bin)
+        result = _compute_fcod_binned(feature_values, indicators, grid, min_samples_per_bin)
     elif method == "kernel":
-        result = _compute_pdp_kernel(feature_values, indicators, grid, bandwidth)
+        result = _compute_fcod_kernel(feature_values, indicators, grid, bandwidth)
     else:
         raise ValueError(f"Unknown method '{method}'. Use 'binned' or 'kernel'.")
 
@@ -147,14 +150,14 @@ def compute_outcome_pdp(
     return result
 
 
-def _compute_pdp_binned(
+def _compute_fcod_binned(
     feature_values: np.ndarray,
     indicators: dict,
     grid: np.ndarray,
     min_samples_per_bin: int,
 ) -> dict:
     """
-    Compute PDP using binned statistics with single-pass optimization.
+    Compute FCOD using binned statistics with single-pass optimization.
 
     Uses np.digitize + np.add.at for efficient O(n) accumulation instead of
     calling binned_statistic multiple times.
@@ -190,13 +193,13 @@ def _compute_pdp_binned(
     return result
 
 
-def _compute_pdp_kernel(
+def _compute_fcod_kernel(
     feature_values: np.ndarray,
     indicators: dict,
     grid: np.ndarray,
     bandwidth: Optional[float],
 ) -> dict:
-    """Compute PDP using kernel smoothing."""
+    """Compute FCOD using kernel smoothing."""
     n_grid = len(grid)
 
     # Estimate bandwidth if not provided (Silverman's rule)
@@ -231,7 +234,7 @@ def _compute_pdp_kernel(
     return result
 
 
-def compute_outcome_pdp_smoothed(
+def compute_fcod_smoothed(
     feature_values: np.ndarray,
     prediction_sets: list,
     y_true: np.ndarray,
@@ -241,7 +244,7 @@ def compute_outcome_pdp_smoothed(
     percentile_range: Optional[tuple] = None,
 ) -> dict:
     """
-    Compute PDP with Gaussian smoothing for publication-quality curves.
+    Compute FCOD with Gaussian smoothing for publication-quality curves.
 
     This method first bins the data finely, then applies Gaussian smoothing
     to create smooth curves suitable for publication.
@@ -277,7 +280,7 @@ def compute_outcome_pdp_smoothed(
     Returns
     -------
     result : dict
-        Same structure as compute_outcome_pdp.
+        Same structure as compute_fcod.
 
     Notes
     -----
@@ -294,9 +297,9 @@ def compute_outcome_pdp_smoothed(
     if grid is not None:
         n_grid = len(grid)
 
-    # First compute binned PDP with more bins
+    # First compute binned FCOD with more bins
     n_fine = max(n_grid * 2, 200)
-    raw_pdp = compute_outcome_pdp(
+    raw_fcod = compute_fcod(
         feature_values,
         prediction_sets,
         y_true,
@@ -306,12 +309,12 @@ def compute_outcome_pdp_smoothed(
     )
 
     # Apply Gaussian smoothing
-    result = {"grid": raw_pdp["grid"]}
+    result = {"grid": raw_fcod["grid"]}
     outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
 
     for outcome in outcomes:
         # Handle NaN before smoothing
-        values = np.nan_to_num(raw_pdp[outcome], nan=0.0)
+        values = np.nan_to_num(raw_fcod[outcome], nan=0.0)
         smoothed = gaussian_filter1d(values, sigma=sigma)
         result[outcome] = smoothed
 
@@ -329,7 +332,7 @@ def compute_outcome_pdp_smoothed(
         # For bins with no data, set uniform proportion
         result[outcome] = np.where(zero_mask, 1.0 / len(outcomes), result[outcome])
 
-    result["n_samples"] = raw_pdp["n_samples"]
+    result["n_samples"] = raw_fcod["n_samples"]
     result["feature_name"] = None
     result["method"] = "smoothed"
 
@@ -367,7 +370,7 @@ def compute_outcome_pdp_smoothed(
     return result
 
 
-def compute_multi_feature_pdp(
+def compute_multi_feature_fcod(
     X: np.ndarray,
     feature_names: list,
     prediction_sets: list,
@@ -377,7 +380,7 @@ def compute_multi_feature_pdp(
     **kwargs,
 ) -> dict:
     """
-    Compute PDPs for multiple features.
+    Compute FCODs for multiple features.
 
     Parameters
     ----------
@@ -397,15 +400,15 @@ def compute_multi_feature_pdp(
         Number of points in the grid per feature.
 
     method : {"binned", "kernel", "smoothed"}, default="smoothed"
-        Method for computing PDPs.
+        Method for computing FCODs.
 
     **kwargs
-        Additional arguments passed to the PDP computation function.
+        Additional arguments passed to the FCOD computation function.
 
     Returns
     -------
-    pdps : dict
-        Dictionary mapping feature names to their PDP results.
+    fcods : dict
+        Dictionary mapping feature names to their FCOD results.
 
     Examples
     --------
@@ -414,8 +417,8 @@ def compute_multi_feature_pdp(
     >>> feature_names = ['FICO', 'DTI', 'Amount']
     >>> pred_sets = [{0} if X[i, 0] > 0 else {0, 1} for i in range(1000)]
     >>> y_true = np.random.randint(0, 2, 1000)
-    >>> pdps = compute_multi_feature_pdp(X, feature_names, pred_sets, y_true)
-    >>> 'FICO' in pdps
+    >>> fcods = compute_multi_feature_fcod(X, feature_names, pred_sets, y_true)
+    >>> 'FICO' in fcods
     True
     """
     X = np.asarray(X)
@@ -423,18 +426,18 @@ def compute_multi_feature_pdp(
     if X.shape[1] != len(feature_names):
         raise ValueError(f"X has {X.shape[1]} columns but {len(feature_names)} feature names provided")
 
-    pdps = {}
-    compute_func = compute_outcome_pdp_smoothed if method == "smoothed" else compute_outcome_pdp
+    fcods = {}
+    compute_func = compute_fcod_smoothed if method == "smoothed" else compute_fcod
 
     for i, name in enumerate(feature_names):
-        pdp = compute_func(X[:, i], prediction_sets, y_true, n_grid=n_grid, **kwargs)
-        pdp["feature_name"] = name
-        pdps[name] = pdp
+        fcod = compute_func(X[:, i], prediction_sets, y_true, n_grid=n_grid, **kwargs)
+        fcod["feature_name"] = name
+        fcods[name] = fcod
 
-    return pdps
+    return fcods
 
 
-def compute_interaction_pdp(
+def compute_interaction_fcod(
     feature1_values: np.ndarray,
     feature2_values: np.ndarray,
     prediction_sets: list,
@@ -444,7 +447,7 @@ def compute_interaction_pdp(
     n_grid2: int = 20,
 ) -> dict:
     """
-    Compute 2D interaction PDP for a specific outcome.
+    Compute 2D interaction FCOD for a specific outcome.
 
     Shows how the proportion of an outcome varies with two features
     simultaneously.
@@ -483,7 +486,7 @@ def compute_interaction_pdp(
 
     Notes
     -----
-    Interaction PDPs are useful for identifying regions where the model
+    Interaction FCODs are useful for identifying regions where the model
     behavior depends on feature combinations, not just individual features.
     """
     feature1_values = np.asarray(feature1_values)

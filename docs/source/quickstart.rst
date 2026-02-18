@@ -146,17 +146,17 @@ Use the framework for production decisions:
    print(f"CP cost: ${analysis['realistic_review'].total_cost:,.0f}")
    print(f"Savings: ${analysis['delta_cost']:,.0f}")
 
-Step 8: Visualize with PDPs
----------------------------
+Step 8: Visualize with FCODs
+----------------------------
 
 See how outcomes vary across features:
 
 .. code-block:: python
 
-   from conformalpy.pdp import compute_outcome_pdp_smoothed, plot_stacked_outcome_pdp
+   from conformalpy.fcod import compute_fcod_smoothed, plot_stacked_fcod
    import matplotlib.pyplot as plt
 
-   pdp = compute_outcome_pdp_smoothed(
+   fcod = compute_fcod_smoothed(
        X_test[:, 0],  # First feature
        prediction_sets,
        y_test,
@@ -165,7 +165,7 @@ See how outcomes vary across features:
    )
 
    fig, ax = plt.subplots()
-   plot_stacked_outcome_pdp(pdp, ax=ax, xlabel="Feature 0")
+   plot_stacked_fcod(fcod, ax=ax, xlabel="Feature 0")
    plt.show()
 
 Regression Quickstart

@@ -1,12 +1,12 @@
-"""Tests for confidence interval computation functions."""
+"""Tests for FCOD confidence interval computation functions."""
 
 import numpy as np
 import pytest
 
-from conformalpy.pdp import (
-    bootstrap_pdp_ci,
-    compute_pdp_with_ci,
-    multi_feature_pdp_with_ci,
+from conformalpy.fcod import (
+    bootstrap_fcod_ci,
+    compute_fcod_with_ci,
+    multi_feature_fcod_with_ci,
     pointwise_binomial_ci,
 )
 
@@ -32,14 +32,14 @@ def sample_data():
     return feature, prediction_sets, y_true
 
 
-class TestBootstrapPdpCi:
+class TestBootstrapFcodCi:
     """Tests for bootstrap confidence intervals."""
 
     def test_output_structure(self, sample_data):
         """Test that output has all expected keys."""
         feature, pred_sets, y_true = sample_data
 
-        result = bootstrap_pdp_ci(
+        result = bootstrap_fcod_ci(
             feature,
             pred_sets,
             y_true,
@@ -72,7 +72,7 @@ class TestBootstrapPdpCi:
         """Test that CI bounds are valid (lower <= mean <= upper)."""
         feature, pred_sets, y_true = sample_data
 
-        result = bootstrap_pdp_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=15)
+        result = bootstrap_fcod_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=15)
 
         for outcome in ["SC", "SI", "TS0", "TS1", "Empty"]:
             lower = result[f"{outcome}_lower"]
@@ -87,7 +87,7 @@ class TestBootstrapPdpCi:
         """Test that CI bounds are between 0 and 1."""
         feature, pred_sets, y_true = sample_data
 
-        result = bootstrap_pdp_ci(feature, pred_sets, y_true, n_bootstrap=20, n_grid=15)
+        result = bootstrap_fcod_ci(feature, pred_sets, y_true, n_bootstrap=20, n_grid=15)
 
         for outcome in ["SC", "SI", "TS0", "TS1"]:
             lower = result[f"{outcome}_lower"]
@@ -100,7 +100,7 @@ class TestBootstrapPdpCi:
         """Test that higher confidence level gives wider CI."""
         feature, pred_sets, y_true = sample_data
 
-        result_80 = bootstrap_pdp_ci(
+        result_80 = bootstrap_fcod_ci(
             feature,
             pred_sets,
             y_true,
@@ -111,7 +111,7 @@ class TestBootstrapPdpCi:
             method="binned",  # Use binned to avoid smoothing artifacts
         )
 
-        result_95 = bootstrap_pdp_ci(
+        result_95 = bootstrap_fcod_ci(
             feature,
             pred_sets,
             y_true,
@@ -133,22 +133,22 @@ class TestBootstrapPdpCi:
         """Test that same seed gives same results."""
         feature, pred_sets, y_true = sample_data
 
-        result1 = bootstrap_pdp_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=15, random_state=123)
+        result1 = bootstrap_fcod_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=15, random_state=123)
 
-        result2 = bootstrap_pdp_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=15, random_state=123)
+        result2 = bootstrap_fcod_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=15, random_state=123)
 
         np.testing.assert_array_equal(result1["SC"], result2["SC"])
         np.testing.assert_array_equal(result1["SC_lower"], result2["SC_lower"])
 
     def test_bootstrap_proportions_sum_to_one(self, sample_data):
-        """Test that bootstrap PDP proportions sum to 1 at each grid point.
+        """Test that bootstrap FCOD proportions sum to 1 at each grid point.
 
-        The smoothed PDP used internally must be normalized after smoothing
+        The smoothed FCOD used internally must be normalized after smoothing
         to ensure the stacked area plots correctly reach 1.0.
         """
         feature, pred_sets, y_true = sample_data
 
-        result = bootstrap_pdp_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=20, random_state=42)
+        result = bootstrap_fcod_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=20, random_state=42)
 
         total = result["SC"] + result["SI"] + result["TS0"] + result["TS1"] + result["Empty"]
 
@@ -202,14 +202,14 @@ class TestPointwiseBinomialCi:
             assert np.all(upper[valid] <= 1)
 
 
-class TestComputePdpWithCi:
+class TestComputeFcodWithCi:
     """Tests for the convenience wrapper."""
 
     def test_bootstrap_method(self, sample_data):
         """Test bootstrap method through wrapper."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_pdp_with_ci(feature, pred_sets, y_true, method="bootstrap", n_bootstrap=20, n_grid=15)
+        result = compute_fcod_with_ci(feature, pred_sets, y_true, method="bootstrap", n_bootstrap=20, n_grid=15)
 
         assert "SC_lower" in result
         assert "n_bootstrap" in result
@@ -218,7 +218,7 @@ class TestComputePdpWithCi:
         """Test binomial method through wrapper."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_pdp_with_ci(feature, pred_sets, y_true, method="binomial", n_grid=15)
+        result = compute_fcod_with_ci(feature, pred_sets, y_true, method="binomial", n_grid=15)
 
         assert "SC_lower" in result
         assert "binomial" in result["method"]
@@ -228,14 +228,14 @@ class TestComputePdpWithCi:
         feature, pred_sets, y_true = sample_data
 
         with pytest.raises(ValueError, match="Unknown method"):
-            compute_pdp_with_ci(feature, pred_sets, y_true, method="invalid_method")
+            compute_fcod_with_ci(feature, pred_sets, y_true, method="invalid_method")
 
 
-class TestMultiFeaturePdpWithCi:
-    """Tests for multi-feature PDP with CI."""
+class TestMultiFeatureFcodWithCi:
+    """Tests for multi-feature FCOD with CI."""
 
     def test_multiple_features(self):
-        """Test computing PDPs with CI for multiple features."""
+        """Test computing FCODs with CI for multiple features."""
         np.random.seed(42)
         n = 150
         X = np.random.randn(n, 2)
@@ -244,7 +244,7 @@ class TestMultiFeaturePdpWithCi:
         pred_sets = [{0} if X[i, 0] > 0 else {0, 1} for i in range(n)]
         y_true = np.random.randint(0, 2, n)
 
-        result = multi_feature_pdp_with_ci(X, feature_names, pred_sets, y_true, n_bootstrap=15, n_grid=10)
+        result = multi_feature_fcod_with_ci(X, feature_names, pred_sets, y_true, n_bootstrap=15, n_grid=10)
 
         assert "Feature1" in result
         assert "Feature2" in result
@@ -260,11 +260,11 @@ class TestMultiFeaturePdpWithCi:
         pred_sets = [{0}] * n
         y_true = np.zeros(n, dtype=int)
 
-        result1 = multi_feature_pdp_with_ci(
+        result1 = multi_feature_fcod_with_ci(
             X, feature_names, pred_sets, y_true, n_bootstrap=10, n_grid=10, random_state=99
         )
 
-        result2 = multi_feature_pdp_with_ci(
+        result2 = multi_feature_fcod_with_ci(
             X, feature_names, pred_sets, y_true, n_bootstrap=10, n_grid=10, random_state=99
         )
 

@@ -75,19 +75,19 @@ Visualize the trade-off between automation and accuracy:
 - **Coverage**: Proportion of singleton predictions (automation rate)
 - **Accuracy**: Correctness among singletons only
 
-Partial Dependence Plots
-------------------------
+Feature-Conditioned Outcome Distributions
+------------------------------------------
 
-Outcome PDPs show how outcome proportions vary with features:
+Outcome FCODs show how outcome proportions vary with features:
 
 .. code-block:: python
 
-   from conformalpy.pdp import (
-       compute_outcome_pdp_smoothed,
-       plot_stacked_outcome_pdp,
+   from conformalpy.fcod import (
+       compute_fcod_smoothed,
+       plot_stacked_fcod,
    )
 
-   pdp = compute_outcome_pdp_smoothed(
+   fcod = compute_fcod_smoothed(
        feature_values,
        prediction_sets,
        y_test,
@@ -96,9 +96,9 @@ Outcome PDPs show how outcome proportions vary with features:
    )
 
    fig, ax = plt.subplots()
-   plot_stacked_outcome_pdp(pdp, ax=ax)
+   plot_stacked_fcod(fcod, ax=ax)
 
-**Key insight**: PDPs reveal feature ranges where:
+**Key insight**: FCODs reveal feature ranges where:
 
 - Model is consistently confident (high SC)
 - Model is uncertain (high TS)
@@ -112,14 +112,14 @@ Use ``percentile_range`` to focus on data-rich regions:
 .. code-block:: python
 
    # Full range (may be noisy at extremes)
-   pdp_full = compute_outcome_pdp_smoothed(feature, pred_sets, y_test)
+   fcod_full = compute_fcod_smoothed(feature, pred_sets, y_test)
 
    # Trimmed to 5th-95th percentile (more stable)
-   pdp_trimmed = compute_outcome_pdp_smoothed(
+   fcod_trimmed = compute_fcod_smoothed(
        feature, pred_sets, y_test,
        percentile_range=(5, 95)
    )
 
-See the :ref:`sphx_glr_auto_examples_visualization_plot_outcome_pdp.py` example for
-PDP visualizations and :ref:`sphx_glr_auto_examples_visualization_plot_pdp_model_comparison.py`
+See the :ref:`sphx_glr_auto_examples_visualization_plot_outcome_fcod.py` example for
+FCOD visualizations and :ref:`sphx_glr_auto_examples_visualization_plot_fcod_model_comparison.py`
 for comparing models.

@@ -106,6 +106,6 @@ Large prediction sets indicate high model uncertainty. Options:
 
 **How does conformalpy compare to MAPIE?**
 
-conformalpy provides the operational framework (outcomes, zones, PDPs,
+conformalpy provides the operational framework (outcomes, zones, FCODs,
 cost-benefit analysis) that MAPIE doesn't. MAPIE focuses on the
 statistical methods. For migration guidance, see :ref:`migration`.

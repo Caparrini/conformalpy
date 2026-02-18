@@ -29,11 +29,11 @@ Built-in zone classification (Safe/Uncertain/Problematic), decision rules
 (auto-approve, auto-reject, manual review), and cost-benefit analysis.
 Quantify the business value of using conformal prediction.
 
-**Interpretability through PDPs**
+**Interpretability through FCODs**
 
-Outcome Partial Dependence Plots show *how* and *why* prediction confidence
-varies across feature ranges. Identify where your model is reliable and
-where it needs human oversight.
+Feature-Conditioned Outcome Distributions show *how* and *why* prediction
+confidence varies across feature ranges. Identify where your model is
+reliable and where it needs human oversight.
 
 **Runtime Alpha**
 
@@ -67,7 +67,7 @@ Feature Comparison
      - Yes
      - No
      - No
-   * - Outcome PDPs
+   * - Outcome FCODs
      - Yes
      - No
      - No

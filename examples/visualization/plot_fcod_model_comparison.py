@@ -1,9 +1,9 @@
 """
-Model Comparison with PDPs
-==========================
+Model Comparison with FCODs
+============================
 
 This example demonstrates how to compare conformal prediction behavior
-between different models using Partial Dependence Plots.
+between different models using Feature-Conditioned Outcome Distributions.
 
 Comparing models helps identify:
 - Which model is more confident in different feature regions
@@ -19,17 +19,17 @@ Comparing models helps identify:
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.datasets import make_classification
-from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
+from conformalpy.fcod import (
+    compute_fcod_with_ci,
+    plot_model_comparison_fcod,
+)
 from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.outcomes import outcome_proportions
-from conformalpy.pdp import (
-    compute_pdp_with_ci,
-    plot_model_comparison_pdp,
-)
 
 # Generate synthetic data
 np.random.seed(42)
@@ -103,26 +103,26 @@ for outcome in ["SC", "SI", "TS0", "TS1", "Empty"]:
     print(f"{outcome:<10} {props_lr[outcome]:>12.1%} {props_gb[outcome]:>12.1%}")
 
 # %%
-# Compare PDPs for a Single Feature
-# ---------------------------------
+# Compare FCODs for a Single Feature
+# -----------------------------------
 # See how the two models differ across feature values.
 
 feature_idx = 0
 feature_name = "Feature 0"
 feature_values = X_test[:, feature_idx]
 
-# Compute PDPs with CI
-pdp_lr = compute_pdp_with_ci(
+# Compute FCODs with CI
+fcod_lr = compute_fcod_with_ci(
     feature_values, pred_sets_lr, y_test,
     n_bootstrap=100, n_grid=30
 )
-pdp_lr["feature_name"] = feature_name
+fcod_lr["feature_name"] = feature_name
 
-pdp_gb = compute_pdp_with_ci(
+fcod_gb = compute_fcod_with_ci(
     feature_values, pred_sets_gb, y_test,
     n_bootstrap=100, n_grid=30
 )
-pdp_gb["feature_name"] = feature_name
+fcod_gb["feature_name"] = feature_name
 
 # %%
 # Plot SC Comparison
@@ -130,8 +130,8 @@ pdp_gb["feature_name"] = feature_name
 # Compare where each model is confident and correct.
 
 fig, ax = plt.subplots(figsize=(10, 6))
-plot_model_comparison_pdp(
-    {"Logistic Regression": pdp_lr, "Gradient Boosting": pdp_gb},
+plot_model_comparison_fcod(
+    {"Logistic Regression": fcod_lr, "Gradient Boosting": fcod_gb},
     outcome="SC",
     ax=ax,
     show_ci=True,
@@ -146,8 +146,8 @@ plt.show()
 # Compare where each model is confidently wrong.
 
 fig, ax = plt.subplots(figsize=(10, 6))
-plot_model_comparison_pdp(
-    {"Logistic Regression": pdp_lr, "Gradient Boosting": pdp_gb},
+plot_model_comparison_fcod(
+    {"Logistic Regression": fcod_lr, "Gradient Boosting": fcod_gb},
     outcome="SI",
     ax=ax,
     show_ci=True,
@@ -171,8 +171,8 @@ titles = [
 ]
 
 for ax, outcome, title in zip(axes.flatten(), outcomes, titles):
-    plot_model_comparison_pdp(
-        {"Logistic Regression": pdp_lr, "Gradient Boosting": pdp_gb},
+    plot_model_comparison_fcod(
+        {"Logistic Regression": fcod_lr, "Gradient Boosting": fcod_gb},
         outcome=outcome,
         ax=ax,
         show_ci=True,
@@ -188,9 +188,9 @@ plt.show()
 # ------------------------------
 # Find regions where models disagree on uncertainty.
 
-ts_lr = pdp_lr['TS0'] + pdp_lr['TS1']
-ts_gb = pdp_gb['TS0'] + pdp_gb['TS1']
-grid = pdp_lr['grid']
+ts_lr = fcod_lr['TS0'] + fcod_lr['TS1']
+ts_gb = fcod_gb['TS0'] + fcod_gb['TS1']
+grid = fcod_lr['grid']
 
 fig, ax = plt.subplots(figsize=(10, 5))
 
@@ -230,6 +230,6 @@ print(f"  GB uncertainty: {ts_gb[max_diff_idx]:.1%}")
 #
 # Recommendations:
 #
-# - If SI cost is high → prefer more cautious model
-# - If automation rate matters → prefer more confident model
+# - If SI cost is high -> prefer more cautious model
+# - If automation rate matters -> prefer more confident model
 # - Consider ensemble approaches in high-disagreement regions

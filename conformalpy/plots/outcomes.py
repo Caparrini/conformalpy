@@ -20,7 +20,7 @@ import pandas as pd
 
 from ..outcomes import categorize_outcomes_vectorized
 
-# Default colors for outcomes (consistent with PDP plots)
+# Default colors for outcomes (consistent with FCOD plots)
 DEFAULT_OUTCOME_COLORS = {
     "SC": "#2ca02c",  # Green - correct and confident
     "SI": "#d62728",  # Red - wrong but confident
