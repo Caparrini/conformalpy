@@ -5,14 +5,15 @@ Tests for model persistence (save/load calibrated models).
 Conformal predictors need to save both the base model and
 calibration state (qhat_, calibration_scores_, etc.).
 """
+
+import os
+import tempfile
+
 import numpy as np
 import pytest
-import tempfile
-import os
 from sklearn.datasets import make_classification, make_regression
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.model_selection import train_test_split
-
 
 # =============================================================================
 # Fixtures
@@ -65,7 +66,7 @@ class TestConformalClassifierPersistence:
         """Should save and load correctly."""
         from conformalpy.classifier import ConformalClassifier
         from conformalpy.nonconformity.classification import lac_nonconformity
-        from conformalpy.persistence import save_conformal_model, load_conformal_model
+        from conformalpy.persistence import load_conformal_model, save_conformal_model
 
         # Create and calibrate
         model = RandomForestClassifier(n_estimators=50, random_state=42)
@@ -101,7 +102,7 @@ class TestConformalClassifierPersistence:
         """qhat_ should be preserved after load."""
         from conformalpy.classifier import ConformalClassifier
         from conformalpy.nonconformity.classification import lac_nonconformity
-        from conformalpy.persistence import save_conformal_model, load_conformal_model
+        from conformalpy.persistence import load_conformal_model, save_conformal_model
 
         model = RandomForestClassifier(n_estimators=50, random_state=42)
         model.fit(classification_data["X_train"], classification_data["y_train"])
@@ -128,7 +129,7 @@ class TestConformalClassifierPersistence:
         """alpha should be preserved after load."""
         from conformalpy.classifier import ConformalClassifier
         from conformalpy.nonconformity.classification import lac_nonconformity
-        from conformalpy.persistence import save_conformal_model, load_conformal_model
+        from conformalpy.persistence import load_conformal_model, save_conformal_model
 
         model = RandomForestClassifier(n_estimators=50, random_state=42)
         model.fit(classification_data["X_train"], classification_data["y_train"])
@@ -162,8 +163,8 @@ class TestConformalRegressorPersistence:
 
     def test_save_load_roundtrip(self, regression_data):
         """Should save and load correctly."""
+        from conformalpy.persistence import load_conformal_model, save_conformal_model
         from conformalpy.regressor import ConformalRegressor
-        from conformalpy.persistence import save_conformal_model, load_conformal_model
 
         model = RandomForestRegressor(n_estimators=50, random_state=42)
         model.fit(regression_data["X_train"], regression_data["y_train"])
@@ -191,8 +192,8 @@ class TestConformalRegressorPersistence:
 
     def test_preserves_qhat(self, regression_data):
         """qhat_ should be preserved after load."""
+        from conformalpy.persistence import load_conformal_model, save_conformal_model
         from conformalpy.regressor import ConformalRegressor
-        from conformalpy.persistence import save_conformal_model, load_conformal_model
 
         model = RandomForestRegressor(n_estimators=50, random_state=42)
         model.fit(regression_data["X_train"], regression_data["y_train"])
@@ -222,10 +223,11 @@ class TestCVPlusPersistence:
 
     def test_save_load_roundtrip(self, classification_data):
         """Should save and load CVPlusClassifier correctly."""
+        from sklearn.linear_model import LogisticRegression
+
         from conformalpy.classifier import CVPlusClassifier
         from conformalpy.nonconformity.classification import lac_nonconformity
-        from conformalpy.persistence import save_conformal_model, load_conformal_model
-        from sklearn.linear_model import LogisticRegression
+        from conformalpy.persistence import load_conformal_model, save_conformal_model
 
         cvp = CVPlusClassifier(
             base_estimator=LogisticRegression(),
@@ -260,9 +262,10 @@ class TestJackknifePlusPersistence:
 
     def test_save_load_roundtrip(self, regression_data):
         """Should save and load JackknifePlusRegressor correctly."""
-        from conformalpy.regressor import JackknifePlusRegressor
-        from conformalpy.persistence import save_conformal_model, load_conformal_model
         from sklearn.linear_model import Ridge
+
+        from conformalpy.persistence import load_conformal_model, save_conformal_model
+        from conformalpy.regressor import JackknifePlusRegressor
 
         jp = JackknifePlusRegressor(
             base_estimator=Ridge(),
@@ -303,10 +306,11 @@ class TestPersistenceErrors:
 
     def test_save_uncalibrated_warns(self, classification_data):
         """Saving uncalibrated model should warn."""
+        import warnings
+
         from conformalpy.classifier import ConformalClassifier
         from conformalpy.nonconformity.classification import lac_nonconformity
         from conformalpy.persistence import save_conformal_model
-        import warnings
 
         model = RandomForestClassifier(n_estimators=10, random_state=42)
         model.fit(classification_data["X_train"], classification_data["y_train"])

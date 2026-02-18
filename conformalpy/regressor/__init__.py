@@ -19,15 +19,15 @@ MultiOutputConformalRegressor
     Multi-output conformal prediction with joint coverage.
 """
 
-from conformalpy.regressor.conformal_regressor import ConformalRegressor
-from conformalpy.regressor.cqr import CQR
-from conformalpy.regressor.jackknife_plus import JackknifePlusRegressor
-from conformalpy.regressor.normalized_conformal import NormalizedConformalRegressor
 from conformalpy.regressor.conformal_predictive import (
     ConformalPredictiveDistribution,
     PredictiveDistribution,
 )
+from conformalpy.regressor.conformal_regressor import ConformalRegressor
+from conformalpy.regressor.cqr import CQR
+from conformalpy.regressor.jackknife_plus import JackknifePlusRegressor
 from conformalpy.regressor.multi_output import MultiOutputConformalRegressor
+from conformalpy.regressor.normalized_conformal import NormalizedConformalRegressor
 from conformalpy.regressor.split_conformal import SplitConformalRegressor
 
 __all__ = [

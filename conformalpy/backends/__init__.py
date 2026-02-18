@@ -31,12 +31,12 @@ CuPy is an optional dependency. Install with:
 
 from .array_backend import (
     get_array_module,
-    to_numpy,
-    to_device,
-    set_backend,
     get_backend,
-    is_gpu_available,
     get_device_info,
+    is_gpu_available,
+    set_backend,
+    to_device,
+    to_numpy,
 )
 
 __all__ = [

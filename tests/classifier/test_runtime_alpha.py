@@ -27,12 +27,8 @@ def binary_data():
         n_classes=2,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
     return X_train, X_calib, X_test, y_train, y_calib, y_test
 
 
@@ -48,12 +44,8 @@ def multiclass_data():
         n_clusters_per_class=1,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
     return X_train, X_calib, X_test, y_train, y_calib, y_test
 
 
@@ -98,7 +90,7 @@ class TestPredictWithScalarAlpha:
         cc, X_test, _ = fitted_classifier
 
         sets_strict = cc.predict(X_test, alpha=0.05)  # 95% coverage target
-        sets_loose = cc.predict(X_test, alpha=0.20)   # 80% coverage target
+        sets_loose = cc.predict(X_test, alpha=0.20)  # 80% coverage target
 
         avg_size_strict = np.mean([len(s) for s in sets_strict])
         avg_size_loose = np.mean([len(s) for s in sets_loose])
@@ -148,10 +140,7 @@ class TestPredictWithMultipleAlphas:
         coverages = []
         for a_idx in range(len(alphas)):
             # For each sample, check if true label is in the set
-            covered = [
-                result[i, y_test[i], a_idx]
-                for i in range(len(y_test))
-            ]
+            covered = [result[i, y_test[i], a_idx] for i in range(len(y_test))]
             coverages.append(np.mean(covered))
 
         # Coverage should (generally) decrease as alpha increases
@@ -259,10 +248,7 @@ class TestMultipleAlphasMulticlass:
 
         # Check coverage for each alpha
         for a_idx, alpha in enumerate(alphas):
-            covered = [
-                result[i, y_test[i], a_idx]
-                for i in range(len(y_test))
-            ]
+            covered = [result[i, y_test[i], a_idx] for i in range(len(y_test))]
             coverage = np.mean(covered)
             # Coverage should be approximately >= 1 - alpha
             # Allow some slack for finite sample effects

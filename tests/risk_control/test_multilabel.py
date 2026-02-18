@@ -2,17 +2,16 @@
 
 import numpy as np
 import pytest
-from sklearn.multiclass import OneVsRestClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.multiclass import OneVsRestClassifier
 
 from conformalpy.risk_control.multilabel import MultiLabelConformalClassifier
 from conformalpy.risk_control.multilabel_losses import (
-    multilabel_recall_loss,
-    multilabel_precision_loss,
-    multilabel_hamming_loss,
     multilabel_f1_loss,
+    multilabel_hamming_loss,
+    multilabel_precision_loss,
+    multilabel_recall_loss,
 )
-
 
 # ============================================================================
 # Helper: synthetic multi-label data
@@ -38,8 +37,8 @@ def _make_multilabel_data(
     # Split
     n_train = n_samples // 3
     n_calib = n_samples // 3
-    X_train, X_calib, X_test = X[:n_train], X[n_train:n_train + n_calib], X[n_train + n_calib:]
-    y_train, y_calib, y_test = y[:n_train], y[n_train:n_train + n_calib], y[n_train + n_calib:]
+    X_train, X_calib, X_test = X[:n_train], X[n_train : n_train + n_calib], X[n_train + n_calib :]
+    y_train, y_calib, y_test = y[:n_train], y[n_train : n_train + n_calib], y[n_train + n_calib :]
 
     # Train model
     model = OneVsRestClassifier(LogisticRegression(max_iter=500, random_state=42))
@@ -169,9 +168,7 @@ class TestMultiLabelCRC:
         """Test that calibrate returns self."""
         model, _, X_calib, _, _, y_calib, _ = multilabel_setup
 
-        mlcc = MultiLabelConformalClassifier(
-            model=model, alpha=0.1, method="crc"
-        )
+        mlcc = MultiLabelConformalClassifier(model=model, alpha=0.1, method="crc")
         result = mlcc.calibrate(X_calib, y_calib)
 
         assert result is mlcc
@@ -207,9 +204,7 @@ class TestMultiLabelCRC:
         model, _, X_calib, X_test, _, y_calib, y_test = multilabel_setup
 
         alpha = 0.2
-        mlcc = MultiLabelConformalClassifier(
-            model=model, alpha=alpha, method="crc", loss="recall"
-        )
+        mlcc = MultiLabelConformalClassifier(model=model, alpha=alpha, method="crc", loss="recall")
         mlcc.calibrate(X_calib, y_calib)
         risk = mlcc.compute_risk(X_test, y_test)
 
@@ -220,14 +215,10 @@ class TestMultiLabelCRC:
         """Test that larger alpha produces smaller prediction sets."""
         model, _, X_calib, X_test, _, y_calib, _ = multilabel_setup
 
-        mlcc_strict = MultiLabelConformalClassifier(
-            model=model, alpha=0.05, method="crc"
-        )
+        mlcc_strict = MultiLabelConformalClassifier(model=model, alpha=0.05, method="crc")
         mlcc_strict.calibrate(X_calib, y_calib)
 
-        mlcc_loose = MultiLabelConformalClassifier(
-            model=model, alpha=0.3, method="crc"
-        )
+        mlcc_loose = MultiLabelConformalClassifier(model=model, alpha=0.3, method="crc")
         mlcc_loose.calibrate(X_calib, y_calib)
 
         pred_strict = mlcc_strict.predict(X_test)
@@ -259,9 +250,7 @@ class TestMultiLabelCRC:
         model, _, X_calib, _, _, y_calib, _ = multilabel_setup
 
         n_lambda = 50
-        mlcc = MultiLabelConformalClassifier(
-            model=model, alpha=0.1, n_lambda=n_lambda
-        )
+        mlcc = MultiLabelConformalClassifier(model=model, alpha=0.1, n_lambda=n_lambda)
         mlcc.calibrate(X_calib, y_calib)
 
         lambdas, risks = mlcc.get_risk_curve()
@@ -282,9 +271,7 @@ class TestMultiLabelRCPS:
         """Test RCPS with Hoeffding bound."""
         model, _, X_calib, _, _, y_calib, _ = multilabel_setup
 
-        mlcc = MultiLabelConformalClassifier(
-            model=model, alpha=0.1, method="rcps", bound="hoeffding"
-        )
+        mlcc = MultiLabelConformalClassifier(model=model, alpha=0.1, method="rcps", bound="hoeffding")
         mlcc.calibrate(X_calib, y_calib)
 
         assert mlcc.lambda_ is not None
@@ -293,9 +280,7 @@ class TestMultiLabelRCPS:
         """Test RCPS with Hoeffding-Bentkus bound."""
         model, _, X_calib, _, _, y_calib, _ = multilabel_setup
 
-        mlcc = MultiLabelConformalClassifier(
-            model=model, alpha=0.1, method="rcps", bound="hb"
-        )
+        mlcc = MultiLabelConformalClassifier(model=model, alpha=0.1, method="rcps", bound="hb")
         mlcc.calibrate(X_calib, y_calib)
 
         assert mlcc.lambda_ is not None
@@ -305,9 +290,7 @@ class TestMultiLabelRCPS:
         model, _, X_calib, X_test, _, y_calib, y_test = multilabel_setup
 
         alpha = 0.2
-        mlcc = MultiLabelConformalClassifier(
-            model=model, alpha=alpha, method="rcps"
-        )
+        mlcc = MultiLabelConformalClassifier(model=model, alpha=alpha, method="rcps")
         mlcc.calibrate(X_calib, y_calib)
         risk = mlcc.compute_risk(X_test, y_test)
 
@@ -317,14 +300,10 @@ class TestMultiLabelRCPS:
         """Test that RCPS is at least as conservative as CRC."""
         model, _, X_calib, X_test, _, y_calib, _ = multilabel_setup
 
-        mlcc_crc = MultiLabelConformalClassifier(
-            model=model, alpha=0.1, method="crc"
-        )
+        mlcc_crc = MultiLabelConformalClassifier(model=model, alpha=0.1, method="crc")
         mlcc_crc.calibrate(X_calib, y_calib)
 
-        mlcc_rcps = MultiLabelConformalClassifier(
-            model=model, alpha=0.1, method="rcps"
-        )
+        mlcc_rcps = MultiLabelConformalClassifier(model=model, alpha=0.1, method="rcps")
         mlcc_rcps.calibrate(X_calib, y_calib)
 
         # RCPS lambda should be >= CRC lambda (more conservative)
@@ -344,8 +323,7 @@ class TestMultiLabelLTT:
         model, _, X_calib, _, _, y_calib, _ = multilabel_setup
 
         mlcc = MultiLabelConformalClassifier(
-            model=model, alpha=0.1, method="ltt", loss="recall",
-            correction="bonferroni"
+            model=model, alpha=0.1, method="ltt", loss="recall", correction="bonferroni"
         )
         mlcc.calibrate(X_calib, y_calib)
 
@@ -356,8 +334,7 @@ class TestMultiLabelLTT:
         model, _, X_calib, _, _, y_calib, _ = multilabel_setup
 
         mlcc = MultiLabelConformalClassifier(
-            model=model, alpha=0.1, method="ltt", loss="recall",
-            correction="fixed_sequence"
+            model=model, alpha=0.1, method="ltt", loss="recall", correction="fixed_sequence"
         )
         mlcc.calibrate(X_calib, y_calib)
 
@@ -367,9 +344,7 @@ class TestMultiLabelLTT:
         """Test that LTT can control precision (non-monotone loss)."""
         model, _, X_calib, X_test, _, y_calib, y_test = multilabel_setup
 
-        mlcc = MultiLabelConformalClassifier(
-            model=model, alpha=0.3, method="ltt", loss="precision"
-        )
+        mlcc = MultiLabelConformalClassifier(model=model, alpha=0.3, method="ltt", loss="precision")
         mlcc.calibrate(X_calib, y_calib)
 
         # Should succeed without error (non-monotone allowed with LTT)
@@ -380,9 +355,7 @@ class TestMultiLabelLTT:
         """Test LTT works with monotone loss too."""
         model, _, X_calib, X_test, _, y_calib, y_test = multilabel_setup
 
-        mlcc = MultiLabelConformalClassifier(
-            model=model, alpha=0.2, method="ltt", loss="recall"
-        )
+        mlcc = MultiLabelConformalClassifier(model=model, alpha=0.2, method="ltt", loss="recall")
         mlcc.calibrate(X_calib, y_calib)
         risk = mlcc.compute_risk(X_test, y_test)
 
@@ -392,9 +365,7 @@ class TestMultiLabelLTT:
         """Test LTT with Hamming loss."""
         model, _, X_calib, X_test, _, y_calib, y_test = multilabel_setup
 
-        mlcc = MultiLabelConformalClassifier(
-            model=model, alpha=0.3, method="ltt", loss="hamming"
-        )
+        mlcc = MultiLabelConformalClassifier(model=model, alpha=0.3, method="ltt", loss="hamming")
         mlcc.calibrate(X_calib, y_calib)
 
         pred = mlcc.predict(X_test)
@@ -443,9 +414,7 @@ class TestMultiLabelValidation:
         """Test that non-monotone loss with CRC raises error."""
         model, _, X_calib, _, _, y_calib, _ = multilabel_setup
 
-        mlcc = MultiLabelConformalClassifier(
-            model=model, method="crc", loss="precision"
-        )
+        mlcc = MultiLabelConformalClassifier(model=model, method="crc", loss="precision")
         with pytest.raises(ValueError, match="non-monotone"):
             mlcc.calibrate(X_calib, y_calib)
 
@@ -453,9 +422,7 @@ class TestMultiLabelValidation:
         """Test that non-monotone loss with RCPS raises error."""
         model, _, X_calib, _, _, y_calib, _ = multilabel_setup
 
-        mlcc = MultiLabelConformalClassifier(
-            model=model, method="rcps", loss="f1"
-        )
+        mlcc = MultiLabelConformalClassifier(model=model, method="rcps", loss="f1")
         with pytest.raises(ValueError, match="non-monotone"):
             mlcc.calibrate(X_calib, y_calib)
 
@@ -520,9 +487,7 @@ class TestMultiLabelEdgeCases:
 
     def test_many_labels(self):
         """Test with 20+ labels."""
-        model, _, X_calib, X_test, _, y_calib, _ = _make_multilabel_data(
-            n_samples=600, n_labels=20
-        )
+        model, _, X_calib, X_test, _, y_calib, _ = _make_multilabel_data(n_samples=600, n_labels=20)
 
         mlcc = MultiLabelConformalClassifier(model=model, alpha=0.2, n_lambda=50)
         mlcc.calibrate(X_calib, y_calib)

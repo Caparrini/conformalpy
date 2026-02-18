@@ -11,7 +11,7 @@ Reference:
 """
 
 from collections.abc import Callable
-from typing import Any, Optional, Union
+from typing import Any, Optional
 
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
@@ -183,9 +183,7 @@ class ConformalRiskController(BaseEstimator, ClassifierMixin):
         # Include classes where score ≤ λ
         in_set = scores <= lam
 
-        prediction_sets = [
-            np.where(in_set[i])[0].tolist() for i in range(n_samples)
-        ]
+        prediction_sets = [np.where(in_set[i])[0].tolist() for i in range(n_samples)]
 
         return prediction_sets
 
@@ -225,9 +223,7 @@ class ConformalRiskController(BaseEstimator, ClassifierMixin):
         probas = self.model.predict_proba(X_calib)
 
         # Create lambda grid
-        self.lambda_grid_ = np.linspace(
-            self.lambda_min, self.lambda_max, self.n_lambda
-        )
+        self.lambda_grid_ = np.linspace(self.lambda_min, self.lambda_max, self.n_lambda)
 
         # Compute losses at each lambda
         n = self.n_calib_

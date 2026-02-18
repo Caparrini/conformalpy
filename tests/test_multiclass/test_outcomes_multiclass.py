@@ -5,23 +5,24 @@ Tests for outcome categorization with multiclass (K > 2) data.
 These tests verify that the outcome categorization works correctly
 for multiclass problems while maintaining backward compatibility with binary.
 """
+
 import numpy as np
 import pytest
 
 from conformalpy.outcomes.categorization import (
     categorize_outcomes,
     categorize_outcomes_vectorized,
+    get_outcome_mask,
     outcome_counts,
+    outcome_indicators,
     outcome_proportions,
     outcome_summary,
-    outcome_indicators,
-    get_outcome_mask,
 )
-
 
 # =============================================================================
 # Test: Multiclass Outcome Categorization
 # =============================================================================
+
 
 class TestCategorizeOutcomesMulticlass:
     """Tests for categorize_outcomes with multiclass data."""
@@ -72,7 +73,7 @@ class TestCategorizeOutcomesMulticlass:
         outcomes = categorize_outcomes(prediction_sets, y_true)
 
         # For these uncovered multi-sets, the outcome should indicate a failure
-        for i, (o, ps, y) in enumerate(zip(outcomes, prediction_sets, y_true)):
+        for _i, (_o, ps, y) in enumerate(zip(outcomes, prediction_sets, y_true)):
             assert y not in ps, f"Test setup error: y={y} is in {ps}"
             # These are coverage failures - different from SI but still problematic
 
@@ -103,11 +104,11 @@ class TestCategorizeOutcomesMulticlass:
     def test_mixed_outcomes_multiclass(self):
         """Test mixed outcomes in a 4-class problem."""
         prediction_sets = [
-            {0},        # SC if y=0
-            {1},        # SI if y=0
-            {0, 1},     # Multi-set, covered if y in {0,1}
-            {2, 3},     # Multi-set, uncovered if y=0
-            set(),      # Empty
+            {0},  # SC if y=0
+            {1},  # SI if y=0
+            {0, 1},  # Multi-set, covered if y in {0,1}
+            {2, 3},  # Multi-set, uncovered if y=0
+            set(),  # Empty
             {0, 1, 2, 3},  # Full set
         ]
         y_true = np.array([0, 0, 1, 0, 2, 3])
@@ -122,6 +123,7 @@ class TestCategorizeOutcomesMulticlass:
 # =============================================================================
 # Test: Backward Compatibility for Binary Classification
 # =============================================================================
+
 
 class TestBackwardCompatibilityBinary:
     """Tests for backward compatibility with binary (2-class) classification."""
@@ -164,6 +166,7 @@ class TestBackwardCompatibilityBinary:
 # Test: Vectorized Categorization
 # =============================================================================
 
+
 class TestCategorizeOutcomesVectorized:
     """Tests for vectorized outcome categorization."""
 
@@ -196,8 +199,7 @@ class TestCategorizeOutcomesVectorized:
 
         # Binary classification (existing functionality)
         prediction_sets = [
-            {0} if np.random.rand() < 0.3 else ({1} if np.random.rand() < 0.5 else {0, 1})
-            for _ in range(n_samples)
+            {0} if np.random.rand() < 0.3 else ({1} if np.random.rand() < 0.5 else {0, 1}) for _ in range(n_samples)
         ]
         y_true = np.random.randint(0, 2, n_samples)
 
@@ -210,6 +212,7 @@ class TestCategorizeOutcomesVectorized:
 # =============================================================================
 # Test: Outcome Counts and Proportions
 # =============================================================================
+
 
 class TestOutcomeCountsMulticlass:
     """Tests for outcome_counts with multiclass data."""
@@ -236,6 +239,7 @@ class TestOutcomeCountsMulticlass:
 # =============================================================================
 # Test: Outcome Summary
 # =============================================================================
+
 
 class TestOutcomeSummaryMulticlass:
     """Tests for outcome_summary with multiclass data."""
@@ -269,12 +273,13 @@ class TestOutcomeSummaryMulticlass:
         summary = outcome_summary(prediction_sets, y_true)
 
         # 2 SC, 1 SI -> accuracy = 2/3
-        assert abs(summary["accuracy_when_confident"] - 2/3) < 1e-10
+        assert abs(summary["accuracy_when_confident"] - 2 / 3) < 1e-10
 
 
 # =============================================================================
 # Test: Outcome Indicators and Masks
 # =============================================================================
+
 
 class TestOutcomeIndicatorsMulticlass:
     """Tests for outcome_indicators and get_outcome_mask."""
@@ -324,6 +329,7 @@ class TestOutcomeIndicatorsMulticlass:
 # =============================================================================
 # Test: Edge Cases
 # =============================================================================
+
 
 class TestEdgeCases:
     """Tests for edge cases in outcome categorization."""

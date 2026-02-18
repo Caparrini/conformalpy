@@ -6,6 +6,7 @@ SplitConformalClassifier is a meta-estimator that handles the complete
 split conformal workflow: splitting data, fitting the base estimator,
 and calibrating the conformal predictor.
 """
+
 from collections.abc import Callable
 from typing import Any, Optional, Union
 
@@ -161,9 +162,7 @@ class SplitConformalClassifier(BaseEstimator, ClassifierMixin):
     def _get_logger(self):
         """Get or create the logger for this estimator."""
         if self._logger is None:
-            self._logger = get_logger(
-                "conformalpy.SplitConformalClassifier", self.verbose
-            )
+            self._logger = get_logger("conformalpy.SplitConformalClassifier", self.verbose)
         return self._logger
 
     def _log(self, level: int, message: str) -> None:
@@ -190,9 +189,7 @@ class SplitConformalClassifier(BaseEstimator, ClassifierMixin):
             raise ValueError(f"alpha must be in (0, 1), got {self.alpha}")
 
         if not (0 < self.calibration_size < 1):
-            raise ValueError(
-                f"calibration_size must be in (0, 1), got {self.calibration_size}"
-            )
+            raise ValueError(f"calibration_size must be in (0, 1), got {self.calibration_size}")
 
     def _get_nonconformity_function(self) -> Callable:
         """Get the nonconformity function, defaulting to LAC if not provided."""

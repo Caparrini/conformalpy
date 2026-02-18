@@ -3,6 +3,7 @@ Tests for PDP visualization functions.
 """
 
 import matplotlib
+
 matplotlib.use("Agg")  # Non-interactive backend for testing
 
 import matplotlib.pyplot as plt

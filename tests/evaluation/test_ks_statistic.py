@@ -1,7 +1,6 @@
 """Tests for ks_statistic function."""
 
 import numpy as np
-import pytest
 
 from conformalpy.evaluation import ks_statistic
 

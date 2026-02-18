@@ -36,10 +36,10 @@ from .classification import (
 )
 from .regression import (
     absolute_residual,
-    signed_residual,
-    normalized_residual,
-    gamma_residual,
     compute_conformal_quantile,
+    gamma_residual,
+    normalized_residual,
+    signed_residual,
 )
 
 __all__ = [

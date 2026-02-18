@@ -1,8 +1,9 @@
 """Tests for accuracy-coverage curve functions."""
 
+from unittest.mock import MagicMock
+
 import numpy as np
 import pytest
-from unittest.mock import MagicMock, patch
 
 from conformalpy.evaluation import (
     compute_accuracy_coverage_curve,
@@ -20,9 +21,7 @@ class TestComputeAccuracyCoverageCurve:
         mock_classifier = MagicMock()
         mock_classifier.alpha = 0.10
         mock_classifier.model = MagicMock()
-        mock_classifier.model.predict = MagicMock(
-            return_value=np.array([0, 1, 0, 1, 0, 1, 0, 1, 0, 1])
-        )
+        mock_classifier.model.predict = MagicMock(return_value=np.array([0, 1, 0, 1, 0, 1, 0, 1, 0, 1]))
 
         # Mock calibrate and predict
         def mock_predict(X):
@@ -44,8 +43,7 @@ class TestComputeAccuracyCoverageCurve:
         y_test = np.array([0, 1, 0, 1, 0, 1, 0, 1, 0, 1])
 
         curve = compute_accuracy_coverage_curve(
-            mock_classifier, X_cal, y_cal, X_test, y_test,
-            alpha_range=(0.05, 0.25), n_points=5
+            mock_classifier, X_cal, y_cal, X_test, y_test, alpha_range=(0.05, 0.25), n_points=5
         )
 
         # Check output structure
@@ -78,9 +76,11 @@ class TestComputeAccuracyCoverageCurve:
 
         compute_accuracy_coverage_curve(
             mock_classifier,
-            np.random.rand(10, 2), np.array([0, 0, 1, 1, 0, 0, 1, 1, 0, 1]),
-            np.random.rand(2, 2), np.array([0, 1]),
-            n_points=3
+            np.random.rand(10, 2),
+            np.array([0, 0, 1, 1, 0, 0, 1, 1, 0, 1]),
+            np.random.rand(2, 2),
+            np.array([0, 1]),
+            n_points=3,
         )
 
         # Alpha should be restored
@@ -97,9 +97,11 @@ class TestComputeAccuracyCoverageCurve:
 
         curve = compute_accuracy_coverage_curve(
             mock_classifier,
-            np.random.rand(10, 2), np.array([0, 0, 1, 1, 0, 0, 1, 1, 0, 1]),
-            np.random.rand(4, 2), np.array([0, 1, 0, 1]),
-            n_points=5
+            np.random.rand(10, 2),
+            np.array([0, 0, 1, 1, 0, 0, 1, 1, 0, 1]),
+            np.random.rand(4, 2),
+            np.array([0, 1, 0, 1]),
+            n_points=5,
         )
 
         assert np.all(curve["coverage"] >= 0)
@@ -123,9 +125,7 @@ class TestComputeAccuracyCoverageFromSets:
         y_pred = np.array([0, 1, 0, 1, 0])
         alpha_values = np.array([0.05, 0.10, 0.20])
 
-        curve = compute_accuracy_coverage_from_sets(
-            prediction_sets_by_alpha, y_test, y_pred, alpha_values
-        )
+        curve = compute_accuracy_coverage_from_sets(prediction_sets_by_alpha, y_test, y_pred, alpha_values)
 
         # Check output structure
         assert "alpha" in curve
@@ -144,9 +144,7 @@ class TestComputeAccuracyCoverageFromSets:
         y_test = np.array([0, 1, 0, 1])
         y_pred = np.array([0, 1, 0, 1])
 
-        curve = compute_accuracy_coverage_from_sets(
-            [sets], y_test, y_pred, [0.10]
-        )
+        curve = compute_accuracy_coverage_from_sets([sets], y_test, y_pred, [0.10])
 
         assert curve["coverage"][0] == 1.0  # All singletons
         assert curve["accuracy"][0] == 1.0  # All correct
@@ -158,9 +156,7 @@ class TestComputeAccuracyCoverageFromSets:
         y_test = np.array([0, 1, 0, 1])
         y_pred = np.array([0, 1, 0, 1])  # Point predictions are correct
 
-        curve = compute_accuracy_coverage_from_sets(
-            [sets], y_test, y_pred, [0.10]
-        )
+        curve = compute_accuracy_coverage_from_sets([sets], y_test, y_pred, [0.10])
 
         assert curve["coverage"][0] == 1.0  # All singletons
         assert curve["accuracy"][0] == 0.0  # All wrong
@@ -172,12 +168,10 @@ class TestComputeAccuracyCoverageFromSets:
         y_test = np.array([0, 1, 0, 1])  # Third singleton is wrong
         y_pred = np.array([0, 1, 0, 1])
 
-        curve = compute_accuracy_coverage_from_sets(
-            [sets], y_test, y_pred, [0.10]
-        )
+        curve = compute_accuracy_coverage_from_sets([sets], y_test, y_pred, [0.10])
 
         assert curve["coverage"][0] == 0.75  # 3/4 are singletons
-        assert curve["accuracy"][0] == pytest.approx(2/3)  # 2/3 correct among singletons
+        assert curve["accuracy"][0] == pytest.approx(2 / 3)  # 2/3 correct among singletons
         assert curve["n_singletons"][0] == 3
 
     def test_no_singletons(self):
@@ -186,9 +180,7 @@ class TestComputeAccuracyCoverageFromSets:
         y_test = np.array([0, 1, 0])
         y_pred = np.array([0, 1, 0])
 
-        curve = compute_accuracy_coverage_from_sets(
-            [sets], y_test, y_pred, [0.10]
-        )
+        curve = compute_accuracy_coverage_from_sets([sets], y_test, y_pred, [0.10])
 
         assert curve["coverage"][0] == 0.0  # No singletons
         assert np.isnan(curve["accuracy"][0])  # Undefined
@@ -199,13 +191,11 @@ class TestComputeAccuracyCoverageFromSets:
         y_test = np.array([0, 1, 0])
         y_pred = np.array([0, 1, 0])
 
-        curve = compute_accuracy_coverage_from_sets(
-            [sets], y_test, y_pred, [0.10]
-        )
+        curve = compute_accuracy_coverage_from_sets([sets], y_test, y_pred, [0.10])
 
         # Only 2 singletons (the non-empty ones)
         assert curve["n_singletons"][0] == 2
-        assert curve["coverage"][0] == pytest.approx(2/3)
+        assert curve["coverage"][0] == pytest.approx(2 / 3)
 
     def test_baseline_accuracy(self):
         """Test baseline accuracy computation."""
@@ -213,9 +203,7 @@ class TestComputeAccuracyCoverageFromSets:
         y_test = np.array([0, 1, 0, 1])
         y_pred = np.array([0, 0, 0, 1])  # 3/4 correct
 
-        curve = compute_accuracy_coverage_from_sets(
-            [sets], y_test, y_pred, [0.10]
-        )
+        curve = compute_accuracy_coverage_from_sets([sets], y_test, y_pred, [0.10])
 
         assert curve["baseline_accuracy"] == 0.75
         assert curve["baseline_coverage"] == 1.0
@@ -230,9 +218,7 @@ class TestComputeAccuracyCoverageFromSets:
         y_test = np.array([0, 1, 0, 1])
         y_pred = np.array([0, 1, 0, 1])
 
-        curve = compute_accuracy_coverage_from_sets(
-            [sets_05, sets_10, sets_20], y_test, y_pred, [0.05, 0.10, 0.20]
-        )
+        curve = compute_accuracy_coverage_from_sets([sets_05, sets_10, sets_20], y_test, y_pred, [0.05, 0.10, 0.20])
 
         # Coverage should increase (more singletons at higher alpha)
         assert curve["coverage"][0] <= curve["coverage"][1] <= curve["coverage"][2]
@@ -257,19 +243,22 @@ class TestPlotAccuracyCoverageCurve:
     def test_returns_figure_and_axes(self, sample_curve_data):
         """Test that function returns figure and axes."""
         import matplotlib
-        matplotlib.use('Agg')  # Non-interactive backend
+
+        matplotlib.use("Agg")  # Non-interactive backend
 
         fig, ax = plot_accuracy_coverage_curve(sample_curve_data)
 
         assert fig is not None
         assert ax is not None
         import matplotlib.pyplot as plt
+
         plt.close(fig)
 
     def test_with_custom_axes(self, sample_curve_data):
         """Test plotting on provided axes."""
         import matplotlib
-        matplotlib.use('Agg')
+
+        matplotlib.use("Agg")
         import matplotlib.pyplot as plt
 
         fig, ax = plt.subplots()
@@ -281,33 +270,34 @@ class TestPlotAccuracyCoverageCurve:
     def test_without_baseline(self, sample_curve_data):
         """Test plotting without baseline marker."""
         import matplotlib
-        matplotlib.use('Agg')
 
-        fig, ax = plot_accuracy_coverage_curve(
-            sample_curve_data, show_baseline=False
-        )
+        matplotlib.use("Agg")
+
+        fig, ax = plot_accuracy_coverage_curve(sample_curve_data, show_baseline=False)
 
         assert fig is not None
         import matplotlib.pyplot as plt
+
         plt.close(fig)
 
     def test_without_alpha_labels(self, sample_curve_data):
         """Test plotting without alpha annotations."""
         import matplotlib
-        matplotlib.use('Agg')
 
-        fig, ax = plot_accuracy_coverage_curve(
-            sample_curve_data, show_alpha_labels=False
-        )
+        matplotlib.use("Agg")
+
+        fig, ax = plot_accuracy_coverage_curve(sample_curve_data, show_alpha_labels=False)
 
         assert fig is not None
         import matplotlib.pyplot as plt
+
         plt.close(fig)
 
     def test_custom_title_and_labels(self, sample_curve_data):
         """Test custom title and axis labels."""
         import matplotlib
-        matplotlib.use('Agg')
+
+        matplotlib.use("Agg")
 
         fig, ax = plot_accuracy_coverage_curve(
             sample_curve_data,
@@ -320,12 +310,14 @@ class TestPlotAccuracyCoverageCurve:
         assert ax.get_xlabel() == "Custom X"
         assert ax.get_ylabel() == "Custom Y"
         import matplotlib.pyplot as plt
+
         plt.close(fig)
 
     def test_handles_nan_accuracy(self):
         """Test handling of NaN values in accuracy."""
         import matplotlib
-        matplotlib.use('Agg')
+
+        matplotlib.use("Agg")
 
         curve_data = {
             "alpha": np.array([0.05, 0.10, 0.15, 0.20]),
@@ -342,12 +334,14 @@ class TestPlotAccuracyCoverageCurve:
 
         assert fig is not None
         import matplotlib.pyplot as plt
+
         plt.close(fig)
 
     def test_empty_valid_data(self):
         """Test handling when all accuracy values are NaN."""
         import matplotlib
-        matplotlib.use('Agg')
+
+        matplotlib.use("Agg")
 
         curve_data = {
             "alpha": np.array([0.05, 0.10]),
@@ -364,6 +358,7 @@ class TestPlotAccuracyCoverageCurve:
 
         assert fig is not None
         import matplotlib.pyplot as plt
+
         plt.close(fig)
 
 
@@ -394,9 +389,7 @@ class TestIntegration:
                     sets.append({y_pred[i]})
             sets_by_alpha.append(sets)
 
-        curve = compute_accuracy_coverage_from_sets(
-            sets_by_alpha, y_test, y_pred, [0.05, 0.10, 0.15, 0.20]
-        )
+        curve = compute_accuracy_coverage_from_sets(sets_by_alpha, y_test, y_pred, [0.05, 0.10, 0.15, 0.20])
 
         # Basic sanity checks
         assert len(curve["alpha"]) == 4
@@ -404,9 +397,11 @@ class TestIntegration:
 
         # Plot should work
         import matplotlib
-        matplotlib.use('Agg')
+
+        matplotlib.use("Agg")
 
         fig, ax = plot_accuracy_coverage_curve(curve)
         assert fig is not None
         import matplotlib.pyplot as plt
+
         plt.close(fig)

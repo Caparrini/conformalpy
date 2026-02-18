@@ -12,11 +12,9 @@ into actionable decisions for business applications like P2P lending:
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Callable, Dict, List, Optional, Union
+from typing import Callable, Optional
 
 import numpy as np
-
-from ..outcomes import categorize_outcomes_vectorized
 
 
 class Decision(str, Enum):
@@ -73,7 +71,7 @@ class DecisionFramework:
     >>> decisions = framework.apply(pred_sets, y_pred)
     """
 
-    rules: List[DecisionRule] = field(default_factory=list)
+    rules: list[DecisionRule] = field(default_factory=list)
     default_decision: Decision = Decision.MANUAL_REVIEW
 
     def add_rule(self, rule: DecisionRule):
@@ -111,7 +109,7 @@ class DecisionFramework:
 
     def apply(
         self,
-        prediction_sets: List,
+        prediction_sets: list,
         y_pred: np.ndarray,
         y_true: Optional[np.ndarray] = None,
     ) -> np.ndarray:
@@ -185,61 +183,65 @@ def create_lending_framework(
     framework = DecisionFramework()
 
     if audit_on_si:
-        framework.add_rule(DecisionRule(
-            name="si_audit",
-            description="Audit: Model was confident but wrong",
-            condition=lambda pset, y_true, y_pred: (
-                len(pset) == 1 and y_true is not None and y_true not in pset
-            ),
-            decision=Decision.AUDIT,
-            priority=0,
-        ))
+        framework.add_rule(
+            DecisionRule(
+                name="si_audit",
+                description="Audit: Model was confident but wrong",
+                condition=lambda pset, y_true, y_pred: len(pset) == 1 and y_true is not None and y_true not in pset,
+                decision=Decision.AUDIT,
+                priority=0,
+            )
+        )
 
     if auto_approve_on_sc_no_default:
-        framework.add_rule(DecisionRule(
-            name="sc_approve",
-            description="Auto-approve: Confident prediction of no default",
-            condition=lambda pset, y_true, y_pred: (
-                len(pset) == 1 and 0 in pset and y_pred == 0
-            ),
-            decision=Decision.AUTO_APPROVE,
-            priority=1,
-        ))
+        framework.add_rule(
+            DecisionRule(
+                name="sc_approve",
+                description="Auto-approve: Confident prediction of no default",
+                condition=lambda pset, y_true, y_pred: len(pset) == 1 and 0 in pset and y_pred == 0,
+                decision=Decision.AUTO_APPROVE,
+                priority=1,
+            )
+        )
 
     if auto_reject_on_sc_default:
-        framework.add_rule(DecisionRule(
-            name="sc_reject",
-            description="Auto-reject: Confident prediction of default",
-            condition=lambda pset, y_true, y_pred: (
-                len(pset) == 1 and 1 in pset and y_pred == 1
-            ),
-            decision=Decision.AUTO_REJECT,
-            priority=1,
-        ))
+        framework.add_rule(
+            DecisionRule(
+                name="sc_reject",
+                description="Auto-reject: Confident prediction of default",
+                condition=lambda pset, y_true, y_pred: len(pset) == 1 and 1 in pset and y_pred == 1,
+                decision=Decision.AUTO_REJECT,
+                priority=1,
+            )
+        )
 
     if review_on_uncertainty:
-        framework.add_rule(DecisionRule(
-            name="ts_review",
-            description="Manual review: Model is uncertain",
-            condition=lambda pset, y_true, y_pred: len(pset) >= 2,
-            decision=Decision.MANUAL_REVIEW,
-            priority=2,
-        ))
+        framework.add_rule(
+            DecisionRule(
+                name="ts_review",
+                description="Manual review: Model is uncertain",
+                condition=lambda pset, y_true, y_pred: len(pset) >= 2,
+                decision=Decision.MANUAL_REVIEW,
+                priority=2,
+            )
+        )
 
     # Empty sets go to manual review
-    framework.add_rule(DecisionRule(
-        name="empty_review",
-        description="Manual review: Empty prediction set",
-        condition=lambda pset, y_true, y_pred: len(pset) == 0,
-        decision=Decision.MANUAL_REVIEW,
-        priority=3,
-    ))
+    framework.add_rule(
+        DecisionRule(
+            name="empty_review",
+            description="Manual review: Empty prediction set",
+            condition=lambda pset, y_true, y_pred: len(pset) == 0,
+            decision=Decision.MANUAL_REVIEW,
+            priority=3,
+        )
+    )
 
     return framework
 
 
 def apply_simple_rules(
-    prediction_sets: List,
+    prediction_sets: list,
     y_pred: np.ndarray,
 ) -> np.ndarray:
     """
@@ -292,10 +294,10 @@ def apply_simple_rules(
 
 
 def decision_counts(
-    prediction_sets: List,
+    prediction_sets: list,
     y_pred: np.ndarray,
     framework: Optional[DecisionFramework] = None,
-) -> Dict[str, int]:
+) -> dict[str, int]:
     """
     Count samples per decision type.
 
@@ -326,10 +328,10 @@ def decision_counts(
 
 
 def decision_proportions(
-    prediction_sets: List,
+    prediction_sets: list,
     y_pred: np.ndarray,
     framework: Optional[DecisionFramework] = None,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Compute proportion of samples per decision type.
 
@@ -357,7 +359,7 @@ def decision_proportions(
 
 
 def automation_rate(
-    prediction_sets: List,
+    prediction_sets: list,
     y_pred: np.ndarray,
     framework: Optional[DecisionFramework] = None,
 ) -> float:

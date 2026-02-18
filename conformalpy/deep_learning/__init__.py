@@ -46,7 +46,7 @@ Examples
 >>> pred_sets = cc.predict(X_test)
 """
 
-from .utils import is_torch_available, is_keras_available
+from .utils import is_keras_available, is_torch_available
 
 # Lazy imports to avoid requiring PyTorch/Keras
 __all__ = [
@@ -54,25 +54,24 @@ __all__ = [
     "is_keras_available",
 ]
 
+
 # Import wrappers only if available
 def __getattr__(name):
     """Lazy import of wrapper classes."""
     if name in ("TorchClassifierWrapper", "TorchRegressorWrapper"):
         if not is_torch_available():
-            raise ImportError(
-                f"{name} requires PyTorch. Install with: pip install torch"
-            )
+            raise ImportError(f"{name} requires PyTorch. Install with: pip install torch")
         from .torch_wrapper import TorchClassifierWrapper, TorchRegressorWrapper
+
         if name == "TorchClassifierWrapper":
             return TorchClassifierWrapper
         return TorchRegressorWrapper
 
     if name in ("KerasClassifierWrapper", "KerasRegressorWrapper"):
         if not is_keras_available():
-            raise ImportError(
-                f"{name} requires Keras/TensorFlow. Install with: pip install tensorflow"
-            )
+            raise ImportError(f"{name} requires Keras/TensorFlow. Install with: pip install tensorflow")
         from .keras_wrapper import KerasClassifierWrapper, KerasRegressorWrapper
+
         if name == "KerasClassifierWrapper":
             return KerasClassifierWrapper
         return KerasRegressorWrapper

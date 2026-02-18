@@ -262,21 +262,11 @@ class TestOutcomeIndicators:
 
         indicators = outcome_indicators(prediction_sets, y_true)
 
-        np.testing.assert_array_equal(
-            indicators["SC"], [True, False, False, False, False]
-        )
-        np.testing.assert_array_equal(
-            indicators["SI"], [False, True, False, False, False]
-        )
-        np.testing.assert_array_equal(
-            indicators["TS0"], [False, False, True, False, False]
-        )
-        np.testing.assert_array_equal(
-            indicators["TS1"], [False, False, False, True, False]
-        )
-        np.testing.assert_array_equal(
-            indicators["Empty"], [False, False, False, False, True]
-        )
+        np.testing.assert_array_equal(indicators["SC"], [True, False, False, False, False])
+        np.testing.assert_array_equal(indicators["SI"], [False, True, False, False, False])
+        np.testing.assert_array_equal(indicators["TS0"], [False, False, True, False, False])
+        np.testing.assert_array_equal(indicators["TS1"], [False, False, False, True, False])
+        np.testing.assert_array_equal(indicators["Empty"], [False, False, False, False, True])
 
     def test_indicators_mutually_exclusive(self):
         """Test that each sample belongs to exactly one outcome."""
@@ -515,10 +505,7 @@ class TestSIErrorAnalysis:
         prediction_sets = [{0}, {1}]
         y_true = [1, 0]
 
-        result = si_error_analysis(
-            prediction_sets, y_true,
-            class_names={0: "approve", 1: "reject"}
-        )
+        result = si_error_analysis(prediction_sets, y_true, class_names={0: "approve", 1: "reject"})
 
         assert result["class_names"] == {0: "approve", 1: "reject"}
 
@@ -556,10 +543,7 @@ class TestSIErrorReport:
         prediction_sets = [{0}, {1}, {0}, {1}]
         y_true = [0, 0, 1, 1]
 
-        report = si_error_report(
-            prediction_sets, y_true,
-            class_names={0: "approve", 1: "reject"}
-        )
+        report = si_error_report(prediction_sets, y_true, class_names={0: "approve", 1: "reject"})
 
         assert "Predicted approve:" in report
         assert "Predicted reject:" in report
@@ -729,8 +713,8 @@ class TestSingletonConfusionMatrix:
 
         result = singleton_confusion_matrix(prediction_sets, y_true)
 
-        assert result["metrics"]["si_composition"]["FN_ratio"] == pytest.approx(2/3)
-        assert result["metrics"]["si_composition"]["FP_ratio"] == pytest.approx(1/3)
+        assert result["metrics"]["si_composition"]["FN_ratio"] == pytest.approx(2 / 3)
+        assert result["metrics"]["si_composition"]["FP_ratio"] == pytest.approx(1 / 3)
 
     def test_nan_metrics_when_empty(self):
         """Test NaN metrics when no singletons."""
@@ -748,10 +732,7 @@ class TestSingletonConfusionMatrix:
         prediction_sets = [{0}, {1}]
         y_true = [0, 1]
 
-        result = singleton_confusion_matrix(
-            prediction_sets, y_true,
-            class_names={0: "approve", 1: "reject"}
-        )
+        result = singleton_confusion_matrix(prediction_sets, y_true, class_names={0: "approve", 1: "reject"})
 
         assert result["class_names"] == {0: "approve", 1: "reject"}
 
@@ -788,10 +769,7 @@ class TestSingletonConfusionReport:
         prediction_sets = [{0}, {1}, {0}, {1}]
         y_true = [0, 0, 1, 1]
 
-        report = singleton_confusion_report(
-            prediction_sets, y_true,
-            class_names={0: "approve", 1: "reject"}
-        )
+        report = singleton_confusion_report(prediction_sets, y_true, class_names={0: "approve", 1: "reject"})
 
         assert "pred=approve" in report
         assert "pred=reject" in report

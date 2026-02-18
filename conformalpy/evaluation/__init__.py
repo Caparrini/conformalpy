@@ -76,13 +76,6 @@ from .classification_metrics import (
     two_class_sets_score,
     worst_class_coverage,
 )
-from .regression_metrics import (
-    average_interval_width,
-    interval_coverage_score,
-    interval_width_score,
-    regression_summary,
-    winkler_score,
-)
 from .fairness import (
     coverage_disparity,
     coverage_parity_test,
@@ -91,6 +84,13 @@ from .fairness import (
     group_conditional_coverage,
     group_conditional_set_size,
     worst_group_coverage,
+)
+from .regression_metrics import (
+    average_interval_width,
+    interval_coverage_score,
+    interval_width_score,
+    regression_summary,
+    winkler_score,
 )
 from .set_comparison import compare_prediction_methods
 

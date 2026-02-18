@@ -214,7 +214,7 @@ class TestPredictTopKCoverage:
 
         # Coverage should be monotonically increasing
         for i in range(1, len(coverages)):
-            assert coverages[i] >= coverages[i-1]
+            assert coverages[i] >= coverages[i - 1]
 
         # k=n_classes should have 100% coverage
         assert coverages[-1] == 1.0

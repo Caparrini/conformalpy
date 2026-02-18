@@ -5,11 +5,11 @@ Tests for Normalized Conformal Prediction.
 Normalized CP scales residuals by a local uncertainty estimate,
 producing adaptive intervals without requiring quantile regression.
 """
+
 import numpy as np
 import pytest
-from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
-
+from sklearn.model_selection import train_test_split
 
 # =============================================================================
 # Fixtures
@@ -27,12 +27,8 @@ def regression_data():
     noise_scale = 0.5 + np.abs(X[:, 0])
     y = np.sum(X, axis=1) + noise_scale * np.random.randn(n_samples)
 
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -81,11 +77,7 @@ class TestNormalizedConformalInit:
         """Should initialize with mean and sigma models."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
 
         assert ncr.model is fitted_model
         assert ncr.sigma_model is fitted_sigma_model
@@ -95,10 +87,7 @@ class TestNormalizedConformalInit:
         """Default alpha should be 0.1."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model)
 
         assert ncr.alpha == 0.1
 
@@ -107,18 +96,10 @@ class TestNormalizedConformalInit:
         from conformalpy.regressor import NormalizedConformalRegressor
 
         with pytest.raises(ValueError):
-            NormalizedConformalRegressor(
-                model=fitted_model,
-                sigma_model=fitted_sigma_model,
-                alpha=0.0
-            )
+            NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.0)
 
         with pytest.raises(ValueError):
-            NormalizedConformalRegressor(
-                model=fitted_model,
-                sigma_model=fitted_sigma_model,
-                alpha=1.0
-            )
+            NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=1.0)
 
     def test_init_model_must_have_predict(self, fitted_sigma_model):
         """Should raise error if model doesn't have predict method."""
@@ -128,11 +109,7 @@ class TestNormalizedConformalInit:
             pass
 
         with pytest.raises(ValueError, match="predict"):
-            NormalizedConformalRegressor(
-                model=NoPredict(),
-                sigma_model=fitted_sigma_model,
-                alpha=0.1
-            )
+            NormalizedConformalRegressor(model=NoPredict(), sigma_model=fitted_sigma_model, alpha=0.1)
 
 
 # =============================================================================
@@ -147,11 +124,7 @@ class TestNormalizedConformalCalibration:
         """Calibration should set qhat_ attribute."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
         ncr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         assert hasattr(ncr, "qhat_")
@@ -161,11 +134,7 @@ class TestNormalizedConformalCalibration:
         """Calibration should return normalized nonconformity scores."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
         scores = ncr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         assert scores is not None
@@ -175,11 +144,7 @@ class TestNormalizedConformalCalibration:
         """Should raise error if predict_interval called before calibrate."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
 
         with pytest.raises(ValueError, match="calibrat"):
             ncr.predict_interval(regression_data["X_test"])
@@ -188,11 +153,7 @@ class TestNormalizedConformalCalibration:
         """fit() should be an alias for calibrate()."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
         ncr.fit(regression_data["X_calib"], regression_data["y_calib"])
 
         assert hasattr(ncr, "qhat_")
@@ -211,11 +172,7 @@ class TestNormalizedConformalCoverage:
         """Coverage should be >= 1 - alpha on test data."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=alpha
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=alpha)
         ncr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         intervals = ncr.predict_interval(regression_data["X_test"])
@@ -225,7 +182,7 @@ class TestNormalizedConformalCoverage:
         coverage = np.mean(covered)
 
         # Allow small tolerance for finite sample effects
-        assert coverage >= 1 - alpha - 0.05, f"Coverage {coverage:.3f} < {1-alpha-0.05:.3f}"
+        assert coverage >= 1 - alpha - 0.05, f"Coverage {coverage:.3f} < {1 - alpha - 0.05:.3f}"
 
 
 # =============================================================================
@@ -240,11 +197,7 @@ class TestNormalizedConformalAdaptive:
         """Normalized CP interval widths should vary across samples."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
         ncr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         intervals = ncr.predict_interval(regression_data["X_test"])
@@ -257,11 +210,7 @@ class TestNormalizedConformalAdaptive:
         """lower <= upper for all samples."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
         ncr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         intervals = ncr.predict_interval(regression_data["X_test"])
@@ -272,11 +221,7 @@ class TestNormalizedConformalAdaptive:
         """Intervals should have shape (n_samples, 2)."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
         ncr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         intervals = ncr.predict_interval(regression_data["X_test"])
@@ -296,11 +241,7 @@ class TestNormalizedConformalSklearn:
         """get_params should return initialization parameters."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.15
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.15)
         params = ncr.get_params()
 
         assert "model" in params
@@ -312,11 +253,7 @@ class TestNormalizedConformalSklearn:
         """set_params should update parameters."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
         ncr.set_params(alpha=0.2)
 
         assert ncr.alpha == 0.2
@@ -325,11 +262,7 @@ class TestNormalizedConformalSklearn:
         """score() should return coverage on test data."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
         ncr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         score = ncr.score(regression_data["X_test"], regression_data["y_test"])
@@ -340,11 +273,7 @@ class TestNormalizedConformalSklearn:
         """predict() should return point predictions from base model."""
         from conformalpy.regressor import NormalizedConformalRegressor
 
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
         ncr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         predictions = ncr.predict(regression_data["X_test"])
@@ -363,7 +292,7 @@ class TestNormalizedVsSplitConformal:
 
     def test_normalized_has_varying_widths(self, fitted_model, fitted_sigma_model, regression_data):
         """Normalized CP should have more width variation than split conformal."""
-        from conformalpy.regressor import NormalizedConformalRegressor, ConformalRegressor
+        from conformalpy.regressor import ConformalRegressor, NormalizedConformalRegressor
 
         # Fit split conformal
         cr = ConformalRegressor(model=fitted_model, alpha=0.1)
@@ -372,11 +301,7 @@ class TestNormalizedVsSplitConformal:
         split_widths = split_intervals[:, 1] - split_intervals[:, 0]
 
         # Fit normalized CP
-        ncr = NormalizedConformalRegressor(
-            model=fitted_model,
-            sigma_model=fitted_sigma_model,
-            alpha=0.1
-        )
+        ncr = NormalizedConformalRegressor(model=fitted_model, sigma_model=fitted_sigma_model, alpha=0.1)
         ncr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
         norm_intervals = ncr.predict_interval(regression_data["X_test"])
         norm_widths = norm_intervals[:, 1] - norm_intervals[:, 0]

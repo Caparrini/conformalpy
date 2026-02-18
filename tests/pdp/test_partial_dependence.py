@@ -4,10 +4,10 @@ import numpy as np
 import pytest
 
 from conformalpy.pdp import (
+    compute_interaction_pdp,
+    compute_multi_feature_pdp,
     compute_outcome_pdp,
     compute_outcome_pdp_smoothed,
-    compute_multi_feature_pdp,
-    compute_interaction_pdp,
 )
 
 
@@ -122,8 +122,6 @@ class TestComputeOutcomePdp:
         # - In the middle: TS should be high
 
         grid = result["grid"]
-        high_region = grid > 0.5
-        low_region = grid < -0.5
         mid_region = (grid >= -0.5) & (grid <= 0.5)
 
         # Check trend in middle region (uncertainty)
@@ -139,9 +137,7 @@ class TestComputeOutcomePdp:
         result_full = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=20)
 
         # Trimmed to 10th-90th percentile
-        result_trimmed = compute_outcome_pdp(
-            feature, pred_sets, y_true, n_grid=20, percentile_range=(10, 90)
-        )
+        result_trimmed = compute_outcome_pdp(feature, pred_sets, y_true, n_grid=20, percentile_range=(10, 90))
 
         # Trimmed grid should be narrower
         assert result_trimmed["grid"].min() > result_full["grid"].min()
@@ -159,9 +155,11 @@ class TestComputeOutcomePdp:
         custom_grid = np.linspace(-3, 3, 15)
 
         result = compute_outcome_pdp(
-            feature, pred_sets, y_true,
+            feature,
+            pred_sets,
+            y_true,
             grid=custom_grid,
-            percentile_range=(10, 90)  # Should be ignored
+            percentile_range=(10, 90),  # Should be ignored
         )
 
         np.testing.assert_array_equal(result["grid"], custom_grid)
@@ -207,10 +205,7 @@ class TestComputeOutcomePdpSmoothed:
 
         result = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50)
 
-        total = (
-            result["SC"] + result["SI"] + result["TS0"] +
-            result["TS1"] + result["Empty"]
-        )
+        total = result["SC"] + result["SI"] + result["TS0"] + result["TS1"] + result["Empty"]
 
         # Should sum to exactly 1 at every grid point (within floating point tolerance)
         np.testing.assert_allclose(total, 1.0, rtol=1e-10)
@@ -220,14 +215,9 @@ class TestComputeOutcomePdpSmoothed:
         feature, pred_sets, y_true = sample_data
         custom_grid = np.linspace(-2, 2, 30)
 
-        result = compute_outcome_pdp_smoothed(
-            feature, pred_sets, y_true, grid=custom_grid
-        )
+        result = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, grid=custom_grid)
 
-        total = (
-            result["SC"] + result["SI"] + result["TS0"] +
-            result["TS1"] + result["Empty"]
-        )
+        total = result["SC"] + result["SI"] + result["TS0"] + result["TS1"] + result["Empty"]
 
         # Should sum to exactly 1 after interpolation and renormalization
         np.testing.assert_allclose(total, 1.0, rtol=1e-10)
@@ -247,9 +237,7 @@ class TestComputeOutcomePdpSmoothed:
         feature, pred_sets, y_true = sample_data
 
         # Trimmed to 5th-95th percentile
-        result = compute_outcome_pdp_smoothed(
-            feature, pred_sets, y_true, n_grid=50, percentile_range=(5, 95)
-        )
+        result = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50, percentile_range=(5, 95))
 
         # Grid should be within percentile bounds
         expected_min = np.percentile(feature, 5)
@@ -260,10 +248,7 @@ class TestComputeOutcomePdpSmoothed:
         assert result["grid"].max() <= expected_max + 0.1
 
         # Proportions should still sum to 1
-        total = (
-            result["SC"] + result["SI"] + result["TS0"] +
-            result["TS1"] + result["Empty"]
-        )
+        total = result["SC"] + result["SI"] + result["TS0"] + result["TS1"] + result["Empty"]
         np.testing.assert_allclose(total, 1.0, rtol=1e-10)
 
     def test_percentile_range_reduces_extremes(self):
@@ -272,17 +257,17 @@ class TestComputeOutcomePdpSmoothed:
         n = 1000
 
         # Feature with outliers
-        feature = np.concatenate([
-            np.random.randn(n - 10),  # Main distribution
-            np.array([-10, -9, -8, 8, 9, 10, 11, 12, -11, -12])  # Outliers
-        ])
+        feature = np.concatenate(
+            [
+                np.random.randn(n - 10),  # Main distribution
+                np.array([-10, -9, -8, 8, 9, 10, 11, 12, -11, -12]),  # Outliers
+            ]
+        )
         pred_sets = [{0} if f > 0 else {0, 1} for f in feature]
         y_true = (feature > 0).astype(int)
 
         result_full = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50)
-        result_trimmed = compute_outcome_pdp_smoothed(
-            feature, pred_sets, y_true, n_grid=50, percentile_range=(5, 95)
-        )
+        result_trimmed = compute_outcome_pdp_smoothed(feature, pred_sets, y_true, n_grid=50, percentile_range=(5, 95))
 
         # Trimmed should have narrower range
         assert np.ptp(result_trimmed["grid"]) < np.ptp(result_full["grid"])

@@ -21,10 +21,12 @@ class TestAPSNonconformity:
     def test_basic_binary(self):
         """Test APS with binary classification."""
         y_true = np.array([0, 1])
-        y_prob = np.array([
-            [0.8, 0.2],  # true class (0) is rank 1
-            [0.3, 0.7],  # true class (1) is rank 1
-        ])
+        y_prob = np.array(
+            [
+                [0.8, 0.2],  # true class (0) is rank 1
+                [0.3, 0.7],  # true class (1) is rank 1
+            ]
+        )
 
         scores = aps_nonconformity(y_true, y_prob, random_state=42)
 
@@ -37,11 +39,13 @@ class TestAPSNonconformity:
     def test_multiclass(self):
         """Test APS with multiclass classification."""
         y_true = np.array([0, 1, 2])
-        y_prob = np.array([
-            [0.7, 0.2, 0.1],  # true class (0) is rank 1
-            [0.1, 0.6, 0.3],  # true class (1) is rank 1
-            [0.5, 0.4, 0.1],  # true class (2) is rank 3
-        ])
+        y_prob = np.array(
+            [
+                [0.7, 0.2, 0.1],  # true class (0) is rank 1
+                [0.1, 0.6, 0.3],  # true class (1) is rank 1
+                [0.5, 0.4, 0.1],  # true class (2) is rank 3
+            ]
+        )
 
         scores = aps_nonconformity(y_true, y_prob, random_state=42)
 
@@ -54,11 +58,13 @@ class TestAPSNonconformity:
         """Verify scores increase with true class rank."""
         # Design examples where true class has different ranks
         y_true = np.array([0, 0, 0])
-        y_prob = np.array([
-            [0.9, 0.05, 0.05],  # true class rank 1
-            [0.3, 0.6, 0.1],    # true class rank 2
-            [0.1, 0.5, 0.4],    # true class rank 3
-        ])
+        y_prob = np.array(
+            [
+                [0.9, 0.05, 0.05],  # true class rank 1
+                [0.3, 0.6, 0.1],  # true class rank 2
+                [0.1, 0.5, 0.4],  # true class rank 3
+            ]
+        )
 
         scores = aps_nonconformity(y_true, y_prob, random_state=42)
 
@@ -68,11 +74,13 @@ class TestAPSNonconformity:
     def test_reproducibility(self):
         """Test that random_state produces reproducible results."""
         y_true = np.array([0, 1, 2])
-        y_prob = np.array([
-            [0.7, 0.2, 0.1],
-            [0.1, 0.6, 0.3],
-            [0.5, 0.4, 0.1],
-        ])
+        y_prob = np.array(
+            [
+                [0.7, 0.2, 0.1],
+                [0.1, 0.6, 0.3],
+                [0.5, 0.4, 0.1],
+            ]
+        )
 
         scores1 = aps_nonconformity(y_true, y_prob, random_state=42)
         scores2 = aps_nonconformity(y_true, y_prob, random_state=42)
@@ -106,11 +114,13 @@ class TestAPSNonconformity:
     def test_pandas_input(self):
         """Test that pandas inputs work correctly."""
         y_true = pd.Series([0, 1, 2])
-        y_prob = pd.DataFrame([
-            [0.7, 0.2, 0.1],
-            [0.1, 0.6, 0.3],
-            [0.5, 0.4, 0.1],
-        ])
+        y_prob = pd.DataFrame(
+            [
+                [0.7, 0.2, 0.1],
+                [0.1, 0.6, 0.3],
+                [0.5, 0.4, 0.1],
+            ]
+        )
 
         scores = aps_nonconformity(y_true, y_prob, random_state=42)
 
@@ -148,10 +158,12 @@ class TestRAPSNonconformity:
     def test_basic_binary(self):
         """Test RAPS with binary classification."""
         y_true = np.array([0, 1])
-        y_prob = np.array([
-            [0.8, 0.2],
-            [0.3, 0.7],
-        ])
+        y_prob = np.array(
+            [
+                [0.8, 0.2],
+                [0.3, 0.7],
+            ]
+        )
 
         scores = raps_nonconformity(y_true, y_prob, random_state=42)
 
@@ -161,16 +173,16 @@ class TestRAPSNonconformity:
     def test_multiclass_with_penalty(self):
         """Test RAPS adds penalty for low-rank true classes."""
         y_true = np.array([0, 0, 0])
-        y_prob = np.array([
-            [0.9, 0.05, 0.05],  # rank 1, no penalty
-            [0.3, 0.6, 0.1],    # rank 2, penalty = 0.1 * (2-1) = 0.1
-            [0.1, 0.5, 0.4],    # rank 3, penalty = 0.1 * (3-1) = 0.2
-        ])
+        y_prob = np.array(
+            [
+                [0.9, 0.05, 0.05],  # rank 1, no penalty
+                [0.3, 0.6, 0.1],  # rank 2, penalty = 0.1 * (2-1) = 0.1
+                [0.1, 0.5, 0.4],  # rank 3, penalty = 0.1 * (3-1) = 0.2
+            ]
+        )
 
         # With k_reg=1, lambda_reg=0.1
-        scores = raps_nonconformity(
-            y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=42
-        )
+        scores = raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=42)
 
         # Scores should increase more than APS due to penalty
         aps_scores = aps_nonconformity(y_true, y_prob, random_state=42)
@@ -189,9 +201,7 @@ class TestRAPSNonconformity:
         k_reg = 1
         lambda_reg = 0.5
 
-        scores_raps = raps_nonconformity(
-            y_true, y_prob, k_reg=k_reg, lambda_reg=lambda_reg, random_state=42
-        )
+        scores_raps = raps_nonconformity(y_true, y_prob, k_reg=k_reg, lambda_reg=lambda_reg, random_state=42)
         scores_aps = aps_nonconformity(y_true, y_prob, random_state=42)
 
         # Rank is 3 (0-indexed: 2), penalty = 0.5 * (3 - 1) = 1.0
@@ -205,9 +215,7 @@ class TestRAPSNonconformity:
         y_true = np.array([0])
         y_prob = np.array([[0.9, 0.1]])  # rank 1
 
-        scores_raps = raps_nonconformity(
-            y_true, y_prob, k_reg=2, lambda_reg=0.5, random_state=42
-        )
+        scores_raps = raps_nonconformity(y_true, y_prob, k_reg=2, lambda_reg=0.5, random_state=42)
         scores_aps = aps_nonconformity(y_true, y_prob, random_state=42)
 
         np.testing.assert_almost_equal(scores_raps[0], scores_aps[0])
@@ -215,15 +223,15 @@ class TestRAPSNonconformity:
     def test_kreg_equals_nclasses(self):
         """Test RAPS equals APS when k_reg >= n_classes."""
         y_true = np.array([0, 1, 2])
-        y_prob = np.array([
-            [0.1, 0.5, 0.4],
-            [0.3, 0.2, 0.5],
-            [0.4, 0.4, 0.2],
-        ])
-
-        scores_raps = raps_nonconformity(
-            y_true, y_prob, k_reg=3, lambda_reg=0.5, random_state=42
+        y_prob = np.array(
+            [
+                [0.1, 0.5, 0.4],
+                [0.3, 0.2, 0.5],
+                [0.4, 0.4, 0.2],
+            ]
         )
+
+        scores_raps = raps_nonconformity(y_true, y_prob, k_reg=3, lambda_reg=0.5, random_state=42)
         scores_aps = aps_nonconformity(y_true, y_prob, random_state=42)
 
         np.testing.assert_array_almost_equal(scores_raps, scores_aps)
@@ -231,15 +239,15 @@ class TestRAPSNonconformity:
     def test_lambda_zero_equals_aps(self):
         """Test RAPS equals APS when lambda_reg=0."""
         y_true = np.array([0, 1, 2])
-        y_prob = np.array([
-            [0.1, 0.5, 0.4],
-            [0.3, 0.2, 0.5],
-            [0.4, 0.4, 0.2],
-        ])
-
-        scores_raps = raps_nonconformity(
-            y_true, y_prob, k_reg=1, lambda_reg=0.0, random_state=42
+        y_prob = np.array(
+            [
+                [0.1, 0.5, 0.4],
+                [0.3, 0.2, 0.5],
+                [0.4, 0.4, 0.2],
+            ]
         )
+
+        scores_raps = raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.0, random_state=42)
         scores_aps = aps_nonconformity(y_true, y_prob, random_state=42)
 
         np.testing.assert_array_almost_equal(scores_raps, scores_aps)
@@ -247,11 +255,13 @@ class TestRAPSNonconformity:
     def test_reproducibility(self):
         """Test that random_state produces reproducible results."""
         y_true = np.array([0, 1, 2])
-        y_prob = np.array([
-            [0.7, 0.2, 0.1],
-            [0.1, 0.6, 0.3],
-            [0.5, 0.4, 0.1],
-        ])
+        y_prob = np.array(
+            [
+                [0.7, 0.2, 0.1],
+                [0.1, 0.6, 0.3],
+                [0.5, 0.4, 0.1],
+            ]
+        )
 
         scores1 = raps_nonconformity(y_true, y_prob, random_state=42)
         scores2 = raps_nonconformity(y_true, y_prob, random_state=42)
@@ -298,9 +308,7 @@ class TestScoreFunctionComparison:
         y_prob = np.random.dirichlet([1] * n_classes, size=n_samples)
 
         scores_aps = aps_nonconformity(y_true, y_prob, random_state=42)
-        scores_raps = raps_nonconformity(
-            y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=42
-        )
+        scores_raps = raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=42)
 
         # RAPS should always be >= APS
         assert np.all(scores_raps >= scores_aps - 1e-10)
@@ -320,9 +328,7 @@ class TestScoreFunctionComparison:
 
         scores_lac = hinge_nonconformity(y_true, y_prob)
         scores_aps = aps_nonconformity(y_true, y_prob, random_state=42)
-        scores_raps = raps_nonconformity(
-            y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=42
-        )
+        scores_raps = raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=42)
 
         # All three methods should produce different results
         assert not np.allclose(scores_lac, scores_aps)

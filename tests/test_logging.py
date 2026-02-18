@@ -4,12 +4,9 @@ Tests for the conformalpy logging infrastructure.
 Tests verbose parameter and logging output for conformal estimators.
 """
 
-import io
 import logging
-import sys
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
-import numpy as np
 import pytest
 from sklearn.datasets import make_classification, make_regression
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
@@ -106,12 +103,8 @@ class TestConformalClassifierVerbose:
     @pytest.fixture
     def setup_classifier(self):
         """Create a fitted classifier and calibration data."""
-        X, y = make_classification(
-            n_samples=500, n_features=10, n_informative=5, random_state=42
-        )
-        X_train, X_calib, y_train, y_calib = train_test_split(
-            X, y, test_size=0.4, random_state=42
-        )
+        X, y = make_classification(n_samples=500, n_features=10, n_informative=5, random_state=42)
+        X_train, X_calib, y_train, y_calib = train_test_split(X, y, test_size=0.4, random_state=42)
 
         model = RandomForestClassifier(n_estimators=10, random_state=42)
         model.fit(X_train, y_train)
@@ -206,9 +199,7 @@ class TestConformalRegressorVerbose:
     def setup_regressor(self):
         """Create a fitted regressor and calibration data."""
         X, y = make_regression(n_samples=500, n_features=10, random_state=42)
-        X_train, X_calib, y_train, y_calib = train_test_split(
-            X, y, test_size=0.4, random_state=42
-        )
+        X_train, X_calib, y_train, y_calib = train_test_split(X, y, test_size=0.4, random_state=42)
 
         model = RandomForestRegressor(n_estimators=10, random_state=42)
         model.fit(X_train, y_train)
@@ -257,9 +248,7 @@ class TestCVPlusClassifierVerbose:
     @pytest.fixture
     def setup_data(self):
         """Create training data."""
-        X, y = make_classification(
-            n_samples=200, n_features=10, n_informative=5, random_state=42
-        )
+        X, y = make_classification(n_samples=200, n_features=10, n_informative=5, random_state=42)
         return X, y
 
     def test_verbose_zero_is_silent(self, setup_data, capsys):
@@ -306,16 +295,10 @@ class TestCQRVerbose:
         from sklearn.ensemble import GradientBoostingRegressor
 
         X, y = make_regression(n_samples=500, n_features=10, random_state=42)
-        X_train, X_calib, y_train, y_calib = train_test_split(
-            X, y, test_size=0.4, random_state=42
-        )
+        X_train, X_calib, y_train, y_calib = train_test_split(X, y, test_size=0.4, random_state=42)
 
-        model_lo = GradientBoostingRegressor(
-            loss="quantile", alpha=0.05, n_estimators=10, random_state=42
-        )
-        model_hi = GradientBoostingRegressor(
-            loss="quantile", alpha=0.95, n_estimators=10, random_state=42
-        )
+        model_lo = GradientBoostingRegressor(loss="quantile", alpha=0.05, n_estimators=10, random_state=42)
+        model_hi = GradientBoostingRegressor(loss="quantile", alpha=0.95, n_estimators=10, random_state=42)
 
         model_lo.fit(X_train, y_train)
         model_hi.fit(X_train, y_train)
@@ -358,12 +341,8 @@ class TestCallbackSupport:
     @pytest.fixture
     def setup_classifier(self):
         """Create fitted classifier and data."""
-        X, y = make_classification(
-            n_samples=500, n_features=10, n_informative=5, random_state=42
-        )
-        X_train, X_calib, y_train, y_calib = train_test_split(
-            X, y, test_size=0.4, random_state=42
-        )
+        X, y = make_classification(n_samples=500, n_features=10, n_informative=5, random_state=42)
+        X_train, X_calib, y_train, y_calib = train_test_split(X, y, test_size=0.4, random_state=42)
 
         model = RandomForestClassifier(n_estimators=10, random_state=42)
         model.fit(X_train, y_train)
@@ -374,9 +353,7 @@ class TestCallbackSupport:
     def setup_regressor(self):
         """Create fitted regressor and data."""
         X, y = make_regression(n_samples=500, n_features=10, random_state=42)
-        X_train, X_calib, y_train, y_calib = train_test_split(
-            X, y, test_size=0.4, random_state=42
-        )
+        X_train, X_calib, y_train, y_calib = train_test_split(X, y, test_size=0.4, random_state=42)
 
         model = RandomForestRegressor(n_estimators=10, random_state=42)
         model.fit(X_train, y_train)
@@ -433,9 +410,7 @@ class TestCallbackSupport:
 
         mock_callback.on_calibrate_end.assert_called_once()
 
-    def test_regressor_callback_on_predict_interval_end(
-        self, setup_regressor, mock_callback
-    ):
+    def test_regressor_callback_on_predict_interval_end(self, setup_regressor, mock_callback):
         """ConformalRegressor should call on_predict_interval_end callback."""
         model, X_calib, y_calib = setup_regressor
 

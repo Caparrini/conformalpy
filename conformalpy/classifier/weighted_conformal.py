@@ -9,6 +9,7 @@ Reference:
     Tibshirani et al. (2019). "Conformal Prediction Under Covariate Shift."
     NeurIPS.
 """
+
 from collections.abc import Callable
 from typing import Any, Optional, Union
 
@@ -170,9 +171,7 @@ class WeightedConformalClassifier(BaseEstimator, ClassifierMixin):
         try:
             check_is_fitted(self.model)
         except NotFittedError:
-            raise NotFittedError(
-                "The model must be fitted before using WeightedConformalClassifier."
-            ) from None
+            raise NotFittedError("The model must be fitted before using WeightedConformalClassifier.") from None
 
     def fit(
         self,
@@ -257,8 +256,7 @@ class WeightedConformalClassifier(BaseEstimator, ClassifierMixin):
             weights = np.asarray(weights, dtype=np.float64)
             if len(weights) != n_samples:
                 raise ValueError(
-                    f"Length of weights ({len(weights)}) must match "
-                    f"number of calibration samples ({n_samples})."
+                    f"Length of weights ({len(weights)}) must match number of calibration samples ({n_samples})."
                 )
             if np.any(weights < 0):
                 raise ValueError("Weights must be non-negative.")
@@ -277,9 +275,7 @@ class WeightedConformalClassifier(BaseEstimator, ClassifierMixin):
             self._calibration_scores = self.nonconformity_function(y_calib, probs)
         else:
             # Default: LAC score (1 - probability of true class)
-            self._calibration_scores = 1.0 - probs[
-                np.arange(n_samples), y_calib
-            ]
+            self._calibration_scores = 1.0 - probs[np.arange(n_samples), y_calib]
 
         # Normalize and store weights
         self._calibration_weights = weights / np.sum(weights)
@@ -428,9 +424,7 @@ class WeightedConformalClassifier(BaseEstimator, ClassifierMixin):
         n_samples, n_classes = probas.shape
 
         if k > n_classes:
-            raise ValueError(
-                f"k={k} exceeds number of classes ({n_classes})."
-            )
+            raise ValueError(f"k={k} exceeds number of classes ({n_classes}).")
 
         nonconformity_scores = 1.0 - probas
 

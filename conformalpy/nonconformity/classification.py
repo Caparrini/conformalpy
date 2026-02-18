@@ -45,25 +45,19 @@ def _validate_inputs(y_true, y_prob):
     y_prob = np.asarray(y_prob)
 
     if y_prob.ndim != 2:
-        raise ValueError(
-            f"`y_prob` must be a 2D array of shape (n_samples, n_classes), "
-            f"got shape {y_prob.shape}."
-        )
+        raise ValueError(f"`y_prob` must be a 2D array of shape (n_samples, n_classes), got shape {y_prob.shape}.")
 
     if y_true.ndim != 1:
         raise ValueError(f"`y_true` must be a 1D array, got shape {y_true.shape}.")
 
     if len(y_true) != y_prob.shape[0]:
         raise ValueError(
-            f"Number of samples in `y_true` and `y_prob` must match. "
-            f"Got {len(y_true)} and {y_prob.shape[0]}."
+            f"Number of samples in `y_true` and `y_prob` must match. Got {len(y_true)} and {y_prob.shape[0]}."
         )
 
     n_classes = y_prob.shape[1]
     if not np.all((y_true >= 0) & (y_true < n_classes)):
-        raise ValueError(
-            f"Values in `y_true` must be integers between 0 and {n_classes - 1}."
-        )
+        raise ValueError(f"Values in `y_true` must be integers between 0 and {n_classes - 1}.")
 
     return y_true, y_prob, n_classes
 
@@ -266,8 +260,7 @@ def aps_nonconformity(y_true, y_prob, random_state=None, parallel=False, n_jobs=
     if parallel and n_samples > 100000:
         scores = np.array(
             Parallel(n_jobs=n_jobs, prefer="threads")(
-                delayed(_aps_single_sample)(y_prob[i], y_true[i], u[i])
-                for i in range(n_samples)
+                delayed(_aps_single_sample)(y_prob[i], y_true[i], u[i]) for i in range(n_samples)
             )
         )
     else:
@@ -290,9 +283,7 @@ def _raps_single_sample(probs, true_label, u_val, k_reg, lambda_reg):
     return aps_score + penalty
 
 
-def raps_nonconformity(
-    y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=None, parallel=False, n_jobs=-1
-):
+def raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=None, parallel=False, n_jobs=-1):
     """
     Compute nonconformity scores using Regularized Adaptive Prediction Sets (RAPS).
 
@@ -402,18 +393,13 @@ def raps_nonconformity(
     if parallel and n_samples > 100000:
         scores = np.array(
             Parallel(n_jobs=n_jobs, prefer="threads")(
-                delayed(_raps_single_sample)(
-                    y_prob[i], y_true[i], u[i], k_reg, lambda_reg
-                )
-                for i in range(n_samples)
+                delayed(_raps_single_sample)(y_prob[i], y_true[i], u[i], k_reg, lambda_reg) for i in range(n_samples)
             )
         )
     else:
         scores = np.zeros(n_samples)
         for i in range(n_samples):
-            scores[i] = _raps_single_sample(
-                y_prob[i], y_true[i], u[i], k_reg, lambda_reg
-            )
+            scores[i] = _raps_single_sample(y_prob[i], y_true[i], u[i], k_reg, lambda_reg)
 
     return scores
 
@@ -433,9 +419,7 @@ def _saps_single_sample(probs, true_label, u_val, lambda_reg):
         return max_prob + (rank - 2 + u_val) * lambda_reg
 
 
-def saps_nonconformity(
-    y_true, y_prob, lambda_reg=0.01, random_state=None, parallel=False, n_jobs=-1
-):
+def saps_nonconformity(y_true, y_prob, lambda_reg=0.01, random_state=None, parallel=False, n_jobs=-1):
     """
     Compute nonconformity scores using Sorted Adaptive Prediction Sets (SAPS).
 
@@ -557,8 +541,7 @@ def saps_nonconformity(
     if parallel and n_samples > 100000:
         scores = np.array(
             Parallel(n_jobs=n_jobs, prefer="threads")(
-                delayed(_saps_single_sample)(y_prob[i], y_true[i], u[i], lambda_reg)
-                for i in range(n_samples)
+                delayed(_saps_single_sample)(y_prob[i], y_true[i], u[i], lambda_reg) for i in range(n_samples)
             )
         )
     else:

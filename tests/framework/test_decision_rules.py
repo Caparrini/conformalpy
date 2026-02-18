@@ -1,7 +1,6 @@
 """Tests for decision rules functions."""
 
 import numpy as np
-import pytest
 
 from conformalpy.framework import (
     Decision,

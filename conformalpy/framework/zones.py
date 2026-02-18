@@ -14,11 +14,9 @@ decision systems like P2P lending platforms.
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Dict, List, Literal, Optional, Union
+from typing import Optional, Union
 
 import numpy as np
-
-from ..outcomes import outcome_indicators, outcome_proportions, outcome_summary
 
 
 class Zone(str, Enum):
@@ -112,7 +110,7 @@ def classify_sample_zone(
 
 
 def classify_zones(
-    prediction_sets: List,
+    prediction_sets: list,
     y_true: np.ndarray,
 ) -> np.ndarray:
     """
@@ -151,7 +149,7 @@ def classify_zones(
 
 
 def classify_zones_by_threshold(
-    outcome_probs: Dict[str, np.ndarray],
+    outcome_probs: dict[str, np.ndarray],
     thresholds: Optional[ZoneThresholds] = None,
 ) -> np.ndarray:
     """
@@ -198,9 +196,9 @@ def classify_zones_by_threshold(
 
 
 def zone_counts(
-    prediction_sets: List,
+    prediction_sets: list,
     y_true: np.ndarray,
-) -> Dict[str, int]:
+) -> dict[str, int]:
     """
     Count samples in each decision zone.
 
@@ -227,9 +225,9 @@ def zone_counts(
 
 
 def zone_proportions(
-    prediction_sets: List,
+    prediction_sets: list,
     y_true: np.ndarray,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Compute proportion of samples in each decision zone.
 
@@ -256,9 +254,9 @@ def zone_proportions(
 
 
 def get_zone_mask(
-    prediction_sets: List,
+    prediction_sets: list,
     y_true: np.ndarray,
-    zones: Union[str, List[str]],
+    zones: Union[str, list[str]],
 ) -> np.ndarray:
     """
     Get boolean mask for samples in specified zone(s).
@@ -301,10 +299,10 @@ def get_zone_mask(
 
 
 def zone_summary(
-    prediction_sets: List,
+    prediction_sets: list,
     y_true: np.ndarray,
     y_pred: Optional[np.ndarray] = None,
-) -> Dict:
+) -> dict:
     """
     Compute comprehensive zone statistics.
 
@@ -341,7 +339,8 @@ def zone_summary(
         mask = zones == zone
         if mask.sum() > 0:
             covered = [
-                y_true[i] in (set(prediction_sets[i]) if not isinstance(prediction_sets[i], set) else prediction_sets[i])
+                y_true[i]
+                in (set(prediction_sets[i]) if not isinstance(prediction_sets[i], set) else prediction_sets[i])
                 for i in np.where(mask)[0]
             ]
             coverage_per_zone[zone] = np.mean(covered)

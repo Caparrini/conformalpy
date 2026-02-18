@@ -5,20 +5,18 @@ Tests for framework module with multiclass (K > 2) data.
 These tests verify that zone classification and decision rules work correctly
 for multiclass problems while maintaining backward compatibility with binary.
 """
+
 import numpy as np
-import pytest
 
 from conformalpy.framework.zones import (
     Zone,
-    ZoneThresholds,
     classify_sample_zone,
     classify_zones,
+    get_zone_mask,
     zone_counts,
     zone_proportions,
-    get_zone_mask,
     zone_summary,
 )
-
 
 # =============================================================================
 # Test: Single Sample Zone Classification for Multiclass
@@ -95,11 +93,11 @@ class TestClassifyZonesMulticlass:
     def test_classify_zones_5class(self):
         """Should classify zones correctly for 5-class problem."""
         prediction_sets = [
-            {0},        # SC (y=0) → safe
-            {1},        # SI (y=0) → problematic
-            {0, 1},     # Multi-set (y=0) → uncertain
+            {0},  # SC (y=0) → safe
+            {1},  # SI (y=0) → problematic
+            {0, 1},  # Multi-set (y=0) → uncertain
             {2, 3, 4},  # Multi-set (y=2) → uncertain
-            set(),      # Empty → unclassified
+            set(),  # Empty → unclassified
         ]
         y_true = np.array([0, 0, 0, 2, 4])
 
@@ -150,10 +148,14 @@ class TestZoneCountsMulticlass:
     def test_counts_sum_to_n_samples(self):
         """Zone counts should sum to total samples."""
         prediction_sets = [
-            {0}, {1}, {2},      # SC for y=0,1,2
-            {4}, {3},           # SI for y=0,1
-            {0, 1}, {2, 3, 4},  # Multi-sets
-            set(),              # Empty
+            {0},
+            {1},
+            {2},  # SC for y=0,1,2
+            {4},
+            {3},  # SI for y=0,1
+            {0, 1},
+            {2, 3, 4},  # Multi-sets
+            set(),  # Empty
         ]
         y_true = np.array([0, 1, 2, 0, 1, 0, 2, 3])
 
@@ -178,10 +180,14 @@ class TestZoneProportionsMulticlass:
     def test_proportions_sum_to_one(self):
         """Zone proportions should sum to 1.0."""
         prediction_sets = [
-            {0}, {1},           # SC
-            {4}, {3},           # SI
-            {0, 1}, {2, 3, 4},  # Multi-sets
-            set(), set(),       # Empty
+            {0},
+            {1},  # SC
+            {4},
+            {3},  # SI
+            {0, 1},
+            {2, 3, 4},  # Multi-sets
+            set(),
+            set(),  # Empty
         ]
         y_true = np.array([0, 1, 0, 1, 0, 2, 3, 4])
 
@@ -214,10 +220,10 @@ class TestZoneMaskMulticlass:
     def test_mask_single_zone(self):
         """Should correctly mask a single zone."""
         prediction_sets = [
-            {0},        # safe (y=0)
-            {1},        # problematic (y=0)
-            {0, 1},     # uncertain
-            {2, 3},     # uncertain
+            {0},  # safe (y=0)
+            {1},  # problematic (y=0)
+            {0, 1},  # uncertain
+            {2, 3},  # uncertain
         ]
         y_true = np.array([0, 0, 0, 3])
 
@@ -229,10 +235,10 @@ class TestZoneMaskMulticlass:
     def test_mask_multiple_zones(self):
         """Should correctly mask multiple zones."""
         prediction_sets = [
-            {0},        # safe
-            {1},        # problematic
-            {0, 1},     # uncertain
-            set(),      # unclassified
+            {0},  # safe
+            {1},  # problematic
+            {0, 1},  # uncertain
+            set(),  # unclassified
         ]
         y_true = np.array([0, 0, 0, 0])
 
@@ -274,11 +280,11 @@ class TestZoneSummaryMulticlass:
     def test_coverage_per_zone_multiclass(self):
         """Coverage per zone should be computed correctly."""
         prediction_sets = [
-            {0},        # SC, covered
-            {0},        # SC, covered
-            {1},        # SI, not covered
-            {0, 1},     # Multi, covered
-            {2, 3},     # Multi, not covered
+            {0},  # SC, covered
+            {0},  # SC, covered
+            {1},  # SI, not covered
+            {0, 1},  # Multi, covered
+            {2, 3},  # Multi, not covered
         ]
         y_true = np.array([0, 0, 0, 1, 0])
 

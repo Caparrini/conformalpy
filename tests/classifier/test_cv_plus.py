@@ -10,13 +10,14 @@ Benefits:
 - More calibration samples for tighter bounds
 - Finite-sample coverage guarantee
 """
+
 import numpy as np
 import pytest
 from sklearn.datasets import make_classification
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.exceptions import NotFittedError
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
-
 
 # =============================================================================
 # Fixtures
@@ -34,9 +35,7 @@ def classification_data():
         n_informative=5,
         random_state=42,
     )
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.3, random_state=42
-    )
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -57,9 +56,7 @@ def multiclass_data():
         n_clusters_per_class=1,
         random_state=42,
     )
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.3, random_state=42
-    )
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -151,8 +148,8 @@ class TestCVPlusCoverage:
     def test_coverage_binary(self, classification_data):
         """Coverage should be >= 1 - alpha for binary classification."""
         from conformalpy.classifier import CVPlusClassifier
-        from conformalpy.nonconformity.classification import lac_nonconformity
         from conformalpy.evaluation import coverage_score
+        from conformalpy.nonconformity.classification import lac_nonconformity
 
         cvp = CVPlusClassifier(
             base_estimator=RandomForestClassifier(n_estimators=50, random_state=42),
@@ -175,8 +172,8 @@ class TestCVPlusCoverage:
     def test_coverage_multiclass(self, multiclass_data):
         """Coverage should be >= 1 - alpha for multiclass."""
         from conformalpy.classifier import CVPlusClassifier
-        from conformalpy.nonconformity.classification import lac_nonconformity
         from conformalpy.evaluation import coverage_score
+        from conformalpy.nonconformity.classification import lac_nonconformity
 
         cvp = CVPlusClassifier(
             base_estimator=RandomForestClassifier(n_estimators=50, random_state=42),
@@ -307,8 +304,8 @@ class TestCVPlusAlpha:
     def test_smaller_alpha_larger_sets(self, classification_data):
         """Smaller alpha should produce larger prediction sets on average."""
         from conformalpy.classifier import CVPlusClassifier
-        from conformalpy.nonconformity.classification import lac_nonconformity
         from conformalpy.evaluation import average_set_size
+        from conformalpy.nonconformity.classification import lac_nonconformity
 
         results = {}
         for alpha in [0.05, 0.1, 0.2]:
@@ -404,6 +401,7 @@ class TestCVPlusSklearn:
     def test_clone_works(self, classification_data):
         """sklearn clone() should work."""
         from sklearn.base import clone
+
         from conformalpy.classifier import CVPlusClassifier
         from conformalpy.nonconformity.classification import lac_nonconformity
 
@@ -440,7 +438,7 @@ class TestCVPlusErrors:
             nonconformity_function=lac_nonconformity,
         )
 
-        with pytest.raises(Exception):  # NotFittedError or ValueError
+        with pytest.raises((NotFittedError, ValueError)):
             cvp.predict(classification_data["X_test"])
 
     def test_invalid_n_splits_raises(self, classification_data):

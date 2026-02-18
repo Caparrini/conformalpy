@@ -83,12 +83,8 @@ def compare_prediction_methods(method_a_sets, method_b_sets):
         raise ValueError("Both methods must have the same number of predictions")
 
     # Convert all inputs to sets for consistent comparison
-    method_a_sets = [
-        set(pred) if not isinstance(pred, set) else pred for pred in method_a_sets
-    ]
-    method_b_sets = [
-        set(pred) if not isinstance(pred, set) else pred for pred in method_b_sets
-    ]
+    method_a_sets = [set(pred) if not isinstance(pred, set) else pred for pred in method_a_sets]
+    method_b_sets = [set(pred) if not isinstance(pred, set) else pred for pred in method_b_sets]
 
     metrics = {
         "total_samples": len(method_a_sets),
@@ -153,14 +149,8 @@ def compare_prediction_methods(method_a_sets, method_b_sets):
 
     # Calculate percentages
     total = metrics["total_samples"]
-    metrics["exact_agreement_pct"] = (
-        metrics["exact_agreements"] / total * 100 if total else 0
-    )
-    metrics["partial_agreement_pct"] = (
-        metrics["partial_agreements"] / total * 100 if total else 0
-    )
-    metrics["complete_disagreement_pct"] = (
-        metrics["complete_disagreements"] / total * 100 if total else 0
-    )
+    metrics["exact_agreement_pct"] = metrics["exact_agreements"] / total * 100 if total else 0
+    metrics["partial_agreement_pct"] = metrics["partial_agreements"] / total * 100 if total else 0
+    metrics["complete_disagreement_pct"] = metrics["complete_disagreements"] / total * 100 if total else 0
 
     return metrics

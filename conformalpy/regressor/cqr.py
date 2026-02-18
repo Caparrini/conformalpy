@@ -138,19 +138,13 @@ class CQR(BaseEstimator, RegressorMixin):
         """Validate initialization parameters."""
         # Check alpha is in valid range
         if not (0 < self.alpha < 1):
-            raise ValueError(
-                f"alpha must be in (0, 1), got {self.alpha}"
-            )
+            raise ValueError(f"alpha must be in (0, 1), got {self.alpha}")
 
         # Check models have predict method
         if not hasattr(self.model_lower, "predict"):
-            raise ValueError(
-                "model_lower must have a predict method"
-            )
+            raise ValueError("model_lower must have a predict method")
         if not hasattr(self.model_upper, "predict"):
-            raise ValueError(
-                "model_upper must have a predict method"
-            )
+            raise ValueError("model_upper must have a predict method")
 
     def _get_logger(self):
         """Get or create the logger for this estimator."""
@@ -221,8 +215,7 @@ class CQR(BaseEstimator, RegressorMixin):
 
         # Log calibration statistics
         if self.verbose >= 2:
-            self._log(2, f"qhat={self.qhat_:.4f}, "
-                     f"score_mean={np.mean(scores):.4f}, score_std={np.std(scores):.4f}")
+            self._log(2, f"qhat={self.qhat_:.4f}, score_mean={np.mean(scores):.4f}, score_std={np.std(scores):.4f}")
 
         # Notify callbacks
         self._notify_callbacks("calibrate_end", estimator=self, scores=scores)
@@ -298,9 +291,7 @@ class CQR(BaseEstimator, RegressorMixin):
             If called before calibration.
         """
         if not hasattr(self, "qhat_"):
-            raise ValueError(
-                "Must call calibrate() or fit() before predict_interval()"
-            )
+            raise ValueError("Must call calibrate() or fit() before predict_interval()")
 
         X = np.asarray(X)
 

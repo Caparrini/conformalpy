@@ -11,6 +11,7 @@ Reference:
     "Predictive inference with the jackknife+."
     The Annals of Statistics, 49(1), 486-507.
 """
+
 from collections.abc import Callable
 from typing import Any, Optional
 
@@ -192,8 +193,7 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
             X_train_fold, X_val_fold = X[train_idx], X[val_idx]
             y_train_fold, y_val_fold = y[train_idx], y[val_idx]
 
-            self._log(3, f"Fold {fold_idx + 1}/{self.n_splits}: "
-                     f"train={len(train_idx)}, val={len(val_idx)}")
+            self._log(3, f"Fold {fold_idx + 1}/{self.n_splits}: train={len(train_idx)}, val={len(val_idx)}")
 
             # Clone and fit estimator on this fold
             estimator = clone(self.base_estimator)
@@ -216,9 +216,12 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
 
         # Log calibration statistics
         if self.verbose >= 2:
-            self._log(2, f"qhat={self.qhat_:.4f}, "
-                     f"score_mean={np.mean(calibration_scores):.4f}, "
-                     f"score_std={np.std(calibration_scores):.4f}")
+            self._log(
+                2,
+                f"qhat={self.qhat_:.4f}, "
+                f"score_mean={np.mean(calibration_scores):.4f}, "
+                f"score_std={np.std(calibration_scores):.4f}",
+            )
 
         # Refit model on full training data
         self._log(1, "Refitting model on full training data")
@@ -260,9 +263,7 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
         in_set = nonconformity_scores <= self.qhat_
 
         # Convert boolean matrix to list of lists
-        prediction_sets = [
-            np.where(in_set[i])[0].tolist() for i in range(n_samples)
-        ]
+        prediction_sets = [np.where(in_set[i])[0].tolist() for i in range(n_samples)]
 
         return prediction_sets
 
@@ -355,10 +356,7 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
         n_samples, n_classes = probas.shape
 
         if k > n_classes:
-            raise ValueError(
-                f"k={k} exceeds number of classes ({n_classes}). "
-                f"k must be between 1 and {n_classes}."
-            )
+            raise ValueError(f"k={k} exceeds number of classes ({n_classes}). k must be between 1 and {n_classes}.")
 
         # Compute nonconformity scores (lower = more conforming = higher probability)
         nonconformity_scores = 1.0 - probas  # Shape: (n_samples, n_classes)

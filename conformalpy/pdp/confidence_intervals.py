@@ -105,9 +105,7 @@ def bootstrap_pdp_ci(
         compute_func = compute_outcome_pdp
 
     # First compute on full data to get the grid
-    full_pdp = compute_func(
-        feature_values, prediction_sets, y_true, n_grid=n_grid, **kwargs
-    )
+    full_pdp = compute_func(feature_values, prediction_sets, y_true, n_grid=n_grid, **kwargs)
     grid = full_pdp["grid"]
     outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
 
@@ -123,18 +121,14 @@ def bootstrap_pdp_ci(
         boot_sets = list(prediction_sets_arr[indices])
         boot_y = y_true[indices]
 
-        boot_pdp = compute_func(
-            boot_feature, boot_sets, boot_y, n_grid=n_grid, grid=grid, **kwargs
-        )
+        boot_pdp = compute_func(boot_feature, boot_sets, boot_y, n_grid=n_grid, grid=grid, **kwargs)
         return {outcome: boot_pdp[outcome] for outcome in outcomes}
 
     # Generate seeds for reproducibility
     seeds = rng.integers(0, 2**31, size=n_bootstrap)
 
     # Parallel bootstrap execution
-    bootstrap_pdps = Parallel(n_jobs=-1, prefer="threads")(
-        delayed(_single_bootstrap)(seed) for seed in seeds
-    )
+    bootstrap_pdps = Parallel(n_jobs=-1, prefer="threads")(delayed(_single_bootstrap)(seed) for seed in seeds)
 
     # Reorganize results by outcome
     bootstrap_results = {outcome: [] for outcome in outcomes}
@@ -224,9 +218,7 @@ def pointwise_binomial_ci(
     y_true = np.asarray(y_true)
 
     # Compute binned PDP (not smoothed, to get valid counts)
-    pdp = compute_outcome_pdp(
-        feature_values, prediction_sets, y_true, n_grid=n_grid, method="binned"
-    )
+    pdp = compute_outcome_pdp(feature_values, prediction_sets, y_true, n_grid=n_grid, method="binned")
 
     grid = pdp["grid"]
     n_samples_per_bin = pdp["n_samples"]
@@ -328,7 +320,9 @@ def compute_pdp_with_ci(
     """
     if method == "bootstrap":
         return bootstrap_pdp_ci(
-            feature_values, prediction_sets, y_true,
+            feature_values,
+            prediction_sets,
+            y_true,
             n_bootstrap=n_bootstrap,
             confidence_level=confidence_level,
             n_grid=n_grid,
@@ -337,7 +331,9 @@ def compute_pdp_with_ci(
         )
     elif method == "binomial":
         return pointwise_binomial_ci(
-            feature_values, prediction_sets, y_true,
+            feature_values,
+            prediction_sets,
+            y_true,
             confidence_level=confidence_level,
             n_grid=n_grid,
             **kwargs,
@@ -402,9 +398,7 @@ def multi_feature_pdp_with_ci(
     rng = np.random.default_rng(random_state)
 
     if X.shape[1] != len(feature_names):
-        raise ValueError(
-            f"X has {X.shape[1]} columns but {len(feature_names)} feature names provided"
-        )
+        raise ValueError(f"X has {X.shape[1]} columns but {len(feature_names)} feature names provided")
 
     pdps = {}
     for i, name in enumerate(feature_names):
@@ -412,7 +406,9 @@ def multi_feature_pdp_with_ci(
         feat_random_state = rng.integers(0, 2**31) if random_state is not None else None
 
         pdp = compute_pdp_with_ci(
-            X[:, i], prediction_sets, y_true,
+            X[:, i],
+            prediction_sets,
+            y_true,
             n_bootstrap=n_bootstrap,
             confidence_level=confidence_level,
             n_grid=n_grid,

@@ -137,9 +137,7 @@ class PowerMartingale:
 
     def __init__(self, epsilon: float = 0.92):
         if not (0 < epsilon < 1):
-            raise ValueError(
-                f"epsilon must be in (0, 1), got {epsilon}"
-            )
+            raise ValueError(f"epsilon must be in (0, 1), got {epsilon}")
         self.epsilon = epsilon
         self.martingale_values_ = [1.0]
         self.current_value_ = 1.0
@@ -255,16 +253,28 @@ class SimpleJumper:
         epsilon_grid: Optional[Union[list[float], np.ndarray]] = None,
     ):
         if epsilon_grid is None:
-            self.epsilon_grid = np.array([
-                0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5,
-                0.6, 0.7, 0.8, 0.9, 0.92, 0.95, 0.99,
-            ])
+            self.epsilon_grid = np.array(
+                [
+                    0.01,
+                    0.05,
+                    0.1,
+                    0.2,
+                    0.3,
+                    0.4,
+                    0.5,
+                    0.6,
+                    0.7,
+                    0.8,
+                    0.9,
+                    0.92,
+                    0.95,
+                    0.99,
+                ]
+            )
         else:
             self.epsilon_grid = np.asarray(epsilon_grid)
             if not np.all((self.epsilon_grid > 0) & (self.epsilon_grid < 1)):
-                raise ValueError(
-                    "All epsilon values must be in (0, 1)"
-                )
+                raise ValueError("All epsilon values must be in (0, 1)")
 
         n_grid = len(self.epsilon_grid)
         self.grid_values_ = np.ones(n_grid)
@@ -445,9 +455,7 @@ class ExchangeabilityTest(BaseEstimator):
         elif self.method == "simple_jumper":
             return SimpleJumper()
         else:
-            raise ValueError(
-                f"method must be 'power' or 'simple_jumper', got '{self.method}'"
-            )
+            raise ValueError(f"method must be 'power' or 'simple_jumper', got '{self.method}'")
 
     def test(
         self,
@@ -489,13 +497,11 @@ class ExchangeabilityTest(BaseEstimator):
         test_scores = np.asarray(test_scores)
 
         # Compute p-values
-        p_values = compute_conformal_p_values(
-            calibration_scores, test_scores, random_state=random_state
-        )
+        p_values = compute_conformal_p_values(calibration_scores, test_scores, random_state=random_state)
 
         # Run martingale
         martingale = self._create_martingale()
-        martingale_values = martingale.update(p_values)
+        martingale.update(p_values)
 
         # Store results
         self.martingale_ = martingale
@@ -532,7 +538,7 @@ class ExchangeabilityTest(BaseEstimator):
         p_values = np.asarray(p_values)
 
         martingale = self._create_martingale()
-        martingale_values = martingale.update(p_values)
+        martingale.update(p_values)
 
         self.martingale_ = martingale
         self.p_values_ = p_values

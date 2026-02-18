@@ -8,12 +8,11 @@ from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegress
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.model_selection import train_test_split
 
+from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.timeseries import (
     AdaptiveConformalClassifier,
     AdaptiveConformalRegressor,
 )
-from conformalpy.nonconformity.classification import lac_nonconformity
-
 
 # ============================================================================
 # Fixtures
@@ -31,12 +30,8 @@ def classification_data():
         n_clusters_per_class=1,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42, stratify=y
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
     return X_train, X_calib, X_test, y_train, y_calib, y_test
 
 
@@ -50,12 +45,8 @@ def regression_data():
         noise=10,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
     return X_train, X_calib, X_test, y_train, y_calib, y_test
 
 
@@ -197,7 +188,7 @@ class TestAdaptiveConformalClassifierCalibrate:
 
         # Do some updates
         for i in range(5):
-            aci.update(X_test[i:i+1], y_test[i:i+1])
+            aci.update(X_test[i : i + 1], y_test[i : i + 1])
 
         assert aci.n_updates_ == 5
 
@@ -295,7 +286,7 @@ class TestAdaptiveConformalClassifierUpdate:
 
         # Update with multiple observations
         for i in range(10):
-            aci.update(X_test[i:i+1], y_test[i:i+1])
+            aci.update(X_test[i : i + 1], y_test[i : i + 1])
 
         # Alpha should have changed (either direction depending on coverage)
         assert aci.alpha_ != initial_alpha or len(aci.alpha_history_) > 1
@@ -310,7 +301,7 @@ class TestAdaptiveConformalClassifierUpdate:
         aci.calibrate(X_calib, y_calib)
 
         for i in range(5):
-            aci.update(X_test[i:i+1], y_test[i:i+1])
+            aci.update(X_test[i : i + 1], y_test[i : i + 1])
 
         assert len(aci.alpha_history_) == 6  # Initial + 5 updates
         assert len(aci.error_history_) == 5
@@ -330,8 +321,7 @@ class TestAdaptiveConformalClassifierUpdate:
 
         # Run many updates
         for i in range(50):
-            aci.update(X_test[i % len(X_test):i % len(X_test) + 1],
-                      y_test[i % len(y_test):i % len(y_test) + 1])
+            aci.update(X_test[i % len(X_test) : i % len(X_test) + 1], y_test[i % len(y_test) : i % len(y_test) + 1])
 
         # Alpha should always be within bounds
         for alpha in aci.alpha_history_:
@@ -370,7 +360,7 @@ class TestAdaptiveConformalClassifierReset:
 
         # Do updates
         for i in range(10):
-            aci.update(X_test[i:i+1], y_test[i:i+1])
+            aci.update(X_test[i : i + 1], y_test[i : i + 1])
 
         assert aci.n_updates_ == 10
 
@@ -403,7 +393,7 @@ class TestAdaptiveConformalClassifierProperties:
 
         # After updates
         for i in range(10):
-            aci.update(X_test[i:i+1], y_test[i:i+1])
+            aci.update(X_test[i : i + 1], y_test[i : i + 1])
 
         # Should be between 0 and 1
         assert 0 <= aci.current_coverage <= 1
@@ -552,7 +542,7 @@ class TestAdaptiveConformalRegressorUpdate:
         acr.calibrate(X_calib, y_calib)
 
         for i in range(10):
-            acr.update(X_test[i:i+1], y_test[i:i+1])
+            acr.update(X_test[i : i + 1], y_test[i : i + 1])
 
         assert len(acr.alpha_history_) > 1
 
@@ -563,7 +553,7 @@ class TestAdaptiveConformalRegressorUpdate:
         acr.calibrate(X_calib, y_calib)
 
         for i in range(5):
-            acr.update(X_test[i:i+1], y_test[i:i+1])
+            acr.update(X_test[i : i + 1], y_test[i : i + 1])
 
         assert len(acr.alpha_history_) == 6
         assert len(acr.error_history_) == 5
@@ -595,7 +585,7 @@ class TestAdaptiveConformalRegressorReset:
         initial_residuals = acr.residuals_.copy()
 
         for i in range(10):
-            acr.update(X_test[i:i+1], y_test[i:i+1])
+            acr.update(X_test[i : i + 1], y_test[i : i + 1])
 
         assert acr.n_updates_ == 10
 
@@ -629,11 +619,11 @@ class TestACIIntegration:
         # Simulate streaming prediction
         for i in range(min(20, len(X_test))):
             # Predict
-            pred_sets = aci.predict(X_test[i:i+1])
+            pred_sets = aci.predict(X_test[i : i + 1])
             assert len(pred_sets) == 1
 
             # Update with true label
-            aci.update(X_test[i:i+1], y_test[i:i+1])
+            aci.update(X_test[i : i + 1], y_test[i : i + 1])
 
         # Check coverage is reasonable
         final_coverage = aci.current_coverage
@@ -652,11 +642,11 @@ class TestACIIntegration:
         # Simulate streaming prediction
         for i in range(min(20, len(X_test))):
             # Predict interval
-            intervals = acr.predict_interval(X_test[i:i+1])
+            intervals = acr.predict_interval(X_test[i : i + 1])
             assert intervals.shape == (1, 2)
 
             # Update with true value
-            acr.update(X_test[i:i+1], y_test[i:i+1])
+            acr.update(X_test[i : i + 1], y_test[i : i + 1])
 
         # Check coverage is reasonable
         final_coverage = acr.current_coverage
@@ -680,8 +670,7 @@ class TestACIIntegration:
 
         # Run many updates
         for i in range(min(50, len(X_test))):
-            aci.update(X_test[i % len(X_test):i % len(X_test) + 1],
-                      y_test[i % len(y_test):i % len(y_test) + 1])
+            aci.update(X_test[i % len(X_test) : i % len(X_test) + 1], y_test[i % len(y_test) : i % len(y_test) + 1])
 
         # Coverage should be reasonably close to target (within 0.2)
         assert abs(aci.current_coverage - 0.9) < 0.2
@@ -701,7 +690,6 @@ class TestACIIntegration:
         acr.calibrate(X_calib, y_calib)
 
         for i in range(min(50, len(X_test))):
-            acr.update(X_test[i % len(X_test):i % len(X_test) + 1],
-                      y_test[i % len(y_test):i % len(y_test) + 1])
+            acr.update(X_test[i % len(X_test) : i % len(X_test) + 1], y_test[i % len(y_test) : i % len(y_test) + 1])
 
         assert abs(acr.current_coverage - 0.9) < 0.2

@@ -114,19 +114,13 @@ class NormalizedConformalRegressor(BaseEstimator, RegressorMixin):
         """Validate initialization parameters."""
         # Check alpha is in valid range
         if not (0 < self.alpha < 1):
-            raise ValueError(
-                f"alpha must be in (0, 1), got {self.alpha}"
-            )
+            raise ValueError(f"alpha must be in (0, 1), got {self.alpha}")
 
         # Check models have predict method
         if not hasattr(self.model, "predict"):
-            raise ValueError(
-                "model must have a predict method"
-            )
+            raise ValueError("model must have a predict method")
         if not hasattr(self.sigma_model, "predict"):
-            raise ValueError(
-                "sigma_model must have a predict method"
-            )
+            raise ValueError("sigma_model must have a predict method")
 
     def calibrate(self, X, y) -> np.ndarray:
         """
@@ -242,9 +236,7 @@ class NormalizedConformalRegressor(BaseEstimator, RegressorMixin):
             If called before calibration.
         """
         if not hasattr(self, "qhat_"):
-            raise ValueError(
-                "Must call calibrate() or fit() before predict_interval()"
-            )
+            raise ValueError("Must call calibrate() or fit() before predict_interval()")
 
         X = np.asarray(X)
 

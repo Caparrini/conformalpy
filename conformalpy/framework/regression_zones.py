@@ -11,14 +11,15 @@ Zones:
 - **Wide**: Low confidence predictions (large intervals)
 """
 
+from typing import Literal
+
 import numpy as np
-from typing import Dict, Optional, Literal
 
 
 def classify_regression_zones(
     intervals,
     *,
-    mode: Literal['absolute', 'relative', 'percentile'] = 'percentile',
+    mode: Literal["absolute", "relative", "percentile"] = "percentile",
     narrow_threshold: float = 33,
     wide_threshold: float = 67,
 ) -> np.ndarray:
@@ -60,12 +61,12 @@ def classify_regression_zones(
     intervals = np.asarray(intervals)
     widths = intervals[:, 1] - intervals[:, 0]
 
-    if mode == 'relative':
+    if mode == "relative":
         midpoints = (intervals[:, 0] + intervals[:, 1]) / 2
         # Avoid division by zero
         abs_midpoints = np.maximum(np.abs(midpoints), 1e-10)
         metric = widths / abs_midpoints
-    elif mode == 'percentile':
+    elif mode == "percentile":
         metric = widths
         # Convert percentile thresholds to absolute values
         narrow_threshold = np.percentile(widths, narrow_threshold)
@@ -74,10 +75,10 @@ def classify_regression_zones(
         metric = widths
 
     # Classify into zones
-    zones = np.empty(len(intervals), dtype='<U6')
-    zones[:] = 'medium'
-    zones[metric <= narrow_threshold] = 'narrow'
-    zones[metric > wide_threshold] = 'wide'
+    zones = np.empty(len(intervals), dtype="<U6")
+    zones[:] = "medium"
+    zones[metric <= narrow_threshold] = "narrow"
+    zones[metric > wide_threshold] = "wide"
 
     return zones
 
@@ -86,10 +87,10 @@ def regression_zone_summary(
     intervals,
     y_true,
     *,
-    mode: Literal['absolute', 'relative', 'percentile'] = 'percentile',
+    mode: Literal["absolute", "relative", "percentile"] = "percentile",
     narrow_threshold: float = 33,
     wide_threshold: float = 67,
-) -> Dict:
+) -> dict:
     """
     Compute summary statistics by zone.
 
@@ -130,10 +131,7 @@ def regression_zone_summary(
 
     # Classify zones
     zones = classify_regression_zones(
-        intervals,
-        mode=mode,
-        narrow_threshold=narrow_threshold,
-        wide_threshold=wide_threshold
+        intervals, mode=mode, narrow_threshold=narrow_threshold, wide_threshold=wide_threshold
     )
 
     # Compute coverage
@@ -144,7 +142,7 @@ def regression_zone_summary(
     coverage_by_zone = {}
     avg_width_by_zone = {}
 
-    for zone in ['narrow', 'medium', 'wide']:
+    for zone in ["narrow", "medium", "wide"]:
         mask = zones == zone
         count = np.sum(mask)
 
@@ -156,19 +154,19 @@ def regression_zone_summary(
             proportions[zone] = 0.0
 
     return {
-        'proportions': proportions,
-        'coverage_by_zone': coverage_by_zone,
-        'avg_width_by_zone': avg_width_by_zone,
-        'overall_coverage': float(np.mean(covered)),
-        'overall_avg_width': float(np.mean(widths)),
-        'n_samples': len(y_true),
+        "proportions": proportions,
+        "coverage_by_zone": coverage_by_zone,
+        "avg_width_by_zone": avg_width_by_zone,
+        "overall_coverage": float(np.mean(covered)),
+        "overall_avg_width": float(np.mean(widths)),
+        "n_samples": len(y_true),
     }
 
 
 def interval_confidence_score(
     intervals,
     *,
-    method: Literal['inverse_width', 'normalized'] = 'normalized',
+    method: Literal["inverse_width", "normalized"] = "normalized",
 ) -> np.ndarray:
     """
     Compute confidence scores for prediction intervals.
@@ -199,7 +197,7 @@ def interval_confidence_score(
     intervals = np.asarray(intervals)
     widths = intervals[:, 1] - intervals[:, 0]
 
-    if method == 'inverse_width':
+    if method == "inverse_width":
         scores = 1 / (1 + widths)
     else:  # normalized
         min_width = np.min(widths)

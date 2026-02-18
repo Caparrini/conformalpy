@@ -11,10 +11,10 @@ Key differences from split conformal:
 - Intervals are NOT symmetric around point prediction
 - Generally more efficient (tighter intervals with same coverage)
 """
+
 import numpy as np
 import pytest
 from sklearn.model_selection import train_test_split
-
 
 # =============================================================================
 # Fixtures
@@ -32,12 +32,8 @@ def regression_data():
     noise_scale = 0.5 + np.abs(X[:, 0])
     y = np.sum(X, axis=1) + noise_scale * np.random.randn(n_samples)
 
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -56,12 +52,8 @@ def quantile_forest(regression_data):
     from sklearn.ensemble import GradientBoostingRegressor
 
     # Fit models for lower and upper quantiles
-    model_lo = GradientBoostingRegressor(
-        loss='quantile', alpha=0.05, n_estimators=50, random_state=42
-    )
-    model_hi = GradientBoostingRegressor(
-        loss='quantile', alpha=0.95, n_estimators=50, random_state=42
-    )
+    model_lo = GradientBoostingRegressor(loss="quantile", alpha=0.05, n_estimators=50, random_state=42)
+    model_hi = GradientBoostingRegressor(loss="quantile", alpha=0.95, n_estimators=50, random_state=42)
 
     model_lo.fit(regression_data["X_train"], regression_data["y_train"])
     model_hi.fit(regression_data["X_train"], regression_data["y_train"])
@@ -81,11 +73,7 @@ class TestCQRInit:
         """Should initialize with lower and upper quantile models."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
 
         assert cqr.model_lower is quantile_forest["lower"]
         assert cqr.model_upper is quantile_forest["upper"]
@@ -95,10 +83,7 @@ class TestCQRInit:
         """Default alpha should be 0.1."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"]
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"])
 
         assert cqr.alpha == 0.1
 
@@ -107,18 +92,10 @@ class TestCQRInit:
         from conformalpy.regressor import CQR
 
         with pytest.raises(ValueError):
-            CQR(
-                model_lower=quantile_forest["lower"],
-                model_upper=quantile_forest["upper"],
-                alpha=0.0
-            )
+            CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.0)
 
         with pytest.raises(ValueError):
-            CQR(
-                model_lower=quantile_forest["lower"],
-                model_upper=quantile_forest["upper"],
-                alpha=1.0
-            )
+            CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=1.0)
 
     def test_init_model_must_have_predict(self):
         """Should raise error if models don't have predict method."""
@@ -143,11 +120,7 @@ class TestCQRCalibration:
         """Calibration should set qhat_ attribute."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
         cqr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         assert hasattr(cqr, "qhat_")
@@ -157,11 +130,7 @@ class TestCQRCalibration:
         """Calibration should return nonconformity scores."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
         scores = cqr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         assert scores is not None
@@ -171,11 +140,7 @@ class TestCQRCalibration:
         """Should raise error if predict_interval called before calibrate."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
 
         with pytest.raises(ValueError, match="calibrat"):
             cqr.predict_interval(regression_data["X_test"])
@@ -184,11 +149,7 @@ class TestCQRCalibration:
         """fit() should be an alias for calibrate()."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
         cqr.fit(regression_data["X_calib"], regression_data["y_calib"])
 
         assert hasattr(cqr, "qhat_")
@@ -207,11 +168,7 @@ class TestCQRCoverageGuarantee:
         """Coverage should be >= 1 - alpha on test data."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=alpha
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=alpha)
         cqr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         intervals = cqr.predict_interval(regression_data["X_test"])
@@ -221,7 +178,7 @@ class TestCQRCoverageGuarantee:
         coverage = np.mean(covered)
 
         # Allow small tolerance for finite sample effects
-        assert coverage >= 1 - alpha - 0.05, f"Coverage {coverage:.3f} < {1-alpha-0.05:.3f}"
+        assert coverage >= 1 - alpha - 0.05, f"Coverage {coverage:.3f} < {1 - alpha - 0.05:.3f}"
 
 
 # =============================================================================
@@ -247,11 +204,7 @@ class TestAdaptiveIntervals:
         """CQR interval widths should vary across samples."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
         cqr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         intervals = cqr.predict_interval(regression_data["X_test"])
@@ -264,11 +217,7 @@ class TestAdaptiveIntervals:
         """lower <= upper for all samples."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
         cqr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         intervals = cqr.predict_interval(regression_data["X_test"])
@@ -279,11 +228,7 @@ class TestAdaptiveIntervals:
         """Intervals should have shape (n_samples, 2)."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
         cqr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         intervals = cqr.predict_interval(regression_data["X_test"])
@@ -303,11 +248,7 @@ class TestCQRSklearnCompatibility:
         """get_params should return initialization parameters."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.15
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.15)
         params = cqr.get_params()
 
         assert "model_lower" in params
@@ -319,11 +260,7 @@ class TestCQRSklearnCompatibility:
         """set_params should update parameters."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
         cqr.set_params(alpha=0.2)
 
         assert cqr.alpha == 0.2
@@ -332,11 +269,7 @@ class TestCQRSklearnCompatibility:
         """score() should return coverage on test data."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
         cqr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         score = cqr.score(regression_data["X_test"], regression_data["y_test"])
@@ -354,8 +287,9 @@ class TestCQRVsSplitConformal:
 
     def test_cqr_has_varying_widths(self, quantile_forest, regression_data):
         """CQR should have more width variation than split conformal."""
-        from conformalpy.regressor import CQR, ConformalRegressor
         from sklearn.ensemble import RandomForestRegressor
+
+        from conformalpy.regressor import CQR, ConformalRegressor
 
         # Fit split conformal
         rf = RandomForestRegressor(n_estimators=50, random_state=42)
@@ -367,11 +301,7 @@ class TestCQRVsSplitConformal:
         split_widths = split_intervals[:, 1] - split_intervals[:, 0]
 
         # Fit CQR
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
         cqr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
         cqr_intervals = cqr.predict_interval(regression_data["X_test"])
         cqr_widths = cqr_intervals[:, 1] - cqr_intervals[:, 0]
@@ -393,11 +323,7 @@ class TestCQREdgeCases:
         """Should handle single test sample."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
         cqr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         X_single = regression_data["X_test"][:1]
@@ -409,11 +335,7 @@ class TestCQREdgeCases:
         """qhat can be negative if quantile predictions already cover well."""
         from conformalpy.regressor import CQR
 
-        cqr = CQR(
-            model_lower=quantile_forest["lower"],
-            model_upper=quantile_forest["upper"],
-            alpha=0.1
-        )
+        cqr = CQR(model_lower=quantile_forest["lower"], model_upper=quantile_forest["upper"], alpha=0.1)
         cqr.calibrate(regression_data["X_calib"], regression_data["y_calib"])
 
         # qhat_ can be any real number (positive or negative)

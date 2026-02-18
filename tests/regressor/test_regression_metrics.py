@@ -8,9 +8,9 @@ These tests verify:
 - interval_width_score: alias for average_interval_width
 - winkler_score: penalized interval scoring
 """
+
 import numpy as np
 import pytest
-
 
 # =============================================================================
 # Test: interval_coverage_score
@@ -25,13 +25,15 @@ class TestIntervalCoverageScore:
         from conformalpy.evaluation.regression_metrics import interval_coverage_score
 
         y_true = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
-        intervals = np.array([
-            [0.5, 1.5],
-            [1.5, 2.5],
-            [2.5, 3.5],
-            [3.5, 4.5],
-            [4.5, 5.5],
-        ])
+        intervals = np.array(
+            [
+                [0.5, 1.5],
+                [1.5, 2.5],
+                [2.5, 3.5],
+                [3.5, 4.5],
+                [4.5, 5.5],
+            ]
+        )
 
         score = interval_coverage_score(y_true, intervals)
         assert score == 1.0
@@ -41,11 +43,13 @@ class TestIntervalCoverageScore:
         from conformalpy.evaluation.regression_metrics import interval_coverage_score
 
         y_true = np.array([0.0, 0.0, 0.0])
-        intervals = np.array([
-            [10.0, 20.0],
-            [10.0, 20.0],
-            [10.0, 20.0],
-        ])
+        intervals = np.array(
+            [
+                [10.0, 20.0],
+                [10.0, 20.0],
+                [10.0, 20.0],
+            ]
+        )
 
         score = interval_coverage_score(y_true, intervals)
         assert score == 0.0
@@ -55,12 +59,14 @@ class TestIntervalCoverageScore:
         from conformalpy.evaluation.regression_metrics import interval_coverage_score
 
         y_true = np.array([1.0, 2.0, 10.0, 4.0])  # 3 of 4 covered
-        intervals = np.array([
-            [0.5, 1.5],
-            [1.5, 2.5],
-            [0.5, 5.5],  # 10.0 is outside
-            [3.5, 4.5],
-        ])
+        intervals = np.array(
+            [
+                [0.5, 1.5],
+                [1.5, 2.5],
+                [0.5, 5.5],  # 10.0 is outside
+                [3.5, 4.5],
+            ]
+        )
 
         score = interval_coverage_score(y_true, intervals)
         assert score == 0.75
@@ -70,10 +76,12 @@ class TestIntervalCoverageScore:
         from conformalpy.evaluation.regression_metrics import interval_coverage_score
 
         y_true = np.array([1.0, 2.0])  # exactly on boundaries
-        intervals = np.array([
-            [1.0, 2.0],  # lower bound
-            [1.0, 2.0],  # upper bound
-        ])
+        intervals = np.array(
+            [
+                [1.0, 2.0],  # lower bound
+                [1.0, 2.0],  # upper bound
+            ]
+        )
 
         score = interval_coverage_score(y_true, intervals)
         assert score == 1.0
@@ -101,11 +109,13 @@ class TestAverageIntervalWidth:
         """All same width intervals should return that width."""
         from conformalpy.evaluation.regression_metrics import average_interval_width
 
-        intervals = np.array([
-            [0.0, 2.0],
-            [1.0, 3.0],
-            [5.0, 7.0],
-        ])
+        intervals = np.array(
+            [
+                [0.0, 2.0],
+                [1.0, 3.0],
+                [5.0, 7.0],
+            ]
+        )
 
         width = average_interval_width(intervals)
         assert width == 2.0
@@ -114,11 +124,13 @@ class TestAverageIntervalWidth:
         """Should return mean of widths."""
         from conformalpy.evaluation.regression_metrics import average_interval_width
 
-        intervals = np.array([
-            [0.0, 1.0],  # width = 1
-            [0.0, 3.0],  # width = 3
-            [0.0, 2.0],  # width = 2
-        ])
+        intervals = np.array(
+            [
+                [0.0, 1.0],  # width = 1
+                [0.0, 3.0],  # width = 3
+                [0.0, 2.0],  # width = 2
+            ]
+        )
 
         width = average_interval_width(intervals)
         assert width == 2.0  # (1 + 3 + 2) / 3
@@ -127,10 +139,12 @@ class TestAverageIntervalWidth:
         """Zero-width intervals should contribute 0."""
         from conformalpy.evaluation.regression_metrics import average_interval_width
 
-        intervals = np.array([
-            [1.0, 1.0],  # width = 0
-            [0.0, 2.0],  # width = 2
-        ])
+        intervals = np.array(
+            [
+                [1.0, 1.0],  # width = 0
+                [0.0, 2.0],  # width = 2
+            ]
+        )
 
         width = average_interval_width(intervals)
         assert width == 1.0  # (0 + 2) / 2
@@ -160,11 +174,13 @@ class TestIntervalWidthScore:
             interval_width_score,
         )
 
-        intervals = np.array([
-            [0.0, 1.0],
-            [0.0, 3.0],
-            [0.0, 2.0],
-        ])
+        intervals = np.array(
+            [
+                [0.0, 1.0],
+                [0.0, 3.0],
+                [0.0, 2.0],
+            ]
+        )
 
         assert interval_width_score(intervals) == average_interval_width(intervals)
 
@@ -182,11 +198,13 @@ class TestWinklerScore:
         from conformalpy.evaluation.regression_metrics import winkler_score
 
         y_true = np.array([1.0, 2.0, 3.0])
-        intervals = np.array([
-            [0.0, 2.0],  # width = 2, covers 1.0
-            [1.0, 3.0],  # width = 2, covers 2.0
-            [2.0, 4.0],  # width = 2, covers 3.0
-        ])
+        intervals = np.array(
+            [
+                [0.0, 2.0],  # width = 2, covers 1.0
+                [1.0, 3.0],  # width = 2, covers 2.0
+                [2.0, 4.0],  # width = 2, covers 3.0
+            ]
+        )
 
         score = winkler_score(y_true, intervals, alpha=0.1)
         # When all covered: score = mean width = 2.0
@@ -233,10 +251,12 @@ class TestWinklerScore:
         from conformalpy.evaluation.regression_metrics import winkler_score
 
         y_true = np.array([1.5, 3.0])
-        intervals = np.array([
-            [1.0, 2.0],  # width=1, covered
-            [1.0, 2.0],  # width=1, above by 1.0
-        ])
+        intervals = np.array(
+            [
+                [1.0, 2.0],  # width=1, covered
+                [1.0, 2.0],  # width=1, above by 1.0
+            ]
+        )
 
         # Sample 1: 1 (just width)
         # Sample 2: 1 + (2/0.1)*1 = 1 + 20 = 21
@@ -268,11 +288,13 @@ class TestRegressionSummary:
         from conformalpy.evaluation.regression_metrics import regression_summary
 
         y_true = np.array([1.0, 2.0, 3.0])
-        intervals = np.array([
-            [0.5, 1.5],
-            [1.5, 2.5],
-            [2.5, 3.5],
-        ])
+        intervals = np.array(
+            [
+                [0.5, 1.5],
+                [1.5, 2.5],
+                [2.5, 3.5],
+            ]
+        )
 
         summary = regression_summary(y_true, intervals, alpha=0.1)
 
@@ -286,11 +308,13 @@ class TestRegressionSummary:
         from conformalpy.evaluation.regression_metrics import regression_summary
 
         y_true = np.array([1.0, 2.0, 3.0])
-        intervals = np.array([
-            [0.5, 1.5],  # width=1, covers 1.0
-            [1.5, 2.5],  # width=1, covers 2.0
-            [2.5, 3.5],  # width=1, covers 3.0
-        ])
+        intervals = np.array(
+            [
+                [0.5, 1.5],  # width=1, covers 1.0
+                [1.5, 2.5],  # width=1, covers 2.0
+                [2.5, 3.5],  # width=1, covers 3.0
+            ]
+        )
 
         summary = regression_summary(y_true, intervals, alpha=0.1)
 

@@ -8,8 +8,6 @@ L(y, S(λ)) is non-increasing in λ, where larger λ produces larger sets.
 This means: as prediction sets grow (λ increases), loss should decrease.
 """
 
-from typing import Union
-
 import numpy as np
 
 
@@ -100,9 +98,8 @@ def fnr_loss(
     losses = np.zeros(n)
 
     for i in range(n):
-        if y_true[i] == positive_class:
-            if positive_class not in prediction_sets[i]:
-                losses[i] = 1.0
+        if y_true[i] == positive_class and positive_class not in prediction_sets[i]:
+            losses[i] = 1.0
 
     return losses
 
@@ -155,10 +152,8 @@ def fdr_loss(
 
     for i in range(n):
         # Only consider samples where positive class is in the set
-        if positive_class in prediction_sets[i]:
-            # FDR: positive predicted but true is negative
-            if y_true[i] != positive_class:
-                losses[i] = 1.0
+        if positive_class in prediction_sets[i] and y_true[i] != positive_class:
+            losses[i] = 1.0
 
     return losses
 

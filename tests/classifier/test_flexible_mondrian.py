@@ -5,12 +5,12 @@ Tests for Flexible Mondrian conformal prediction.
 Flexible Mondrian allows calibration per any grouping variable,
 not just class labels. This ensures coverage guarantees within subgroups.
 """
+
 import numpy as np
 import pytest
 from sklearn.datasets import make_classification
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
-
 
 # =============================================================================
 # Fixtures
@@ -30,9 +30,7 @@ def classification_data():
     # Create a grouping variable (e.g., 3 regions)
     groups = np.random.choice([0, 1, 2], size=len(y))
 
-    X_train, X_temp, y_train, y_temp, g_train, g_temp = train_test_split(
-        X, y, groups, test_size=0.4, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp, g_train, g_temp = train_test_split(X, y, groups, test_size=0.4, random_state=42)
     X_calib, X_test, y_calib, y_test, g_calib, g_test = train_test_split(
         X_temp, y_temp, g_temp, test_size=0.5, random_state=42
     )

@@ -15,7 +15,7 @@ from typing import Literal, Optional
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
-from ..outcomes import categorize_outcomes_vectorized, outcome_indicators
+from ..outcomes import outcome_indicators
 
 
 def compute_outcome_pdp(
@@ -134,13 +134,9 @@ def compute_outcome_pdp(
     indicators = outcome_indicators(prediction_sets, y_true)
 
     if method == "binned":
-        result = _compute_pdp_binned(
-            feature_values, indicators, grid, min_samples_per_bin
-        )
+        result = _compute_pdp_binned(feature_values, indicators, grid, min_samples_per_bin)
     elif method == "kernel":
-        result = _compute_pdp_kernel(
-            feature_values, indicators, grid, bandwidth
-        )
+        result = _compute_pdp_kernel(feature_values, indicators, grid, bandwidth)
     else:
         raise ValueError(f"Unknown method '{method}'. Use 'binned' or 'kernel'.")
 
@@ -167,11 +163,7 @@ def _compute_pdp_binned(
 
     # Create bin edges centered on grid points
     bin_width = (grid[-1] - grid[0]) / (n_grid - 1) if n_grid > 1 else 1.0
-    bin_edges = np.concatenate([
-        [grid[0] - bin_width / 2],
-        (grid[:-1] + grid[1:]) / 2,
-        [grid[-1] + bin_width / 2]
-    ])
+    bin_edges = np.concatenate([[grid[0] - bin_width / 2], (grid[:-1] + grid[1:]) / 2, [grid[-1] + bin_width / 2]])
 
     # Assign samples to bins ONCE (this is the expensive operation)
     bin_indices = np.digitize(feature_values, bin_edges) - 1
@@ -191,7 +183,7 @@ def _compute_pdp_binned(
         np.add.at(sums, bin_indices, indicator)
 
         # Compute mean (proportion), handle empty bins
-        with np.errstate(divide='ignore', invalid='ignore'):
+        with np.errstate(divide="ignore", invalid="ignore"):
             means = np.where(counts > 0, sums / counts, 0.0)
         result[outcome] = means
 
@@ -220,15 +212,11 @@ def _compute_pdp_kernel(
     # Vectorized: compute all weights at once (n_samples x n_grid)
     # Using broadcasting: feature_values[:, np.newaxis] - grid[np.newaxis, :]
     diffs = (feature_values[:, np.newaxis] - grid[np.newaxis, :]) / bandwidth
-    W = np.exp(-0.5 * diffs ** 2)  # Shape: (n_samples, n_grid)
+    W = np.exp(-0.5 * diffs**2)  # Shape: (n_samples, n_grid)
     weights_sum = W.sum(axis=0)  # Shape: (n_grid,)
 
     # Normalize weights (avoid division by zero)
-    W_norm = np.divide(
-        W, weights_sum[np.newaxis, :],
-        out=np.zeros_like(W),
-        where=weights_sum[np.newaxis, :] > 0
-    )
+    W_norm = np.divide(W, weights_sum[np.newaxis, :], out=np.zeros_like(W), where=weights_sum[np.newaxis, :] > 0)
 
     # Compute estimates for all outcomes using matrix multiply
     for outcome in outcomes:
@@ -309,8 +297,11 @@ def compute_outcome_pdp_smoothed(
     # First compute binned PDP with more bins
     n_fine = max(n_grid * 2, 200)
     raw_pdp = compute_outcome_pdp(
-        feature_values, prediction_sets, y_true,
-        n_grid=n_fine, method="binned",
+        feature_values,
+        prediction_sets,
+        y_true,
+        n_grid=n_fine,
+        method="binned",
         percentile_range=percentile_range,
     )
 
@@ -346,10 +337,10 @@ def compute_outcome_pdp_smoothed(
     if grid is not None:
         # Interpolate to the provided grid
         from scipy.interpolate import interp1d
+
         raw_grid = result["grid"]
         for outcome in outcomes:
-            f = interp1d(raw_grid, result[outcome], kind='linear',
-                        bounds_error=False, fill_value='extrapolate')
+            f = interp1d(raw_grid, result[outcome], kind="linear", bounds_error=False, fill_value="extrapolate")
             # Clip to [0, 1] to ensure valid proportions
             result[outcome] = np.clip(f(grid), 0, 1)
         # Re-normalize after interpolation and clipping
@@ -363,8 +354,7 @@ def compute_outcome_pdp_smoothed(
             result[outcome] = result[outcome] / total
             # For bins with no data, set uniform proportion
             result[outcome] = np.where(zero_mask, 1.0 / len(outcomes), result[outcome])
-        f_n = interp1d(raw_grid, result["n_samples"], kind='linear',
-                      bounds_error=False, fill_value='extrapolate')
+        f_n = interp1d(raw_grid, result["n_samples"], kind="linear", bounds_error=False, fill_value="extrapolate")
         result["n_samples"] = np.maximum(f_n(grid), 0)
         result["grid"] = grid
     elif n_grid != n_fine:
@@ -431,20 +421,13 @@ def compute_multi_feature_pdp(
     X = np.asarray(X)
 
     if X.shape[1] != len(feature_names):
-        raise ValueError(
-            f"X has {X.shape[1]} columns but {len(feature_names)} feature names provided"
-        )
+        raise ValueError(f"X has {X.shape[1]} columns but {len(feature_names)} feature names provided")
 
     pdps = {}
-    compute_func = (
-        compute_outcome_pdp_smoothed if method == "smoothed"
-        else compute_outcome_pdp
-    )
+    compute_func = compute_outcome_pdp_smoothed if method == "smoothed" else compute_outcome_pdp
 
     for i, name in enumerate(feature_names):
-        pdp = compute_func(
-            X[:, i], prediction_sets, y_true, n_grid=n_grid, **kwargs
-        )
+        pdp = compute_func(X[:, i], prediction_sets, y_true, n_grid=n_grid, **kwargs)
         pdp["feature_name"] = name
         pdps[name] = pdp
 
@@ -522,16 +505,20 @@ def compute_interaction_pdp(
     counts = np.zeros((n_grid1, n_grid2))
 
     # Bin edges
-    edges1 = np.concatenate([
-        [grid1[0] - (grid1[1] - grid1[0]) / 2],
-        (grid1[:-1] + grid1[1:]) / 2,
-        [grid1[-1] + (grid1[-1] - grid1[-2]) / 2]
-    ])
-    edges2 = np.concatenate([
-        [grid2[0] - (grid2[1] - grid2[0]) / 2],
-        (grid2[:-1] + grid2[1:]) / 2,
-        [grid2[-1] + (grid2[-1] - grid2[-2]) / 2]
-    ])
+    edges1 = np.concatenate(
+        [
+            [grid1[0] - (grid1[1] - grid1[0]) / 2],
+            (grid1[:-1] + grid1[1:]) / 2,
+            [grid1[-1] + (grid1[-1] - grid1[-2]) / 2],
+        ]
+    )
+    edges2 = np.concatenate(
+        [
+            [grid2[0] - (grid2[1] - grid2[0]) / 2],
+            (grid2[:-1] + grid2[1:]) / 2,
+            [grid2[-1] + (grid2[-1] - grid2[-2]) / 2],
+        ]
+    )
 
     # Assign samples to bins
     bin1 = np.digitize(feature1_values, edges1) - 1
@@ -546,7 +533,7 @@ def compute_interaction_pdp(
     np.add.at(values, (bin1, bin2), indicator)
 
     # Convert to proportions
-    with np.errstate(divide='ignore', invalid='ignore'):
+    with np.errstate(divide="ignore", invalid="ignore"):
         values = np.where(counts > 0, values / counts, np.nan)
 
     return {

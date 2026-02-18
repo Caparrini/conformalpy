@@ -12,7 +12,7 @@ This module provides functions to visualize how conformal prediction outcomes
   distribution by categorical variable.
 """
 
-from typing import Literal, Optional, Union
+from typing import Literal, Optional
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -20,11 +20,10 @@ import pandas as pd
 
 from ..outcomes import categorize_outcomes_vectorized
 
-
 # Default colors for outcomes (consistent with PDP plots)
 DEFAULT_OUTCOME_COLORS = {
-    "SC": "#2ca02c",   # Green - correct and confident
-    "SI": "#d62728",   # Red - wrong but confident
+    "SC": "#2ca02c",  # Green - correct and confident
+    "SI": "#d62728",  # Red - wrong but confident
     "TS0": "#1f77b4",  # Blue - uncertain, true=0
     "TS1": "#9467bd",  # Purple - uncertain, true=1
     "Empty": "#7f7f7f",  # Gray - empty set
@@ -167,8 +166,7 @@ def plot_outcome_distribution_by_bins(
         )
     if len(feature_values) != len(y_true):
         raise ValueError(
-            f"Length mismatch: feature_values has {len(feature_values)} elements, "
-            f"y_true has {len(y_true)} elements"
+            f"Length mismatch: feature_values has {len(feature_values)} elements, y_true has {len(y_true)} elements"
         )
 
     # Categorize outcomes
@@ -190,11 +188,13 @@ def plot_outcome_distribution_by_bins(
     bin_indices = np.digitize(feature_values, edges[1:-1])
 
     # Create DataFrame for aggregation
-    df = pd.DataFrame({
-        "bin": bin_indices,
-        "outcome": outcomes,
-        "feature": feature_values,
-    })
+    df = pd.DataFrame(
+        {
+            "bin": bin_indices,
+            "outcome": outcomes,
+            "feature": feature_values,
+        }
+    )
 
     # Create bin labels
     bin_labels = []
@@ -204,7 +204,7 @@ def plot_outcome_distribution_by_bins(
         elif i == len(edges) - 2:
             label = f">{edges[-2]:.0f}"
         else:
-            label = f"{edges[i]:.0f}-{edges[i+1]:.0f}"
+            label = f"{edges[i]:.0f}-{edges[i + 1]:.0f}"
         bin_labels.append(label)
 
     # Aggregate counts per bin and outcome
@@ -222,12 +222,8 @@ def plot_outcome_distribution_by_bins(
     bin_stats["total"] = bin_stats.sum(axis=1)
 
     # Add bin labels and centers
-    bin_stats["bin_label"] = [bin_labels[i] if i < len(bin_labels) else "Unknown"
-                              for i in bin_stats.index]
-    bin_stats["bin_center"] = [
-        (edges[i] + edges[min(i+1, len(edges)-1)]) / 2
-        for i in bin_stats.index
-    ]
+    bin_stats["bin_label"] = [bin_labels[i] if i < len(bin_labels) else "Unknown" for i in bin_stats.index]
+    bin_stats["bin_center"] = [(edges[i] + edges[min(i + 1, len(edges) - 1)]) / 2 for i in bin_stats.index]
 
     if normalize:
         plot_data = counts.div(counts.sum(axis=1), axis=0).fillna(0)
@@ -252,8 +248,7 @@ def plot_outcome_distribution_by_bins(
     for outcome in outcome_order:
         if outcome in plot_data.columns:
             values = plot_data[outcome].values
-            ax.bar(x, values, width, bottom=bottom,
-                   label=outcome, color=colors.get(outcome, "#333333"))
+            ax.bar(x, values, width, bottom=bottom, label=outcome, color=colors.get(outcome, "#333333"))
             bottom += values
 
     # Add count annotations
@@ -261,15 +256,11 @@ def plot_outcome_distribution_by_bins(
         totals = counts.sum(axis=1).values
         for i, total in enumerate(totals):
             y_pos = bottom[i] if normalize else total
-            ax.text(i, y_pos + 0.02, f"n={int(total)}",
-                    ha="center", va="bottom", fontsize=8)
+            ax.text(i, y_pos + 0.02, f"n={int(total)}", ha="center", va="bottom", fontsize=8)
 
     # Customize plot
     ax.set_xticks(x)
-    ax.set_xticklabels(
-        [bin_labels[i] if i < len(bin_labels) else "" for i in plot_data.index],
-        rotation=45, ha="right"
-    )
+    ax.set_xticklabels([bin_labels[i] if i < len(bin_labels) else "" for i in plot_data.index], rotation=45, ha="right")
     ax.set_xlabel(feature_name)
 
     if normalize:
@@ -437,18 +428,19 @@ def plot_outcome_distribution_by_category(
         )
     if len(categories) != len(y_true):
         raise ValueError(
-            f"Length mismatch: categories has {len(categories)} elements, "
-            f"y_true has {len(y_true)} elements"
+            f"Length mismatch: categories has {len(categories)} elements, y_true has {len(y_true)} elements"
         )
 
     # Categorize outcomes
     outcomes = categorize_outcomes_vectorized(prediction_sets, y_true)
 
     # Create DataFrame
-    df = pd.DataFrame({
-        "category": categories,
-        "outcome": outcomes,
-    })
+    df = pd.DataFrame(
+        {
+            "category": categories,
+            "outcome": outcomes,
+        }
+    )
 
     # Collapse rare categories
     if top_n is not None or min_count is not None:
@@ -460,9 +452,7 @@ def plot_outcome_distribution_by_category(
             keep_categories = set(value_counts.index)
 
         if min_count is not None:
-            keep_categories = keep_categories & set(
-                value_counts[value_counts >= min_count].index
-            )
+            keep_categories = keep_categories & set(value_counts[value_counts >= min_count].index)
 
         if other_label is not None:
             df.loc[~df["category"].isin(keep_categories), "category"] = other_label
@@ -485,9 +475,7 @@ def plot_outcome_distribution_by_category(
 
     # Compute rates
     for outcome in outcome_order:
-        category_stats[f"{outcome}_rate"] = (
-            category_stats[outcome] / category_stats["total"]
-        ).fillna(0)
+        category_stats[f"{outcome}_rate"] = (category_stats[outcome] / category_stats["total"]).fillna(0)
 
     # Sort categories
     if sort_by == "count":
@@ -537,8 +525,7 @@ def plot_outcome_distribution_by_category(
     for outcome in outcome_order:
         if outcome in plot_data.columns:
             values = plot_data[outcome].values
-            ax.bar(x, values, width, bottom=bottom,
-                   label=outcome, color=colors.get(outcome, "#333333"))
+            ax.bar(x, values, width, bottom=bottom, label=outcome, color=colors.get(outcome, "#333333"))
             bottom += values
 
     # Add count annotations
@@ -546,8 +533,7 @@ def plot_outcome_distribution_by_category(
         totals = counts_sorted.sum(axis=1).values
         for i, total in enumerate(totals):
             y_pos = bottom[i] if normalize else total
-            ax.text(i, y_pos + 0.02, f"n={int(total)}",
-                    ha="center", va="bottom", fontsize=8)
+            ax.text(i, y_pos + 0.02, f"n={int(total)}", ha="center", va="bottom", fontsize=8)
 
     # Customize plot
     ax.set_xticks(x)

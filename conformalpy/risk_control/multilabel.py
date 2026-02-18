@@ -30,7 +30,6 @@ from sklearn.base import BaseEstimator, ClassifierMixin
 
 from .multilabel_losses import (
     LOSS_REGISTRY,
-    MONOTONE_LOSSES,
     NON_MONOTONE_LOSSES,
 )
 
@@ -128,28 +127,22 @@ class MultiLabelConformalClassifier(BaseEstimator, ClassifierMixin):
         if not 0 < self.alpha < 1:
             raise ValueError(f"alpha must be in (0, 1), got {self.alpha}.")
         if self.method not in ("crc", "rcps", "ltt"):
-            raise ValueError(
-                f"method must be 'crc', 'rcps', or 'ltt', got '{self.method}'."
-            )
+            raise ValueError(f"method must be 'crc', 'rcps', or 'ltt', got '{self.method}'.")
 
         # Resolve loss function
         if isinstance(self.loss, str):
             if self.loss not in LOSS_REGISTRY:
-                raise ValueError(
-                    f"Unknown loss '{self.loss}'. "
-                    f"Choose from {list(LOSS_REGISTRY.keys())}."
-                )
+                raise ValueError(f"Unknown loss '{self.loss}'. Choose from {list(LOSS_REGISTRY.keys())}.")
             loss_name = self.loss
         else:
             loss_name = None  # Custom callable, assume user knows monotonicity
 
         # Check monotonicity requirement
-        if loss_name is not None and loss_name in NON_MONOTONE_LOSSES:
-            if self.method in ("crc", "rcps"):
-                raise ValueError(
-                    f"Loss '{loss_name}' is non-monotone and cannot be used "
-                    f"with method='{self.method}'. Use method='ltt' instead."
-                )
+        if loss_name is not None and loss_name in NON_MONOTONE_LOSSES and self.method in ("crc", "rcps"):
+            raise ValueError(
+                f"Loss '{loss_name}' is non-monotone and cannot be used "
+                f"with method='{self.method}'. Use method='ltt' instead."
+            )
 
     def _get_loss_function(self) -> Callable:
         """Resolve the loss function."""
@@ -233,14 +226,10 @@ class MultiLabelConformalClassifier(BaseEstimator, ClassifierMixin):
         y_calib = np.asarray(y_calib)
 
         if y_calib.ndim != 2:
-            raise ValueError(
-                f"y_calib must be 2D (n_samples, n_labels), got shape {y_calib.shape}."
-            )
+            raise ValueError(f"y_calib must be 2D (n_samples, n_labels), got shape {y_calib.shape}.")
         unique_vals = np.unique(y_calib)
         if not np.all(np.isin(unique_vals, [0, 1])):
-            raise ValueError(
-                f"y_calib must be binary (0/1), got unique values {unique_vals}."
-            )
+            raise ValueError(f"y_calib must be binary (0/1), got unique values {unique_vals}.")
 
         self.n_calib_ = len(y_calib)
         self.n_labels_ = y_calib.shape[1]

@@ -6,15 +6,15 @@ These wrappers adapt PyTorch models to work with conformalpy's
 sklearn-like interface.
 """
 
-from typing import Any, Optional, Union
+from typing import Optional, Union
 
 import numpy as np
-
-from .utils import get_torch_device
 
 # Import torch at module level (this file only loaded when torch available)
 import torch
 import torch.nn as nn
+
+from .utils import get_torch_device
 
 
 class TorchClassifierWrapper:
@@ -108,10 +108,7 @@ class TorchClassifierWrapper:
         """Validate activation parameter."""
         valid = ("softmax", "sigmoid", "none")
         if self.output_activation not in valid:
-            raise ValueError(
-                f"output_activation must be one of {valid}, "
-                f"got {self.output_activation!r}"
-            )
+            raise ValueError(f"output_activation must be one of {valid}, got {self.output_activation!r}")
 
     def _apply_activation(self, logits: torch.Tensor) -> torch.Tensor:
         """Apply activation function to model outputs."""
@@ -142,7 +139,7 @@ class TorchClassifierWrapper:
 
         with torch.no_grad():
             for i in range(0, len(X), self.batch_size):
-                batch = X[i:i + self.batch_size]
+                batch = X[i : i + self.batch_size]
                 batch_tensor = torch.from_numpy(batch).to(self.device)
 
                 outputs = self.model(batch_tensor)
@@ -253,7 +250,7 @@ class TorchRegressorWrapper:
 
         with torch.no_grad():
             for i in range(0, len(X), self.batch_size):
-                batch = X[i:i + self.batch_size]
+                batch = X[i : i + self.batch_size]
                 batch_tensor = torch.from_numpy(batch).to(self.device)
 
                 outputs = self.model(batch_tensor)
@@ -330,7 +327,7 @@ class TorchQuantileRegressorWrapper:
 
         with torch.no_grad():
             for i in range(0, len(X), self.batch_size):
-                batch = X[i:i + self.batch_size]
+                batch = X[i : i + self.batch_size]
                 batch_tensor = torch.from_numpy(batch).to(self.device)
                 outputs = model(batch_tensor)
                 if outputs.dim() > 1 and outputs.shape[1] == 1:

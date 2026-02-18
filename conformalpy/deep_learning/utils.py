@@ -22,7 +22,8 @@ def is_torch_available() -> bool:
     ...     from conformalpy.deep_learning import TorchClassifierWrapper
     """
     try:
-        import torch
+        import torch  # noqa: F401
+
         return True
     except ImportError:
         return False
@@ -44,12 +45,14 @@ def is_keras_available() -> bool:
     ...     from conformalpy.deep_learning import KerasClassifierWrapper
     """
     try:
-        import keras
+        import keras  # noqa: F401
+
         return True
     except ImportError:
         # Try TensorFlow's Keras
         try:
-            from tensorflow import keras
+            from tensorflow import keras  # noqa: F401
+
             return True
         except ImportError:
             return False

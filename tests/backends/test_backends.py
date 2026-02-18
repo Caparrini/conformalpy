@@ -6,15 +6,14 @@ import pytest
 
 from conformalpy.backends import (
     get_array_module,
-    to_numpy,
-    to_device,
-    set_backend,
     get_backend,
-    is_gpu_available,
     get_device_info,
+    is_gpu_available,
+    set_backend,
+    to_device,
+    to_numpy,
 )
 from conformalpy.backends.array_backend import GPUAccelerator
-
 
 # ============================================================================
 # Backend Configuration Tests
@@ -183,11 +182,13 @@ class TestGPUAcceleratorCPU:
         accel = GPUAccelerator(use_gpu=False)
 
         y_true = np.array([0, 1, 2])
-        probas = np.array([
-            [0.7, 0.2, 0.1],
-            [0.1, 0.8, 0.1],
-            [0.2, 0.3, 0.5],
-        ])
+        probas = np.array(
+            [
+                [0.7, 0.2, 0.1],
+                [0.1, 0.8, 0.1],
+                [0.2, 0.3, 0.5],
+            ]
+        )
 
         scores = accel.compute_lac_scores(y_true, probas)
 
@@ -209,11 +210,13 @@ class TestGPUAcceleratorCPU:
         """Test batch prediction set generation."""
         accel = GPUAccelerator(use_gpu=False)
 
-        probas = np.array([
-            [0.8, 0.2],  # scores: [0.2, 0.8], class 0 in set (0.2 <= 0.5)
-            [0.4, 0.6],  # scores: [0.6, 0.4], class 1 in set (0.4 <= 0.5)
-            [0.5, 0.5],  # scores: [0.5, 0.5], both in set (0.5 <= 0.5)
-        ])
+        probas = np.array(
+            [
+                [0.8, 0.2],  # scores: [0.2, 0.8], class 0 in set (0.2 <= 0.5)
+                [0.4, 0.6],  # scores: [0.6, 0.4], class 1 in set (0.4 <= 0.5)
+                [0.5, 0.5],  # scores: [0.5, 0.5], both in set (0.5 <= 0.5)
+            ]
+        )
         qhat = 0.5
 
         pred_sets = accel.predict_sets_batch(probas, qhat)
@@ -242,10 +245,7 @@ class TestGPUAcceleratorCPU:
         intervals = accel.compute_intervals_batch(predictions, qhat)
 
         assert intervals.shape == (3, 2)
-        np.testing.assert_array_almost_equal(
-            intervals,
-            np.array([[0.5, 1.5], [1.5, 2.5], [2.5, 3.5]])
-        )
+        np.testing.assert_array_almost_equal(intervals, np.array([[0.5, 1.5], [1.5, 2.5], [2.5, 3.5]]))
 
 
 # ============================================================================

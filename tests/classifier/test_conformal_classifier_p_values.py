@@ -214,7 +214,7 @@ class TestPredictPValuesConsistency:
         # Note: There might be slight differences due to how qhat vs p-values are computed
         # (qhat uses quantile directly, p-values count comparisons)
         for i in range(len(X_test)):
-            pred_set = set(prediction_sets[i])
+            set(prediction_sets[i])
             for y in range(2):
                 if p_values[i, y] > alpha:
                     # High p-value classes should typically be in the set

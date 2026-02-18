@@ -9,13 +9,13 @@ Reference:
     Tibshirani et al. (2019). "Conformal Prediction Under Covariate Shift."
     NeurIPS.
 """
+
 import numpy as np
 import pytest
 from sklearn.datasets import make_classification
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
-
 
 # =============================================================================
 # Fixtures
@@ -32,12 +32,8 @@ def binary_data():
         n_informative=5,
         random_state=42,
     )
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_test, y_test, test_size=0.5, random_state=42
-    )
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_test, y_test, test_size=0.5, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -59,12 +55,8 @@ def multiclass_data():
         n_clusters_per_class=1,
         random_state=42,
     )
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_test, y_test, test_size=0.5, random_state=42
-    )
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_test, y_test, test_size=0.5, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -521,6 +513,7 @@ class TestWeightedConformalSklearn:
     def test_clone(self, fitted_rf):
         """sklearn clone should work."""
         from sklearn.base import clone
+
         from conformalpy.classifier import WeightedConformalClassifier
 
         wcc = WeightedConformalClassifier(model=fitted_rf, alpha=0.05)
@@ -583,17 +576,13 @@ class TestWeightedConformalCovariateShift:
             model=fitted_rf,
             nonconformity_function=lac_nonconformity,
         )
-        wcc_high.calibrate(
-            binary_data["X_calib"], binary_data["y_calib"], weights=weights_high
-        )
+        wcc_high.calibrate(binary_data["X_calib"], binary_data["y_calib"], weights=weights_high)
 
         wcc_low = WeightedConformalClassifier(
             model=fitted_rf,
             nonconformity_function=lac_nonconformity,
         )
-        wcc_low.calibrate(
-            binary_data["X_calib"], binary_data["y_calib"], weights=weights_low
-        )
+        wcc_low.calibrate(binary_data["X_calib"], binary_data["y_calib"], weights=weights_low)
 
         # With extreme weights, qhat values should differ
         # High weight on high scores -> higher qhat
@@ -626,7 +615,6 @@ class TestWeightedConformalCovariateShift:
         y_test = (X_test[:, 0] + X_test[:, 1] > 0).astype(int)
 
         # Train model
-        from sklearn.linear_model import LogisticRegression
         model = LogisticRegression(random_state=42)
         model.fit(X_train, y_train)
 

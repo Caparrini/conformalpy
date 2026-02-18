@@ -112,8 +112,7 @@ def categorize_outcomes(
 
     if len(y_true) != n_samples:
         raise ValueError(
-            f"Length mismatch: prediction_sets has {n_samples} elements, "
-            f"y_true has {len(y_true)} elements"
+            f"Length mismatch: prediction_sets has {n_samples} elements, y_true has {len(y_true)} elements"
         )
 
     outcomes = np.empty(n_samples, dtype=object)
@@ -193,10 +192,9 @@ def categorize_outcomes_vectorized(
 
     # Compute set sizes and containment
     sizes = np.array([len(pset) for pset in prediction_sets])
-    contains_true = np.array([
-        y in (set(pset) if not isinstance(pset, set) else pset)
-        for y, pset in zip(y_true, prediction_sets)
-    ])
+    contains_true = np.array(
+        [y in (set(pset) if not isinstance(pset, set) else pset) for y, pset in zip(y_true, prediction_sets)]
+    )
 
     # Initialize outcomes array
     outcomes = np.empty(n_samples, dtype="<U5")
@@ -393,9 +391,7 @@ def outcome_summary(
     uncertainty_rate = uncertain_count / n_samples if n_samples > 0 else 0.0
 
     # Accuracy when confident (excluding empty and uncertain)
-    accuracy_when_confident = (
-        counts["SC"] / confident_count if confident_count > 0 else np.nan
-    )
+    accuracy_when_confident = counts["SC"] / confident_count if confident_count > 0 else np.nan
 
     # Coverage (true label in prediction set)
     covered_count = counts["SC"] + counts["TS0"] + counts["TS1"]
@@ -460,10 +456,7 @@ def get_outcome_mask(
     mask = np.zeros(len(prediction_sets), dtype=bool)
     for outcome in outcomes:
         if outcome not in indicators:
-            raise ValueError(
-                f"Unknown outcome '{outcome}'. "
-                f"Valid outcomes are: SC, SI, TS0, TS1, Empty"
-            )
+            raise ValueError(f"Unknown outcome '{outcome}'. Valid outcomes are: SC, SI, TS0, TS1, Empty")
         mask |= indicators[outcome]
 
     return mask
@@ -575,11 +568,7 @@ def si_error_analysis(
         }
 
     # Extract predicted class for SI cases (the single element in the set)
-    y_pred_si = np.array([
-        next(iter(prediction_sets[i]))
-        for i in range(n_samples)
-        if si_mask[i]
-    ])
+    y_pred_si = np.array([next(iter(prediction_sets[i])) for i in range(n_samples) if si_mask[i]])
     y_true_si = y_true[si_mask]
 
     # Count by predicted class
@@ -683,7 +672,7 @@ def si_error_report(
     if class_names is None:
         class_names = {0: "class_0", 1: "class_1"}
 
-    n_samples = len(prediction_sets)
+    len(prediction_sets)
     n_si = analysis["n_si"]
 
     lines = [
@@ -717,14 +706,8 @@ def si_error_report(
     name_0 = class_names.get(0, "class_0")
     name_1 = class_names.get(1, "class_1")
 
-    lines.append(
-        f"  False {name_0}s (pred={name_0}, true={name_1}): "
-        f"{fn} ({fn_prop:.{digits}%})"
-    )
-    lines.append(
-        f"  False {name_1}s (pred={name_1}, true={name_0}): "
-        f"{fp} ({fp_prop:.{digits}%})"
-    )
+    lines.append(f"  False {name_0}s (pred={name_0}, true={name_1}): {fn} ({fn_prop:.{digits}%})")
+    lines.append(f"  False {name_1}s (pred={name_1}, true={name_0}): {fp} ({fp_prop:.{digits}%})")
 
     return "\n".join(lines)
 
@@ -845,11 +828,7 @@ def singleton_confusion_matrix(
         }
 
     # Extract predictions and true labels for singletons
-    y_pred_singleton = np.array([
-        next(iter(prediction_sets[i]))
-        for i in range(n_samples)
-        if singleton_mask[i]
-    ])
+    y_pred_singleton = np.array([next(iter(prediction_sets[i])) for i in range(n_samples) if singleton_mask[i]])
     y_true_singleton = y_true[singleton_mask]
 
     # Compute confusion matrix components
@@ -980,7 +959,7 @@ def singleton_confusion_report(
     lines = [
         "Singleton Prediction Analysis",
         "=============================",
-        f"Total singletons: {n_sing} ({n_sing/n_samples:.{digits}%} of samples)",
+        f"Total singletons: {n_sing} ({n_sing / n_samples:.{digits}%} of samples)",
         "",
     ]
 
@@ -993,10 +972,12 @@ def singleton_confusion_report(
     col_width = max(len(f"pred={name_0}"), len(f"pred={name_1}")) + 2
     header = f"{'':>{col_width}}  pred={name_0}  pred={name_1}"
     lines.append(header)
-    lines.append(f"  true={name_0}  {counts['TN']:>{len(f'pred={name_0}')-2}}  "
-                 f"{counts['FP']:>{len(f'pred={name_1}')-2}}")
-    lines.append(f"  true={name_1}  {counts['FN']:>{len(f'pred={name_0}')-2}}  "
-                 f"{counts['TP']:>{len(f'pred={name_1}')-2}}")
+    lines.append(
+        f"  true={name_0}  {counts['TN']:>{len(f'pred={name_0}') - 2}}  {counts['FP']:>{len(f'pred={name_1}') - 2}}"
+    )
+    lines.append(
+        f"  true={name_1}  {counts['FN']:>{len(f'pred={name_0}') - 2}}  {counts['TP']:>{len(f'pred={name_1}') - 2}}"
+    )
     lines.append("")
 
     # SC breakdown

@@ -6,14 +6,15 @@ SplitConformalRegressor is a meta-estimator that handles the complete
 split conformal workflow: splitting data, fitting the base estimator,
 and calibrating the conformal predictor.
 """
+
 from typing import Any, Optional, Union
 
 import numpy as np
 from sklearn.base import BaseEstimator, RegressorMixin, clone
 from sklearn.model_selection import train_test_split
 
-from conformalpy.regressor.conformal_regressor import ConformalRegressor
 from conformalpy.logging import get_logger
+from conformalpy.regressor.conformal_regressor import ConformalRegressor
 
 
 class SplitConformalRegressor(BaseEstimator, RegressorMixin):
@@ -144,9 +145,7 @@ class SplitConformalRegressor(BaseEstimator, RegressorMixin):
     def _get_logger(self):
         """Get or create the logger for this estimator."""
         if self._logger is None:
-            self._logger = get_logger(
-                "conformalpy.SplitConformalRegressor", self.verbose
-            )
+            self._logger = get_logger("conformalpy.SplitConformalRegressor", self.verbose)
         return self._logger
 
     def _log(self, level: int, message: str) -> None:
@@ -173,9 +172,7 @@ class SplitConformalRegressor(BaseEstimator, RegressorMixin):
             raise ValueError(f"alpha must be in (0, 1), got {self.alpha}")
 
         if not (0 < self.calibration_size < 1):
-            raise ValueError(
-                f"calibration_size must be in (0, 1), got {self.calibration_size}"
-            )
+            raise ValueError(f"calibration_size must be in (0, 1), got {self.calibration_size}")
 
     def fit(self, X, y) -> "SplitConformalRegressor":
         """

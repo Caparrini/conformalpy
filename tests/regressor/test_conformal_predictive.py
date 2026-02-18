@@ -9,13 +9,12 @@ Reference:
     Vovk et al. (2017). "Nonparametric Predictive Distributions Based on
     Conformal Prediction." Machine Learning.
 """
+
 import numpy as np
 import pytest
 from sklearn.datasets import make_regression
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
-
 
 # =============================================================================
 # Fixtures
@@ -31,12 +30,8 @@ def regression_data():
         noise=10.0,
         random_state=42,
     )
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_test, y_test, test_size=0.5, random_state=42
-    )
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_test, y_test, test_size=0.5, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,

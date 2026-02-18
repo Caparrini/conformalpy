@@ -5,14 +5,14 @@ Tests for MultiOutputConformalRegressor.
 Tests cover all three strategies (marginal, bonferroni, max_residual),
 input validation, coverage guarantees, and edge cases.
 """
+
 import numpy as np
 import pytest
 from sklearn.datasets import make_regression
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
-from sklearn.multioutput import MultiOutputRegressor
 from sklearn.model_selection import train_test_split
-
+from sklearn.multioutput import MultiOutputRegressor
 
 # =============================================================================
 # Fixtures
@@ -29,12 +29,8 @@ def multi_output_data():
         noise=10.0,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -48,9 +44,7 @@ def multi_output_data():
 @pytest.fixture
 def fitted_model(multi_output_data):
     """Train and return a multi-output regressor."""
-    model = MultiOutputRegressor(
-        RandomForestRegressor(n_estimators=50, random_state=42)
-    )
+    model = MultiOutputRegressor(RandomForestRegressor(n_estimators=50, random_state=42))
     model.fit(multi_output_data["X_train"], multi_output_data["y_train"])
     return model
 
@@ -65,15 +59,9 @@ def two_target_data():
         noise=5.0,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
-    model = MultiOutputRegressor(
-        LinearRegression()
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
+    model = MultiOutputRegressor(LinearRegression())
     model.fit(X_train, y_train)
     return {
         "model": model,
@@ -97,12 +85,8 @@ class TestMultiOutputBasic:
         """calibrate() should return nonconformity scores."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy=strategy
-        )
-        scores = cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy=strategy)
+        scores = cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
         assert isinstance(scores, np.ndarray)
         assert len(scores) > 0
 
@@ -111,12 +95,8 @@ class TestMultiOutputBasic:
         """predict_interval() should return correct shape."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy=strategy
-        )
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy=strategy)
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
         intervals = cr.predict_interval(multi_output_data["X_test"])
 
         n_test = len(multi_output_data["X_test"])
@@ -128,12 +108,8 @@ class TestMultiOutputBasic:
         """Lower bounds should always be below upper bounds."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy=strategy
-        )
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy=strategy)
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
         intervals = cr.predict_interval(multi_output_data["X_test"])
 
         lower = intervals[:, 0, :]
@@ -145,12 +121,8 @@ class TestMultiOutputBasic:
         """predict() should return correct shape."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy=strategy
-        )
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy=strategy)
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
         preds = cr.predict(multi_output_data["X_test"])
 
         n_test = len(multi_output_data["X_test"])
@@ -162,9 +134,7 @@ class TestMultiOutputBasic:
         from conformalpy.regressor import MultiOutputConformalRegressor
 
         cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1)
-        result = cr.fit(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        result = cr.fit(multi_output_data["X_calib"], multi_output_data["y_calib"])
         assert result is cr
 
 
@@ -181,22 +151,14 @@ class TestMultiOutputCoverage:
         """Joint coverage should be reasonable for all strategies."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy=strategy
-        )
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
-        joint_cov = cr.score(
-            multi_output_data["X_test"], multi_output_data["y_test"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy=strategy)
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
+        joint_cov = cr.score(multi_output_data["X_test"], multi_output_data["y_test"])
 
         # All strategies should achieve reasonable joint coverage
         # (marginal may be lower, bonferroni/max_residual should be >= 0.9)
         if strategy in ("bonferroni", "max_residual"):
-            assert joint_cov >= 0.85, (
-                f"Joint coverage {joint_cov:.2%} too low for {strategy}"
-            )
+            assert joint_cov >= 0.85, f"Joint coverage {joint_cov:.2%} too low for {strategy}"
         else:
             # Marginal doesn't guarantee joint coverage
             assert joint_cov >= 0.70
@@ -206,46 +168,26 @@ class TestMultiOutputCoverage:
         """All targets should have reasonable marginal coverage."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy=strategy
-        )
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
-        marginal_covs = cr.marginal_coverage(
-            multi_output_data["X_test"], multi_output_data["y_test"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy=strategy)
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
+        marginal_covs = cr.marginal_coverage(multi_output_data["X_test"], multi_output_data["y_test"])
 
         # Each target should have reasonable coverage
         for j, cov in enumerate(marginal_covs):
-            assert cov >= 0.80, (
-                f"Target {j} coverage {cov:.2%} too low for {strategy}"
-            )
+            assert cov >= 0.80, f"Target {j} coverage {cov:.2%} too low for {strategy}"
 
     def test_bonferroni_wider_than_marginal(self, fitted_model, multi_output_data):
         """Bonferroni intervals should be wider than marginal."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr_marginal = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy="marginal"
-        )
-        cr_marginal.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr_marginal = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy="marginal")
+        cr_marginal.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
 
-        cr_bonferroni = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy="bonferroni"
-        )
-        cr_bonferroni.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr_bonferroni = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy="bonferroni")
+        cr_bonferroni.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
 
-        widths_marginal = cr_marginal.average_interval_width(
-            multi_output_data["X_test"]
-        )
-        widths_bonferroni = cr_bonferroni.average_interval_width(
-            multi_output_data["X_test"]
-        )
+        widths_marginal = cr_marginal.average_interval_width(multi_output_data["X_test"])
+        widths_bonferroni = cr_bonferroni.average_interval_width(multi_output_data["X_test"])
 
         # Bonferroni should produce wider intervals than marginal
         assert np.all(widths_bonferroni >= widths_marginal)
@@ -264,9 +206,7 @@ class TestMultiOutputAttributes:
         from conformalpy.regressor import MultiOutputConformalRegressor
 
         cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1)
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
         assert cr.n_calib_ == len(multi_output_data["y_calib"])
 
     def test_n_targets_stored(self, fitted_model, multi_output_data):
@@ -274,9 +214,7 @@ class TestMultiOutputAttributes:
         from conformalpy.regressor import MultiOutputConformalRegressor
 
         cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1)
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
         assert cr.n_targets_ == multi_output_data["y_calib"].shape[1]
 
     @pytest.mark.parametrize("strategy", ["marginal", "bonferroni"])
@@ -284,12 +222,8 @@ class TestMultiOutputAttributes:
         """For marginal/bonferroni, qhat should be per-target."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy=strategy
-        )
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy=strategy)
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
         qhat = cr.get_qhat()
         assert isinstance(qhat, np.ndarray)
         assert len(qhat) == multi_output_data["y_calib"].shape[1]
@@ -298,12 +232,8 @@ class TestMultiOutputAttributes:
         """For max_residual, qhat should be a scalar."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy="max_residual"
-        )
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy="max_residual")
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
         qhat = cr.get_qhat()
         assert np.isscalar(qhat)
 
@@ -311,12 +241,8 @@ class TestMultiOutputAttributes:
         """max_residual strategy should compute target scales."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy="max_residual"
-        )
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy="max_residual")
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
         assert hasattr(cr, "target_scales_")
         assert len(cr.target_scales_) == multi_output_data["y_calib"].shape[1]
         assert np.all(cr.target_scales_ > 0)
@@ -345,9 +271,7 @@ class TestMultiOutputValidation:
         from conformalpy.regressor import MultiOutputConformalRegressor
 
         with pytest.raises(ValueError, match="strategy must be one of"):
-            MultiOutputConformalRegressor(
-                model=fitted_model, alpha=0.1, strategy="invalid"
-            )
+            MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy="invalid")
 
     def test_no_predict_method(self):
         """Should raise ValueError for model without predict."""
@@ -397,12 +321,8 @@ class TestMultiOutputRuntimeAlpha:
         """Scalar runtime alpha should return (n_samples, 2, n_targets)."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy=strategy
-        )
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy=strategy)
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
 
         intervals = cr.predict_interval(multi_output_data["X_test"], alpha=0.05)
         n_test = len(multi_output_data["X_test"])
@@ -414,12 +334,8 @@ class TestMultiOutputRuntimeAlpha:
         """Multiple runtime alphas should return (n_samples, 2, n_targets, n_alphas)."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy=strategy
-        )
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy=strategy)
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
 
         alphas = [0.05, 0.1, 0.2]
         intervals = cr.predict_interval(multi_output_data["X_test"], alpha=alphas)
@@ -428,18 +344,12 @@ class TestMultiOutputRuntimeAlpha:
         assert intervals.shape == (n_test, 2, n_targets, 3)
 
     @pytest.mark.parametrize("strategy", ["marginal", "bonferroni", "max_residual"])
-    def test_smaller_alpha_wider_intervals(
-        self, fitted_model, multi_output_data, strategy
-    ):
+    def test_smaller_alpha_wider_intervals(self, fitted_model, multi_output_data, strategy):
         """Smaller alpha should produce wider intervals."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy=strategy
-        )
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy=strategy)
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
 
         intervals_05 = cr.predict_interval(multi_output_data["X_test"], alpha=0.05)
         intervals_20 = cr.predict_interval(multi_output_data["X_test"], alpha=0.20)
@@ -463,9 +373,7 @@ class TestMultiOutputSklearn:
         """get_params should return all init parameters."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.15, strategy="max_residual"
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.15, strategy="max_residual")
         params = cr.get_params()
         assert params["alpha"] == 0.15
         assert params["strategy"] == "max_residual"
@@ -483,11 +391,10 @@ class TestMultiOutputSklearn:
     def test_clone(self, fitted_model):
         """sklearn clone should work."""
         from sklearn.base import clone
+
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=fitted_model, alpha=0.1, strategy="bonferroni"
-        )
+        cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1, strategy="bonferroni")
         cr_cloned = clone(cr)
         assert cr_cloned.alpha == 0.1
         assert cr_cloned.strategy == "bonferroni"
@@ -505,9 +412,7 @@ class TestMultiOutputEdgeCases:
         """Should work with exactly 2 targets."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        cr = MultiOutputConformalRegressor(
-            model=two_target_data["model"], alpha=0.1
-        )
+        cr = MultiOutputConformalRegressor(model=two_target_data["model"], alpha=0.1)
         cr.calibrate(two_target_data["X_calib"], two_target_data["y_calib"])
         intervals = cr.predict_interval(two_target_data["X_test"])
 
@@ -518,12 +423,8 @@ class TestMultiOutputEdgeCases:
         """Should work with many targets."""
         from conformalpy.regressor import MultiOutputConformalRegressor
 
-        X, y = make_regression(
-            n_samples=500, n_features=5, n_targets=10, noise=5.0, random_state=42
-        )
-        X_train, X_calib, y_train, y_calib = train_test_split(
-            X, y, test_size=0.3, random_state=42
-        )
+        X, y = make_regression(n_samples=500, n_features=5, n_targets=10, noise=5.0, random_state=42)
+        X_train, X_calib, y_train, y_calib = train_test_split(X, y, test_size=0.3, random_state=42)
 
         model = MultiOutputRegressor(LinearRegression())
         model.fit(X_train, y_train)
@@ -542,22 +443,20 @@ class TestMultiOutputEdgeCases:
         n = 500
         X = np.random.randn(n, 5)
         # Target 0: small scale, Target 1: large scale
-        y = np.column_stack([
-            X @ np.array([1, 0, 0, 0, 0]) + np.random.randn(n) * 0.1,
-            X @ np.array([0, 1, 0, 0, 0]) * 1000 + np.random.randn(n) * 100,
-        ])
-
-        X_train, X_calib, y_train, y_calib = train_test_split(
-            X, y, test_size=0.3, random_state=42
+        y = np.column_stack(
+            [
+                X @ np.array([1, 0, 0, 0, 0]) + np.random.randn(n) * 0.1,
+                X @ np.array([0, 1, 0, 0, 0]) * 1000 + np.random.randn(n) * 100,
+            ]
         )
+
+        X_train, X_calib, y_train, y_calib = train_test_split(X, y, test_size=0.3, random_state=42)
 
         model = MultiOutputRegressor(LinearRegression())
         model.fit(X_train, y_train)
 
         # max_residual with normalization should handle different scales
-        cr = MultiOutputConformalRegressor(
-            model=model, alpha=0.1, strategy="max_residual"
-        )
+        cr = MultiOutputConformalRegressor(model=model, alpha=0.1, strategy="max_residual")
         cr.calibrate(X_calib, y_calib)
 
         intervals = cr.predict_interval(X_calib)
@@ -572,9 +471,7 @@ class TestMultiOutputEdgeCases:
         from conformalpy.regressor import MultiOutputConformalRegressor
 
         cr = MultiOutputConformalRegressor(model=fitted_model, alpha=0.1)
-        cr.calibrate(
-            multi_output_data["X_calib"], multi_output_data["y_calib"]
-        )
+        cr.calibrate(multi_output_data["X_calib"], multi_output_data["y_calib"])
         widths = cr.average_interval_width(multi_output_data["X_test"])
 
         assert len(widths) == multi_output_data["y_calib"].shape[1]

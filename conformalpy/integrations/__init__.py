@@ -21,19 +21,21 @@ Examples
 __all__ = []
 
 try:
-    from .mlflow import (
+    from .mlflow import (  # noqa: F401
         MLFLOW_AVAILABLE,
         ConformalMLflowCallback,
         log_calibration,
         log_prediction,
     )
 
-    __all__.extend([
-        "MLFLOW_AVAILABLE",
-        "ConformalMLflowCallback",
-        "log_calibration",
-        "log_prediction",
-    ])
+    __all__.extend(
+        [
+            "MLFLOW_AVAILABLE",
+            "ConformalMLflowCallback",
+            "log_calibration",
+            "log_prediction",
+        ]
+    )
 except ImportError:
     # MLflow not installed
     MLFLOW_AVAILABLE = False

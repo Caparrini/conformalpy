@@ -5,9 +5,9 @@ import pytest
 
 from conformalpy.pdp import (
     bootstrap_pdp_ci,
-    pointwise_binomial_ci,
     compute_pdp_with_ci,
     multi_feature_pdp_with_ci,
+    pointwise_binomial_ci,
 )
 
 
@@ -40,9 +40,11 @@ class TestBootstrapPdpCi:
         feature, pred_sets, y_true = sample_data
 
         result = bootstrap_pdp_ci(
-            feature, pred_sets, y_true,
+            feature,
+            pred_sets,
+            y_true,
             n_bootstrap=20,  # Small for speed
-            n_grid=15
+            n_grid=15,
         )
 
         # Check point estimates
@@ -70,11 +72,7 @@ class TestBootstrapPdpCi:
         """Test that CI bounds are valid (lower <= mean <= upper)."""
         feature, pred_sets, y_true = sample_data
 
-        result = bootstrap_pdp_ci(
-            feature, pred_sets, y_true,
-            n_bootstrap=30,
-            n_grid=15
-        )
+        result = bootstrap_pdp_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=15)
 
         for outcome in ["SC", "SI", "TS0", "TS1", "Empty"]:
             lower = result[f"{outcome}_lower"]
@@ -89,11 +87,7 @@ class TestBootstrapPdpCi:
         """Test that CI bounds are between 0 and 1."""
         feature, pred_sets, y_true = sample_data
 
-        result = bootstrap_pdp_ci(
-            feature, pred_sets, y_true,
-            n_bootstrap=20,
-            n_grid=15
-        )
+        result = bootstrap_pdp_ci(feature, pred_sets, y_true, n_bootstrap=20, n_grid=15)
 
         for outcome in ["SC", "SI", "TS0", "TS1"]:
             lower = result[f"{outcome}_lower"]
@@ -107,21 +101,25 @@ class TestBootstrapPdpCi:
         feature, pred_sets, y_true = sample_data
 
         result_80 = bootstrap_pdp_ci(
-            feature, pred_sets, y_true,
+            feature,
+            pred_sets,
+            y_true,
             n_bootstrap=100,
             confidence_level=0.80,
             n_grid=15,
             random_state=42,
-            method="binned"  # Use binned to avoid smoothing artifacts
+            method="binned",  # Use binned to avoid smoothing artifacts
         )
 
         result_95 = bootstrap_pdp_ci(
-            feature, pred_sets, y_true,
+            feature,
+            pred_sets,
+            y_true,
             n_bootstrap=100,
             confidence_level=0.95,
             n_grid=15,
             random_state=42,
-            method="binned"
+            method="binned",
         )
 
         # 95% CI should be wider than 80% CI (or at least not narrower)
@@ -135,19 +133,9 @@ class TestBootstrapPdpCi:
         """Test that same seed gives same results."""
         feature, pred_sets, y_true = sample_data
 
-        result1 = bootstrap_pdp_ci(
-            feature, pred_sets, y_true,
-            n_bootstrap=30,
-            n_grid=15,
-            random_state=123
-        )
+        result1 = bootstrap_pdp_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=15, random_state=123)
 
-        result2 = bootstrap_pdp_ci(
-            feature, pred_sets, y_true,
-            n_bootstrap=30,
-            n_grid=15,
-            random_state=123
-        )
+        result2 = bootstrap_pdp_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=15, random_state=123)
 
         np.testing.assert_array_equal(result1["SC"], result2["SC"])
         np.testing.assert_array_equal(result1["SC_lower"], result2["SC_lower"])
@@ -160,17 +148,9 @@ class TestBootstrapPdpCi:
         """
         feature, pred_sets, y_true = sample_data
 
-        result = bootstrap_pdp_ci(
-            feature, pred_sets, y_true,
-            n_bootstrap=30,
-            n_grid=20,
-            random_state=42
-        )
+        result = bootstrap_pdp_ci(feature, pred_sets, y_true, n_bootstrap=30, n_grid=20, random_state=42)
 
-        total = (
-            result["SC"] + result["SI"] + result["TS0"] +
-            result["TS1"] + result["Empty"]
-        )
+        total = result["SC"] + result["SI"] + result["TS0"] + result["TS1"] + result["Empty"]
 
         # Should sum to exactly 1 at every grid point
         np.testing.assert_allclose(total, 1.0, rtol=1e-10)
@@ -183,10 +163,7 @@ class TestPointwiseBinomialCi:
         """Test output structure."""
         feature, pred_sets, y_true = sample_data
 
-        result = pointwise_binomial_ci(
-            feature, pred_sets, y_true,
-            n_grid=15
-        )
+        result = pointwise_binomial_ci(feature, pred_sets, y_true, n_grid=15)
 
         assert "grid" in result
         assert "SC" in result
@@ -197,11 +174,7 @@ class TestPointwiseBinomialCi:
         """Test Wilson score interval."""
         feature, pred_sets, y_true = sample_data
 
-        result = pointwise_binomial_ci(
-            feature, pred_sets, y_true,
-            method="wilson",
-            n_grid=15
-        )
+        result = pointwise_binomial_ci(feature, pred_sets, y_true, method="wilson", n_grid=15)
 
         assert "binomial_wilson" in result["method"]
 
@@ -209,11 +182,7 @@ class TestPointwiseBinomialCi:
         """Test normal approximation."""
         feature, pred_sets, y_true = sample_data
 
-        result = pointwise_binomial_ci(
-            feature, pred_sets, y_true,
-            method="normal",
-            n_grid=15
-        )
+        result = pointwise_binomial_ci(feature, pred_sets, y_true, method="normal", n_grid=15)
 
         assert "binomial_normal" in result["method"]
 
@@ -221,10 +190,7 @@ class TestPointwiseBinomialCi:
         """Test that binomial CI is within [0, 1]."""
         feature, pred_sets, y_true = sample_data
 
-        result = pointwise_binomial_ci(
-            feature, pred_sets, y_true,
-            n_grid=15
-        )
+        result = pointwise_binomial_ci(feature, pred_sets, y_true, n_grid=15)
 
         for outcome in ["SC", "SI"]:
             lower = result[f"{outcome}_lower"]
@@ -243,12 +209,7 @@ class TestComputePdpWithCi:
         """Test bootstrap method through wrapper."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_pdp_with_ci(
-            feature, pred_sets, y_true,
-            method="bootstrap",
-            n_bootstrap=20,
-            n_grid=15
-        )
+        result = compute_pdp_with_ci(feature, pred_sets, y_true, method="bootstrap", n_bootstrap=20, n_grid=15)
 
         assert "SC_lower" in result
         assert "n_bootstrap" in result
@@ -257,11 +218,7 @@ class TestComputePdpWithCi:
         """Test binomial method through wrapper."""
         feature, pred_sets, y_true = sample_data
 
-        result = compute_pdp_with_ci(
-            feature, pred_sets, y_true,
-            method="binomial",
-            n_grid=15
-        )
+        result = compute_pdp_with_ci(feature, pred_sets, y_true, method="binomial", n_grid=15)
 
         assert "SC_lower" in result
         assert "binomial" in result["method"]
@@ -271,10 +228,7 @@ class TestComputePdpWithCi:
         feature, pred_sets, y_true = sample_data
 
         with pytest.raises(ValueError, match="Unknown method"):
-            compute_pdp_with_ci(
-                feature, pred_sets, y_true,
-                method="invalid_method"
-            )
+            compute_pdp_with_ci(feature, pred_sets, y_true, method="invalid_method")
 
 
 class TestMultiFeaturePdpWithCi:
@@ -290,11 +244,7 @@ class TestMultiFeaturePdpWithCi:
         pred_sets = [{0} if X[i, 0] > 0 else {0, 1} for i in range(n)]
         y_true = np.random.randint(0, 2, n)
 
-        result = multi_feature_pdp_with_ci(
-            X, feature_names, pred_sets, y_true,
-            n_bootstrap=15,
-            n_grid=10
-        )
+        result = multi_feature_pdp_with_ci(X, feature_names, pred_sets, y_true, n_bootstrap=15, n_grid=10)
 
         assert "Feature1" in result
         assert "Feature2" in result
@@ -311,17 +261,11 @@ class TestMultiFeaturePdpWithCi:
         y_true = np.zeros(n, dtype=int)
 
         result1 = multi_feature_pdp_with_ci(
-            X, feature_names, pred_sets, y_true,
-            n_bootstrap=10,
-            n_grid=10,
-            random_state=99
+            X, feature_names, pred_sets, y_true, n_bootstrap=10, n_grid=10, random_state=99
         )
 
         result2 = multi_feature_pdp_with_ci(
-            X, feature_names, pred_sets, y_true,
-            n_bootstrap=10,
-            n_grid=10,
-            random_state=99
+            X, feature_names, pred_sets, y_true, n_bootstrap=10, n_grid=10, random_state=99
         )
 
         np.testing.assert_array_equal(result1["F1"]["SC"], result2["F1"]["SC"])

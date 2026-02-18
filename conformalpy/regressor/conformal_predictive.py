@@ -8,8 +8,9 @@ Reference:
     Vovk, V., Shen, J., Manokhin, V., & Xie, M. (2017). "Nonparametric
     Predictive Distributions Based on Conformal Prediction." Machine Learning.
 """
-from typing import Optional, Union, Callable
+
 from dataclasses import dataclass
+from typing import Optional, Union
 
 import numpy as np
 from sklearn.base import BaseEstimator, RegressorMixin
@@ -76,9 +77,7 @@ class PredictiveDistribution:
             return float(cdf_values[0])
         return cdf_values
 
-    def pdf_approx(
-        self, y: np.ndarray, bandwidth: Optional[float] = None
-    ) -> np.ndarray:
+    def pdf_approx(self, y: np.ndarray, bandwidth: Optional[float] = None) -> np.ndarray:
         """
         Approximate PDF using kernel density smoothing.
 
@@ -106,7 +105,7 @@ class PredictiveDistribution:
 
         # Use kernel density estimation
         if bandwidth is None:
-            bandwidth = 1.06 * np.std(support_points) * (self.n_cal ** -0.2)
+            bandwidth = 1.06 * np.std(support_points) * (self.n_cal**-0.2)
 
         # Gaussian kernel
         pdf_values = np.zeros(len(y))
@@ -152,9 +151,7 @@ class PredictiveDistribution:
         for i, t in enumerate(tau):
             if t <= 1 / (self.n_cal + 1):
                 # Below minimum - extrapolate linearly
-                quantiles[i] = sorted_support[0] - (1 / (self.n_cal + 1) - t) * (
-                    sorted_support[-1] - sorted_support[0]
-                )
+                quantiles[i] = sorted_support[0] - (1 / (self.n_cal + 1) - t) * (sorted_support[-1] - sorted_support[0])
             elif t >= self.n_cal / (self.n_cal + 1):
                 # Above maximum - extrapolate linearly
                 quantiles[i] = sorted_support[-1] + (t - self.n_cal / (self.n_cal + 1)) * (
@@ -344,9 +341,7 @@ class ConformalPredictiveDistribution(BaseEstimator, RegressorMixin):
         self.calibrate(X, y)
         return self
 
-    def predict_distribution(
-        self, X: np.ndarray
-    ) -> list[PredictiveDistribution]:
+    def predict_distribution(self, X: np.ndarray) -> list[PredictiveDistribution]:
         """
         Compute predictive distributions for test samples.
 
@@ -377,9 +372,7 @@ class ConformalPredictiveDistribution(BaseEstimator, RegressorMixin):
 
         return distributions
 
-    def predict_cdf(
-        self, X: np.ndarray, y_values: np.ndarray
-    ) -> np.ndarray:
+    def predict_cdf(self, X: np.ndarray, y_values: np.ndarray) -> np.ndarray:
         """
         Evaluate CDF at specified y values for all test samples.
 

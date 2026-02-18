@@ -12,6 +12,7 @@ Reference:
     "Predictive inference with the jackknife+."
     The Annals of Statistics, 49(1), 486-507.
 """
+
 from collections.abc import Callable
 from typing import Any, Optional, Union
 
@@ -247,9 +248,7 @@ class JackknifePlusClassifier(BaseEstimator, ClassifierMixin):
         if is_scalar_alpha:
             # Return list[list[int]] format for backward compatibility
             in_set = result[:, :, 0]
-            return [
-                np.where(in_set[i])[0].tolist() for i in range(n_samples)
-            ]
+            return [np.where(in_set[i])[0].tolist() for i in range(n_samples)]
         else:
             # Return (n_samples, n_classes, n_alphas) bool array
             return result
@@ -353,10 +352,7 @@ class JackknifePlusClassifier(BaseEstimator, ClassifierMixin):
         n_samples, n_classes = probas.shape
 
         if k > n_classes:
-            raise ValueError(
-                f"k={k} exceeds number of classes ({n_classes}). "
-                f"k must be between 1 and {n_classes}."
-            )
+            raise ValueError(f"k={k} exceeds number of classes ({n_classes}). k must be between 1 and {n_classes}.")
 
         # Compute nonconformity scores
         nonconformity_scores = 1.0 - probas

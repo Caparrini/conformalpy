@@ -16,6 +16,7 @@ Examples
 >>> loaded_model = load_conformal_model("model.pkl")
 >>> pred_sets = loaded_model.predict(X_new)
 """
+
 import pickle
 import warnings
 from pathlib import Path
@@ -60,11 +61,13 @@ def save_conformal_model(
 
     # Check if model is calibrated
     is_calibrated = False
-    if hasattr(model, "qhat_") and model.qhat_ is not None:
-        is_calibrated = True
-    elif hasattr(model, "_qhat") and model._qhat is not None:
-        is_calibrated = True
-    elif hasattr(model, "model_"):  # CV+/Jackknife+ style
+    if (
+        hasattr(model, "qhat_")
+        and model.qhat_ is not None
+        or hasattr(model, "_qhat")
+        and model._qhat is not None
+        or hasattr(model, "model_")
+    ):
         is_calibrated = True
 
     if not is_calibrated:
@@ -72,6 +75,7 @@ def save_conformal_model(
             "Model does not appear to be calibrated (no qhat_ attribute). "
             "Make sure to call calibrate() or fit() before saving.",
             UserWarning,
+            stacklevel=2,
         )
 
     filepath = Path(filepath)

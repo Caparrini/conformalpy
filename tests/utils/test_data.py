@@ -1,7 +1,6 @@
 """Tests for data utility functions."""
 
 import pandas as pd
-import pytest
 
 from conformalpy.utils import check_class_balance
 

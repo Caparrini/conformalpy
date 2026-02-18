@@ -6,8 +6,8 @@ Provides a unified interface that automatically uses CuPy (GPU) when
 available and falls back to NumPy (CPU) otherwise.
 """
 
-from typing import Any, Literal, Optional, Union
 import warnings
+from typing import Any, Literal, Optional
 
 import numpy as np
 
@@ -17,8 +17,9 @@ _cupy = None
 
 try:
     import cupy as _cupy
+
     # Verify it's a real cupy module, not a mock (e.g., from sphinx autodoc_mock_imports)
-    if hasattr(_cupy, 'ndarray') and isinstance(_cupy.ndarray, type):
+    if hasattr(_cupy, "ndarray") and isinstance(_cupy.ndarray, type):
         _CUPY_AVAILABLE = True
     else:
         _cupy = None
@@ -52,7 +53,7 @@ def is_gpu_available() -> bool:
 
     try:
         # Try to access GPU
-        _cupy.cuda.Device(0).compute_capability
+        _ = _cupy.cuda.Device(0).compute_capability
         return True
     except Exception:
         return False
@@ -133,8 +134,7 @@ def set_backend(mode: Literal["auto", "cpu", "gpu"]) -> None:
 
     if mode == "gpu" and not is_gpu_available():
         raise ValueError(
-            "GPU backend requested but not available. "
-            "Install CuPy with: pip install cupy-cuda12x (or cupy-cuda11x)"
+            "GPU backend requested but not available. Install CuPy with: pip install cupy-cuda12x (or cupy-cuda11x)"
         )
 
     _BACKEND_CONFIG["mode"] = mode
@@ -204,6 +204,7 @@ def get_array_module(array: Optional[np.ndarray] = None) -> Any:
             warnings.warn(
                 "GPU backend requested but not available, falling back to CPU",
                 RuntimeWarning,
+                stacklevel=2,
             )
             return np
         return _cupy
@@ -278,7 +279,7 @@ def to_device(array: np.ndarray, device: Optional[str] = None) -> Any:
         return np.asarray(array) if not isinstance(array, np.ndarray) else array
     elif device == "gpu":
         if not is_gpu_available():
-            warnings.warn("GPU not available, keeping array on CPU", RuntimeWarning)
+            warnings.warn("GPU not available, keeping array on CPU", RuntimeWarning, stacklevel=2)
             return np.asarray(array)
         xp = _cupy
     else:
@@ -425,10 +426,7 @@ class GPUAccelerator:
 
         # Build prediction sets
         n_samples = in_set_cpu.shape[0]
-        prediction_sets = [
-            np.where(in_set_cpu[i])[0].tolist()
-            for i in range(n_samples)
-        ]
+        prediction_sets = [np.where(in_set_cpu[i])[0].tolist() for i in range(n_samples)]
 
         return prediction_sets
 

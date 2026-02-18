@@ -12,7 +12,8 @@ Reference:
     "Predictive inference with the jackknife+."
     The Annals of Statistics, 49(1), 486-507.
 """
-from typing import Any, Optional, Union
+
+from typing import Any, Optional
 
 import numpy as np
 from sklearn.base import BaseEstimator, RegressorMixin, clone

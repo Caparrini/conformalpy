@@ -23,7 +23,6 @@ in an operational setting compared to automating all decisions?"
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -75,7 +74,7 @@ class CPValueScenario:
     fp_count: int
     total_cost: float
     cost_per_sample: float
-    cost_breakdown: Dict = field(default_factory=dict)
+    cost_breakdown: dict = field(default_factory=dict)
 
 
 def compute_baseline_scenario(
@@ -164,7 +163,7 @@ def compute_baseline_scenario(
 
 
 def compute_cp_perfect_review_scenario(
-    prediction_sets: List,
+    prediction_sets: list,
     y_true: np.ndarray,
     y_pred: np.ndarray,
     costs: CostMatrix,
@@ -276,7 +275,7 @@ def compute_cp_perfect_review_scenario(
 
 
 def compute_cp_realistic_review_scenario(
-    prediction_sets: List,
+    prediction_sets: list,
     y_true: np.ndarray,
     y_pred: np.ndarray,
     costs: CostMatrix,
@@ -413,14 +412,14 @@ def compute_cp_realistic_review_scenario(
 
 
 def compute_cp_value_analysis(
-    prediction_sets: List,
+    prediction_sets: list,
     y_true: np.ndarray,
     y_pred: np.ndarray,
     costs: CostMatrix,
     *,
     human_accuracy: float = 0.85,
     review_cost_per_sample: float = None,
-) -> Dict:
+) -> dict:
     """
     Complete conformal prediction value analysis comparing all scenarios.
 
@@ -479,11 +478,12 @@ def compute_cp_value_analysis(
     """
     # Compute all three scenarios
     baseline = compute_baseline_scenario(y_true, y_pred, costs)
-    perfect = compute_cp_perfect_review_scenario(
-        prediction_sets, y_true, y_pred, costs
-    )
+    perfect = compute_cp_perfect_review_scenario(prediction_sets, y_true, y_pred, costs)
     realistic = compute_cp_realistic_review_scenario(
-        prediction_sets, y_true, y_pred, costs,
+        prediction_sets,
+        y_true,
+        y_pred,
+        costs,
         human_accuracy=human_accuracy,
         review_cost_per_sample=review_cost_per_sample,
     )
@@ -500,15 +500,15 @@ def compute_cp_value_analysis(
     # Investment = review costs for CP scenario
     # Return = cost reduction from avoided errors
     review_cost = realistic.cost_breakdown.get("review_cost", 0)
-    error_savings = (
-        errors_avoided_fn * costs.false_negative_cost +
-        errors_avoided_fp * costs.false_positive_cost
-    )
+    error_savings = errors_avoided_fn * costs.false_negative_cost + errors_avoided_fp * costs.false_positive_cost
     roi = (error_savings - review_cost) / review_cost if review_cost > 0 else np.inf
 
     # Compute breakeven accuracy
     breakeven = compute_breakeven_accuracy(
-        prediction_sets, y_true, y_pred, costs,
+        prediction_sets,
+        y_true,
+        y_pred,
+        costs,
         baseline_cost=baseline.total_cost,
         review_cost_per_sample=review_cost_per_sample,
     )
@@ -531,7 +531,7 @@ def compute_cp_value_analysis(
 
 
 def compute_breakeven_accuracy(
-    prediction_sets: List,
+    prediction_sets: list,
     y_true: np.ndarray,
     y_pred: np.ndarray,
     costs: CostMatrix,
@@ -585,15 +585,16 @@ def compute_breakeven_accuracy(
         baseline_cost = baseline.total_cost
 
     # Check if perfect review is still worse than baseline
-    perfect = compute_cp_perfect_review_scenario(
-        prediction_sets, y_true, y_pred, costs
-    )
+    perfect = compute_cp_perfect_review_scenario(prediction_sets, y_true, y_pred, costs)
     if perfect.total_cost >= baseline_cost:
         return 1.0  # Even perfect review doesn't help
 
     # Check if worst review (50%) is already better
     worst = compute_cp_realistic_review_scenario(
-        prediction_sets, y_true, y_pred, costs,
+        prediction_sets,
+        y_true,
+        y_pred,
+        costs,
         human_accuracy=0.5,
         review_cost_per_sample=review_cost_per_sample,
     )
@@ -606,7 +607,10 @@ def compute_breakeven_accuracy(
     while high - low > tolerance:
         mid = (low + high) / 2
         scenario = compute_cp_realistic_review_scenario(
-            prediction_sets, y_true, y_pred, costs,
+            prediction_sets,
+            y_true,
+            y_pred,
+            costs,
             human_accuracy=mid,
             review_cost_per_sample=review_cost_per_sample,
         )
@@ -620,15 +624,15 @@ def compute_breakeven_accuracy(
 
 
 def compute_human_accuracy_sensitivity(
-    prediction_sets: List,
+    prediction_sets: list,
     y_true: np.ndarray,
     y_pred: np.ndarray,
     costs: CostMatrix,
     *,
-    accuracy_range: Tuple[float, float] = (0.50, 1.00),
+    accuracy_range: tuple[float, float] = (0.50, 1.00),
     n_points: int = 20,
     review_cost_per_sample: float = None,
-) -> Dict:
+) -> dict:
     """
     Compute sensitivity of total cost to human reviewer accuracy.
 
@@ -684,7 +688,10 @@ def compute_human_accuracy_sensitivity(
 
     for acc in accuracies:
         scenario = compute_cp_realistic_review_scenario(
-            prediction_sets, y_true, y_pred, costs,
+            prediction_sets,
+            y_true,
+            y_pred,
+            costs,
             human_accuracy=acc,
             review_cost_per_sample=review_cost_per_sample,
         )
@@ -698,7 +705,10 @@ def compute_human_accuracy_sensitivity(
 
     # Compute breakeven
     breakeven = compute_breakeven_accuracy(
-        prediction_sets, y_true, y_pred, costs,
+        prediction_sets,
+        y_true,
+        y_pred,
+        costs,
         baseline_cost=baseline.total_cost,
         review_cost_per_sample=review_cost_per_sample,
     )
@@ -716,7 +726,7 @@ def compute_human_accuracy_sensitivity(
 
 
 def cp_value_report(
-    prediction_sets: List,
+    prediction_sets: list,
     y_true: np.ndarray,
     y_pred: np.ndarray,
     costs: CostMatrix,
@@ -758,7 +768,10 @@ def cp_value_report(
     >>> print(cp_value_report(prediction_sets, y_true, y_pred, costs))
     """
     analysis = compute_cp_value_analysis(
-        prediction_sets, y_true, y_pred, costs,
+        prediction_sets,
+        y_true,
+        y_pred,
+        costs,
         human_accuracy=human_accuracy,
         review_cost_per_sample=review_cost_per_sample,
     )
@@ -775,7 +788,7 @@ def cp_value_report(
         "-" * 70,
     ]
 
-    for scenario in analysis['scenarios']:
+    for scenario in analysis["scenarios"]:
         lines.append(
             f"{scenario.name:<30} "
             f"{scenario.automation_rate:>7.{digits}%} "
@@ -785,18 +798,20 @@ def cp_value_report(
             f"{scenario.total_cost:>12,.0f}"
         )
 
-    lines.extend([
-        "-" * 70,
-        "",
-        "Value of Conformal Prediction:",
-        f"  Cost reduction: ${analysis['delta_cost']:,.0f} ({analysis['delta_cost_pct']:.{digits}%})",
-        f"  Cost per sample reduction: ${analysis['delta_cost_per_sample']:.2f}",
-        f"  FN errors avoided: {analysis['errors_avoided_fn']}",
-        f"  FP errors avoided: {analysis['errors_avoided_fp']}",
-        f"  Breakeven human accuracy: {analysis['breakeven_accuracy']:.{digits}%}",
-    ])
+    lines.extend(
+        [
+            "-" * 70,
+            "",
+            "Value of Conformal Prediction:",
+            f"  Cost reduction: ${analysis['delta_cost']:,.0f} ({analysis['delta_cost_pct']:.{digits}%})",
+            f"  Cost per sample reduction: ${analysis['delta_cost_per_sample']:.2f}",
+            f"  FN errors avoided: {analysis['errors_avoided_fn']}",
+            f"  FP errors avoided: {analysis['errors_avoided_fp']}",
+            f"  Breakeven human accuracy: {analysis['breakeven_accuracy']:.{digits}%}",
+        ]
+    )
 
-    if analysis['roi'] != np.inf:
+    if analysis["roi"] != np.inf:
         lines.append(f"  ROI: {analysis['roi']:.{digits}%}")
     else:
         lines.append("  ROI: ∞ (no review cost)")
@@ -810,11 +825,11 @@ def cp_value_report(
 
 
 def plot_cp_value_comparison(
-    analysis: Dict,
+    analysis: dict,
     *,
     ax=None,
     show_breakdown: bool = True,
-    figsize: Tuple[float, float] = (10, 6),
+    figsize: tuple[float, float] = (10, 6),
     title: str = None,
 ):
     """
@@ -853,7 +868,7 @@ def plot_cp_value_comparison(
     else:
         fig = ax.get_figure()
 
-    scenarios = analysis['scenarios']
+    scenarios = analysis["scenarios"]
     names = [s.name for s in scenarios]
     x = np.arange(len(scenarios))
     width = 0.6
@@ -861,65 +876,73 @@ def plot_cp_value_comparison(
     if show_breakdown:
         # Stacked bar with cost breakdown
         # Get cost components (handle both positive and negative costs)
-        fn_costs = [s.cost_breakdown.get('fn_cost', 0) for s in scenarios]
-        fp_costs = [s.cost_breakdown.get('fp_cost', 0) for s in scenarios]
-        tn_costs = [s.cost_breakdown.get('tn_cost', 0) for s in scenarios]
-        tp_costs = [s.cost_breakdown.get('tp_cost', 0) for s in scenarios]
-        review_costs = [s.cost_breakdown.get('review_cost', 0) for s in scenarios]
+        fn_costs = [s.cost_breakdown.get("fn_cost", 0) for s in scenarios]
+        fp_costs = [s.cost_breakdown.get("fp_cost", 0) for s in scenarios]
+        [s.cost_breakdown.get("tn_cost", 0) for s in scenarios]
+        [s.cost_breakdown.get("tp_cost", 0) for s in scenarios]
+        review_costs = [s.cost_breakdown.get("review_cost", 0) for s in scenarios]
 
         # Plot stacked bars
         colors = {
-            'fn': '#e74c3c',  # Red for FN (costly)
-            'fp': '#f39c12',  # Orange for FP
-            'review': '#3498db',  # Blue for review
-            'tn': '#2ecc71',  # Green for TN (often profit)
-            'tp': '#27ae60',  # Darker green for TP
+            "fn": "#e74c3c",  # Red for FN (costly)
+            "fp": "#f39c12",  # Orange for FP
+            "review": "#3498db",  # Blue for review
+            "tn": "#2ecc71",  # Green for TN (often profit)
+            "tp": "#27ae60",  # Darker green for TP
         }
 
         # Stack positive costs
         bottom = np.zeros(len(scenarios))
 
         if any(c > 0 for c in fn_costs):
-            ax.bar(x, fn_costs, width, bottom=bottom, label='FN Cost (Defaults Approved)',
-                   color=colors['fn'])
+            ax.bar(x, fn_costs, width, bottom=bottom, label="FN Cost (Defaults Approved)", color=colors["fn"])
             bottom = bottom + np.array(fn_costs)
 
         if any(c > 0 for c in fp_costs):
-            ax.bar(x, fp_costs, width, bottom=bottom, label='FP Cost (Good Loans Rejected)',
-                   color=colors['fp'])
+            ax.bar(x, fp_costs, width, bottom=bottom, label="FP Cost (Good Loans Rejected)", color=colors["fp"])
             bottom = bottom + np.array(fp_costs)
 
         if any(c > 0 for c in review_costs):
-            ax.bar(x, review_costs, width, bottom=bottom, label='Review Cost',
-                   color=colors['review'])
+            ax.bar(x, review_costs, width, bottom=bottom, label="Review Cost", color=colors["review"])
 
         # Add total cost labels
         for i, scenario in enumerate(scenarios):
-            ax.text(i, scenario.total_cost + max(s.total_cost for s in scenarios) * 0.02,
-                    f'${scenario.total_cost:,.0f}', ha='center', fontsize=10, fontweight='bold')
+            ax.text(
+                i,
+                scenario.total_cost + max(s.total_cost for s in scenarios) * 0.02,
+                f"${scenario.total_cost:,.0f}",
+                ha="center",
+                fontsize=10,
+                fontweight="bold",
+            )
 
-        ax.legend(loc='upper right')
+        ax.legend(loc="upper right")
 
     else:
         # Simple bars with total cost
         totals = [s.total_cost for s in scenarios]
-        bars = ax.bar(x, totals, width, color=['#e74c3c', '#3498db', '#2ecc71'])
+        bars = ax.bar(x, totals, width, color=["#e74c3c", "#3498db", "#2ecc71"])
 
         # Add value labels
         for bar, total in zip(bars, totals):
-            ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + max(totals) * 0.02,
-                    f'${total:,.0f}', ha='center', fontsize=10)
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,
+                bar.get_height() + max(totals) * 0.02,
+                f"${total:,.0f}",
+                ha="center",
+                fontsize=10,
+            )
 
     ax.set_xticks(x)
-    ax.set_xticklabels(names, rotation=15, ha='right')
-    ax.set_ylabel('Total Cost ($)')
+    ax.set_xticklabels(names, rotation=15, ha="right")
+    ax.set_ylabel("Total Cost ($)")
 
     if title is None:
-        title = 'CP Value Analysis: Scenario Comparison'
+        title = "CP Value Analysis: Scenario Comparison"
     ax.set_title(title)
 
-    ax.axhline(0, color='black', linewidth=0.5)
-    ax.grid(axis='y', alpha=0.3)
+    ax.axhline(0, color="black", linewidth=0.5)
+    ax.grid(axis="y", alpha=0.3)
 
     plt.tight_layout()
 
@@ -927,12 +950,12 @@ def plot_cp_value_comparison(
 
 
 def plot_human_accuracy_sensitivity(
-    sensitivity: Dict,
+    sensitivity: dict,
     *,
     ax=None,
     show_baseline: bool = True,
     show_breakeven: bool = True,
-    figsize: Tuple[float, float] = (10, 6),
+    figsize: tuple[float, float] = (10, 6),
     title: str = None,
 ):
     """
@@ -975,48 +998,55 @@ def plot_human_accuracy_sensitivity(
         fig = ax.get_figure()
 
     # Plot cost curve
-    ax.plot(sensitivity['accuracy'], sensitivity['total_cost'],
-            'b-', linewidth=2, marker='o', markersize=4, label='CP + Review Cost')
+    ax.plot(
+        sensitivity["accuracy"],
+        sensitivity["total_cost"],
+        "b-",
+        linewidth=2,
+        marker="o",
+        markersize=4,
+        label="CP + Review Cost",
+    )
 
     # Baseline reference
     if show_baseline:
-        ax.axhline(sensitivity['baseline_cost'], color='red', linestyle='--',
-                   linewidth=2, label='Baseline (Full Automation)')
-
-    # Breakeven point
-    if show_breakeven and sensitivity['breakeven_accuracy'] < 1.0:
-        be_acc = sensitivity['breakeven_accuracy']
-        ax.axvline(be_acc, color='green', linestyle=':', linewidth=2,
-                   label=f'Breakeven ({be_acc:.0%})')
-
-        # Mark the intersection
-        ax.plot(be_acc, sensitivity['baseline_cost'], 'go', markersize=10)
-
-    # Shade profitable region
-    mask = sensitivity['total_cost'] <= sensitivity['baseline_cost']
-    if np.any(mask):
-        ax.fill_between(
-            sensitivity['accuracy'],
-            sensitivity['total_cost'],
-            sensitivity['baseline_cost'],
-            where=mask,
-            alpha=0.2,
-            color='green',
-            label='CP Value (savings)'
+        ax.axhline(
+            sensitivity["baseline_cost"], color="red", linestyle="--", linewidth=2, label="Baseline (Full Automation)"
         )
 
-    ax.set_xlabel('Human Reviewer Accuracy')
-    ax.set_ylabel('Total Cost ($)')
-    ax.set_xlim(sensitivity['accuracy'].min(), sensitivity['accuracy'].max())
+    # Breakeven point
+    if show_breakeven and sensitivity["breakeven_accuracy"] < 1.0:
+        be_acc = sensitivity["breakeven_accuracy"]
+        ax.axvline(be_acc, color="green", linestyle=":", linewidth=2, label=f"Breakeven ({be_acc:.0%})")
+
+        # Mark the intersection
+        ax.plot(be_acc, sensitivity["baseline_cost"], "go", markersize=10)
+
+    # Shade profitable region
+    mask = sensitivity["total_cost"] <= sensitivity["baseline_cost"]
+    if np.any(mask):
+        ax.fill_between(
+            sensitivity["accuracy"],
+            sensitivity["total_cost"],
+            sensitivity["baseline_cost"],
+            where=mask,
+            alpha=0.2,
+            color="green",
+            label="CP Value (savings)",
+        )
+
+    ax.set_xlabel("Human Reviewer Accuracy")
+    ax.set_ylabel("Total Cost ($)")
+    ax.set_xlim(sensitivity["accuracy"].min(), sensitivity["accuracy"].max())
 
     # Format x-axis as percentages
-    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'{x:.0%}'))
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x:.0%}"))
 
     if title is None:
-        title = 'Sensitivity Analysis: Cost vs Human Reviewer Accuracy'
+        title = "Sensitivity Analysis: Cost vs Human Reviewer Accuracy"
     ax.set_title(title)
 
-    ax.legend(loc='upper right')
+    ax.legend(loc="upper right")
     ax.grid(alpha=0.3)
 
     plt.tight_layout()

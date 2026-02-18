@@ -37,22 +37,22 @@ References
        (2021). "Distribution-Free, Risk-Controlling Prediction Sets." JASA.
 """
 
-from .risk_controller import ConformalRiskController
 from .losses import (
-    fnr_loss,
     fdr_loss,
+    fnr_loss,
+    miscoverage_loss,
     precision_loss,
     recall_loss,
-    miscoverage_loss,
     set_size_loss,
 )
 from .multilabel import MultiLabelConformalClassifier
 from .multilabel_losses import (
-    multilabel_recall_loss,
-    multilabel_precision_loss,
-    multilabel_hamming_loss,
     multilabel_f1_loss,
+    multilabel_hamming_loss,
+    multilabel_precision_loss,
+    multilabel_recall_loss,
 )
+from .risk_controller import ConformalRiskController
 
 __all__ = [
     "ConformalRiskController",

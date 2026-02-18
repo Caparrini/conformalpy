@@ -2,8 +2,6 @@
 Data inspection and validation utilities.
 """
 
-import pandas as pd
-
 
 def check_class_balance(data, target_column="Default", name=None):
     """

@@ -8,9 +8,8 @@ These functions compute nonconformity scores for conformal regression:
 - normalized_residual: |y - y_pred| / sigma
 - gamma_residual: |y - y_pred| / y_pred (for proportional errors)
 """
-import numpy as np
-import pytest
 
+import numpy as np
 
 # =============================================================================
 # Test: absolute_residual

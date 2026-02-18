@@ -140,24 +140,16 @@ class MultiOutputConformalRegressor(BaseEstimator, RegressorMixin):
     def _validate_params(self) -> None:
         """Validate initialization parameters."""
         if not (0 < self.alpha < 1):
-            raise ValueError(
-                f"alpha must be in (0, 1), got {self.alpha}"
-            )
+            raise ValueError(f"alpha must be in (0, 1), got {self.alpha}")
 
         if not hasattr(self.model, "predict"):
-            raise ValueError(
-                "model must have a predict method for regression"
-            )
+            raise ValueError("model must have a predict method for regression")
 
         valid_strategies = ("marginal", "bonferroni", "max_residual")
         if self.strategy not in valid_strategies:
-            raise ValueError(
-                f"strategy must be one of {valid_strategies}, got '{self.strategy}'"
-            )
+            raise ValueError(f"strategy must be one of {valid_strategies}, got '{self.strategy}'")
 
-    def _compute_quantile(
-        self, scores: np.ndarray, alpha: float
-    ) -> float:
+    def _compute_quantile(self, scores: np.ndarray, alpha: float) -> float:
         """
         Compute conformal quantile with finite-sample correction.
 
@@ -220,10 +212,7 @@ class MultiOutputConformalRegressor(BaseEstimator, RegressorMixin):
         predictions = np.asarray(predictions)
 
         if predictions.shape != y.shape:
-            raise ValueError(
-                f"Model predictions shape {predictions.shape} does not match "
-                f"y shape {y.shape}."
-            )
+            raise ValueError(f"Model predictions shape {predictions.shape} does not match y shape {y.shape}.")
 
         # Compute absolute residuals per target
         residuals = np.abs(y - predictions)  # (n_samples, n_targets)
@@ -232,10 +221,7 @@ class MultiOutputConformalRegressor(BaseEstimator, RegressorMixin):
             # Independent per-target calibration
             self.target_scales_ = np.ones(n_targets)
             self.calibration_scores_ = residuals
-            self.qhat_ = np.array([
-                self._compute_quantile(residuals[:, j], self.alpha)
-                for j in range(n_targets)
-            ])
+            self.qhat_ = np.array([self._compute_quantile(residuals[:, j], self.alpha) for j in range(n_targets)])
             return residuals
 
         elif self.strategy == "bonferroni":
@@ -243,10 +229,7 @@ class MultiOutputConformalRegressor(BaseEstimator, RegressorMixin):
             alpha_corrected = self.alpha / n_targets
             self.target_scales_ = np.ones(n_targets)
             self.calibration_scores_ = residuals
-            self.qhat_ = np.array([
-                self._compute_quantile(residuals[:, j], alpha_corrected)
-                for j in range(n_targets)
-            ])
+            self.qhat_ = np.array([self._compute_quantile(residuals[:, j], alpha_corrected) for j in range(n_targets)])
             return residuals
 
         else:  # max_residual
@@ -336,9 +319,7 @@ class MultiOutputConformalRegressor(BaseEstimator, RegressorMixin):
             If called before calibration.
         """
         if not hasattr(self, "qhat_"):
-            raise ValueError(
-                "Must call calibrate() or fit() before predict_interval()"
-            )
+            raise ValueError("Must call calibrate() or fit() before predict_interval()")
 
         X = np.asarray(X)
         predictions = np.asarray(self.model.predict(X))  # (n_samples, n_targets)
@@ -388,21 +369,13 @@ class MultiOutputConformalRegressor(BaseEstimator, RegressorMixin):
         n_targets = self.n_targets_
 
         if self.strategy == "marginal":
-            return np.array([
-                self._compute_quantile(
-                    self.calibration_scores_[:, j], alpha
-                )
-                for j in range(n_targets)
-            ])
+            return np.array([self._compute_quantile(self.calibration_scores_[:, j], alpha) for j in range(n_targets)])
 
         elif self.strategy == "bonferroni":
             alpha_corrected = alpha / n_targets
-            return np.array([
-                self._compute_quantile(
-                    self.calibration_scores_[:, j], alpha_corrected
-                )
-                for j in range(n_targets)
-            ])
+            return np.array(
+                [self._compute_quantile(self.calibration_scores_[:, j], alpha_corrected) for j in range(n_targets)]
+            )
 
         else:  # max_residual
             q = self._compute_quantile(self.calibration_scores_, alpha)

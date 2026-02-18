@@ -10,7 +10,7 @@ prediction-based decision frameworks:
 """
 
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Optional
 
 import numpy as np
 
@@ -21,7 +21,7 @@ from .decision_rules import (
     automation_rate,
     decision_proportions,
 )
-from .zones import zone_proportions, zone_summary
+from .zones import zone_summary
 
 
 @dataclass
@@ -62,11 +62,11 @@ class CostMatrix:
 
 
 def compute_decision_accuracy(
-    prediction_sets: List,
+    prediction_sets: list,
     y_pred: np.ndarray,
     y_true: np.ndarray,
     framework: Optional[DecisionFramework] = None,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Compute accuracy for each decision type.
 
@@ -106,12 +106,12 @@ def compute_decision_accuracy(
 
 
 def compute_expected_cost(
-    prediction_sets: List,
+    prediction_sets: list,
     y_pred: np.ndarray,
     y_true: np.ndarray,
     costs: CostMatrix,
     framework: Optional[DecisionFramework] = None,
-) -> Dict:
+) -> dict:
     """
     Compute expected cost of the decision framework.
 
@@ -196,11 +196,11 @@ def compute_expected_cost(
 
 
 def automation_accuracy_tradeoff(
-    prediction_sets_list: List[List],
+    prediction_sets_list: list[list],
     y_pred: np.ndarray,
     y_true: np.ndarray,
-    alpha_values: Optional[List[float]] = None,
-) -> Dict:
+    alpha_values: Optional[list[float]] = None,
+) -> dict:
     """
     Compute automation vs accuracy trade-off across confidence levels.
 
@@ -265,12 +265,12 @@ def automation_accuracy_tradeoff(
 
 
 def compute_impact_summary(
-    prediction_sets: List,
+    prediction_sets: list,
     y_pred: np.ndarray,
     y_true: np.ndarray,
     costs: Optional[CostMatrix] = None,
     framework: Optional[DecisionFramework] = None,
-) -> Dict:
+) -> dict:
     """
     Compute comprehensive impact summary.
 
@@ -304,9 +304,7 @@ def compute_impact_summary(
         "n_samples": len(prediction_sets),
         "decision_proportions": decision_proportions(prediction_sets, y_pred, framework),
         "automation_rate": automation_rate(prediction_sets, y_pred, framework),
-        "accuracy_per_decision": compute_decision_accuracy(
-            prediction_sets, y_pred, y_true, framework
-        ),
+        "accuracy_per_decision": compute_decision_accuracy(prediction_sets, y_pred, y_true, framework),
         "zone_summary": zone_summary(prediction_sets, y_true, y_pred),
     }
 
@@ -314,10 +312,7 @@ def compute_impact_summary(
     summary["overall_accuracy"] = np.mean(y_pred == y_true)
 
     # Accuracy on automated decisions
-    decisions = (
-        framework.apply(prediction_sets, y_pred)
-        if framework else apply_simple_rules(prediction_sets, y_pred)
-    )
+    decisions = framework.apply(prediction_sets, y_pred) if framework else apply_simple_rules(prediction_sets, y_pred)
     auto_mask = np.isin(decisions, [Decision.AUTO_APPROVE.value, Decision.AUTO_REJECT.value])
     if auto_mask.sum() > 0:
         summary["automated_accuracy"] = np.mean(y_pred[auto_mask] == y_true[auto_mask])
@@ -326,21 +321,19 @@ def compute_impact_summary(
 
     # Cost analysis
     if costs is not None:
-        summary["cost_analysis"] = compute_expected_cost(
-            prediction_sets, y_pred, y_true, costs, framework
-        )
+        summary["cost_analysis"] = compute_expected_cost(prediction_sets, y_pred, y_true, costs, framework)
 
     return summary
 
 
 def find_optimal_threshold(
-    prediction_sets_list: List[List],
+    prediction_sets_list: list[list],
     y_pred: np.ndarray,
     y_true: np.ndarray,
-    alpha_values: List[float],
+    alpha_values: list[float],
     min_accuracy: float = 0.95,
     costs: Optional[CostMatrix] = None,
-) -> Dict:
+) -> dict:
     """
     Find optimal confidence threshold balancing automation and accuracy.
 
@@ -369,9 +362,7 @@ def find_optimal_threshold(
             - accuracy: Accuracy at optimal alpha
             - all_metrics: Metrics for all alpha values
     """
-    tradeoff = automation_accuracy_tradeoff(
-        prediction_sets_list, y_pred, y_true, alpha_values
-    )
+    tradeoff = automation_accuracy_tradeoff(prediction_sets_list, y_pred, y_true, alpha_values)
 
     # Find alphas meeting accuracy constraint
     valid_mask = tradeoff["accuracy"] >= min_accuracy

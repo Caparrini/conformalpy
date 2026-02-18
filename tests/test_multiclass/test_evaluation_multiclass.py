@@ -5,26 +5,26 @@ Tests for evaluation metrics with multiclass (K > 2) data.
 These tests verify that evaluation metrics work correctly for multiclass
 problems while maintaining backward compatibility with binary.
 """
+
 import numpy as np
 import pytest
 
 from conformalpy.evaluation import (
-    coverage_score,
     average_set_size,
+    class_conditional_coverage,
+    class_conditional_set_size,
+    classification_coverage_report,
+    conditional_coverage_summary,
+    conformal_classification_summary,
+    coverage_gap,
+    coverage_score,
+    empty_sets_score,
     one_class_correct_score,
     one_class_incorrect_score,
-    two_class_sets_score,
-    empty_sets_score,
-    class_conditional_coverage,
-    worst_class_coverage,
-    coverage_gap,
-    class_conditional_set_size,
     size_stratified_coverage,
-    conformal_classification_summary,
-    conditional_coverage_summary,
-    classification_coverage_report,
+    two_class_sets_score,
+    worst_class_coverage,
 )
-
 
 # =============================================================================
 # Test: Basic Metrics Work for Multiclass
@@ -55,11 +55,11 @@ class TestCoverageScoreMulticlass:
     def test_coverage_mixed_5class(self):
         """Coverage should be correct for mixed outcomes."""
         prediction_sets = [
-            {0},        # Covered (y=0)
-            {1, 2},     # Covered (y=1)
-            {0, 1},     # Not covered (y=2)
-            {3},        # Covered (y=3)
-            {0, 4},     # Covered (y=4)
+            {0},  # Covered (y=0)
+            {1, 2},  # Covered (y=1)
+            {0, 1},  # Not covered (y=2)
+            {3},  # Covered (y=3)
+            {0, 4},  # Covered (y=4)
         ]
         y_true = np.array([0, 1, 2, 3, 4])
 
@@ -102,11 +102,11 @@ class TestAverageSetSizeMulticlass:
     def test_average_set_size_mixed(self):
         """Average size should be correct for mixed set sizes."""
         prediction_sets = [
-            {0},            # size 1
-            {1, 2},         # size 2
-            {0, 1, 2},      # size 3
-            {0, 1, 2, 3},   # size 4
-            {0, 1, 2, 3, 4}, # size 5
+            {0},  # size 1
+            {1, 2},  # size 2
+            {0, 1, 2},  # size 3
+            {0, 1, 2, 3},  # size 4
+            {0, 1, 2, 3, 4},  # size 5
         ]
 
         avg_size = average_set_size(prediction_sets)
@@ -130,11 +130,11 @@ class TestSetCompositionMetricsMulticlass:
     def test_one_class_correct_multiclass(self):
         """SC rate should count only singletons with correct class."""
         prediction_sets = [
-            {0},        # SC (y=0)
-            {1},        # SC (y=1)
-            {2},        # SI (y=3)
-            {0, 1},     # Not singleton
-            {4},        # SC (y=4)
+            {0},  # SC (y=0)
+            {1},  # SC (y=1)
+            {2},  # SI (y=3)
+            {0, 1},  # Not singleton
+            {4},  # SC (y=4)
         ]
         y_true = np.array([0, 1, 3, 2, 4])
 
@@ -146,11 +146,11 @@ class TestSetCompositionMetricsMulticlass:
     def test_one_class_incorrect_multiclass(self):
         """SI rate should count only singletons with wrong class."""
         prediction_sets = [
-            {1},        # SI (y=0)
-            {0},        # SI (y=1)
-            {2},        # SC (y=2)
-            {0, 1},     # Not singleton
-            set(),      # Empty
+            {1},  # SI (y=0)
+            {0},  # SI (y=1)
+            {2},  # SC (y=2)
+            {0, 1},  # Not singleton
+            set(),  # Empty
         ]
         y_true = np.array([0, 1, 2, 3, 4])
 
@@ -162,13 +162,13 @@ class TestSetCompositionMetricsMulticlass:
     def test_empty_sets_multiclass(self):
         """Empty set rate should work for multiclass."""
         prediction_sets = [
-            set(),      # Empty
-            {1},        # Not empty
-            set(),      # Empty
+            set(),  # Empty
+            {1},  # Not empty
+            set(),  # Empty
             {0, 1, 2},  # Not empty
-            set(),      # Empty
+            set(),  # Empty
         ]
-        y_true = np.array([0, 1, 2, 3, 4])
+        np.array([0, 1, 2, 3, 4])
 
         empty_rate = empty_sets_score(prediction_sets)
 
@@ -178,11 +178,11 @@ class TestSetCompositionMetricsMulticlass:
     def test_two_class_sets_multiclass(self):
         """Two-class set rate should count size-2 sets."""
         prediction_sets = [
-            {0},            # size 1
-            {1, 2},         # size 2
-            {0, 3},         # size 2
-            {0, 1, 2},      # size 3
-            {4},            # size 1
+            {0},  # size 1
+            {1, 2},  # size 2
+            {0, 3},  # size 2
+            {0, 1, 2},  # size 3
+            {4},  # size 1
         ]
 
         two_class_rate = two_class_sets_score(prediction_sets)
@@ -203,20 +203,20 @@ class TestClassConditionalCoverageMulticlass:
         """Should compute coverage per class for 5-class problem."""
         prediction_sets = [
             # Class 0 samples (indices 0, 1)
-            {0},        # Covered
-            {1},        # Not covered
+            {0},  # Covered
+            {1},  # Not covered
             # Class 1 samples (indices 2, 3)
-            {1},        # Covered
-            {1, 2},     # Covered
+            {1},  # Covered
+            {1, 2},  # Covered
             # Class 2 samples (indices 4, 5)
-            {2},        # Covered
-            {2},        # Covered
+            {2},  # Covered
+            {2},  # Covered
             # Class 3 samples (indices 6, 7)
-            {0},        # Not covered
-            {0},        # Not covered
+            {0},  # Not covered
+            {0},  # Not covered
             # Class 4 samples (indices 8, 9)
-            {4},        # Covered
-            {0, 4},     # Covered
+            {4},  # Covered
+            {0, 4},  # Covered
         ]
         y_true = np.array([0, 0, 1, 1, 2, 2, 3, 3, 4, 4])
 
@@ -244,11 +244,16 @@ class TestWorstClassCoverageMulticlass:
     def test_worst_class_5class(self):
         """Should return minimum coverage across all classes."""
         prediction_sets = [
-            {0}, {0},     # Class 0: 2/2 = 1.0
-            {1}, {0},     # Class 1: 1/2 = 0.5
-            {2}, {2},     # Class 2: 2/2 = 1.0
-            {0}, {3},     # Class 3: 1/2 = 0.5
-            {4}, {4},     # Class 4: 2/2 = 1.0
+            {0},
+            {0},  # Class 0: 2/2 = 1.0
+            {1},
+            {0},  # Class 1: 1/2 = 0.5
+            {2},
+            {2},  # Class 2: 2/2 = 1.0
+            {0},
+            {3},  # Class 3: 1/2 = 0.5
+            {4},
+            {4},  # Class 4: 2/2 = 1.0
         ]
         y_true = np.array([0, 0, 1, 1, 2, 2, 3, 3, 4, 4])
 
@@ -272,11 +277,16 @@ class TestCoverageGapMulticlass:
     def test_coverage_gap_5class(self):
         """Should return max - min coverage."""
         prediction_sets = [
-            {0}, {0},     # Class 0: 2/2 = 1.0
-            {1}, {0},     # Class 1: 1/2 = 0.5
-            {0}, {0},     # Class 2: 0/2 = 0.0 (worst)
-            {3}, {3},     # Class 3: 2/2 = 1.0 (best)
-            {4}, {0},     # Class 4: 1/2 = 0.5
+            {0},
+            {0},  # Class 0: 2/2 = 1.0
+            {1},
+            {0},  # Class 1: 1/2 = 0.5
+            {0},
+            {0},  # Class 2: 0/2 = 0.0 (worst)
+            {3},
+            {3},  # Class 3: 2/2 = 1.0 (best)
+            {4},
+            {0},  # Class 4: 1/2 = 0.5
         ]
         y_true = np.array([0, 0, 1, 1, 2, 2, 3, 3, 4, 4])
 
@@ -301,11 +311,11 @@ class TestClassConditionalSetSizeMulticlass:
     def test_set_size_per_class(self):
         """Should compute average set size per class."""
         prediction_sets = [
-            {0},            # Class 0: size 1
-            {0, 1},         # Class 0: size 2
-            {1},            # Class 1: size 1
-            {1},            # Class 1: size 1
-            {0, 1, 2, 3, 4}, # Class 2: size 5
+            {0},  # Class 0: size 1
+            {0, 1},  # Class 0: size 2
+            {1},  # Class 1: size 1
+            {1},  # Class 1: size 1
+            {0, 1, 2, 3, 4},  # Class 2: size 5
         ]
         y_true = np.array([0, 0, 1, 1, 2])
 
@@ -322,11 +332,11 @@ class TestSizeStratifiedCoverageMulticlass:
     def test_coverage_by_set_size(self):
         """Should compute coverage stratified by set size."""
         prediction_sets = [
-            {0},            # Size 1, covered (y=0)
-            {1},            # Size 1, not covered (y=2)
-            {0, 1},         # Size 2, covered (y=1)
-            {2, 3},         # Size 2, covered (y=3)
-            {0, 1, 2, 3, 4}, # Size 5, covered (y=4)
+            {0},  # Size 1, covered (y=0)
+            {1},  # Size 1, not covered (y=2)
+            {0, 1},  # Size 2, covered (y=1)
+            {2, 3},  # Size 2, covered (y=3)
+            {0, 1, 2, 3, 4},  # Size 5, covered (y=4)
         ]
         y_true = np.array([0, 2, 1, 3, 4])
 
@@ -364,9 +374,7 @@ class TestConformalClassificationSummaryMulticlass:
         prediction_sets = [{0}, {1}, {2}]
         y_true = np.array([0, 1, 2])
 
-        summary = conformal_classification_summary(
-            prediction_sets, y_true, include_class_coverage=True
-        )
+        summary = conformal_classification_summary(prediction_sets, y_true, include_class_coverage=True)
 
         assert "class_coverage" in summary
         assert set(summary["class_coverage"].keys()) == {0, 1, 2}
@@ -403,9 +411,7 @@ class TestClassificationCoverageReportMulticlass:
         prediction_sets = [{0}, {1}, {2}, {3}, {4}]
         y_true = np.array([0, 1, 2, 3, 4])
 
-        report = classification_coverage_report(
-            prediction_sets, y_true, output_dict=True
-        )
+        report = classification_coverage_report(prediction_sets, y_true, output_dict=True)
 
         for i in range(5):
             assert f"class {i}" in report
@@ -415,9 +421,7 @@ class TestClassificationCoverageReportMulticlass:
         prediction_sets = [{0}, {1}, {2}]
         y_true = np.array([0, 1, 2])
 
-        report = classification_coverage_report(
-            prediction_sets, y_true, output_dict=True
-        )
+        report = classification_coverage_report(prediction_sets, y_true, output_dict=True)
 
         # Check structure
         assert "class 0" in report
@@ -493,9 +497,9 @@ class TestEfficiencyScoreMulticlass:
 
         n_classes = 5
         prediction_sets = [
-            {0},            # efficiency = 1.0
-            {0, 1},         # efficiency = 1/2 = 0.5
-            {0, 1, 2, 3, 4}, # efficiency = 1/5 = 0.2
+            {0},  # efficiency = 1.0
+            {0, 1},  # efficiency = 1/2 = 0.5
+            {0, 1, 2, 3, 4},  # efficiency = 1/5 = 0.2
         ]
 
         efficiency = efficiency_score(prediction_sets, n_classes=n_classes)
@@ -588,4 +592,4 @@ class TestEdgeCasesEvaluation:
         coverage = coverage_score(prediction_sets, y_true)
 
         # Only class 0 is covered
-        assert coverage == pytest.approx(1/3)
+        assert coverage == pytest.approx(1 / 3)

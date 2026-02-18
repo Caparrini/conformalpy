@@ -126,9 +126,7 @@ class TestAutomationAccuracyTradeoff:
         y_true = np.array([0, 1, 0])
         alpha_values = [0.05, 0.10, 0.20]
 
-        result = automation_accuracy_tradeoff(
-            pred_sets_list, y_pred, y_true, alpha_values
-        )
+        result = automation_accuracy_tradeoff(pred_sets_list, y_pred, y_true, alpha_values)
 
         assert "alpha" in result
         assert "automation_rate" in result
@@ -147,9 +145,7 @@ class TestAutomationAccuracyTradeoff:
         y_pred = np.array([0, 1])
         y_true = np.array([0, 1])
 
-        result = automation_accuracy_tradeoff(
-            pred_sets_list, y_pred, y_true, [0.05, 0.10, 0.20]
-        )
+        result = automation_accuracy_tradeoff(pred_sets_list, y_pred, y_true, [0.05, 0.10, 0.20])
 
         # Automation should be non-decreasing
         assert result["automation_rate"][0] <= result["automation_rate"][1]
@@ -197,9 +193,7 @@ class TestFindOptimalThreshold:
         y_true = np.array([0, 0, 0])
         alpha_values = [0.05, 0.10, 0.20]
 
-        result = find_optimal_threshold(
-            pred_sets_list, y_pred, y_true, alpha_values, min_accuracy=0.9
-        )
+        result = find_optimal_threshold(pred_sets_list, y_pred, y_true, alpha_values, min_accuracy=0.9)
 
         assert "optimal_alpha" in result
         assert "optimal_idx" in result
@@ -218,9 +212,7 @@ class TestFindOptimalThreshold:
         y_true = np.array([0, 0])
         alpha_values = [0.05, 0.20]
 
-        result = find_optimal_threshold(
-            pred_sets_list, y_pred, y_true, alpha_values, min_accuracy=0.95
-        )
+        result = find_optimal_threshold(pred_sets_list, y_pred, y_true, alpha_values, min_accuracy=0.95)
 
         # Should pick the one with highest automation (index 1)
         assert result["optimal_idx"] == 1

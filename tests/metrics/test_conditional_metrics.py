@@ -290,13 +290,9 @@ class TestConditionalCoverageSummary:
 
         summary = conditional_coverage_summary(prediction_sets, true_labels)
 
-        assert summary["worst_class_coverage"] == worst_class_coverage(
-            prediction_sets, true_labels
-        )
+        assert summary["worst_class_coverage"] == worst_class_coverage(prediction_sets, true_labels)
         assert summary["coverage_gap"] == coverage_gap(prediction_sets, true_labels)
-        assert summary["class_coverage"] == class_conditional_coverage(
-            prediction_sets, true_labels
-        )
+        assert summary["class_coverage"] == class_conditional_coverage(prediction_sets, true_labels)
 
 
 class TestClassificationCoverageReport:
@@ -319,9 +315,7 @@ class TestClassificationCoverageReport:
         prediction_sets = [{0}, {1}, {0, 1}, {0}, {1}, {0, 1}]
         true_labels = [0, 1, 0, 0, 1, 1]
 
-        result = classification_coverage_report(
-            prediction_sets, true_labels, output_dict=True
-        )
+        result = classification_coverage_report(prediction_sets, true_labels, output_dict=True)
 
         assert isinstance(result, dict)
         assert "class 0" in result
@@ -337,9 +331,7 @@ class TestClassificationCoverageReport:
         prediction_sets = [{0}, {1}, {0, 1}, {0}, {1}, {0, 1}]
         true_labels = [0, 1, 0, 0, 1, 1]
 
-        result = classification_coverage_report(
-            prediction_sets, true_labels, output_dict=True
-        )
+        result = classification_coverage_report(prediction_sets, true_labels, output_dict=True)
 
         assert result["class 0"]["coverage"] == 1.0
         assert result["class 1"]["coverage"] == 1.0
@@ -351,9 +343,7 @@ class TestClassificationCoverageReport:
         prediction_sets = [{0}] * 10
         true_labels = [0] * 5 + [1] * 5
 
-        result = classification_coverage_report(
-            prediction_sets, true_labels, output_dict=True
-        )
+        result = classification_coverage_report(prediction_sets, true_labels, output_dict=True)
 
         assert result["class 0"]["coverage"] == 1.0
         assert result["class 1"]["coverage"] == 0.0
@@ -364,9 +354,7 @@ class TestClassificationCoverageReport:
         prediction_sets = [{0}, {1}, {0, 1}, {0}, {1}, {0, 1}]
         true_labels = [0, 1, 0, 0, 1, 1]
 
-        result = classification_coverage_report(
-            prediction_sets, true_labels, alpha=0.10, output_dict=True
-        )
+        result = classification_coverage_report(prediction_sets, true_labels, alpha=0.10, output_dict=True)
 
         # Coverage is 100%, target is 90%, deviation should be +10%
         assert result["class 0"]["deviation"] == pytest.approx(0.10)
@@ -377,11 +365,7 @@ class TestClassificationCoverageReport:
         prediction_sets = [{0}, {1}]
         true_labels = [0, 1]
 
-        result = classification_coverage_report(
-            prediction_sets, true_labels,
-            target_coverage=0.80,
-            output_dict=True
-        )
+        result = classification_coverage_report(prediction_sets, true_labels, target_coverage=0.80, output_dict=True)
 
         assert result["target_coverage"] == 0.80
         # Coverage is 100%, deviation from 80% target is +20%
@@ -392,27 +376,18 @@ class TestClassificationCoverageReport:
         prediction_sets = [{0}, {1}, {0, 1}]
         true_labels = [0, 1, 0]
 
-        result_2 = classification_coverage_report(
-            prediction_sets, true_labels, digits=2
-        )
-        result_4 = classification_coverage_report(
-            prediction_sets, true_labels, digits=4
-        )
+        result_2 = classification_coverage_report(prediction_sets, true_labels, digits=2)
+        result_4 = classification_coverage_report(prediction_sets, true_labels, digits=4)
 
         # More digits = longer string (more decimal places)
         assert len(result_4) > len(result_2)
 
     def test_multiclass(self):
         """Works with multiple classes."""
-        prediction_sets = [
-            {0}, {1}, {2}, {0}, {1}, {2},
-            {0, 1}, {1, 2}, {0, 2}
-        ]
+        prediction_sets = [{0}, {1}, {2}, {0}, {1}, {2}, {0, 1}, {1, 2}, {0, 2}]
         true_labels = [0, 1, 2, 0, 1, 2, 0, 1, 2]
 
-        result = classification_coverage_report(
-            prediction_sets, true_labels, output_dict=True
-        )
+        result = classification_coverage_report(prediction_sets, true_labels, output_dict=True)
 
         assert "class 0" in result
         assert "class 1" in result
@@ -452,9 +427,7 @@ class TestClassificationCoverageReport:
             else:
                 prediction_sets.append({1 - y})
 
-        result = classification_coverage_report(
-            prediction_sets, true_labels, alpha=0.10, output_dict=True
-        )
+        result = classification_coverage_report(prediction_sets, true_labels, alpha=0.10, output_dict=True)
 
         # Should be close to 90% for each class
         assert abs(result["marginal"]["coverage"] - 0.90) < 0.05

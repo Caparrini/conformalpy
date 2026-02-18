@@ -21,11 +21,10 @@ This module provides metrics for evaluating conformal prediction sets:
 - :func:`ks_statistic`: Kolmogorov-Smirnov statistic for discrimination
 """
 
-from typing import List, Set, Union
+from typing import Union
 
 import numpy as np
 from scipy.stats import ks_2samp
-
 
 # =============================================================================
 # Helper functions for vectorized operations
@@ -33,7 +32,7 @@ from scipy.stats import ks_2samp
 
 
 def _precompute_set_properties(
-    prediction_sets: List[Union[Set, List]],
+    prediction_sets: list[Union[set, list]],
     true_labels: np.ndarray,
 ) -> tuple:
     """
@@ -60,7 +59,7 @@ def _precompute_set_properties(
 
 
 def coverage_score(
-    prediction_sets: List[Union[Set, List]],
+    prediction_sets: list[Union[set, list]],
     true_labels: np.ndarray,
 ) -> float:
     """
@@ -89,7 +88,7 @@ def coverage_score(
     return float(np.mean(covered))
 
 
-def average_set_size(prediction_sets: List[Union[Set, List]]) -> float:
+def average_set_size(prediction_sets: list[Union[set, list]]) -> float:
     """
     Compute average size of prediction sets.
 
@@ -109,7 +108,7 @@ def average_set_size(prediction_sets: List[Union[Set, List]]) -> float:
 
 
 def one_class_correct_score(
-    prediction_sets: List[Union[Set, List]],
+    prediction_sets: list[Union[set, list]],
     true_labels: np.ndarray,
 ) -> float:
     """
@@ -136,7 +135,7 @@ def one_class_correct_score(
 
 
 def one_class_incorrect_score(
-    prediction_sets: List[Union[Set, List]],
+    prediction_sets: list[Union[set, list]],
     true_labels: np.ndarray,
 ) -> float:
     """
@@ -162,7 +161,7 @@ def one_class_incorrect_score(
     return float(np.mean(si_mask))
 
 
-def two_class_sets_score(prediction_sets: List[Union[Set, List]]) -> float:
+def two_class_sets_score(prediction_sets: list[Union[set, list]]) -> float:
     """
     Compute proportion of prediction sets with exactly 2 classes.
 
@@ -180,7 +179,7 @@ def two_class_sets_score(prediction_sets: List[Union[Set, List]]) -> float:
     return float(np.mean(sizes == 2))
 
 
-def empty_sets_score(prediction_sets: List[Union[Set, List]]) -> float:
+def empty_sets_score(prediction_sets: list[Union[set, list]]) -> float:
     """
     Compute proportion of prediction sets that are empty.
 
@@ -199,7 +198,7 @@ def empty_sets_score(prediction_sets: List[Union[Set, List]]) -> float:
 
 
 def efficiency_score(
-    prediction_sets: List[Union[Set, List]],
+    prediction_sets: list[Union[set, list]],
     *,
     n_classes: int,
 ) -> float:
@@ -856,10 +855,7 @@ def classification_coverage_report(
         )
 
     lines.append("")
-    lines.append(
-        f"target: {target_coverage:.{digits}f}   "
-        f"worst class: {worst_cov:.{digits}f}"
-    )
+    lines.append(f"target: {target_coverage:.{digits}f}   worst class: {worst_cov:.{digits}f}")
 
     return "\n".join(lines)
 
@@ -983,11 +979,9 @@ def compute_accuracy_coverage_curve(
 
         if n_singletons > 0:
             # Extract singleton predictions
-            y_pred_singleton = np.array([
-                next(iter(prediction_sets[i]))
-                for i in range(len(prediction_sets))
-                if singleton_mask[i]
-            ])
+            y_pred_singleton = np.array(
+                [next(iter(prediction_sets[i])) for i in range(len(prediction_sets)) if singleton_mask[i]]
+            )
             y_true_singleton = y_test[singleton_mask]
             accuracy = np.mean(y_pred_singleton == y_true_singleton)
         else:
@@ -1076,11 +1070,9 @@ def compute_accuracy_coverage_from_sets(
         coverage = n_singletons / len(y_test) if len(y_test) > 0 else 0.0
 
         if n_singletons > 0:
-            y_pred_singleton = np.array([
-                next(iter(prediction_sets[i]))
-                for i in range(len(prediction_sets))
-                if singleton_mask[i]
-            ])
+            y_pred_singleton = np.array(
+                [next(iter(prediction_sets[i])) for i in range(len(prediction_sets)) if singleton_mask[i]]
+            )
             y_true_singleton = y_test[singleton_mask]
             accuracy = np.mean(y_pred_singleton == y_true_singleton)
         else:
@@ -1209,7 +1201,7 @@ def compute_accuracy_coverage_from_scores(
     accuracies = np.zeros(len(alphas))
     n_singletons_arr = np.zeros(len(alphas), dtype=int)
 
-    for i, alpha in enumerate(alphas):
+    for i, _alpha in enumerate(alphas):
         mask = singleton_mask[i]
         n_sing = mask.sum()
         n_singletons_arr[i] = n_sing

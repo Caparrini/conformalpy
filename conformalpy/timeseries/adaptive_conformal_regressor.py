@@ -11,6 +11,7 @@ Reference:
     "Adaptive Conformal Inference Under Distribution Shift."
     Advances in Neural Information Processing Systems (NeurIPS).
 """
+
 from typing import Any, Optional
 
 import numpy as np
@@ -295,7 +296,7 @@ class AdaptiveConformalRegressor(BaseEstimator, RegressorMixin):
 
         # Compute errors (1 if not covered, 0 if covered)
         for i in range(len(y_new)):
-            covered = (intervals[i, 0] <= y_new[i] <= intervals[i, 1])
+            covered = intervals[i, 0] <= y_new[i] <= intervals[i, 1]
             error = 0 if covered else 1
             self.error_history_.append(error)
 

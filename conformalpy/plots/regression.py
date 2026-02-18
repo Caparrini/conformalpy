@@ -9,9 +9,10 @@ This module provides plots for visualizing prediction intervals:
 - plot_residuals_vs_intervals: residuals compared to interval bounds
 """
 
-import numpy as np
+from typing import Optional
+
 import matplotlib.pyplot as plt
-from typing import Optional, Tuple, List, Union
+import numpy as np
 
 
 def plot_prediction_intervals(
@@ -20,11 +21,11 @@ def plot_prediction_intervals(
     *,
     y_pred: Optional[np.ndarray] = None,
     ax: Optional[plt.Axes] = None,
-    sort_by: str = 'y_true',
+    sort_by: str = "y_true",
     max_samples: Optional[int] = 100,
     title: Optional[str] = None,
-    figsize: Tuple[int, int] = (12, 6),
-) -> Tuple[plt.Figure, plt.Axes]:
+    figsize: tuple[int, int] = (12, 6),
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Plot prediction intervals with true values.
 
@@ -67,11 +68,11 @@ def plot_prediction_intervals(
     coverage = np.mean(covered)
 
     # Sort samples
-    if sort_by == 'y_true':
+    if sort_by == "y_true":
         sort_idx = np.argsort(y_true)
-    elif sort_by == 'y_pred':
+    elif sort_by == "y_pred":
         sort_idx = np.argsort(y_pred)
-    elif sort_by == 'width':
+    elif sort_by == "width":
         widths = intervals[:, 1] - intervals[:, 0]
         sort_idx = np.argsort(widths)
     else:
@@ -99,40 +100,21 @@ def plot_prediction_intervals(
 
     # Plot intervals as shaded region
     ax.fill_between(
-        x_pos,
-        intervals_sorted[:, 0],
-        intervals_sorted[:, 1],
-        alpha=0.3,
-        color='blue',
-        label='Prediction interval'
+        x_pos, intervals_sorted[:, 0], intervals_sorted[:, 1], alpha=0.3, color="blue", label="Prediction interval"
     )
 
     # Plot true values
-    ax.scatter(
-        x_pos[covered_sorted],
-        y_true_sorted[covered_sorted],
-        color='green',
-        s=20,
-        label='Covered',
-        zorder=5
-    )
-    ax.scatter(
-        x_pos[~covered_sorted],
-        y_true_sorted[~covered_sorted],
-        color='red',
-        s=20,
-        label='Not covered',
-        zorder=5
-    )
+    ax.scatter(x_pos[covered_sorted], y_true_sorted[covered_sorted], color="green", s=20, label="Covered", zorder=5)
+    ax.scatter(x_pos[~covered_sorted], y_true_sorted[~covered_sorted], color="red", s=20, label="Not covered", zorder=5)
 
     # Labels
-    ax.set_xlabel(f'Sample (sorted by {sort_by})')
-    ax.set_ylabel('Value')
+    ax.set_xlabel(f"Sample (sorted by {sort_by})")
+    ax.set_ylabel("Value")
     ax.legend()
 
     # Title
     if title is None:
-        title = f'Prediction Intervals (Coverage: {coverage:.1%})'
+        title = f"Prediction Intervals (Coverage: {coverage:.1%})"
     ax.set_title(title)
 
     return fig, ax
@@ -145,8 +127,8 @@ def plot_interval_widths(
     bins: int = 30,
     title: Optional[str] = None,
     show_stats: bool = True,
-    figsize: Tuple[int, int] = (8, 5),
-) -> Tuple[plt.Figure, plt.Axes]:
+    figsize: tuple[int, int] = (8, 5),
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Plot histogram of interval widths.
 
@@ -182,37 +164,37 @@ def plot_interval_widths(
         fig = ax.get_figure()
 
     # Plot histogram
-    ax.hist(widths, bins=bins, edgecolor='black', alpha=0.7)
+    ax.hist(widths, bins=bins, edgecolor="black", alpha=0.7)
 
     # Add statistics
     if show_stats:
         mean_width = np.mean(widths)
         median_width = np.median(widths)
-        ax.axvline(mean_width, color='red', linestyle='--', label=f'Mean: {mean_width:.2f}')
-        ax.axvline(median_width, color='orange', linestyle=':', label=f'Median: {median_width:.2f}')
+        ax.axvline(mean_width, color="red", linestyle="--", label=f"Mean: {mean_width:.2f}")
+        ax.axvline(median_width, color="orange", linestyle=":", label=f"Median: {median_width:.2f}")
         ax.legend()
 
     # Labels
-    ax.set_xlabel('Interval Width')
-    ax.set_ylabel('Count')
+    ax.set_xlabel("Interval Width")
+    ax.set_ylabel("Count")
 
     if title is None:
-        title = 'Distribution of Interval Widths'
+        title = "Distribution of Interval Widths"
     ax.set_title(title)
 
     return fig, ax
 
 
 def plot_coverage_by_alpha(
-    alphas: List[float],
-    coverages: List[float],
+    alphas: list[float],
+    coverages: list[float],
     *,
-    widths: Optional[List[float]] = None,
+    widths: Optional[list[float]] = None,
     ax: Optional[plt.Axes] = None,
     show_target: bool = True,
     title: Optional[str] = None,
-    figsize: Tuple[int, int] = (8, 5),
-) -> Tuple[plt.Figure, plt.Axes]:
+    figsize: tuple[int, int] = (8, 5),
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Plot coverage vs alpha with optional interval widths.
 
@@ -250,29 +232,29 @@ def plot_coverage_by_alpha(
         fig = ax.get_figure()
 
     # Plot empirical coverage
-    ax.plot(alphas, coverages, 'bo-', linewidth=2, markersize=8, label='Empirical coverage')
+    ax.plot(alphas, coverages, "bo-", linewidth=2, markersize=8, label="Empirical coverage")
 
     # Plot target line
     if show_target:
         targets = 1 - alphas
-        ax.plot(alphas, targets, 'r--', linewidth=2, label='Target (1-α)')
+        ax.plot(alphas, targets, "r--", linewidth=2, label="Target (1-α)")
 
-    ax.set_xlabel('Alpha (α)')
-    ax.set_ylabel('Coverage')
-    ax.legend(loc='upper right')
+    ax.set_xlabel("Alpha (α)")
+    ax.set_ylabel("Coverage")
+    ax.legend(loc="upper right")
     ax.grid(True, alpha=0.3)
 
     # Add widths on secondary axis if provided
     if widths is not None:
         widths = np.asarray(widths)
         ax2 = ax.twinx()
-        ax2.plot(alphas, widths, 'g^-', linewidth=2, markersize=8, label='Avg width')
-        ax2.set_ylabel('Average Interval Width', color='green')
-        ax2.tick_params(axis='y', labelcolor='green')
-        ax2.legend(loc='lower right')
+        ax2.plot(alphas, widths, "g^-", linewidth=2, markersize=8, label="Avg width")
+        ax2.set_ylabel("Average Interval Width", color="green")
+        ax2.tick_params(axis="y", labelcolor="green")
+        ax2.legend(loc="lower right")
 
     if title is None:
-        title = 'Coverage vs Alpha'
+        title = "Coverage vs Alpha"
     ax.set_title(title)
 
     return fig, ax
@@ -286,8 +268,8 @@ def plot_residuals_vs_intervals(
     ax: Optional[plt.Axes] = None,
     highlight_uncovered: bool = True,
     title: Optional[str] = None,
-    figsize: Tuple[int, int] = (8, 6),
-) -> Tuple[plt.Figure, plt.Axes]:
+    figsize: tuple[int, int] = (8, 6),
+) -> tuple[plt.Figure, plt.Axes]:
     """
     Plot residuals compared to interval bounds.
 
@@ -333,35 +315,23 @@ def plot_residuals_vs_intervals(
         fig = ax.get_figure()
 
     if highlight_uncovered:
-        ax.scatter(
-            half_widths[covered],
-            np.abs(residuals[covered]),
-            color='green',
-            alpha=0.5,
-            label='Covered'
-        )
-        ax.scatter(
-            half_widths[~covered],
-            np.abs(residuals[~covered]),
-            color='red',
-            alpha=0.7,
-            label='Not covered'
-        )
+        ax.scatter(half_widths[covered], np.abs(residuals[covered]), color="green", alpha=0.5, label="Covered")
+        ax.scatter(half_widths[~covered], np.abs(residuals[~covered]), color="red", alpha=0.7, label="Not covered")
     else:
         ax.scatter(half_widths, np.abs(residuals), alpha=0.5)
 
     # Add diagonal line (residual = half_width means on boundary)
     max_val = max(half_widths.max(), np.abs(residuals).max())
-    ax.plot([0, max_val], [0, max_val], 'k--', alpha=0.5, label='Boundary')
+    ax.plot([0, max_val], [0, max_val], "k--", alpha=0.5, label="Boundary")
 
-    ax.set_xlabel('Interval Half-Width')
-    ax.set_ylabel('|Residual|')
+    ax.set_xlabel("Interval Half-Width")
+    ax.set_ylabel("|Residual|")
     ax.legend()
     ax.grid(True, alpha=0.3)
 
     if title is None:
         coverage = np.mean(covered)
-        title = f'Residuals vs Interval Width (Coverage: {coverage:.1%})'
+        title = f"Residuals vs Interval Width (Coverage: {coverage:.1%})"
     ax.set_title(title)
 
     return fig, ax

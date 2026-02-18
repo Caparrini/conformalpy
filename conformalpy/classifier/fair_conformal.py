@@ -131,9 +131,7 @@ class GroupBalancedConformalClassifier(BaseEstimator, ClassifierMixin):
         try:
             check_is_fitted(self.model)
         except NotFittedError:
-            raise NotFittedError(
-                "The model must be fitted before using GroupBalancedConformalClassifier."
-            ) from None
+            raise NotFittedError("The model must be fitted before using GroupBalancedConformalClassifier.") from None
 
     def _default_nonconformity(
         self,
@@ -202,10 +200,7 @@ class GroupBalancedConformalClassifier(BaseEstimator, ClassifierMixin):
             mask = groups == g
             n_g = int(mask.sum())
             if n_g < 2:
-                raise ValueError(
-                    f"Group '{g}' has {n_g} sample(s). At least 2 are required "
-                    f"for calibration."
-                )
+                raise ValueError(f"Group '{g}' has {n_g} sample(s). At least 2 are required for calibration.")
             self.group_sizes_[g] = n_g
             scores_g = scores[mask]
             self._calibration_scores_per_group[g] = scores_g
@@ -295,8 +290,7 @@ class GroupBalancedConformalClassifier(BaseEstimator, ClassifierMixin):
             unseen = set(np.unique(groups)) - set(self.groups_)
             if unseen:
                 raise ValueError(
-                    f"Groups {unseen} were not seen during calibration. "
-                    f"Known groups: {list(self.groups_)}"
+                    f"Groups {unseen} were not seen during calibration. Known groups: {list(self.groups_)}"
                 )
 
         # Handle alpha

@@ -14,8 +14,8 @@ from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.regressor import (
-    ConformalRegressor,
     CQR,
+    ConformalRegressor,
     NormalizedConformalRegressor,
 )
 
@@ -30,12 +30,8 @@ def regression_data():
         noise=10.0,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
     return X_train, X_calib, X_test, y_train, y_calib, y_test
 
 
@@ -54,12 +50,8 @@ def fitted_conformal_regressor(regression_data):
 def fitted_cqr(regression_data):
     """Create a fitted and calibrated CQR."""
     X_train, X_calib, X_test, y_train, y_calib, y_test = regression_data
-    model_lower = GradientBoostingRegressor(
-        loss="quantile", alpha=0.05, random_state=42, n_estimators=50
-    )
-    model_upper = GradientBoostingRegressor(
-        loss="quantile", alpha=0.95, random_state=42, n_estimators=50
-    )
+    model_lower = GradientBoostingRegressor(loss="quantile", alpha=0.05, random_state=42, n_estimators=50)
+    model_upper = GradientBoostingRegressor(loss="quantile", alpha=0.95, random_state=42, n_estimators=50)
     model_lower.fit(X_train, y_train)
     model_upper.fit(X_train, y_train)
     cqr = CQR(model_lower=model_lower, model_upper=model_upper, alpha=0.1)
@@ -314,8 +306,7 @@ class TestEdgeCases:
         widths = intervals[:, 1] - intervals[:, 0]
         # All intervals should be narrow
         assert np.mean(widths) < np.mean(
-            cr.predict_interval(X_test, alpha=0.1)[:, 1]
-            - cr.predict_interval(X_test, alpha=0.1)[:, 0]
+            cr.predict_interval(X_test, alpha=0.1)[:, 1] - cr.predict_interval(X_test, alpha=0.1)[:, 0]
         )
 
 

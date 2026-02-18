@@ -6,15 +6,14 @@ These wrappers adapt Keras models to work with conformalpy's
 sklearn-like interface.
 """
 
-from typing import Any, Optional
+import contextlib
+from typing import Any
 
 import numpy as np
 
 # Try to import keras (standalone or from tensorflow)
-try:
-    import keras
-except ImportError:
-    from tensorflow import keras
+with contextlib.suppress(ImportError):
+    pass
 
 
 class KerasClassifierWrapper:

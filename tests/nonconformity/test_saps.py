@@ -9,12 +9,12 @@ Reference:
     Huang et al. (2024). "Conformal Prediction for Deep Classifier via Label Ranking."
     ICML.
 """
+
 import numpy as np
 import pytest
 from sklearn.datasets import make_classification
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
-
 
 # =============================================================================
 # Fixtures
@@ -24,12 +24,14 @@ from sklearn.model_selection import train_test_split
 @pytest.fixture
 def simple_probs():
     """Simple probability matrix for testing."""
-    return np.array([
-        [0.7, 0.2, 0.1],  # Class 0 is top-ranked
-        [0.1, 0.6, 0.3],  # Class 1 is top-ranked
-        [0.5, 0.4, 0.1],  # Class 0 is top-ranked, class 2 is rank 3
-        [0.3, 0.3, 0.4],  # Class 2 is top-ranked
-    ])
+    return np.array(
+        [
+            [0.7, 0.2, 0.1],  # Class 0 is top-ranked
+            [0.1, 0.6, 0.3],  # Class 1 is top-ranked
+            [0.5, 0.4, 0.1],  # Class 0 is top-ranked, class 2 is rank 3
+            [0.3, 0.3, 0.4],  # Class 2 is top-ranked
+        ]
+    )
 
 
 @pytest.fixture
@@ -44,9 +46,7 @@ def multiclass_data():
         n_clusters_per_class=1,
         random_state=42,
     )
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -182,12 +182,8 @@ class TestSapsFormula:
         y_prob = np.array([[0.6, 0.3, 0.1]])
         y_true = np.array([2])
 
-        scores_small_lambda = saps_nonconformity(
-            y_true, y_prob, lambda_reg=0.01, random_state=42
-        )
-        scores_large_lambda = saps_nonconformity(
-            y_true, y_prob, lambda_reg=0.5, random_state=42
-        )
+        scores_small_lambda = saps_nonconformity(y_true, y_prob, lambda_reg=0.01, random_state=42)
+        scores_large_lambda = saps_nonconformity(y_true, y_prob, lambda_reg=0.5, random_state=42)
 
         # Same u value, so larger lambda -> larger score
         assert scores_large_lambda[0] > scores_small_lambda[0]
@@ -267,8 +263,8 @@ class TestSapsComparison:
     def test_saps_vs_aps_different_scores(self, simple_probs):
         """SAPS and APS should produce different scores."""
         from conformalpy.nonconformity.classification import (
-            saps_nonconformity,
             aps_nonconformity,
+            saps_nonconformity,
         )
 
         y_true = np.array([0, 1, 2, 2])
@@ -282,8 +278,8 @@ class TestSapsComparison:
     def test_saps_vs_raps_different_scores(self, simple_probs):
         """SAPS and RAPS should produce different scores."""
         from conformalpy.nonconformity.classification import (
-            saps_nonconformity,
             raps_nonconformity,
+            saps_nonconformity,
         )
 
         y_true = np.array([0, 1, 2, 2])
@@ -374,11 +370,13 @@ class TestSapsEdgeCases:
         """SAPS should work for binary classification."""
         from conformalpy.nonconformity.classification import saps_nonconformity
 
-        y_prob = np.array([
-            [0.9, 0.1],
-            [0.3, 0.7],
-            [0.5, 0.5],
-        ])
+        y_prob = np.array(
+            [
+                [0.9, 0.1],
+                [0.3, 0.7],
+                [0.5, 0.5],
+            ]
+        )
         y_true = np.array([0, 1, 0])
 
         scores = saps_nonconformity(y_true, y_prob, random_state=42)

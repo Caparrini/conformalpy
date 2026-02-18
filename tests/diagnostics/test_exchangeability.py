@@ -5,12 +5,12 @@ Tests for exchangeability testing module.
 Tests cover conformal p-value computation, PowerMartingale,
 SimpleJumper, and the high-level ExchangeabilityTest class.
 """
+
 import numpy as np
 import pytest
 from sklearn.datasets import make_regression
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import train_test_split
-
 
 # =============================================================================
 # Fixtures
@@ -35,15 +35,9 @@ def non_uniform_p_values():
 @pytest.fixture
 def regression_data():
     """Generate regression data for integration tests."""
-    X, y = make_regression(
-        n_samples=600, n_features=5, noise=10.0, random_state=42
-    )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
+    X, y = make_regression(n_samples=600, n_features=5, noise=10.0, random_state=42)
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -113,8 +107,9 @@ class TestConformalPValues:
 
     def test_uniform_under_exchangeability(self):
         """P-values should be approximately uniform under exchangeability."""
-        from conformalpy.diagnostics import compute_conformal_p_values
         from scipy.stats import kstest
+
+        from conformalpy.diagnostics import compute_conformal_p_values
 
         rng = np.random.default_rng(42)
         # Generate exchangeable data (all from same distribution)
@@ -175,9 +170,7 @@ class TestPowerMartingale:
         pm.update(uniform_p_values)
 
         # Should not exceed threshold under exchangeability (with high prob)
-        assert not pm.exceeds_threshold(1000), (
-            f"Martingale exceeded 1000 for uniform p-values: {pm.current_value_:.2f}"
-        )
+        assert not pm.exceeds_threshold(1000), f"Martingale exceeded 1000 for uniform p-values: {pm.current_value_:.2f}"
 
     def test_grows_for_non_uniform(self, non_uniform_p_values):
         """Martingale should grow for non-uniform (biased) p-values."""
@@ -187,9 +180,7 @@ class TestPowerMartingale:
         pm.update(non_uniform_p_values)
 
         # Should exceed threshold for highly non-uniform p-values
-        assert pm.exceeds_threshold(10), (
-            f"Martingale didn't grow for biased p-values: {pm.current_value_:.2f}"
-        )
+        assert pm.exceeds_threshold(10), f"Martingale didn't grow for biased p-values: {pm.current_value_:.2f}"
 
     def test_reset(self, uniform_p_values):
         """reset() should restore initial state."""
@@ -356,9 +347,7 @@ class TestExchangeabilityTest:
         et = ExchangeabilityTest(method="simple_jumper", threshold=100)
         result = et.test(calib, test, random_state=42)
 
-        assert not result["rejected"], (
-            f"Falsely rejected exchangeability: max_M={result['max_martingale']:.2f}"
-        )
+        assert not result["rejected"], f"Falsely rejected exchangeability: max_M={result['max_martingale']:.2f}"
 
     def test_rejected_for_shifted_data(self):
         """Should reject exchangeability when distributions differ."""
@@ -372,9 +361,7 @@ class TestExchangeabilityTest:
         et = ExchangeabilityTest(method="simple_jumper", threshold=100)
         result = et.test(calib, test, random_state=42)
 
-        assert result["rejected"], (
-            f"Failed to detect distribution shift: max_M={result['max_martingale']:.2f}"
-        )
+        assert result["rejected"], f"Failed to detect distribution shift: max_M={result['max_martingale']:.2f}"
 
     def test_test_from_p_values(self, uniform_p_values):
         """test_from_p_values() should work with pre-computed p-values."""
@@ -471,9 +458,7 @@ class TestExchangeabilityIntegration:
         et = ExchangeabilityTest(threshold=20)
         result = et.test(cr.calibration_scores_, test_scores, random_state=42)
 
-        assert result["rejected"], (
-            f"Failed to detect distribution drift: max_M={result['max_martingale']:.2f}"
-        )
+        assert result["rejected"], f"Failed to detect distribution drift: max_M={result['max_martingale']:.2f}"
 
 
 # =============================================================================

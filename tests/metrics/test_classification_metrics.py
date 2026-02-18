@@ -68,9 +68,7 @@ def test_summary_keys(dummy_prediction_sets, dummy_true_labels):
 
 def test_summary_with_class_coverage(dummy_prediction_sets, dummy_true_labels):
     """Test that include_class_coverage=True adds per-class coverage."""
-    summary = conformal_classification_summary(
-        dummy_prediction_sets, dummy_true_labels, include_class_coverage=True
-    )
+    summary = conformal_classification_summary(dummy_prediction_sets, dummy_true_labels, include_class_coverage=True)
     assert "class_coverage" in summary
     assert isinstance(summary["class_coverage"], dict)
 

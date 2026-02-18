@@ -5,24 +5,25 @@ Tests for ConformalClassifier with multiclass (K > 2) data.
 These tests verify that the classifier correctly handles multiclass problems
 and maintains coverage guarantees.
 """
+
 import numpy as np
 import pytest
-from sklearn.datasets import make_classification, load_iris
-from sklearn.linear_model import LogisticRegression
+from sklearn.datasets import load_iris, make_classification
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
 from conformalpy.nonconformity.classification import (
-    lac_nonconformity,
     aps_nonconformity,
+    lac_nonconformity,
     raps_nonconformity,
 )
-
 
 # =============================================================================
 # Fixtures
 # =============================================================================
+
 
 @pytest.fixture
 def multiclass_data_3():
@@ -36,12 +37,8 @@ def multiclass_data_3():
         n_clusters_per_class=1,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42, stratify=y
-    )
-    X_cal, X_test, y_cal, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+    X_cal, X_test, y_cal, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
     return X_train, X_cal, X_test, y_train, y_cal, y_test
 
 
@@ -57,12 +54,8 @@ def multiclass_data_5():
         n_clusters_per_class=1,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42, stratify=y
-    )
-    X_cal, X_test, y_cal, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+    X_cal, X_test, y_cal, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
     return X_train, X_cal, X_test, y_train, y_cal, y_test
 
 
@@ -78,12 +71,8 @@ def multiclass_data_10():
         n_clusters_per_class=1,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42, stratify=y
-    )
-    X_cal, X_test, y_cal, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+    X_cal, X_test, y_cal, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
     return X_train, X_cal, X_test, y_train, y_cal, y_test
 
 
@@ -91,12 +80,8 @@ def multiclass_data_10():
 def iris_data():
     """Iris dataset (3 classes, real data)."""
     X, y = load_iris(return_X_y=True)
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42, stratify=y
-    )
-    X_cal, X_test, y_cal, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+    X_cal, X_test, y_cal, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
     return X_train, X_cal, X_test, y_train, y_cal, y_test
 
 
@@ -140,6 +125,7 @@ def fitted_rf_iris(iris_data):
 # Test: n_classes_ Detection
 # =============================================================================
 
+
 class TestNClassesDetection:
     """Tests for detecting number of classes during calibration."""
 
@@ -154,7 +140,7 @@ class TestNClassesDetection:
         )
         clf.calibrate(X_cal, y_cal)
 
-        assert hasattr(clf, 'n_classes_'), "Classifier should have n_classes_ attribute after calibration"
+        assert hasattr(clf, "n_classes_"), "Classifier should have n_classes_ attribute after calibration"
         assert clf.n_classes_ == 3, f"n_classes_ should be 3, got {clf.n_classes_}"
 
     def test_calibrate_stores_n_classes_5(self, multiclass_data_5, fitted_logreg_5class):
@@ -168,7 +154,7 @@ class TestNClassesDetection:
         )
         clf.calibrate(X_cal, y_cal)
 
-        assert hasattr(clf, 'n_classes_'), "Classifier should have n_classes_ attribute after calibration"
+        assert hasattr(clf, "n_classes_"), "Classifier should have n_classes_ attribute after calibration"
         assert clf.n_classes_ == 5, f"n_classes_ should be 5, got {clf.n_classes_}"
 
     def test_calibrate_stores_n_classes_10(self, multiclass_data_10, fitted_logreg_10class):
@@ -182,7 +168,7 @@ class TestNClassesDetection:
         )
         clf.calibrate(X_cal, y_cal)
 
-        assert hasattr(clf, 'n_classes_'), "Classifier should have n_classes_ attribute after calibration"
+        assert hasattr(clf, "n_classes_"), "Classifier should have n_classes_ attribute after calibration"
         assert clf.n_classes_ == 10, f"n_classes_ should be 10, got {clf.n_classes_}"
 
     def test_calibrate_stores_classes_array(self, multiclass_data_3, fitted_logreg_3class):
@@ -196,17 +182,16 @@ class TestNClassesDetection:
         )
         clf.calibrate(X_cal, y_cal)
 
-        assert hasattr(clf, 'classes_'), "Classifier should have classes_ attribute after calibration"
+        assert hasattr(clf, "classes_"), "Classifier should have classes_ attribute after calibration"
         np.testing.assert_array_equal(
-            np.sort(clf.classes_),
-            np.array([0, 1, 2]),
-            err_msg="classes_ should contain [0, 1, 2]"
+            np.sort(clf.classes_), np.array([0, 1, 2]), err_msg="classes_ should contain [0, 1, 2]"
         )
 
 
 # =============================================================================
 # Test: Coverage Guarantees
 # =============================================================================
+
 
 class TestCoverageGuarantees:
     """Tests for coverage guarantees in multiclass problems."""
@@ -229,8 +214,7 @@ class TestCoverageGuarantees:
         # Using tolerance of 0.05 for finite sample effects
         expected_min = 1 - alpha - 0.05
         assert coverage >= expected_min, (
-            f"Coverage {coverage:.3f} is below expected minimum {expected_min:.3f} "
-            f"for alpha={alpha}"
+            f"Coverage {coverage:.3f} is below expected minimum {expected_min:.3f} for alpha={alpha}"
         )
 
     @pytest.mark.parametrize("alpha", [0.05, 0.10, 0.20])
@@ -249,8 +233,7 @@ class TestCoverageGuarantees:
 
         expected_min = 1 - alpha - 0.05
         assert coverage >= expected_min, (
-            f"Coverage {coverage:.3f} is below expected minimum {expected_min:.3f} "
-            f"for alpha={alpha}"
+            f"Coverage {coverage:.3f} is below expected minimum {expected_min:.3f} for alpha={alpha}"
         )
 
     @pytest.mark.parametrize("alpha", [0.05, 0.10, 0.20])
@@ -269,8 +252,7 @@ class TestCoverageGuarantees:
 
         expected_min = 1 - alpha - 0.05
         assert coverage >= expected_min, (
-            f"Coverage {coverage:.3f} is below expected minimum {expected_min:.3f} "
-            f"for alpha={alpha}"
+            f"Coverage {coverage:.3f} is below expected minimum {expected_min:.3f} for alpha={alpha}"
         )
 
     def test_coverage_iris_real_data(self, iris_data, fitted_rf_iris):
@@ -288,14 +270,13 @@ class TestCoverageGuarantees:
         coverage = clf.score(X_test, y_test)
 
         expected_min = 1 - alpha - 0.10  # Larger tolerance for small dataset (n=30 test samples)
-        assert coverage >= expected_min, (
-            f"Coverage {coverage:.3f} is below expected minimum {expected_min:.3f}"
-        )
+        assert coverage >= expected_min, f"Coverage {coverage:.3f} is below expected minimum {expected_min:.3f}"
 
 
 # =============================================================================
 # Test: Mondrian (Class-Conditional) CP
 # =============================================================================
+
 
 class TestMondrianMulticlass:
     """Tests for Mondrian conformal prediction with multiclass data."""
@@ -362,12 +343,11 @@ class TestMondrianMulticlass:
 # Test: Prediction Set Validity
 # =============================================================================
 
+
 class TestPredictionSetValidity:
     """Tests for validity of prediction sets in multiclass problems."""
 
-    def test_prediction_sets_contain_valid_classes_3class(
-        self, multiclass_data_3, fitted_logreg_3class
-    ):
+    def test_prediction_sets_contain_valid_classes_3class(self, multiclass_data_3, fitted_logreg_3class):
         """All classes in prediction sets should be in range [0, K-1]."""
         _, X_cal, X_test, _, y_cal, _ = multiclass_data_3
 
@@ -382,13 +362,9 @@ class TestPredictionSetValidity:
 
         for i, ps in enumerate(pred_sets):
             for c in ps:
-                assert 0 <= c <= 2, (
-                    f"Sample {i}: class {c} is outside valid range [0, 2]"
-                )
+                assert 0 <= c <= 2, f"Sample {i}: class {c} is outside valid range [0, 2]"
 
-    def test_prediction_sets_contain_valid_classes_10class(
-        self, multiclass_data_10, fitted_logreg_10class
-    ):
+    def test_prediction_sets_contain_valid_classes_10class(self, multiclass_data_10, fitted_logreg_10class):
         """All classes in prediction sets should be in range [0, K-1]."""
         _, X_cal, X_test, _, y_cal, _ = multiclass_data_10
 
@@ -403,9 +379,7 @@ class TestPredictionSetValidity:
 
         for i, ps in enumerate(pred_sets):
             for c in ps:
-                assert 0 <= c <= 9, (
-                    f"Sample {i}: class {c} is outside valid range [0, 9]"
-                )
+                assert 0 <= c <= 9, f"Sample {i}: class {c} is outside valid range [0, 9]"
 
     def test_prediction_sets_are_lists(self, multiclass_data_3, fitted_logreg_3class):
         """Prediction sets should be lists of integers."""
@@ -424,9 +398,7 @@ class TestPredictionSetValidity:
         for ps in pred_sets:
             assert isinstance(ps, list), "Each prediction set should be a list"
 
-    def test_lower_alpha_produces_larger_sets(
-        self, multiclass_data_5, fitted_logreg_5class
-    ):
+    def test_lower_alpha_produces_larger_sets(self, multiclass_data_5, fitted_logreg_5class):
         """Lower alpha should produce larger prediction sets on average."""
         _, X_cal, X_test, _, y_cal, _ = multiclass_data_5
 
@@ -461,6 +433,7 @@ class TestPredictionSetValidity:
 # Test: Different Nonconformity Functions
 # =============================================================================
 
+
 class TestNonconformityFunctions:
     """Tests for different nonconformity functions with multiclass data."""
 
@@ -479,9 +452,7 @@ class TestNonconformityFunctions:
         coverage = clf.score(X_test, y_test)
 
         expected_min = 1 - alpha - 0.05
-        assert coverage >= expected_min, (
-            f"APS coverage {coverage:.3f} is below expected minimum {expected_min:.3f}"
-        )
+        assert coverage >= expected_min, f"APS coverage {coverage:.3f} is below expected minimum {expected_min:.3f}"
 
     def test_raps_coverage_multiclass(self, multiclass_data_3, fitted_logreg_3class):
         """RAPS should achieve coverage guarantee for multiclass."""
@@ -501,14 +472,13 @@ class TestNonconformityFunctions:
         coverage = clf.score(X_test, y_test)
 
         expected_min = 1 - alpha - 0.05
-        assert coverage >= expected_min, (
-            f"RAPS coverage {coverage:.3f} is below expected minimum {expected_min:.3f}"
-        )
+        assert coverage >= expected_min, f"RAPS coverage {coverage:.3f} is below expected minimum {expected_min:.3f}"
 
 
 # =============================================================================
 # Test: P-values for Multiclass
 # =============================================================================
+
 
 class TestPValuesMulticlass:
     """Tests for p-value computation in multiclass problems."""
@@ -526,9 +496,7 @@ class TestPValuesMulticlass:
 
         p_values = clf.predict_p_values(X_test)
 
-        assert p_values.shape == (len(X_test), 3), (
-            f"P-values shape should be ({len(X_test)}, 3), got {p_values.shape}"
-        )
+        assert p_values.shape == (len(X_test), 3), f"P-values shape should be ({len(X_test)}, 3), got {p_values.shape}"
 
     def test_p_values_shape_10class(self, multiclass_data_10, fitted_logreg_10class):
         """P-values should have shape (n_samples, n_classes) for 10-class."""
@@ -567,6 +535,7 @@ class TestPValuesMulticlass:
 # =============================================================================
 # Test: sklearn Compatibility
 # =============================================================================
+
 
 class TestSklearnCompatibility:
     """Tests for sklearn API compatibility."""

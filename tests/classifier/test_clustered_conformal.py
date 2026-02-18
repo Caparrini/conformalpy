@@ -10,14 +10,14 @@ Reference:
     Ding et al. (2023). "Class-Conditional Conformal Prediction with Many Classes."
     NeurIPS.
 """
+
 import numpy as np
 import pytest
+from sklearn.base import clone
 from sklearn.datasets import make_classification
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
-from sklearn.base import clone
-
 
 # =============================================================================
 # Fixtures
@@ -35,12 +35,8 @@ def binary_data():
         n_informative=5,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.5, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.5, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -63,12 +59,8 @@ def multiclass_data():
         n_clusters_per_class=1,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.5, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.5, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -103,12 +95,8 @@ def many_classes_data():
     X, y = X[perm], y[perm]
 
     # Split
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.5, stratify=y, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, stratify=y_temp, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.5, stratify=y, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, stratify=y_temp, random_state=42)
 
     return {
         "X_train": X_train,
@@ -146,12 +134,8 @@ def imbalanced_data():
     X, y = X[perm], y[perm]
 
     # Split (use random split for imbalanced)
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.5, random_state=42
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.5, random_state=42)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
 
     return {
         "X_train": X_train,
@@ -329,8 +313,8 @@ class TestClusteredCoverage:
     def test_coverage_marginal(self, multiclass_data, trained_rf):
         """Marginal coverage should be >= 1 - alpha (with tolerance)."""
         from conformalpy.classifier import ClusteredConformalClassifier
-        from conformalpy.nonconformity.classification import lac_nonconformity
         from conformalpy.evaluation import coverage_score
+        from conformalpy.nonconformity.classification import lac_nonconformity
 
         ccc = ClusteredConformalClassifier(
             model=trained_rf,
@@ -379,22 +363,17 @@ class TestClusteredCoverage:
             y_cluster = y_test[mask]
             pred_cluster = [pred_sets[i] for i in range(len(y_test)) if mask[i]]
 
-            covered = np.array([
-                y_cluster[i] in pred_cluster[i]
-                for i in range(len(y_cluster))
-            ])
+            covered = np.array([y_cluster[i] in pred_cluster[i] for i in range(len(y_cluster))])
             cluster_coverage = np.mean(covered)
 
             # Cluster coverage should be reasonable (allow wider tolerance)
-            assert cluster_coverage >= 0.7, (
-                f"Cluster {cluster_id} coverage {cluster_coverage:.2%} < 0.70"
-            )
+            assert cluster_coverage >= 0.7, f"Cluster {cluster_id} coverage {cluster_coverage:.2%} < 0.70"
 
     def test_coverage_many_classes(self, many_classes_data, trained_rf_many_classes):
         """Coverage should hold for many-class problems (primary use case)."""
         from conformalpy.classifier import ClusteredConformalClassifier
-        from conformalpy.nonconformity.classification import lac_nonconformity
         from conformalpy.evaluation import coverage_score
+        from conformalpy.nonconformity.classification import lac_nonconformity
 
         ccc = ClusteredConformalClassifier(
             model=trained_rf_many_classes,
@@ -415,8 +394,8 @@ class TestClusteredCoverage:
     def test_coverage_imbalanced_classes(self, imbalanced_data):
         """Coverage should hold for imbalanced class distributions."""
         from conformalpy.classifier import ClusteredConformalClassifier
-        from conformalpy.nonconformity.classification import lac_nonconformity
         from conformalpy.evaluation import coverage_score
+        from conformalpy.nonconformity.classification import lac_nonconformity
 
         rf = RandomForestClassifier(n_estimators=50, random_state=42)
         rf.fit(imbalanced_data["X_train"], imbalanced_data["y_train"])
@@ -466,9 +445,7 @@ class TestClusteredClustering:
             many_classes_data["y_calib"],
         )
 
-        expected_gamma = many_classes_data["n_classes"] / (
-            many_classes_data["n_classes"] + 75
-        )
+        expected_gamma = many_classes_data["n_classes"] / (many_classes_data["n_classes"] + 75)
         assert abs(ccc._gamma - expected_gamma) < 0.01
 
     def test_n_clusters_auto_computation(self, many_classes_data, trained_rf_many_classes):
@@ -703,8 +680,8 @@ class TestClusteredRuntimeAlpha:
     def test_predict_with_different_alpha(self, multiclass_data, trained_rf):
         """predict() should support different alpha at runtime."""
         from conformalpy.classifier import ClusteredConformalClassifier
-        from conformalpy.nonconformity.classification import lac_nonconformity
         from conformalpy.evaluation import coverage_score
+        from conformalpy.nonconformity.classification import lac_nonconformity
 
         ccc = ClusteredConformalClassifier(
             model=trained_rf,
@@ -758,8 +735,8 @@ class TestClusteredRuntimeAlpha:
     def test_smaller_alpha_larger_sets(self, multiclass_data, trained_rf):
         """Smaller alpha should produce larger prediction sets on average."""
         from conformalpy.classifier import ClusteredConformalClassifier
-        from conformalpy.nonconformity.classification import lac_nonconformity
         from conformalpy.evaluation import average_set_size
+        from conformalpy.nonconformity.classification import lac_nonconformity
 
         ccc = ClusteredConformalClassifier(
             model=trained_rf,
@@ -884,8 +861,8 @@ class TestClusteredNonconformity:
     def test_with_aps_nonconformity(self, multiclass_data, trained_rf):
         """Should work with APS nonconformity function."""
         from conformalpy.classifier import ClusteredConformalClassifier
-        from conformalpy.nonconformity.classification import aps_nonconformity
         from conformalpy.evaluation import coverage_score
+        from conformalpy.nonconformity.classification import aps_nonconformity
 
         ccc = ClusteredConformalClassifier(
             model=trained_rf,
@@ -906,15 +883,13 @@ class TestClusteredNonconformity:
     def test_with_raps_nonconformity(self, multiclass_data, trained_rf):
         """Should work with RAPS nonconformity function."""
         from conformalpy.classifier import ClusteredConformalClassifier
-        from conformalpy.nonconformity.classification import raps_nonconformity
         from conformalpy.evaluation import coverage_score
+        from conformalpy.nonconformity.classification import raps_nonconformity
 
         ccc = ClusteredConformalClassifier(
             model=trained_rf,
             alpha=0.1,
-            nonconformity_function=lambda y, p: raps_nonconformity(
-                y, p, k_reg=1, lambda_reg=0.1, random_state=42
-            ),
+            nonconformity_function=lambda y, p: raps_nonconformity(y, p, k_reg=1, lambda_reg=0.1, random_state=42),
             random_state=42,
         )
 

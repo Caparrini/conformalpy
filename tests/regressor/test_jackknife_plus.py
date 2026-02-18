@@ -10,13 +10,14 @@ Benefits:
 - Maximum use of available samples
 - Finite-sample coverage guarantee
 """
+
 import numpy as np
 import pytest
 from sklearn.datasets import make_regression
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.exceptions import NotFittedError
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import train_test_split
-
 
 # =============================================================================
 # Fixtures
@@ -34,9 +35,7 @@ def regression_data():
         noise=10,
         random_state=42,
     )
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.3, random_state=42
-    )
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -54,9 +53,7 @@ def heteroscedastic_data():
     noise_scale = 1 + 2 * np.abs(X[:, 0])
     y = 3 * X[:, 0] + 2 * X[:, 1] + np.random.randn(n_samples) * noise_scale
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.3, random_state=42
-    )
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
     return {
         "X_train": X_train,
         "y_train": y_train,
@@ -152,8 +149,8 @@ class TestJackknifePlusCoverage:
 
     def test_coverage_basic(self, regression_data):
         """Coverage should be >= 1 - alpha."""
-        from conformalpy.regressor import JackknifePlusRegressor
         from conformalpy.evaluation import interval_coverage_score
+        from conformalpy.regressor import JackknifePlusRegressor
 
         jp = JackknifePlusRegressor(
             base_estimator=RandomForestRegressor(n_estimators=50, random_state=42),
@@ -166,9 +163,7 @@ class TestJackknifePlusCoverage:
         )
         intervals = jp.predict_interval(regression_data["X_test"])
 
-        coverage = interval_coverage_score(
-            regression_data["y_test"], intervals
-        )
+        coverage = interval_coverage_score(regression_data["y_test"], intervals)
         # Allow tolerance for finite sample
         assert coverage >= 0.80, f"Coverage {coverage:.2%} < 0.80"
 
@@ -250,8 +245,8 @@ class TestJackknifePlusAlpha:
 
     def test_smaller_alpha_wider_intervals(self, regression_data):
         """Smaller alpha should produce wider intervals on average."""
-        from conformalpy.regressor import JackknifePlusRegressor
         from conformalpy.evaluation import average_interval_width
+        from conformalpy.regressor import JackknifePlusRegressor
 
         results = {}
         for alpha in [0.05, 0.1, 0.2]:
@@ -311,6 +306,7 @@ class TestJackknifePlusSklearn:
     def test_clone_works(self, regression_data):
         """sklearn clone() should work."""
         from sklearn.base import clone
+
         from conformalpy.regressor import JackknifePlusRegressor
 
         jp = JackknifePlusRegressor(
@@ -340,7 +336,7 @@ class TestJackknifePlusErrors:
             alpha=0.1,
         )
 
-        with pytest.raises(Exception):  # NotFittedError or ValueError
+        with pytest.raises((NotFittedError, ValueError)):
             jp.predict_interval(regression_data["X_test"])
 
     def test_no_base_estimator_raises(self, regression_data):

@@ -5,15 +5,15 @@ This module provides publication-quality plotting functions for PDPs,
 including confidence interval visualization and model comparison plots.
 """
 
-from typing import Dict, List, Literal, Optional, Tuple, Union
+from typing import Literal, Optional, Union
 
 import matplotlib.pyplot as plt
 import numpy as np
 
 # Default color scheme for outcomes (colorblind-friendly)
 OUTCOME_COLORS = {
-    "SC": "#2ecc71",   # Green - correct and confident
-    "SI": "#e74c3c",   # Red - incorrect and confident (failure)
+    "SC": "#2ecc71",  # Green - correct and confident
+    "SI": "#e74c3c",  # Red - incorrect and confident (failure)
     "TS0": "#3498db",  # Blue - uncertain, true=0
     "TS1": "#9b59b6",  # Purple - uncertain, true=1
     "Empty": "#95a5a6",  # Gray - empty sets
@@ -38,18 +38,18 @@ OUTCOME_LABELS_SHORT = {
 
 def plot_outcome_pdp(
     pdp_result: dict,
-    outcomes: Optional[List[str]] = None,
+    outcomes: Optional[list[str]] = None,
     ax: Optional[plt.Axes] = None,
     show_ci: bool = True,
     ci_alpha: float = 0.2,
-    colors: Optional[Dict[str, str]] = None,
-    labels: Optional[Dict[str, str]] = None,
+    colors: Optional[dict[str, str]] = None,
+    labels: Optional[dict[str, str]] = None,
     linewidth: float = 2.0,
     xlabel: Optional[str] = None,
     ylabel: str = "Proportion",
     title: Optional[str] = None,
     legend_loc: str = "best",
-    figsize: Tuple[float, float] = (8, 5),
+    figsize: tuple[float, float] = (8, 5),
     show_density: bool = False,
     density_type: Literal["histogram", "rug"] = "histogram",
     feature_values: Optional[np.ndarray] = None,
@@ -57,7 +57,7 @@ def plot_outcome_pdp(
     density_alpha: float = 0.5,
     density_height: float = 0.15,
     n_density_bins: int = 30,
-) -> Union[plt.Axes, Tuple[plt.Axes, plt.Axes]]:
+) -> Union[plt.Axes, tuple[plt.Axes, plt.Axes]]:
     """
     Plot Partial Dependence curves for conformal outcomes.
 
@@ -162,11 +162,7 @@ def plot_outcome_pdp(
     if show_density and density_type == "histogram" and ax is None:
         # Use GridSpec for histogram below main plot
         fig = plt.figure(figsize=figsize)
-        gs = fig.add_gridspec(
-            2, 1,
-            height_ratios=[1 - density_height, density_height],
-            hspace=0.05
-        )
+        gs = fig.add_gridspec(2, 1, height_ratios=[1 - density_height, density_height], hspace=0.05)
         ax = fig.add_subplot(gs[0])
         density_ax = fig.add_subplot(gs[1], sharex=ax)
     elif ax is None:
@@ -284,15 +280,15 @@ def plot_outcome_pdp(
 
 def plot_stacked_outcome_pdp(
     pdp_result: dict,
-    outcomes: Optional[List[str]] = None,
+    outcomes: Optional[list[str]] = None,
     ax: Optional[plt.Axes] = None,
-    colors: Optional[Dict[str, str]] = None,
-    labels: Optional[Dict[str, str]] = None,
+    colors: Optional[dict[str, str]] = None,
+    labels: Optional[dict[str, str]] = None,
     xlabel: Optional[str] = None,
     ylabel: str = "Proportion",
     title: Optional[str] = None,
     legend_loc: str = "upper right",
-    figsize: Tuple[float, float] = (8, 5),
+    figsize: tuple[float, float] = (8, 5),
     show_density: bool = False,
     density_type: Literal["histogram", "rug"] = "histogram",
     feature_values: Optional[np.ndarray] = None,
@@ -300,7 +296,7 @@ def plot_stacked_outcome_pdp(
     density_alpha: float = 0.5,
     density_height: float = 0.15,
     n_density_bins: int = 30,
-) -> Union[plt.Axes, Tuple[plt.Axes, plt.Axes]]:
+) -> Union[plt.Axes, tuple[plt.Axes, plt.Axes]]:
     """
     Plot stacked area chart of outcome PDPs.
 
@@ -381,11 +377,7 @@ def plot_stacked_outcome_pdp(
     if show_density and density_type == "histogram" and ax is None:
         # Use GridSpec for histogram below main plot
         fig = plt.figure(figsize=figsize)
-        gs = fig.add_gridspec(
-            2, 1,
-            height_ratios=[1 - density_height, density_height],
-            hspace=0.05
-        )
+        gs = fig.add_gridspec(2, 1, height_ratios=[1 - density_height, density_height], hspace=0.05)
         ax = fig.add_subplot(gs[0])
         density_ax = fig.add_subplot(gs[1], sharex=ax)
     elif ax is None:
@@ -488,19 +480,19 @@ def plot_stacked_outcome_pdp(
 
 
 def plot_model_comparison_pdp(
-    pdp_results: Dict[str, dict],
+    pdp_results: dict[str, dict],
     outcome: str = "SC",
     ax: Optional[plt.Axes] = None,
     show_ci: bool = True,
     ci_alpha: float = 0.15,
-    colors: Optional[Dict[str, str]] = None,
-    linestyles: Optional[Dict[str, str]] = None,
+    colors: Optional[dict[str, str]] = None,
+    linestyles: Optional[dict[str, str]] = None,
     linewidth: float = 2.0,
     xlabel: Optional[str] = None,
     ylabel: str = "Proportion",
     title: Optional[str] = None,
     legend_loc: str = "best",
-    figsize: Tuple[float, float] = (8, 5),
+    figsize: tuple[float, float] = (8, 5),
 ) -> plt.Axes:
     """
     Compare PDPs from multiple models for a single outcome.
@@ -567,11 +559,10 @@ def plot_model_comparison_pdp(
     # Default colors for models
     default_colors = plt.cm.tab10.colors
     if colors is None:
-        colors = {name: default_colors[i % len(default_colors)]
-                  for i, name in enumerate(pdp_results.keys())}
+        colors = {name: default_colors[i % len(default_colors)] for i, name in enumerate(pdp_results.keys())}
 
     if linestyles is None:
-        linestyles = {name: "-" for name in pdp_results.keys()}
+        linestyles = {name: "-" for name in pdp_results}
 
     for model_name, pdp in pdp_results.items():
         color = colors.get(model_name, "#333333")
@@ -579,17 +570,13 @@ def plot_model_comparison_pdp(
         grid = pdp["grid"]
         values = pdp[outcome]
 
-        ax.plot(grid, values, color=color, linestyle=ls,
-                linewidth=linewidth, label=model_name)
+        ax.plot(grid, values, color=color, linestyle=ls, linewidth=linewidth, label=model_name)
 
         if show_ci:
             lower_key = f"{outcome}_lower"
             upper_key = f"{outcome}_upper"
             if lower_key in pdp and upper_key in pdp:
-                ax.fill_between(
-                    grid, pdp[lower_key], pdp[upper_key],
-                    color=color, alpha=ci_alpha
-                )
+                ax.fill_between(grid, pdp[lower_key], pdp[upper_key], color=color, alpha=ci_alpha)
 
     # Labels and formatting
     if xlabel is None:
@@ -612,12 +599,12 @@ def plot_model_comparison_pdp(
 
 
 def plot_multi_feature_pdp(
-    pdp_results: Dict[str, dict],
-    outcomes: Optional[List[str]] = None,
+    pdp_results: dict[str, dict],
+    outcomes: Optional[list[str]] = None,
     n_cols: int = 2,
     show_ci: bool = True,
     ci_alpha: float = 0.2,
-    figsize_per_plot: Tuple[float, float] = (5, 4),
+    figsize_per_plot: tuple[float, float] = (5, 4),
     share_y: bool = False,
 ) -> plt.Figure:
     """
@@ -704,7 +691,7 @@ def plot_interaction_pdp(
     ylabel: Optional[str] = None,
     title: Optional[str] = None,
     colorbar_label: str = "Proportion",
-    figsize: Tuple[float, float] = (7, 6),
+    figsize: tuple[float, float] = (7, 6),
 ) -> plt.Axes:
     """
     Plot 2D interaction PDP as a heatmap.
@@ -758,7 +745,7 @@ def plot_interaction_pdp(
     X, Y = np.meshgrid(grid1, grid2)
 
     # Plot heatmap
-    im = ax.pcolormesh(X, Y, values.T, cmap=cmap, vmin=vmin, vmax=vmax, shading='auto')
+    im = ax.pcolormesh(X, Y, values.T, cmap=cmap, vmin=vmin, vmax=vmax, shading="auto")
 
     # Colorbar
     cbar = plt.colorbar(im, ax=ax)
@@ -785,10 +772,10 @@ def plot_uncertainty_zones(
     ax: Optional[plt.Axes] = None,
     safe_threshold: float = 0.7,
     uncertain_threshold: float = 0.3,
-    colors: Optional[Dict[str, str]] = None,
+    colors: Optional[dict[str, str]] = None,
     xlabel: Optional[str] = None,
     title: Optional[str] = None,
-    figsize: Tuple[float, float] = (10, 4),
+    figsize: tuple[float, float] = (10, 4),
 ) -> plt.Axes:
     """
     Visualize decision zones based on outcome PDPs.
@@ -848,12 +835,19 @@ def plot_uncertainty_zones(
     problematic_mask = si >= 0.1  # Even small SI is concerning
 
     # Plot background zones
-    ax.fill_between(grid, 0, 1, where=safe_mask,
-                    color=colors["safe"], alpha=0.3, label="Safe zone")
-    ax.fill_between(grid, 0, 1, where=uncertain_mask & ~safe_mask,
-                    color=colors["uncertain"], alpha=0.3, label="Uncertain zone")
-    ax.fill_between(grid, 0, 1, where=problematic_mask & ~safe_mask & ~uncertain_mask,
-                    color=colors["problematic"], alpha=0.3, label="Problematic zone")
+    ax.fill_between(grid, 0, 1, where=safe_mask, color=colors["safe"], alpha=0.3, label="Safe zone")
+    ax.fill_between(
+        grid, 0, 1, where=uncertain_mask & ~safe_mask, color=colors["uncertain"], alpha=0.3, label="Uncertain zone"
+    )
+    ax.fill_between(
+        grid,
+        0,
+        1,
+        where=problematic_mask & ~safe_mask & ~uncertain_mask,
+        color=colors["problematic"],
+        alpha=0.3,
+        label="Problematic zone",
+    )
 
     # Plot outcome curves on top
     ax.plot(grid, sc, color=OUTCOME_COLORS["SC"], linewidth=2, label="SC")

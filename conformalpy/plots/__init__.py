@@ -1,16 +1,16 @@
 from .classification import (
-    plot_coverage_vs_confidence,
-    plot_prediction_set_size_distribution,
-    plot_set_size_vs_true_label,
-    plot_nonconformity_scores,
-    plot_conformal_coverage_vs_confidence,
-    plot_conformal_coverage_by_class,
     plot_balanced_conformal_coverage,
     plot_conformal_by_true_class,
-    plot_prediction_set_profiles_by_feature,
-    plot_prediction_set_profiles_by_category,
-    plot_prediction_set_profiles_split_by_true,
+    plot_conformal_coverage_by_class,
+    plot_conformal_coverage_vs_confidence,
+    plot_coverage_vs_confidence,
+    plot_nonconformity_scores,
     plot_prediction_profiles_by_feature_class,
+    plot_prediction_set_profiles_by_category,
+    plot_prediction_set_profiles_by_feature,
+    plot_prediction_set_profiles_split_by_true,
+    plot_prediction_set_size_distribution,
+    plot_set_size_vs_true_label,
     plot_singleton_confusion_matrix,
 )
 from .outcomes import (
@@ -18,9 +18,9 @@ from .outcomes import (
     plot_outcome_distribution_by_category,
 )
 from .regression import (
-    plot_prediction_intervals,
-    plot_interval_widths,
     plot_coverage_by_alpha,
+    plot_interval_widths,
+    plot_prediction_intervals,
     plot_residuals_vs_intervals,
 )
 

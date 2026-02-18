@@ -5,6 +5,7 @@ Tests for plotting functions with multiclass (K > 2) data.
 These tests verify that visualization functions work correctly for multiclass
 problems while maintaining backward compatibility with binary.
 """
+
 import matplotlib
 import numpy as np
 import pandas as pd
@@ -13,15 +14,13 @@ import pytest
 matplotlib.use("Agg")  # Non-interactive backend for testing
 import matplotlib.pyplot as plt
 
-
 from conformalpy.plots import (
+    plot_outcome_distribution_by_bins,
+    plot_outcome_distribution_by_category,
     plot_prediction_set_size_distribution,
     plot_set_size_vs_true_label,
     plot_singleton_confusion_matrix,
-    plot_outcome_distribution_by_bins,
-    plot_outcome_distribution_by_category,
 )
-
 
 # =============================================================================
 # Fixtures
@@ -87,7 +86,7 @@ def multiclass_data_10class():
     feature_numeric = np.random.uniform(0, 100, n_samples)
 
     prediction_sets = []
-    for i in range(n_samples):
+    for _i in range(n_samples):
         size = np.random.randint(1, n_classes + 1)
         if size == 1:
             # Singleton
@@ -296,7 +295,7 @@ class TestEdgeCasesPlots:
     def test_all_singletons(self):
         """Should handle all singleton prediction sets."""
         prediction_sets = [{i % 5} for i in range(100)]
-        y_true = np.arange(100) % 5
+        np.arange(100) % 5
 
         plot_prediction_set_size_distribution(prediction_sets)
         plt.close("all")
@@ -305,7 +304,7 @@ class TestEdgeCasesPlots:
         """Should handle all full prediction sets."""
         full_set = {0, 1, 2, 3, 4}
         prediction_sets = [full_set.copy() for _ in range(100)]
-        y_true = np.arange(100) % 5
+        np.arange(100) % 5
 
         plot_prediction_set_size_distribution(prediction_sets)
         plt.close("all")
@@ -313,7 +312,7 @@ class TestEdgeCasesPlots:
     def test_empty_sets_only(self):
         """Should handle all empty prediction sets."""
         prediction_sets = [set() for _ in range(100)]
-        y_true = np.arange(100) % 5
+        np.arange(100) % 5
 
         plot_prediction_set_size_distribution(prediction_sets)
         plt.close("all")

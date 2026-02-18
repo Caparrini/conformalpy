@@ -10,7 +10,6 @@ This module provides metrics for evaluating conformal prediction intervals:
 """
 
 import numpy as np
-from typing import Dict
 
 
 def _validate_intervals(y_true, intervals):
@@ -40,15 +39,10 @@ def _validate_intervals(y_true, intervals):
     intervals = np.asarray(intervals)
 
     if intervals.ndim != 2 or intervals.shape[1] != 2:
-        raise ValueError(
-            f"intervals must have shape (n_samples, 2), got {intervals.shape}"
-        )
+        raise ValueError(f"intervals must have shape (n_samples, 2), got {intervals.shape}")
 
     if len(y_true) != len(intervals):
-        raise ValueError(
-            f"y_true and intervals must have same length, "
-            f"got {len(y_true)} and {len(intervals)}"
-        )
+        raise ValueError(f"y_true and intervals must have same length, got {len(y_true)} and {len(intervals)}")
 
     return y_true, intervals
 
@@ -108,9 +102,7 @@ def average_interval_width(intervals) -> float:
     intervals = np.asarray(intervals)
 
     if intervals.ndim != 2 or intervals.shape[1] != 2:
-        raise ValueError(
-            f"intervals must have shape (n_samples, 2), got {intervals.shape}"
-        )
+        raise ValueError(f"intervals must have shape (n_samples, 2), got {intervals.shape}")
 
     widths = intervals[:, 1] - intervals[:, 0]
     return float(np.mean(widths))
@@ -186,7 +178,7 @@ def regression_summary(
     intervals,
     *,
     alpha: float = 0.1,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """
     Compute summary statistics for conformal regression.
 

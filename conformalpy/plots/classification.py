@@ -756,6 +756,7 @@ def plot_conformal_by_true_class(
 # Prediction Set Profile Plots
 # =============================================================================
 
+
 def plot_prediction_set_profiles_by_feature(
     feature_values,
     prediction_sets,
@@ -808,7 +809,9 @@ def plot_prediction_set_profiles_by_feature(
 
     # Classify types of prediction sets
     one_class_correct = np.array([len(pset) == 1 and y == next(iter(pset)) for y, pset in zip(y_true, prediction_sets)])
-    one_class_incorrect = np.array([len(pset) == 1 and y != next(iter(pset)) for y, pset in zip(y_true, prediction_sets)])
+    one_class_incorrect = np.array(
+        [len(pset) == 1 and y != next(iter(pset)) for y, pset in zip(y_true, prediction_sets)]
+    )
     two_class_sets = np.array([len(pset) == 2 for pset in prediction_sets])
     no_sets = np.array([len(pset) == 0 for pset in prediction_sets])
 
@@ -835,7 +838,7 @@ def plot_prediction_set_profiles_by_feature(
     np.add.at(sum_no_set, bin_indices, no_sets.astype(float))
 
     # Compute means (avoiding division by zero)
-    with np.errstate(divide='ignore', invalid='ignore'):
+    with np.errstate(divide="ignore", invalid="ignore"):
         y1 = np.where(bin_counts > 0, sum_correct / bin_counts, np.nan)
         y2 = np.where(bin_counts > 0, sum_incorrect / bin_counts, np.nan)
         y3 = np.where(bin_counts > 0, sum_two_class / bin_counts, np.nan)
@@ -844,21 +847,21 @@ def plot_prediction_set_profiles_by_feature(
     # Plot
     fig, ax1 = plt.subplots(figsize=figsize)
 
-    ax1.plot(bin_centers, y1, marker='o', label='One-Class Correct', color='#2ca02c')
-    ax1.plot(bin_centers, y2, marker='o', label='One-Class Incorrect', color='#d62728')
-    ax1.plot(bin_centers, y3, marker='o', label='Two-Class Sets', color='#1f77b4')
-    ax1.plot(bin_centers, y4, marker='o', label='No Sets', color='#7f7f7f')
+    ax1.plot(bin_centers, y1, marker="o", label="One-Class Correct", color="#2ca02c")
+    ax1.plot(bin_centers, y2, marker="o", label="One-Class Incorrect", color="#d62728")
+    ax1.plot(bin_centers, y3, marker="o", label="Two-Class Sets", color="#1f77b4")
+    ax1.plot(bin_centers, y4, marker="o", label="No Sets", color="#7f7f7f")
 
     ax1.set_xlabel("Feature Value (binned)")
     ax1.set_ylabel("Fraction per Type")
     ax1.set_ylim(0, 1.05)
     ax1.grid(True, linestyle="--", alpha=0.4)
-    ax1.axvline(x=np.mean(feature_values), linestyle='--', color='gray', label='Feature Mean')
+    ax1.axvline(x=np.mean(feature_values), linestyle="--", color="gray", label="Feature Mean")
 
     # Add secondary y-axis for count
     ax2 = ax1.twinx()
     bar_width = bin_edges[1] - bin_edges[0] if len(bin_edges) > 1 else 1.0
-    ax2.bar(bin_centers, bin_counts, width=bar_width, color='gray', alpha=0.2, label='Sample Count')
+    ax2.bar(bin_centers, bin_counts, width=bar_width, color="gray", alpha=0.2, label="Sample Count")
     ax2.set_ylabel("Sample Count")
 
     # Legends
@@ -968,13 +971,15 @@ def plot_prediction_set_profiles_by_category(
     two_class_sets = np.array([len(ps) == 2 for ps in prediction_sets])
     no_sets = np.array([len(ps) == 0 for ps in prediction_sets])
 
-    df = pd.DataFrame({
-        "cat": cat_values,
-        "one_correct": one_class_correct.astype(float),
-        "one_incorrect": one_class_incorrect.astype(float),
-        "two_class": two_class_sets.astype(float),
-        "no_set": no_sets.astype(float),
-    })
+    df = pd.DataFrame(
+        {
+            "cat": cat_values,
+            "one_correct": one_class_correct.astype(float),
+            "one_incorrect": one_class_incorrect.astype(float),
+            "two_class": two_class_sets.astype(float),
+            "no_set": no_sets.astype(float),
+        }
+    )
 
     # Collapse rare categories
     if other_label is not None and (top_n is not None or min_count is not None):
@@ -1058,16 +1063,27 @@ def plot_prediction_set_profiles_by_category(
     if style == "stacked":
         bottom = np.zeros(len(grouped))
         for base_col, plot_col in zip(plot_cols, plot_cols_for_df):
-            ax1.bar(x, grouped[plot_col].values, bottom=bottom, width=0.8,
-                    label=labels_map[base_col], color=default_colors[base_col])
+            ax1.bar(
+                x,
+                grouped[plot_col].values,
+                bottom=bottom,
+                width=0.8,
+                label=labels_map[base_col],
+                color=default_colors[base_col],
+            )
             bottom += grouped[plot_col].values
     else:
         total_width = 0.8
         bar_w = total_width / max(m, 1)
         offsets = (np.arange(m) - (m - 1) / 2) * bar_w
         for off, base_col, plot_col in zip(offsets, plot_cols, plot_cols_for_df):
-            ax1.bar(x + off, grouped[plot_col].values, width=bar_w,
-                    label=labels_map[base_col], color=default_colors[base_col])
+            ax1.bar(
+                x + off,
+                grouped[plot_col].values,
+                width=bar_w,
+                label=labels_map[base_col],
+                color=default_colors[base_col],
+            )
 
     if y_mode == "fraction":
         ax1.set_ylabel("Fraction per Type")
@@ -1082,8 +1098,7 @@ def plot_prediction_set_profiles_by_category(
     ax1.grid(True, axis="y", linestyle="--", alpha=0.4)
 
     ax2 = ax1.twinx()
-    ax2.plot(x, grouped["count"].values, marker="o", linewidth=0, alpha=0.6,
-             label="Sample Count", color="black")
+    ax2.plot(x, grouped["count"].values, marker="o", linewidth=0, alpha=0.6, label="Sample Count", color="black")
     ax2.set_ylabel("Sample Count")
 
     lines1, labels1 = ax1.get_legend_handles_labels()
@@ -1200,14 +1215,16 @@ def plot_prediction_set_profiles_split_by_true(
     two_class_sets = np.array([len(ps) == 2 for ps in prediction_sets])
     no_sets = np.array([len(ps) == 0 for ps in prediction_sets])
 
-    base_df = pd.DataFrame({
-        "cat": cat_values,
-        "y_true": y_true,
-        "one_correct": one_class_correct.astype(float),
-        "one_incorrect": one_class_incorrect.astype(float),
-        "two_class": two_class_sets.astype(float),
-        "no_set": no_sets.astype(float),
-    })
+    base_df = pd.DataFrame(
+        {
+            "cat": cat_values,
+            "y_true": y_true,
+            "one_correct": one_class_correct.astype(float),
+            "one_incorrect": one_class_incorrect.astype(float),
+            "two_class": two_class_sets.astype(float),
+            "no_set": no_sets.astype(float),
+        }
+    )
 
     default_colors = {
         "one_correct": "#2ca02c",
@@ -1273,8 +1290,7 @@ def plot_prediction_set_profiles_split_by_true(
 
         return grouped.loc[_order_index(grouped)]
 
-    grouped_slices = {lab: _aggregate_for_slice(base_df[base_df["y_true"] == lab])
-                      for lab in uniq_labels}
+    grouped_slices = {lab: _aggregate_for_slice(base_df[base_df["y_true"] == lab]) for lab in uniq_labels}
     global_max_count = max(g["count"].max() for g in grouped_slices.values())
 
     n = len(uniq_labels)
@@ -1296,16 +1312,16 @@ def plot_prediction_set_profiles_split_by_true(
         if style == "stacked":
             bottom = np.zeros(len(grouped))
             for col in include_types:
-                ax1.bar(x, grouped[col].values, bottom=bottom, width=0.8,
-                        label=labels_map[col], color=default_colors[col])
+                ax1.bar(
+                    x, grouped[col].values, bottom=bottom, width=0.8, label=labels_map[col], color=default_colors[col]
+                )
                 bottom += grouped[col].values
         else:
             total_width = 0.8
             bar_w = total_width / max(m, 1)
             offsets = (np.arange(m) - (m - 1) / 2) * bar_w
             for off, col in zip(offsets, include_types):
-                ax1.bar(x + off, grouped[col].values, width=bar_w,
-                        label=labels_map[col], color=default_colors[col])
+                ax1.bar(x + off, grouped[col].values, width=bar_w, label=labels_map[col], color=default_colors[col])
 
         ax1.set_title(f"True label = {_lname(lab)}  (n={int(grouped['count'].sum())})", fontsize=11)
         ax1.set_ylabel("Fraction per Type")
@@ -1508,26 +1524,21 @@ def plot_prediction_profiles_by_feature_class(
         target_class = _get_target_class(subplot_title)
 
         if label == "one_correct":
-            return dict(color=GREEN, linestyle="-", marker="o",
-                        markerfacecolor=GREEN, markeredgecolor=GREEN)
+            return dict(color=GREEN, linestyle="-", marker="o", markerfacecolor=GREEN, markeredgecolor=GREEN)
         if label == "one_incorrect":
-            return dict(color=RED, linestyle="-", marker="o",
-                        markerfacecolor=RED, markeredgecolor=RED)
+            return dict(color=RED, linestyle="-", marker="o", markerfacecolor=RED, markeredgecolor=RED)
 
         # Two-class: green if aligned with target, red otherwise
         if label.startswith("two_class"):
             two_class = int(label.split("_")[-1])
             col = GREEN if (target_class is not None and two_class == target_class) else RED
-            return dict(color=col, linestyle="--", marker="o",
-                        markerfacecolor="none", markeredgecolor=col)
+            return dict(color=col, linestyle="--", marker="o", markerfacecolor="none", markeredgecolor=col)
 
         # Empty sets: gray
         if label == "empty_0":
-            return dict(color=GREY_LIGHT, linestyle=":", marker="s",
-                        markerfacecolor="none", markeredgecolor=GREY_LIGHT)
+            return dict(color=GREY_LIGHT, linestyle=":", marker="s", markerfacecolor="none", markeredgecolor=GREY_LIGHT)
         if label == "empty_1":
-            return dict(color=GREY_DARK, linestyle=":", marker="s",
-                        markerfacecolor="none", markeredgecolor=GREY_DARK)
+            return dict(color=GREY_DARK, linestyle=":", marker="s", markerfacecolor="none", markeredgecolor=GREY_DARK)
 
         return dict(color="black", linestyle="-", marker="o")
 
@@ -1595,8 +1606,7 @@ def plot_prediction_profiles_by_feature_class(
         # Background histogram
         if show_histogram:
             ax_hist = ax1.twinx()
-            ax_hist.bar(bin_centers, bin_counts, width=np.diff(bin_edges),
-                        color="gray", alpha=0.2)
+            ax_hist.bar(bin_centers, bin_counts, width=np.diff(bin_edges), color="gray", alpha=0.2)
             ax_hist.set_ylim(0, global_max_count * 1.1)
             ax_hist.set_ylabel("Sample Count", color="gray")
             ax_hist.tick_params(axis="y", colors="gray")
@@ -1694,9 +1704,7 @@ def plot_singleton_confusion_matrix(
     from ..outcomes import singleton_confusion_matrix
 
     # Compute confusion matrix
-    result = singleton_confusion_matrix(
-        prediction_sets, y_true, class_names=class_names
-    )
+    result = singleton_confusion_matrix(prediction_sets, y_true, class_names=class_names)
 
     if class_names is None:
         class_names = {0: "class_0", 1: "class_1"}
@@ -1729,17 +1737,19 @@ def plot_singleton_confusion_matrix(
 
     # Create annotation text with counts and percentages
     if show_percentages and n_sing > 0:
-        annot = np.array([
-            [f"{counts['TN']}\n({counts['TN']/n_sing:.1%})",
-             f"{counts['FP']}\n({counts['FP']/n_sing:.1%})"],
-            [f"{counts['FN']}\n({counts['FN']/n_sing:.1%})",
-             f"{counts['TP']}\n({counts['TP']/n_sing:.1%})"],
-        ])
+        annot = np.array(
+            [
+                [f"{counts['TN']}\n({counts['TN'] / n_sing:.1%})", f"{counts['FP']}\n({counts['FP'] / n_sing:.1%})"],
+                [f"{counts['FN']}\n({counts['FN'] / n_sing:.1%})", f"{counts['TP']}\n({counts['TP'] / n_sing:.1%})"],
+            ]
+        )
     else:
-        annot = np.array([
-            [str(counts['TN']), str(counts['FP'])],
-            [str(counts['FN']), str(counts['TP'])],
-        ])
+        annot = np.array(
+            [
+                [str(counts["TN"]), str(counts["FP"])],
+                [str(counts["FN"]), str(counts["TP"])],
+            ]
+        )
 
     sns.heatmap(
         matrix,
@@ -1761,11 +1771,11 @@ def plot_singleton_confusion_matrix(
         ax2 = axes[1]
 
         # SC composition
-        sc_data = [counts["TN"], counts["TP"]]
+        [counts["TN"], counts["TP"]]
         # SI composition
-        si_data = [counts["FN"], counts["FP"]]
+        [counts["FN"], counts["FP"]]
 
-        x = np.arange(2)
+        np.arange(2)
         width = 0.5
 
         # Colors
@@ -1775,22 +1785,18 @@ def plot_singleton_confusion_matrix(
         RED_LIGHT = "#fc9272"
 
         # SC bars (green)
-        bar1 = ax2.bar(0, counts["TN"], width, label=f"TN (true {name_0}s)", color=GREEN)
-        bar2 = ax2.bar(0, counts["TP"], width, bottom=counts["TN"],
-                       label=f"TP (true {name_1}s)", color=GREEN_LIGHT)
+        ax2.bar(0, counts["TN"], width, label=f"TN (true {name_0}s)", color=GREEN)
+        ax2.bar(0, counts["TP"], width, bottom=counts["TN"], label=f"TP (true {name_1}s)", color=GREEN_LIGHT)
 
         # SI bars (red)
-        bar3 = ax2.bar(1, counts["FN"], width, label=f"FN (false {name_0}s)", color=RED)
-        bar4 = ax2.bar(1, counts["FP"], width, bottom=counts["FN"],
-                       label=f"FP (false {name_1}s)", color=RED_LIGHT)
+        ax2.bar(1, counts["FN"], width, label=f"FN (false {name_0}s)", color=RED)
+        ax2.bar(1, counts["FP"], width, bottom=counts["FN"], label=f"FP (false {name_1}s)", color=RED_LIGHT)
 
         # Add total labels on top
         if n_sc > 0:
-            ax2.text(0, n_sc + max(n_sc, n_si) * 0.02,
-                     f"SC={n_sc}\n({n_sc/n_sing:.1%})", ha="center", fontsize=10)
+            ax2.text(0, n_sc + max(n_sc, n_si) * 0.02, f"SC={n_sc}\n({n_sc / n_sing:.1%})", ha="center", fontsize=10)
         if n_si > 0:
-            ax2.text(1, n_si + max(n_sc, n_si) * 0.02,
-                     f"SI={n_si}\n({n_si/n_sing:.1%})", ha="center", fontsize=10)
+            ax2.text(1, n_si + max(n_sc, n_si) * 0.02, f"SI={n_si}\n({n_si / n_sing:.1%})", ha="center", fontsize=10)
 
         ax2.set_xticks([0, 1])
         ax2.set_xticklabels(["SC (Correct)", "SI (Incorrect)"])

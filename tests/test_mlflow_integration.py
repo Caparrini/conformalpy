@@ -6,6 +6,7 @@ when MLflow is installed and when it is not available.
 """
 
 from unittest.mock import MagicMock, patch
+
 import numpy as np
 import pytest
 from sklearn.datasets import make_classification, make_regression
@@ -44,12 +45,8 @@ class TestLogCalibration:
     @pytest.fixture
     def setup_classifier(self):
         """Create a fitted classifier and calibration data."""
-        X, y = make_classification(
-            n_samples=500, n_features=10, n_informative=5, random_state=42
-        )
-        X_train, X_calib, y_train, y_calib = train_test_split(
-            X, y, test_size=0.4, random_state=42
-        )
+        X, y = make_classification(n_samples=500, n_features=10, n_informative=5, random_state=42)
+        X_train, X_calib, y_train, y_calib = train_test_split(X, y, test_size=0.4, random_state=42)
 
         model = RandomForestClassifier(n_estimators=10, random_state=42)
         model.fit(X_train, y_train)
@@ -82,6 +79,7 @@ class TestLogCalibration:
     def test_log_calibration_with_active_run(self, setup_classifier):
         """log_calibration should log metrics when MLflow run is active."""
         import mlflow
+
         from conformalpy.integrations.mlflow import log_calibration
 
         clf, scores = setup_classifier
@@ -158,12 +156,8 @@ class TestConformalMLflowCallback:
     @pytest.fixture
     def setup_classifier(self):
         """Create a fitted classifier and calibration data."""
-        X, y = make_classification(
-            n_samples=500, n_features=10, n_informative=5, random_state=42
-        )
-        X_train, X_calib, y_train, y_calib = train_test_split(
-            X, y, test_size=0.4, random_state=42
-        )
+        X, y = make_classification(n_samples=500, n_features=10, n_informative=5, random_state=42)
+        X_train, X_calib, y_train, y_calib = train_test_split(X, y, test_size=0.4, random_state=42)
 
         model = RandomForestClassifier(n_estimators=10, random_state=42)
         model.fit(X_train, y_train)
@@ -189,9 +183,7 @@ class TestConformalMLflowCallback:
         except ImportError:
             pytest.skip("MLflow not installed")
 
-        callback = ConformalMLflowCallback(
-            log_params=False, log_metrics=True, prefix="test_"
-        )
+        callback = ConformalMLflowCallback(log_params=False, log_metrics=True, prefix="test_")
         assert callback.log_params is False
         assert callback.log_metrics is True
         assert callback.prefix == "test_"
@@ -249,12 +241,8 @@ class TestCallbackIntegrationWithEstimators:
     @pytest.fixture
     def setup_classifier_data(self):
         """Create data for classifier tests."""
-        X, y = make_classification(
-            n_samples=500, n_features=10, n_informative=5, random_state=42
-        )
-        X_train, X_test, y_train, y_test = train_test_split(
-            X, y, test_size=0.4, random_state=42
-        )
+        X, y = make_classification(n_samples=500, n_features=10, n_informative=5, random_state=42)
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=42)
 
         model = RandomForestClassifier(n_estimators=10, random_state=42)
         model.fit(X_train[:150], y_train[:150])
@@ -268,9 +256,7 @@ class TestCallbackIntegrationWithEstimators:
     def setup_regressor_data(self):
         """Create data for regressor tests."""
         X, y = make_regression(n_samples=500, n_features=10, random_state=42)
-        X_train, X_test, y_train, y_test = train_test_split(
-            X, y, test_size=0.4, random_state=42
-        )
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=42)
 
         model = RandomForestRegressor(n_estimators=10, random_state=42)
         model.fit(X_train[:150], y_train[:150])
@@ -340,13 +326,15 @@ class TestMLflowWithMockedActiveRun:
             pytest.skip("MLflow not installed")
 
         mock_run = MagicMock()
-        with patch.object(mlflow, "active_run", return_value=mock_run):
-            with patch.object(mlflow, "log_params") as mock_log_params:
-                with patch.object(mlflow, "log_metrics") as mock_log_metrics:
-                    yield {
-                        "log_params": mock_log_params,
-                        "log_metrics": mock_log_metrics,
-                    }
+        with (
+            patch.object(mlflow, "active_run", return_value=mock_run),
+            patch.object(mlflow, "log_params") as mock_log_params,
+            patch.object(mlflow, "log_metrics") as mock_log_metrics,
+        ):
+            yield {
+                "log_params": mock_log_params,
+                "log_metrics": mock_log_metrics,
+            }
 
     def test_log_calibration_logs_params(self, mock_mlflow_active):
         """log_calibration should log params when run is active."""
@@ -408,11 +396,13 @@ class TestEdgeCases:
             pytest.skip("MLflow not installed")
 
         # Boolean array format: (n_samples, n_classes)
-        prediction_sets = np.array([
-            [True, False],
-            [False, True],
-            [True, True],
-        ])
+        prediction_sets = np.array(
+            [
+                [True, False],
+                [False, True],
+                [True, True],
+            ]
+        )
 
         # Should not raise
         log_prediction(prediction_sets)
@@ -438,18 +428,21 @@ class TestEdgeCases:
         """Prefix should be applied to all logged metrics."""
         try:
             import mlflow
+
             from conformalpy.integrations.mlflow import log_prediction
         except ImportError:
             pytest.skip("MLflow not installed")
 
         mock_run = MagicMock()
-        with patch.object(mlflow, "active_run", return_value=mock_run):
-            with patch.object(mlflow, "log_metrics") as mock_log_metrics:
-                prediction_sets = [[0], [1]]
+        with (
+            patch.object(mlflow, "active_run", return_value=mock_run),
+            patch.object(mlflow, "log_metrics") as mock_log_metrics,
+        ):
+            prediction_sets = [[0], [1]]
 
-                log_prediction(prediction_sets, prefix="test_")
+            log_prediction(prediction_sets, prefix="test_")
 
-                call_args = mock_log_metrics.call_args[0][0]
-                # All metric names should have prefix
-                for key in call_args:
-                    assert key.startswith("test_")
+            call_args = mock_log_metrics.call_args[0][0]
+            # All metric names should have prefix
+            for key in call_args:
+                assert key.startswith("test_")

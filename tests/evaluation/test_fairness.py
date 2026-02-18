@@ -13,7 +13,6 @@ from conformalpy.evaluation.fairness import (
     worst_group_coverage,
 )
 
-
 # ============================================================================
 # group_conditional_coverage
 # ============================================================================
@@ -265,9 +264,7 @@ class TestFairnessCoverageReport:
         y_true = np.array([0, 1, 0, 0, 1, 1])
         groups = np.array(["A", "A", "A", "B", "B", "B"])
 
-        result = fairness_coverage_report(
-            prediction_sets, y_true, groups, output_dict=True
-        )
+        result = fairness_coverage_report(prediction_sets, y_true, groups, output_dict=True)
 
         assert isinstance(result, dict)
         assert "A" in result
@@ -292,12 +289,8 @@ class TestFairnessCoverageReport:
         y_true = np.array([0, 1, 0, 1])
         groups = np.array(["A", "A", "B", "B"])
 
-        result_2 = fairness_coverage_report(
-            prediction_sets, y_true, groups, digits=2
-        )
-        result_4 = fairness_coverage_report(
-            prediction_sets, y_true, groups, digits=4
-        )
+        result_2 = fairness_coverage_report(prediction_sets, y_true, groups, digits=2)
+        result_4 = fairness_coverage_report(prediction_sets, y_true, groups, digits=4)
 
         # Different digit counts produce different report lengths
         assert len(result_4) > len(result_2)
@@ -308,9 +301,7 @@ class TestFairnessCoverageReport:
         y_true = np.array([0, 1, 0, 1])
         groups = np.array(["A", "A", "B", "B"])
 
-        result = fairness_coverage_report(
-            prediction_sets, y_true, groups, output_dict=True
-        )
+        result = fairness_coverage_report(prediction_sets, y_true, groups, output_dict=True)
 
         assert "coverage" in result["A"]
         assert "set_size" in result["A"]
@@ -386,9 +377,7 @@ class TestCoverageParityTest:
         groups = np.array(["A", "B"])
 
         with pytest.raises(ValueError, match="Unsupported method"):
-            coverage_parity_test(
-                prediction_sets, y_true, groups, method="fisher"
-            )
+            coverage_parity_test(prediction_sets, y_true, groups, method="fisher")
 
     def test_method_field_matches_input(self):
         """Test that method field in result matches input."""

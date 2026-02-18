@@ -74,6 +74,11 @@ from .impact import (
     compute_impact_summary,
     find_optimal_threshold,
 )
+from .regression_zones import (
+    classify_regression_zones,
+    interval_confidence_score,
+    regression_zone_summary,
+)
 from .value_analysis import (
     CPValueScenario,
     compute_baseline_scenario,
@@ -96,11 +101,6 @@ from .zones import (
     zone_counts,
     zone_proportions,
     zone_summary,
-)
-from .regression_zones import (
-    classify_regression_zones,
-    regression_zone_summary,
-    interval_confidence_score,
 )
 
 __all__ = [

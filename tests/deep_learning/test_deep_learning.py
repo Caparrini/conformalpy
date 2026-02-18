@@ -4,8 +4,7 @@
 import numpy as np
 import pytest
 
-from conformalpy.deep_learning import is_torch_available, is_keras_available
-
+from conformalpy.deep_learning import is_keras_available, is_torch_available
 
 # ============================================================================
 # Utility Function Tests
@@ -35,7 +34,7 @@ class TestLazyImports:
             pytest.skip("PyTorch is available")
 
         with pytest.raises(ImportError, match="requires PyTorch"):
-            from conformalpy.deep_learning import TorchClassifierWrapper
+            pass
 
     def test_import_keras_wrapper_without_keras_raises(self):
         """Test importing KerasClassifierWrapper without keras raises."""
@@ -43,7 +42,7 @@ class TestLazyImports:
             pytest.skip("Keras is available")
 
         with pytest.raises(ImportError, match="requires Keras"):
-            from conformalpy.deep_learning import KerasClassifierWrapper
+            pass
 
     def test_invalid_attribute_raises(self):
         """Test accessing invalid attribute raises AttributeError."""
@@ -65,7 +64,6 @@ class TestTorchClassifierWrapper:
     @pytest.fixture
     def simple_torch_model(self):
         """Create a simple PyTorch classifier."""
-        import torch
         import torch.nn as nn
 
         class SimpleClassifier(nn.Module):
@@ -141,8 +139,8 @@ class TestTorchClassifierWrapper:
 
     def test_with_conformal_classifier(self, simple_torch_model):
         """Test integration with ConformalClassifier."""
-        from conformalpy.deep_learning import TorchClassifierWrapper
         from conformalpy.classifier import ConformalClassifier
+        from conformalpy.deep_learning import TorchClassifierWrapper
         from conformalpy.nonconformity.classification import lac_nonconformity
 
         wrapper = TorchClassifierWrapper(
@@ -174,7 +172,6 @@ class TestTorchRegressorWrapper:
     @pytest.fixture
     def simple_torch_regressor(self):
         """Create a simple PyTorch regressor."""
-        import torch
         import torch.nn as nn
 
         class SimpleRegressor(nn.Module):
@@ -240,17 +237,19 @@ class TestKerasClassifierWrapper:
     def simple_keras_model(self):
         """Create a simple Keras classifier."""
         try:
-            import keras
-            from keras.models import Sequential
+            import keras  # noqa: F401
             from keras.layers import Dense
+            from keras.models import Sequential
         except ImportError:
-            from tensorflow.keras.models import Sequential
             from tensorflow.keras.layers import Dense
+            from tensorflow.keras.models import Sequential
 
-        model = Sequential([
-            Dense(16, activation='relu', input_shape=(10,)),
-            Dense(3, activation='softmax'),
-        ])
+        model = Sequential(
+            [
+                Dense(16, activation="relu", input_shape=(10,)),
+                Dense(3, activation="softmax"),
+            ]
+        )
         return model
 
     def test_wrapper_creation(self, simple_keras_model):
@@ -293,8 +292,8 @@ class TestKerasClassifierWrapper:
 
     def test_with_conformal_classifier(self, simple_keras_model):
         """Test integration with ConformalClassifier."""
-        from conformalpy.deep_learning import KerasClassifierWrapper
         from conformalpy.classifier import ConformalClassifier
+        from conformalpy.deep_learning import KerasClassifierWrapper
         from conformalpy.nonconformity.classification import lac_nonconformity
 
         wrapper = KerasClassifierWrapper(simple_keras_model)
@@ -323,16 +322,18 @@ class TestKerasRegressorWrapper:
     def simple_keras_regressor(self):
         """Create a simple Keras regressor."""
         try:
-            from keras.models import Sequential
             from keras.layers import Dense
+            from keras.models import Sequential
         except ImportError:
-            from tensorflow.keras.models import Sequential
             from tensorflow.keras.layers import Dense
+            from tensorflow.keras.models import Sequential
 
-        model = Sequential([
-            Dense(16, activation='relu', input_shape=(10,)),
-            Dense(1),
-        ])
+        model = Sequential(
+            [
+                Dense(16, activation="relu", input_shape=(10,)),
+                Dense(1),
+            ]
+        )
         return model
 
     def test_wrapper_creation(self, simple_keras_regressor):

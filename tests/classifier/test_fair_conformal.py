@@ -8,7 +8,6 @@ from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import GroupBalancedConformalClassifier
 
-
 # ============================================================================
 # Fixtures
 # ============================================================================
@@ -28,9 +27,7 @@ def binary_data_with_groups():
     rng = np.random.RandomState(42)
     groups = rng.choice(["A", "B"], size=len(y), p=[0.5, 0.5])
 
-    X_train, X_temp, y_train, y_temp, g_train, g_temp = train_test_split(
-        X, y, groups, test_size=0.4, random_state=42
-    )
+    X_train, X_temp, y_train, y_temp, g_train, g_temp = train_test_split(X, y, groups, test_size=0.4, random_state=42)
     X_calib, X_test, y_calib, y_test, g_calib, g_test = train_test_split(
         X_temp, y_temp, g_temp, test_size=0.5, random_state=42
     )
@@ -80,9 +77,7 @@ class TestGroupBalancedBasic:
         assert gbcc.n_groups_ == 2
         assert gbcc.n_classes_ == 2
 
-    def test_predict_without_groups_uses_global_qhat(
-        self, binary_data_with_groups, fitted_model
-    ):
+    def test_predict_without_groups_uses_global_qhat(self, binary_data_with_groups, fitted_model):
         """Test that predict without groups uses the conservative threshold."""
         _, X_calib, X_test, _, y_calib, _, g_calib, _ = binary_data_with_groups
 
@@ -96,9 +91,7 @@ class TestGroupBalancedBasic:
         for s in pred_sets:
             assert isinstance(s, list)
 
-    def test_predict_with_groups_uses_per_group_qhat(
-        self, binary_data_with_groups, fitted_model
-    ):
+    def test_predict_with_groups_uses_per_group_qhat(self, binary_data_with_groups, fitted_model):
         """Test that predict with groups uses per-group thresholds."""
         _, X_calib, X_test, _, y_calib, _, g_calib, g_test = binary_data_with_groups
 
@@ -110,9 +103,7 @@ class TestGroupBalancedBasic:
         assert isinstance(pred_sets, list)
         assert len(pred_sets) == len(X_test)
 
-    def test_groups_required_at_calibration(
-        self, binary_data_with_groups, fitted_model
-    ):
+    def test_groups_required_at_calibration(self, binary_data_with_groups, fitted_model):
         """Test that groups are required at calibration time."""
         _, X_calib, _, _, y_calib, _, _, _ = binary_data_with_groups
 
@@ -140,13 +131,9 @@ class TestGroupBalancedBasic:
 class TestGroupBalancedCoverage:
     """Coverage guarantee tests."""
 
-    def test_coverage_per_group_above_threshold(
-        self, binary_data_with_groups, fitted_model
-    ):
+    def test_coverage_per_group_above_threshold(self, binary_data_with_groups, fitted_model):
         """Test that per-group coverage is close to target."""
-        _, X_calib, X_test, _, y_calib, y_test, g_calib, g_test = (
-            binary_data_with_groups
-        )
+        _, X_calib, X_test, _, y_calib, y_test, g_calib, g_test = binary_data_with_groups
 
         gbcc = GroupBalancedConformalClassifier(model=fitted_model, alpha=0.1)
         gbcc.calibrate(X_calib, y_calib, groups=g_calib)
@@ -162,9 +149,7 @@ class TestGroupBalancedCoverage:
             # Allow statistical slack
             assert cov >= 0.75, f"Group {g} coverage {cov} below threshold"
 
-    def test_global_qhat_is_max_of_per_group(
-        self, binary_data_with_groups, fitted_model
-    ):
+    def test_global_qhat_is_max_of_per_group(self, binary_data_with_groups, fitted_model):
         """Test that global qhat is the max of per-group qhats."""
         _, X_calib, _, _, y_calib, _, g_calib, _ = binary_data_with_groups
 
@@ -173,9 +158,7 @@ class TestGroupBalancedCoverage:
 
         assert gbcc.qhat_global_ == max(gbcc.qhat_per_group_.values())
 
-    def test_runtime_alpha_changes_qhat(
-        self, binary_data_with_groups, fitted_model
-    ):
+    def test_runtime_alpha_changes_qhat(self, binary_data_with_groups, fitted_model):
         """Test that runtime alpha changes prediction sets."""
         _, X_calib, X_test, _, y_calib, _, g_calib, _ = binary_data_with_groups
 
@@ -191,9 +174,7 @@ class TestGroupBalancedCoverage:
         # Stricter alpha should give at least as large sets
         assert avg_strict >= avg_default - 0.5
 
-    def test_smaller_alpha_larger_sets(
-        self, binary_data_with_groups, fitted_model
-    ):
+    def test_smaller_alpha_larger_sets(self, binary_data_with_groups, fitted_model):
         """Test that smaller alpha (stricter) produces larger sets."""
         _, X_calib, X_test, _, y_calib, _, g_calib, _ = binary_data_with_groups
 
@@ -217,9 +198,7 @@ class TestGroupBalancedCoverage:
 class TestGroupBalancedEdgeCases:
     """Edge case tests."""
 
-    def test_single_group_degenerates_to_standard(
-        self, binary_data_with_groups, fitted_model
-    ):
+    def test_single_group_degenerates_to_standard(self, binary_data_with_groups, fitted_model):
         """Test that a single group behaves like standard CP."""
         _, X_calib, X_test, _, y_calib, _, _, _ = binary_data_with_groups
 
@@ -234,9 +213,7 @@ class TestGroupBalancedEdgeCases:
         pred_sets = gbcc.predict(X_test)
         assert len(pred_sets) == len(X_test)
 
-    def test_unseen_group_at_prediction_raises(
-        self, binary_data_with_groups, fitted_model
-    ):
+    def test_unseen_group_at_prediction_raises(self, binary_data_with_groups, fitted_model):
         """Test that unseen group at prediction raises error."""
         _, X_calib, X_test, _, y_calib, _, g_calib, _ = binary_data_with_groups
 
@@ -291,9 +268,7 @@ class TestGroupBalancedEdgeCases:
         pred_sets = gbcc.predict(X)
         assert len(pred_sets) == n
 
-    def test_multiple_alpha_returns_array(
-        self, binary_data_with_groups, fitted_model
-    ):
+    def test_multiple_alpha_returns_array(self, binary_data_with_groups, fitted_model):
         """Test that multiple alphas return bool array."""
         _, X_calib, X_test, _, y_calib, _, g_calib, _ = binary_data_with_groups
 
@@ -317,9 +292,7 @@ class TestGroupBalancedSklearn:
 
     def test_get_params(self, fitted_model):
         """Test get_params."""
-        gbcc = GroupBalancedConformalClassifier(
-            model=fitted_model, alpha=0.05
-        )
+        gbcc = GroupBalancedConformalClassifier(model=fitted_model, alpha=0.05)
         params = gbcc.get_params()
 
         assert params["alpha"] == 0.05
@@ -334,9 +307,7 @@ class TestGroupBalancedSklearn:
 
     def test_score_method(self, binary_data_with_groups, fitted_model):
         """Test score method."""
-        _, X_calib, X_test, _, y_calib, y_test, g_calib, g_test = (
-            binary_data_with_groups
-        )
+        _, X_calib, X_test, _, y_calib, y_test, g_calib, g_test = binary_data_with_groups
 
         gbcc = GroupBalancedConformalClassifier(model=fitted_model, alpha=0.1)
         gbcc.calibrate(X_calib, y_calib, groups=g_calib)
@@ -348,9 +319,7 @@ class TestGroupBalancedSklearn:
 
     def test_score_without_groups(self, binary_data_with_groups, fitted_model):
         """Test score without groups uses global qhat."""
-        _, X_calib, X_test, _, y_calib, y_test, g_calib, _ = (
-            binary_data_with_groups
-        )
+        _, X_calib, X_test, _, y_calib, y_test, g_calib, _ = binary_data_with_groups
 
         gbcc = GroupBalancedConformalClassifier(model=fitted_model, alpha=0.1)
         gbcc.calibrate(X_calib, y_calib, groups=g_calib)

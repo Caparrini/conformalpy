@@ -7,9 +7,9 @@ Zone classification for regression intervals:
 - Medium: Moderate confidence
 - Wide: Low confidence (large relative width)
 """
+
 import numpy as np
 import pytest
-
 
 # =============================================================================
 # Fixtures
@@ -59,35 +59,26 @@ class TestClassifyRegressionZones:
         zones = classify_regression_zones(sample_intervals)
 
         # Should have zone labels
-        assert all(z in ['narrow', 'medium', 'wide'] for z in zones)
+        assert all(z in ["narrow", "medium", "wide"] for z in zones)
 
     def test_custom_thresholds(self, sample_intervals):
         """Should accept custom width thresholds."""
         from conformalpy.framework.regression_zones import classify_regression_zones
 
-        zones = classify_regression_zones(
-            sample_intervals,
-            narrow_threshold=2.0,
-            wide_threshold=5.0
-        )
+        zones = classify_regression_zones(sample_intervals, narrow_threshold=2.0, wide_threshold=5.0)
 
         # With these thresholds on widths [1, 4, 3, 10, 2.5]:
         # narrow (<= 2): indices 0
         # wide (> 5): index 3
         # medium: indices 1, 2, 4
-        assert zones[0] == 'narrow'
-        assert zones[3] == 'wide'
+        assert zones[0] == "narrow"
+        assert zones[3] == "wide"
 
     def test_relative_width_mode(self, sample_intervals):
         """Should support relative width mode (width / |prediction|)."""
         from conformalpy.framework.regression_zones import classify_regression_zones
 
-        zones = classify_regression_zones(
-            sample_intervals,
-            mode='relative',
-            narrow_threshold=0.1,
-            wide_threshold=0.2
-        )
+        zones = classify_regression_zones(sample_intervals, mode="relative", narrow_threshold=0.1, wide_threshold=0.2)
 
         assert isinstance(zones, np.ndarray)
 
@@ -97,14 +88,14 @@ class TestClassifyRegressionZones:
 
         zones = classify_regression_zones(
             sample_intervals,
-            mode='percentile',
+            mode="percentile",
             narrow_threshold=33,  # Bottom 33% are narrow
-            wide_threshold=67     # Top 33% are wide
+            wide_threshold=67,  # Top 33% are wide
         )
 
         # Should have roughly equal distribution
-        assert 'narrow' in zones
-        assert 'wide' in zones
+        assert "narrow" in zones
+        assert "wide" in zones
 
 
 # =============================================================================
@@ -129,8 +120,8 @@ class TestRegressionZoneSummary:
 
         summary = regression_zone_summary(sample_intervals, sample_y_true)
 
-        assert 'proportions' in summary
-        assert sum(summary['proportions'].values()) == pytest.approx(1.0)
+        assert "proportions" in summary
+        assert sum(summary["proportions"].values()) == pytest.approx(1.0)
 
     def test_contains_coverage_by_zone(self, sample_intervals, sample_y_true):
         """Should contain coverage for each zone."""
@@ -138,7 +129,7 @@ class TestRegressionZoneSummary:
 
         summary = regression_zone_summary(sample_intervals, sample_y_true)
 
-        assert 'coverage_by_zone' in summary
+        assert "coverage_by_zone" in summary
 
     def test_contains_avg_width_by_zone(self, sample_intervals, sample_y_true):
         """Should contain average width for each zone."""
@@ -146,7 +137,7 @@ class TestRegressionZoneSummary:
 
         summary = regression_zone_summary(sample_intervals, sample_y_true)
 
-        assert 'avg_width_by_zone' in summary
+        assert "avg_width_by_zone" in summary
 
     def test_overall_stats(self, sample_intervals, sample_y_true):
         """Should contain overall statistics."""
@@ -154,9 +145,9 @@ class TestRegressionZoneSummary:
 
         summary = regression_zone_summary(sample_intervals, sample_y_true)
 
-        assert 'overall_coverage' in summary
-        assert 'overall_avg_width' in summary
-        assert 'n_samples' in summary
+        assert "overall_coverage" in summary
+        assert "overall_avg_width" in summary
+        assert "n_samples" in summary
 
 
 # =============================================================================
@@ -182,7 +173,7 @@ class TestIntervalConfidenceScore:
 
         scores = interval_confidence_score(sample_intervals)
 
-        widths = sample_intervals[:, 1] - sample_intervals[:, 0]
+        sample_intervals[:, 1] - sample_intervals[:, 0]
         # Narrowest (idx 0, width=1) should have highest confidence
         # Widest (idx 3, width=10) should have lowest confidence
         assert scores[0] > scores[3]
@@ -218,13 +209,15 @@ class TestEdgeCases:
         """Should handle all same width intervals."""
         from conformalpy.framework.regression_zones import classify_regression_zones
 
-        intervals = np.array([
-            [0.0, 2.0],
-            [1.0, 3.0],
-            [2.0, 4.0],
-        ])  # All width = 2
+        intervals = np.array(
+            [
+                [0.0, 2.0],
+                [1.0, 3.0],
+                [2.0, 4.0],
+            ]
+        )  # All width = 2
 
-        zones = classify_regression_zones(intervals, mode='percentile')
+        zones = classify_regression_zones(intervals, mode="percentile")
         # Should still work (all in same zone)
         assert len(zones) == 3
 
@@ -232,10 +225,12 @@ class TestEdgeCases:
         """Should handle zero-width intervals."""
         from conformalpy.framework.regression_zones import interval_confidence_score
 
-        intervals = np.array([
-            [1.0, 1.0],  # Zero width
-            [0.0, 2.0],
-        ])
+        intervals = np.array(
+            [
+                [1.0, 1.0],  # Zero width
+                [0.0, 2.0],
+            ]
+        )
 
         scores = interval_confidence_score(intervals)
         # Zero width should have maximum confidence

@@ -11,7 +11,6 @@ This module provides various nonconformity measures for regression:
 """
 
 import numpy as np
-from typing import Optional
 
 
 def absolute_residual(y_true, y_pred) -> np.ndarray:

@@ -12,9 +12,10 @@ Reference:
     "Class-Conditional Conformal Prediction with Many Classes."
     Advances in Neural Information Processing Systems (NeurIPS).
 """
+
+import warnings
 from collections.abc import Callable
 from typing import Any, Optional, Union
-import warnings
 
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
@@ -159,9 +160,7 @@ class ClusteredConformalClassifier(BaseEstimator, ClassifierMixin):
         try:
             check_is_fitted(self.model)
         except NotFittedError:
-            raise NotFittedError(
-                "The model must be fitted before using ClusteredConformalClassifier."
-            ) from None
+            raise NotFittedError("The model must be fitted before using ClusteredConformalClassifier.") from None
 
     def fit(self, X_calib: np.ndarray, y_calib: np.ndarray):
         """
@@ -229,16 +228,16 @@ class ClusteredConformalClassifier(BaseEstimator, ClassifierMixin):
             self.n_clusters_ = int(self.n_clusters)
 
         # Count samples per class
-        class_counts = {c: np.sum(y_calib == c) for c in self.classes_}
+        {c: np.sum(y_calib == c) for c in self.classes_}
 
         # Check if we have enough samples for clustering
         total_samples = len(y_calib)
         min_d1_samples = max(10, self.n_classes_ * self.min_samples_per_class)
         if total_samples < min_d1_samples:
             warnings.warn(
-                f"Calibration set too small ({total_samples} samples). "
-                f"Falling back to standard conformal prediction.",
+                f"Calibration set too small ({total_samples} samples). Falling back to standard conformal prediction.",
                 UserWarning,
+                stacklevel=2,
             )
             return self._fallback_to_standard_cp(X_calib, y_calib)
 
@@ -264,33 +263,23 @@ class ClusteredConformalClassifier(BaseEstimator, ClassifierMixin):
         D1_class_counts = {c: np.sum(y_D1 == c) for c in self.classes_}
 
         # Identify valid classes (enough samples for embedding)
-        valid_classes = [
-            c for c in self.classes_
-            if D1_class_counts.get(c, 0) >= self.min_samples_per_class
-        ]
+        valid_classes = [c for c in self.classes_ if D1_class_counts.get(c, 0) >= self.min_samples_per_class]
         self.null_cluster_classes_ = [
-            c for c in self.classes_
-            if D1_class_counts.get(c, 0) < self.min_samples_per_class
+            c for c in self.classes_ if D1_class_counts.get(c, 0) < self.min_samples_per_class
         ]
 
         # Compute quantile embeddings for valid classes
-        self.class_embeddings_ = self._compute_class_embeddings(
-            scores_D1, y_D1, valid_classes
-        )
+        self.class_embeddings_ = self._compute_class_embeddings(scores_D1, y_D1, valid_classes)
 
         # Cluster classes using weighted k-means
-        self.cluster_assignments_ = self._cluster_classes(
-            valid_classes, self.n_clusters_, D1_class_counts
-        )
+        self.cluster_assignments_ = self._cluster_classes(valid_classes, self.n_clusters_, D1_class_counts)
 
         # Assign null cluster classes
         for c in self.null_cluster_classes_:
             self.cluster_assignments_[c] = -1
 
         # Store D2 scores per cluster for quantile computation
-        self._D2_scores_per_cluster_ = self._organize_scores_by_cluster(
-            scores_D2, y_D2
-        )
+        self._D2_scores_per_cluster_ = self._organize_scores_by_cluster(scores_D2, y_D2)
 
         # Compute quantile thresholds per cluster
         self.qhat_per_cluster_ = self._compute_cluster_quantiles(self.alpha)
@@ -300,9 +289,7 @@ class ClusteredConformalClassifier(BaseEstimator, ClassifierMixin):
 
         return self._calibration_scores
 
-    def _fallback_to_standard_cp(
-        self, X_calib: np.ndarray, y_calib: np.ndarray
-    ) -> np.ndarray:
+    def _fallback_to_standard_cp(self, X_calib: np.ndarray, y_calib: np.ndarray) -> np.ndarray:
         """Fall back to standard conformal prediction when data is insufficient."""
         probs = self.model.predict_proba(X_calib)
         self._calibration_scores = self.nonconformity_function(y_calib, probs)
@@ -326,9 +313,7 @@ class ClusteredConformalClassifier(BaseEstimator, ClassifierMixin):
 
         return self._calibration_scores
 
-    def _stratified_split(
-        self, y: np.ndarray, gamma: float
-    ) -> tuple[np.ndarray, np.ndarray]:
+    def _stratified_split(self, y: np.ndarray, gamma: float) -> tuple[np.ndarray, np.ndarray]:
         """
         Perform stratified split into D1 and D2.
 
@@ -397,9 +382,7 @@ class ClusteredConformalClassifier(BaseEstimator, ClassifierMixin):
             mask = y == c
             class_scores = scores[mask]
             if len(class_scores) >= self.min_samples_per_class:
-                embedding = np.array([
-                    np.quantile(class_scores, q) for q in all_levels
-                ])
+                embedding = np.array([np.quantile(class_scores, q) for q in all_levels])
                 embeddings[c] = embedding
 
         return embeddings
@@ -462,9 +445,7 @@ class ClusteredConformalClassifier(BaseEstimator, ClassifierMixin):
 
         return {c: int(cluster_labels[i]) for i, c in enumerate(class_list)}
 
-    def _organize_scores_by_cluster(
-        self, scores: np.ndarray, y: np.ndarray
-    ) -> dict:
+    def _organize_scores_by_cluster(self, scores: np.ndarray, y: np.ndarray) -> dict:
         """
         Organize D2 scores by cluster.
 
@@ -484,10 +465,7 @@ class ClusteredConformalClassifier(BaseEstimator, ClassifierMixin):
 
         for cluster_id in set(self.cluster_assignments_.values()):
             # Get classes in this cluster
-            classes_in_cluster = [
-                c for c, cid in self.cluster_assignments_.items()
-                if cid == cluster_id
-            ]
+            classes_in_cluster = [c for c, cid in self.cluster_assignments_.items() if cid == cluster_id]
             # Get scores for samples from these classes
             mask = np.isin(y, classes_in_cluster)
             cluster_scores[cluster_id] = scores[mask]
@@ -600,13 +578,15 @@ class ClusteredConformalClassifier(BaseEstimator, ClassifierMixin):
 
             # Build qhat array indexed by class
             # Each class maps to its cluster's qhat
-            qhat_per_class = np.array([
-                qhat_dict.get(
-                    self.cluster_assignments_.get(c, -1),
-                    qhat_dict.get(-1, 1.0)  # Fallback for unseen classes
-                )
-                for c in range(n_classes)
-            ])
+            qhat_per_class = np.array(
+                [
+                    qhat_dict.get(
+                        self.cluster_assignments_.get(c, -1),
+                        qhat_dict.get(-1, 1.0),  # Fallback for unseen classes
+                    )
+                    for c in range(n_classes)
+                ]
+            )
 
             # Compare scores to class-specific thresholds
             result[:, :, a_idx] = nonconformity_scores <= qhat_per_class[np.newaxis, :]
@@ -614,9 +594,7 @@ class ClusteredConformalClassifier(BaseEstimator, ClassifierMixin):
         if is_scalar_alpha:
             # Return list[list[int]] format for backward compatibility
             in_set = result[:, :, 0]
-            return [
-                np.where(in_set[i])[0].tolist() for i in range(n_samples)
-            ]
+            return [np.where(in_set[i])[0].tolist() for i in range(n_samples)]
         else:
             return result
 

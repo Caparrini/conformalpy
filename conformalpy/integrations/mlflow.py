@@ -49,13 +49,13 @@ Works with mlflow.autolog():
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Optional
+import contextlib
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 if TYPE_CHECKING:
-    from conformalpy.classifier import ConformalClassifier
-    from conformalpy.regressor import ConformalRegressor, CQR
+    pass
 
 # Check if mlflow is available
 try:
@@ -175,19 +175,16 @@ def log_calibration(
             metrics[f"{prefix}score_max"] = float(np.max(scores))
             metrics[f"{prefix}score_median"] = float(np.median(scores))
 
-        try:
+        with contextlib.suppress(Exception):
             mlflow.log_metrics(metrics)
-        except Exception:
-            # Don't fail if metric logging fails
-            pass
 
 
 def log_prediction(
     prediction_sets: list[list[int]] | np.ndarray,
-    y_true: Optional[np.ndarray] = None,
+    y_true: np.ndarray | None = None,
     *,
     prefix: str = "",
-    n_classes: Optional[int] = None,
+    n_classes: int | None = None,
 ) -> None:
     """
     Log prediction metrics to active MLflow run.
@@ -271,15 +268,13 @@ def log_prediction(
             covered = np.array([y_true[i] in prediction_sets[i] for i in range(n_samples)])
         metrics[f"{prefix}coverage"] = float(np.mean(covered))
 
-    try:
+    with contextlib.suppress(Exception):
         mlflow.log_metrics(metrics)
-    except Exception:
-        pass
 
 
 def log_interval_prediction(
     intervals: np.ndarray,
-    y_true: Optional[np.ndarray] = None,
+    y_true: np.ndarray | None = None,
     *,
     prefix: str = "",
 ) -> None:
@@ -320,10 +315,8 @@ def log_interval_prediction(
         covered = (y_true >= intervals[:, 0]) & (y_true <= intervals[:, 1])
         metrics[f"{prefix}interval_coverage"] = float(np.mean(covered))
 
-    try:
+    with contextlib.suppress(Exception):
         mlflow.log_metrics(metrics)
-    except Exception:
-        pass
 
 
 class ConformalMLflowCallback:
@@ -427,9 +420,9 @@ class ConformalMLflowCallback:
     def on_predict_end(
         self,
         prediction_sets: list[list[int]] | np.ndarray,
-        y_true: Optional[np.ndarray] = None,
+        y_true: np.ndarray | None = None,
         *,
-        n_classes: Optional[int] = None,
+        n_classes: int | None = None,
     ) -> None:
         """
         Called after prediction completes.
@@ -459,7 +452,7 @@ class ConformalMLflowCallback:
     def on_predict_interval_end(
         self,
         intervals: np.ndarray,
-        y_true: Optional[np.ndarray] = None,
+        y_true: np.ndarray | None = None,
     ) -> None:
         """
         Called after interval prediction completes (regression).

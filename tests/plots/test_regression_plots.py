@@ -7,12 +7,13 @@ These tests verify:
 - plot_interval_widths: histogram of interval widths
 - plot_coverage_by_alpha: coverage vs alpha curve
 """
+
+import matplotlib
 import numpy as np
 import pytest
-import matplotlib
-matplotlib.use('Agg')  # Non-interactive backend for tests
-import matplotlib.pyplot as plt
 
+matplotlib.use("Agg")  # Non-interactive backend for tests
+import matplotlib.pyplot as plt
 
 # =============================================================================
 # Fixtures
@@ -73,9 +74,7 @@ class TestPlotPredictionIntervals:
         from conformalpy.plots.regression import plot_prediction_intervals
 
         fig, ax = plt.subplots()
-        result_fig, result_ax = plot_prediction_intervals(
-            sample_y_true, sample_intervals, ax=ax
-        )
+        result_fig, result_ax = plot_prediction_intervals(sample_y_true, sample_intervals, ax=ax)
 
         assert result_ax is ax
         plt.close(fig)
@@ -84,9 +83,7 @@ class TestPlotPredictionIntervals:
         """Should work with point predictions provided."""
         from conformalpy.plots.regression import plot_prediction_intervals
 
-        fig, ax = plot_prediction_intervals(
-            sample_y_true, sample_intervals, y_pred=sample_y_pred
-        )
+        fig, ax = plot_prediction_intervals(sample_y_true, sample_intervals, y_pred=sample_y_pred)
 
         assert isinstance(fig, plt.Figure)
         plt.close(fig)
@@ -95,9 +92,7 @@ class TestPlotPredictionIntervals:
         """Should sort samples by true value by default."""
         from conformalpy.plots.regression import plot_prediction_intervals
 
-        fig, ax = plot_prediction_intervals(
-            sample_y_true, sample_intervals, sort_by='y_true'
-        )
+        fig, ax = plot_prediction_intervals(sample_y_true, sample_intervals, sort_by="y_true")
 
         assert isinstance(fig, plt.Figure)
         plt.close(fig)
@@ -106,9 +101,7 @@ class TestPlotPredictionIntervals:
         """Should allow sorting by prediction."""
         from conformalpy.plots.regression import plot_prediction_intervals
 
-        fig, ax = plot_prediction_intervals(
-            sample_y_true, sample_intervals, y_pred=sample_y_pred, sort_by='y_pred'
-        )
+        fig, ax = plot_prediction_intervals(sample_y_true, sample_intervals, y_pred=sample_y_pred, sort_by="y_pred")
 
         assert isinstance(fig, plt.Figure)
         plt.close(fig)
@@ -117,9 +110,7 @@ class TestPlotPredictionIntervals:
         """Should accept custom title."""
         from conformalpy.plots.regression import plot_prediction_intervals
 
-        fig, ax = plot_prediction_intervals(
-            sample_y_true, sample_intervals, title="My Custom Title"
-        )
+        fig, ax = plot_prediction_intervals(sample_y_true, sample_intervals, title="My Custom Title")
 
         assert ax.get_title() == "My Custom Title"
         plt.close(fig)
@@ -128,9 +119,7 @@ class TestPlotPredictionIntervals:
         """Should limit number of samples shown."""
         from conformalpy.plots.regression import plot_prediction_intervals
 
-        fig, ax = plot_prediction_intervals(
-            sample_y_true, sample_intervals, max_samples=20
-        )
+        fig, ax = plot_prediction_intervals(sample_y_true, sample_intervals, max_samples=20)
 
         assert isinstance(fig, plt.Figure)
         plt.close(fig)
@@ -289,9 +278,7 @@ class TestPlotResidualsVsIntervals:
         """Should return matplotlib figure and axes."""
         from conformalpy.plots.regression import plot_residuals_vs_intervals
 
-        fig, ax = plot_residuals_vs_intervals(
-            sample_y_true, sample_y_pred, sample_intervals
-        )
+        fig, ax = plot_residuals_vs_intervals(sample_y_true, sample_y_pred, sample_intervals)
 
         assert isinstance(fig, plt.Figure)
         assert isinstance(ax, plt.Axes)
@@ -301,10 +288,7 @@ class TestPlotResidualsVsIntervals:
         """Should highlight points outside intervals."""
         from conformalpy.plots.regression import plot_residuals_vs_intervals
 
-        fig, ax = plot_residuals_vs_intervals(
-            sample_y_true, sample_y_pred, sample_intervals,
-            highlight_uncovered=True
-        )
+        fig, ax = plot_residuals_vs_intervals(sample_y_true, sample_y_pred, sample_intervals, highlight_uncovered=True)
 
         assert isinstance(fig, plt.Figure)
         plt.close(fig)
@@ -314,9 +298,7 @@ class TestPlotResidualsVsIntervals:
         from conformalpy.plots.regression import plot_residuals_vs_intervals
 
         fig, ax = plt.subplots()
-        result_fig, result_ax = plot_residuals_vs_intervals(
-            sample_y_true, sample_y_pred, sample_intervals, ax=ax
-        )
+        result_fig, result_ax = plot_residuals_vs_intervals(sample_y_true, sample_y_pred, sample_intervals, ax=ax)
 
         assert result_ax is ax
         plt.close(fig)

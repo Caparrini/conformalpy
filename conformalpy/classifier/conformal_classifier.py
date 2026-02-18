@@ -8,15 +8,14 @@ from sklearn.utils.validation import check_is_fitted
 
 from conformalpy.logging import get_logger
 from conformalpy.nonconformity.classification import (
-    lac_nonconformity,
     aps_nonconformity,
-    raps_nonconformity,
-    saps_nonconformity,
     hinge_nonconformity,
     inverse_probability_nonconformity,
+    lac_nonconformity,
     prob_complement_nonconformity,
+    raps_nonconformity,
+    saps_nonconformity,
 )
-
 
 # Set of LAC-equivalent functions (simple 1 - prob formula)
 _LAC_FUNCTIONS = {
@@ -92,9 +91,7 @@ class ConformalClassifier(BaseEstimator):
         try:
             check_is_fitted(self.model)
         except NotFittedError:
-            raise NotFittedError(
-                "The model must be fitted before using ConformalClassifier."
-            ) from None
+            raise NotFittedError("The model must be fitted before using ConformalClassifier.") from None
 
     def _get_logger(self):
         """Get or create the logger for this estimator."""
@@ -272,10 +269,7 @@ class ConformalClassifier(BaseEstimator):
             # Class-conditional Mondrian: compute quantile per class
             classes = np.unique(y_calib)
             # Store scores per class for runtime alpha computation
-            self._scores_per_group_ = {
-                y: self._calibration_scores[self._y_calib == y]
-                for y in classes
-            }
+            self._scores_per_group_ = {y: self._calibration_scores[self._y_calib == y] for y in classes}
             self._qhat = {}
             for y in classes:
                 scores_y = self._scores_per_group_[y]
@@ -303,15 +297,15 @@ class ConformalClassifier(BaseEstimator):
             score_std = float(np.std(self._calibration_scores))
             if isinstance(self._qhat, dict):
                 qhat_values = list(self._qhat.values())
-                self._log(2, f"qhat_mean={np.mean(qhat_values):.4f}, "
-                         f"score_mean={score_mean:.4f}, score_std={score_std:.4f}")
+                self._log(
+                    2, f"qhat_mean={np.mean(qhat_values):.4f}, score_mean={score_mean:.4f}, score_std={score_std:.4f}"
+                )
                 if self.verbose >= 3:
                     for cls, q in self._qhat.items():
                         n_cls = np.sum(self._y_calib == cls)
                         self._log(3, f"  class {cls}: qhat={q:.4f}, n={n_cls}")
             else:
-                self._log(2, f"qhat={self._qhat:.4f}, "
-                         f"score_mean={score_mean:.4f}, score_std={score_std:.4f}")
+                self._log(2, f"qhat={self._qhat:.4f}, score_mean={score_mean:.4f}, score_std={score_std:.4f}")
 
         # Notify callbacks
         self._notify_callbacks("calibrate_end", estimator=self, scores=self._calibration_scores)
@@ -529,9 +523,7 @@ class ConformalClassifier(BaseEstimator):
         if groups is not None:
             groups = np.asarray(groups)
             if not hasattr(self, "_scores_per_group_"):
-                raise ValueError(
-                    "Groups provided at prediction but calibration was done without groups."
-                )
+                raise ValueError("Groups provided at prediction but calibration was done without groups.")
 
         # Build result array for all alphas
         result = np.zeros((n_samples, n_classes, n_alphas), dtype=bool)
@@ -550,9 +542,7 @@ class ConformalClassifier(BaseEstimator):
                     result[i, :, a_idx] = nonconformity_scores[i] <= q
             elif self.mondrian:
                 # Class-conditional Mondrian: use class-specific qhat
-                qhat_array = np.array([
-                    qhat.get(y, 1.0) for y in range(n_classes)
-                ])
+                qhat_array = np.array([qhat.get(y, 1.0) for y in range(n_classes)])
                 result[:, :, a_idx] = nonconformity_scores <= qhat_array[np.newaxis, :]
             else:
                 # Standard ICP: same threshold for all classes
@@ -561,9 +551,7 @@ class ConformalClassifier(BaseEstimator):
         if is_scalar_alpha:
             # Return list[list[int]] format for backward compatibility
             in_set = result[:, :, 0]
-            prediction_sets = [
-                np.where(in_set[i])[0].tolist() for i in range(n_samples)
-            ]
+            prediction_sets = [np.where(in_set[i])[0].tolist() for i in range(n_samples)]
 
             # Log prediction statistics
             if self.verbose >= 1:
@@ -573,8 +561,9 @@ class ConformalClassifier(BaseEstimator):
                 avg_size = float(np.mean(set_sizes))
                 singleton_rate = float(np.mean([s == 1 for s in set_sizes]))
                 empty_rate = float(np.mean([s == 0 for s in set_sizes]))
-                self._log(2, f"avg_set_size={avg_size:.2f}, "
-                         f"singleton_rate={singleton_rate:.2%}, empty_rate={empty_rate:.2%}")
+                self._log(
+                    2, f"avg_set_size={avg_size:.2f}, singleton_rate={singleton_rate:.2%}, empty_rate={empty_rate:.2%}"
+                )
 
             # Notify callbacks (only for scalar alpha)
             self._notify_callbacks("predict_end", prediction_sets=prediction_sets, y_true=None)
@@ -640,10 +629,7 @@ class ConformalClassifier(BaseEstimator):
         n_samples, n_classes = probas.shape
 
         if k > n_classes:
-            raise ValueError(
-                f"k={k} exceeds number of classes ({n_classes}). "
-                f"k must be between 1 and {n_classes}."
-            )
+            raise ValueError(f"k={k} exceeds number of classes ({n_classes}). k must be between 1 and {n_classes}.")
 
         # Compute nonconformity scores (lower = more conforming = higher probability)
         nonconformity_scores = self._compute_test_nonconformity_scores(probas)

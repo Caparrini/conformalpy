@@ -10,15 +10,14 @@ from sklearn.model_selection import train_test_split
 
 from conformalpy.risk_control import (
     ConformalRiskController,
-    fnr_loss,
     fdr_loss,
+    fnr_loss,
+    miscoverage_loss,
     precision_loss,
     recall_loss,
-    miscoverage_loss,
     set_size_loss,
 )
 from conformalpy.risk_control.losses import weighted_loss
-
 
 # ============================================================================
 # Fixtures
@@ -36,12 +35,8 @@ def binary_classification_data():
         weights=[0.7, 0.3],  # Imbalanced
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42, stratify=y
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
     return X_train, X_calib, X_test, y_train, y_calib, y_test
 
 
@@ -56,12 +51,8 @@ def multiclass_data():
         n_clusters_per_class=1,
         random_state=42,
     )
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=42, stratify=y
-    )
-    X_calib, X_test, y_calib, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+    X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
     return X_train, X_calib, X_test, y_train, y_calib, y_test
 
 

@@ -325,8 +325,8 @@ def fairness_coverage_report(
 
     # Aggregates
     all_coverages = [group_cov[g] for g in unique_groups]
-    all_sizes = [group_size[g] for g in unique_groups]
-    all_counts = [int(np.sum(groups == g)) for g in unique_groups]
+    [group_size[g] for g in unique_groups]
+    [int(np.sum(groups == g)) for g in unique_groups]
     n_total = len(y_true)
 
     worst_cov = min(all_coverages) if all_coverages else np.nan
@@ -353,13 +353,7 @@ def fairness_coverage_report(
 
     headers = ["coverage", "set_size", "n_samples", "deviation"]
     head_fmt = "{:>{width}s} " + " {:>10}" * len(headers)
-    row_fmt = (
-        "{:>{width}s} "
-        + " {:>10.{digits}f}"
-        + " {:>10.{digits}f}"
-        + " {:>10d}"
-        + " {:>+10.{digits}f}"
-    )
+    row_fmt = "{:>{width}s} " + " {:>10.{digits}f}" + " {:>10.{digits}f}" + " {:>10d}" + " {:>+10.{digits}f}"
 
     lines = [head_fmt.format("", *headers, width=width), ""]
 
@@ -447,9 +441,7 @@ def coverage_parity_test(
     unique_groups = np.unique(groups)
 
     if len(unique_groups) < 2:
-        raise ValueError(
-            f"At least 2 groups are required for a parity test, got {len(unique_groups)}."
-        )
+        raise ValueError(f"At least 2 groups are required for a parity test, got {len(unique_groups)}.")
 
     n_samples = len(prediction_sets)
     covered = np.empty(n_samples, dtype=bool)

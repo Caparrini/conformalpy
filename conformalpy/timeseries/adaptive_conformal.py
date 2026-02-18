@@ -11,8 +11,9 @@ Reference:
     "Adaptive Conformal Inference Under Distribution Shift."
     Advances in Neural Information Processing Systems (NeurIPS).
 """
+
 from collections.abc import Callable
-from typing import Any, Optional, Union
+from typing import Any, Optional
 
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
@@ -250,9 +251,7 @@ class AdaptiveConformalClassifier(BaseEstimator, ClassifierMixin):
 
         # Build prediction sets
         in_set = nonconformity_scores <= qhat
-        prediction_sets = [
-            np.where(in_set[i])[0].tolist() for i in range(n_samples)
-        ]
+        prediction_sets = [np.where(in_set[i])[0].tolist() for i in range(n_samples)]
 
         return prediction_sets
 
