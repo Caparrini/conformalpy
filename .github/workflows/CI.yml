@@ -9,19 +9,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
 
-      - name: Install ruff
-        run: pip install ruff
+      - name: Set up Python
+        run: uv python install 3.12
 
       - name: Run ruff linter
-        run: ruff check conformalpy tests
+        run: uvx ruff check conformalpy tests
 
       - name: Run ruff formatter check
-        run: ruff format --check conformalpy tests
+        run: uvx ruff format --check conformalpy tests
 
   test:
     needs: lint
@@ -32,85 +30,54 @@ jobs:
         python-version: ['3.9', '3.10', '3.11', '3.12', '3.13']
         os: [ubuntu-latest]
 
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Cache dependencies
-        uses: actions/cache@v3
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
 
-      - name: Set up Python 3.x environment
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-          architecture: x64
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Install pytest and pytest-cov
-        run: pip install pytest pytest-cov pytest-mock
-
-      - name: Set PYTHONPATH
-        run: echo "PYTHONPATH=$(pwd)" >> $GITHUB_ENV  # Set PYTHONPATH to the root of the project
-
-      - name: List directory structure
-        run: |
-          echo "Listing project directory:"
-          ls -R  # Recursively list the directory contents to help diagnose the structure
-
-      - name: Print Python version and Path
-        run: |
-          echo "Python version:"
-          python --version
-          echo "Python Path:"
-          python -c "import sys; print(sys.path)"  # Print Python's path to see if conformalpy is included
+        run: uv sync --extra dev
 
       - name: Run tests and collect coverage
-        run: |
-          echo "Running tests..."
-          pytest --cov --cov-branch --cov-report=xml
+        run: uv run pytest --cov --cov-branch --cov-report=xml
 
       - name: Upload coverage to Codecov
         if: github.ref_name == 'dev' || github.ref_name == 'alpha' || github.ref_name == 'main'
         uses: codecov/codecov-action@v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: true                # optional but nice
+          fail_ci_if_error: true
 
   docs:
     name: Build and Deploy Docs
     runs-on: ubuntu-latest
-    needs: test            # only build docs if tests pass
+    needs: test
     permissions:
       contents: read
-      pages: write         # needed for Pages deployment
-      id-token: write      # required for OIDC auth to GitHub Pages
+      pages: write
+      id-token: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
       - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+        run: uv python install 3.12
 
       - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install -r docs/requirements.txt
+        run: uv sync --extra docs
 
       - name: Build documentation
         working-directory: docs
-        run: |
-          make html
+        run: uv run make html
 
       - name: Upload built docs as artifact
         uses: actions/upload-pages-artifact@v3
