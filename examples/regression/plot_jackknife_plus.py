@@ -21,12 +21,11 @@ without requiring a separate calibration set.
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.datasets import make_regression
-from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import train_test_split
 
+from conformalpy.evaluation import average_interval_width, interval_coverage_score
 from conformalpy.regressor import ConformalRegressor, JackknifePlusRegressor
-from conformalpy.evaluation import interval_coverage_score, average_interval_width
 
 # Generate regression data (limited samples)
 np.random.seed(42)
@@ -48,7 +47,7 @@ X_train, X_calib, y_train, y_calib = train_test_split(
 
 print("Split Conformal data sizes:")
 print(f"  Train: {len(y_train)}, Calibrate: {len(y_calib)}, Test: {len(y_test)}")
-print(f"\nJackknife+ data sizes:")
+print("\nJackknife+ data sizes:")
 print(f"  Train+Calibrate: {len(y_train_full)}, Test: {len(y_test)}")
 
 # %%

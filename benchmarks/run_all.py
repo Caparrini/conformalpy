@@ -15,8 +15,10 @@ import pandas as pd
 # Add parent directory to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from benchmarks.benchmark_classification import run_all_classification_benchmarks, print_summary_table as print_cls_table
-from benchmarks.benchmark_regression import run_all_regression_benchmarks, print_summary_table as print_reg_table
+from benchmarks.benchmark_classification import print_summary_table as print_cls_table
+from benchmarks.benchmark_classification import run_all_classification_benchmarks
+from benchmarks.benchmark_regression import print_summary_table as print_reg_table
+from benchmarks.benchmark_regression import run_all_regression_benchmarks
 
 
 def get_library_versions() -> dict:

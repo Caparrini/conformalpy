@@ -29,8 +29,8 @@ from conformalpy.classifier import (
     CVPlusClassifier,
     JackknifePlusClassifier,
 )
+from conformalpy.evaluation import average_set_size, coverage_score
 from conformalpy.nonconformity.classification import lac_nonconformity
-from conformalpy.evaluation import coverage_score, average_set_size
 
 # %%
 # Generate Classification Data

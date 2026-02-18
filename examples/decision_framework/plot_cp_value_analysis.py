@@ -26,7 +26,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.framework import (
     CostMatrix,
     compute_cp_value_analysis,
@@ -35,6 +34,7 @@ from conformalpy.framework import (
     plot_cp_value_comparison,
     plot_human_accuracy_sensitivity,
 )
+from conformalpy.nonconformity.classification import lac_nonconformity
 
 # Generate synthetic data with class imbalance (like P2P lending)
 np.random.seed(42)

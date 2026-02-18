@@ -15,7 +15,6 @@ across different subgroups of your data.
 # First, we create some mock data and train a simple conformal classifier.
 
 import numpy as np
-import pandas as pd
 from sklearn.datasets import make_classification
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split

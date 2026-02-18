@@ -24,22 +24,21 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.framework import (
-    # Zones
-    classify_zones,
-    zone_proportions,
-    zone_summary,
-    # Decision rules
-    create_lending_framework,
-    apply_simple_rules,
-    decision_proportions,
-    automation_rate,
     # Impact analysis
     CostMatrix,
-    compute_impact_summary,
+    automation_rate,
+    # Zones
+    classify_zones,
     compute_expected_cost,
+    compute_impact_summary,
+    # Decision rules
+    create_lending_framework,
+    decision_proportions,
+    zone_proportions,
+    zone_summary,
 )
+from conformalpy.nonconformity.classification import lac_nonconformity
 
 # Generate synthetic lending data
 np.random.seed(42)

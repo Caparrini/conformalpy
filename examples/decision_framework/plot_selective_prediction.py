@@ -28,12 +28,12 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.evaluation import (
     compute_accuracy_coverage_curve,
     compute_accuracy_coverage_from_sets,
     plot_accuracy_coverage_curve,
 )
+from conformalpy.nonconformity.classification import lac_nonconformity
 
 # Generate synthetic data with some class imbalance
 np.random.seed(42)

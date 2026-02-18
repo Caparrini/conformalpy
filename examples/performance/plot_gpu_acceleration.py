@@ -30,11 +30,11 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
 from conformalpy.backends import (
-    is_gpu_available,
-    get_device_info,
-    set_backend,
-    get_backend,
     get_array_module,
+    get_backend,
+    get_device_info,
+    is_gpu_available,
+    set_backend,
     to_numpy,
 )
 from conformalpy.backends.array_backend import GPUAccelerator
@@ -144,7 +144,7 @@ probas_test = model.predict_proba(X_test)
 accel_cpu = GPUAccelerator(use_gpu=False)
 accel_gpu = GPUAccelerator(use_gpu=True)  # Falls back to CPU if no GPU
 
-print(f"\nCPU Accelerator backend: numpy")
+print("\nCPU Accelerator backend: numpy")
 print(f"GPU Accelerator backend: {accel_gpu.xp.__name__}")
 
 # Benchmark LAC score computation
@@ -214,7 +214,7 @@ for _ in range(10):
     pred_sets = cc.predict(X_test)
 std_time = (time.perf_counter() - start) / 10 * 1000
 
-print(f"\nStandard ConformalClassifier.predict():")
+print("\nStandard ConformalClassifier.predict():")
 print(f"  Time: {std_time:.1f} ms per call")
 
 # %%

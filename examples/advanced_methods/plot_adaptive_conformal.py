@@ -29,11 +29,11 @@ from sklearn.datasets import make_classification, make_regression
 from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor
 from sklearn.model_selection import train_test_split
 
+from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.timeseries import (
     AdaptiveConformalClassifier,
     AdaptiveConformalRegressor,
 )
-from conformalpy.nonconformity.classification import lac_nonconformity
 
 # %%
 # Classification with ACI

@@ -26,10 +26,10 @@ and ConformalRegressor.
 # - Batched inference for large datasets
 # - Output activation detection and normalization
 
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 
-from conformalpy.deep_learning import is_torch_available, is_keras_available
+from conformalpy.deep_learning import is_keras_available, is_torch_available
 
 print(f"PyTorch available: {is_torch_available()}")
 print(f"Keras available: {is_keras_available()}")
@@ -42,10 +42,11 @@ print(f"Keras available: {is_keras_available()}")
 # demonstrate the workflow with a simulated example.
 # The code structure is the same for real deep learning models.
 
-from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import lac_nonconformity
 from sklearn.datasets import make_classification
 from sklearn.neural_network import MLPClassifier
+
+from conformalpy.classifier import ConformalClassifier
+from conformalpy.nonconformity.classification import lac_nonconformity
 
 # Generate synthetic data
 X, y = make_classification(

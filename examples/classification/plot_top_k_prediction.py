@@ -79,9 +79,9 @@ top_5 = conf_clf.predict_top_k(X_test, k=5)
 print("\nSet size comparison:")
 print(f"  Threshold-based: mean={np.mean(threshold_sizes):.2f}, "
       f"range=[{min(threshold_sizes)}, {max(threshold_sizes)}]")
-print(f"  Top-1: exactly 1 class per sample")
-print(f"  Top-3: exactly 3 classes per sample")
-print(f"  Top-5: exactly 5 classes per sample")
+print("  Top-1: exactly 1 class per sample")
+print("  Top-3: exactly 3 classes per sample")
+print("  Top-5: exactly 5 classes per sample")
 
 # %%
 # Coverage Analysis

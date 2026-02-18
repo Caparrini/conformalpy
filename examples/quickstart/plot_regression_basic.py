@@ -35,22 +35,21 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-from conformalpy.regressor import ConformalRegressor
 from conformalpy.evaluation import (
-    interval_coverage_score,
     average_interval_width,
-    winkler_score,
+    interval_coverage_score,
     regression_summary,
 )
+from conformalpy.regressor import ConformalRegressor
 
 # Load data
 housing = fetch_california_housing()
 X, y = housing.data, housing.target
 
-print(f"Dataset: California Housing")
+print("Dataset: California Housing")
 print(f"Samples: {len(y)}")
 print(f"Features: {X.shape[1]}")
-print(f"Target: Median house value (in $100k)")
+print("Target: Median house value (in $100k)")
 
 # Split: 60% train, 20% calibration, 20% test
 X_train, X_temp, y_train, y_temp = train_test_split(
@@ -60,7 +59,7 @@ X_calib, X_test, y_calib, y_test = train_test_split(
     X_temp, y_temp, test_size=0.5, random_state=42
 )
 
-print(f"\nSplit sizes:")
+print("\nSplit sizes:")
 print(f"  Train: {len(y_train)}")
 print(f"  Calibration: {len(y_calib)}")
 print(f"  Test: {len(y_test)}")
@@ -96,7 +95,7 @@ alpha = 0.10  # Target coverage: 90%
 cr = ConformalRegressor(model=model, alpha=alpha)
 scores = cr.calibrate(X_calib_scaled, y_calib)
 
-print(f"\nConformal Regressor calibrated:")
+print("\nConformal Regressor calibrated:")
 print(f"  Target coverage: {1 - alpha:.0%}")
 print(f"  Calibration samples: {cr.n_calib_}")
 print(f"  Quantile threshold (qhat): ${cr.qhat_ * 100:.0f}k")
@@ -260,8 +259,8 @@ plt.show()
 print("\n" + "="*50)
 print("SUMMARY")
 print("="*50)
-print(f"Dataset:           California Housing")
-print(f"Model:             Random Forest")
+print("Dataset:           California Housing")
+print("Model:             Random Forest")
 print(f"Target coverage:   {1-alpha:.0%}")
 print(f"Achieved coverage: {summary['coverage']:.1%}")
 print(f"Average width:     ${summary['avg_width']*100:.0f}k")

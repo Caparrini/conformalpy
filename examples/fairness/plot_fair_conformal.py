@@ -162,13 +162,13 @@ print(fairness_coverage_report(pred_sets_fair, y_test, g_test, alpha=0.1))
 # Test whether coverage differs significantly across groups.
 
 result = coverage_parity_test(pred_sets_standard, y_test, g_test)
-print(f"\n--- Coverage Parity Test (Standard CP) ---")
+print("\n--- Coverage Parity Test (Standard CP) ---")
 print(f"Chi-squared statistic: {result['statistic']:.4f}")
 print(f"P-value: {result['p_value']:.4f}")
 print(f"Rejected at alpha=0.05: {result['rejected']}")
 
 result_fair = coverage_parity_test(pred_sets_fair, y_test, g_test)
-print(f"\n--- Coverage Parity Test (Group-Balanced CP) ---")
+print("\n--- Coverage Parity Test (Group-Balanced CP) ---")
 print(f"Chi-squared statistic: {result_fair['statistic']:.4f}")
 print(f"P-value: {result_fair['p_value']:.4f}")
 print(f"Rejected at alpha=0.05: {result_fair['rejected']}")

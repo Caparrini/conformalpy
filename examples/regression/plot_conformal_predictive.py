@@ -78,7 +78,7 @@ print(f"qhat (for symmetric 90% interval): {cpd.qhat_:.2f}")
 distributions = cpd.predict_distribution(X_test[0:1])
 dist = distributions[0]
 
-print(f"\n=== Predictive Distribution for Sample 0 ===")
+print("\n=== Predictive Distribution for Sample 0 ===")
 print(f"Point prediction: {dist.point_prediction:.2f}")
 print(f"True value: {y_test[0]:.2f}")
 print(f"Distribution mean: {dist.mean():.2f}")

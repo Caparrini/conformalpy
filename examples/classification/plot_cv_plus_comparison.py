@@ -25,8 +25,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier, CVPlusClassifier
+from conformalpy.evaluation import average_set_size, coverage_score
 from conformalpy.nonconformity.classification import lac_nonconformity
-from conformalpy.evaluation import coverage_score, average_set_size
 
 # Generate classification data (limited samples)
 np.random.seed(42)
@@ -48,7 +48,7 @@ X_train, X_calib, y_train, y_calib = train_test_split(
 
 print("Split Conformal data sizes:")
 print(f"  Train: {len(y_train)}, Calibrate: {len(y_calib)}, Test: {len(y_test)}")
-print(f"\nCV+ data sizes:")
+print("\nCV+ data sizes:")
 print(f"  Train+Calibrate: {len(y_train_full)}, Test: {len(y_test)}")
 
 # %%

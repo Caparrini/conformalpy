@@ -31,9 +31,8 @@ import numpy as np
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.model_selection import train_test_split
 
-from conformalpy.regressor import ConformalRegressor, CQR, NormalizedConformalRegressor
 from conformalpy.evaluation import regression_summary
-from conformalpy.plots import plot_prediction_intervals, plot_interval_widths
+from conformalpy.regressor import CQR, ConformalRegressor, NormalizedConformalRegressor
 
 # Generate heteroscedastic data
 np.random.seed(42)

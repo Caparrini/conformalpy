@@ -37,14 +37,14 @@ from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
 from conformalpy.evaluation import (
-    conformal_classification_summary,
     class_conditional_coverage,
     classification_coverage_report,
+    conformal_classification_summary,
     efficiency_score,
 )
+from conformalpy.framework.zones import classify_zones, zone_summary
 from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.outcomes import categorize_outcomes, outcome_summary
-from conformalpy.framework.zones import classify_zones, zone_summary
 
 # Load data
 iris = load_iris()
@@ -62,7 +62,7 @@ X_calib, X_test, y_calib, y_test = train_test_split(
     X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
 )
 
-print(f"\nSplit sizes:")
+print("\nSplit sizes:")
 print(f"  Train: {len(y_train)}")
 print(f"  Calibration: {len(y_calib)}")
 print(f"  Test: {len(y_test)}")
@@ -192,7 +192,7 @@ print(f"\nConfidence rate (singletons): {outcome_stats['confidence_rate']:.1%}")
 if not np.isnan(outcome_stats['accuracy_when_confident']):
     print(f"Accuracy when confident:      {outcome_stats['accuracy_when_confident']:.1%}")
 else:
-    print(f"Accuracy when confident:      N/A (no singletons)")
+    print("Accuracy when confident:      N/A (no singletons)")
 
 # %%
 # Operational Zones
@@ -257,6 +257,7 @@ fig, ax = plt.subplots(figsize=(8, 6))
 
 # Count outcomes
 from collections import Counter
+
 outcome_counts = Counter(outcomes)
 
 labels = []

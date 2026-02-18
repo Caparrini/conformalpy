@@ -22,7 +22,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.evaluation import coverage_score, average_set_size
+from conformalpy.evaluation import average_set_size, coverage_score
 from conformalpy.nonconformity.classification import lac_nonconformity
 
 # Load data and split into train / calibration / test

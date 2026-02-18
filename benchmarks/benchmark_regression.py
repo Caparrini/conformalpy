@@ -11,8 +11,8 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.datasets import make_regression, fetch_california_housing
-from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
+from sklearn.datasets import fetch_california_housing, make_regression
+from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.model_selection import train_test_split
 
 # Suppress warnings for cleaner output

@@ -30,8 +30,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.evaluation import coverage_score
+from conformalpy.nonconformity.classification import lac_nonconformity
 
 # Generate classification data
 np.random.seed(42)

@@ -27,15 +27,15 @@ from sklearn.datasets import make_classification
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
+from conformalpy.classifier import ConformalClassifier
+from conformalpy.evaluation import average_set_size, coverage_score
+from conformalpy.nonconformity.classification import lac_nonconformity
 from conformalpy.risk_control import (
     ConformalRiskController,
-    fnr_loss,
     fdr_loss,
+    fnr_loss,
     miscoverage_loss,
 )
-from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import lac_nonconformity
-from conformalpy.evaluation import coverage_score, average_set_size
 
 # %%
 # Generate Imbalanced Binary Classification Data

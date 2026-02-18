@@ -81,6 +81,7 @@ scores = cc.calibrate(X_calib, y_calib)
 
 try:
     import mlflow
+
     from conformalpy.integrations.mlflow import ConformalMLflowCallback
 
     MLFLOW_AVAILABLE = True
@@ -195,9 +196,10 @@ if MLFLOW_AVAILABLE:
 # ------------------
 # MLflow integration also works with regression.
 
-from conformalpy.regressor import ConformalRegressor
-from sklearn.ensemble import RandomForestRegressor
 from sklearn.datasets import make_regression
+from sklearn.ensemble import RandomForestRegressor
+
+from conformalpy.regressor import ConformalRegressor
 
 # Create regression data
 X_reg, y_reg = make_regression(n_samples=1000, n_features=10, random_state=42)

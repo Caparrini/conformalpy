@@ -32,9 +32,9 @@ import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
-from conformalpy.classifier import ConformalClassifier, ClusteredConformalClassifier
+from conformalpy.classifier import ClusteredConformalClassifier, ConformalClassifier
+from conformalpy.evaluation import average_set_size, coverage_score
 from conformalpy.nonconformity.classification import lac_nonconformity
-from conformalpy.evaluation import coverage_score, average_set_size
 
 # Generate many-class data
 np.random.seed(42)
@@ -153,7 +153,7 @@ print(f"Null cluster classes: {len(cc_clustered.null_cluster_classes_)}")
 cluster_info = cc_clustered.get_cluster_info()
 
 print("\n=== Cluster Information ===")
-print(f"Classes per cluster:")
+print("Classes per cluster:")
 for cluster_id, classes in sorted(cluster_info["classes_per_cluster"].items()):
     qhat = cluster_info["qhat_per_cluster"].get(cluster_id, "N/A")
     if cluster_id == -1:

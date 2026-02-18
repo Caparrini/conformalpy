@@ -26,8 +26,8 @@ from sklearn.multiclass import OneVsRestClassifier
 
 from conformalpy.risk_control import (
     MultiLabelConformalClassifier,
-    multilabel_recall_loss,
     multilabel_precision_loss,
+    multilabel_recall_loss,
 )
 
 # Generate data
@@ -66,7 +66,7 @@ pred_crc = crc.predict(X_test)
 risk_crc = multilabel_recall_loss(y_test, pred_crc).mean()
 avg_labels_crc = pred_crc.sum(axis=1).mean()
 
-print(f"\n--- CRC (recall control) ---")
+print("\n--- CRC (recall control) ---")
 print(f"Target risk: {alpha}")
 print(f"Empirical recall loss: {risk_crc:.3f}")
 print(f"Empirical recall: {1 - risk_crc:.3f}")
@@ -88,7 +88,7 @@ pred_rcps = rcps.predict(X_test)
 risk_rcps = multilabel_recall_loss(y_test, pred_rcps).mean()
 avg_labels_rcps = pred_rcps.sum(axis=1).mean()
 
-print(f"\n--- RCPS (recall control, high-probability) ---")
+print("\n--- RCPS (recall control, high-probability) ---")
 print(f"Target risk: {alpha}, delta: 0.1")
 print(f"Empirical recall loss: {risk_rcps:.3f}")
 print(f"Avg labels predicted: {avg_labels_rcps:.2f}")
@@ -109,8 +109,8 @@ pred_ltt = ltt.predict(X_test)
 risk_ltt = multilabel_precision_loss(y_test, pred_ltt).mean()
 avg_labels_ltt = pred_ltt.sum(axis=1).mean()
 
-print(f"\n--- LTT (precision control) ---")
-print(f"Target precision loss: 0.3")
+print("\n--- LTT (precision control) ---")
+print("Target precision loss: 0.3")
 print(f"Empirical precision loss: {risk_ltt:.3f}")
 print(f"Empirical precision: {1 - risk_ltt:.3f}")
 print(f"Avg labels predicted: {avg_labels_ltt:.2f}")

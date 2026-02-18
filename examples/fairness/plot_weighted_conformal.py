@@ -34,8 +34,8 @@ Shift." NeurIPS.
 
 import matplotlib.pyplot as plt
 import numpy as np
-from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 
 np.random.seed(42)
 

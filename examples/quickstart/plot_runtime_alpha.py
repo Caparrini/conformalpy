@@ -30,8 +30,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier import ConformalClassifier
-from conformalpy.nonconformity import lac_nonconformity
 from conformalpy.evaluation import coverage_score
+from conformalpy.nonconformity import lac_nonconformity
 
 # Generate data
 X, y = make_classification(
@@ -92,7 +92,7 @@ for alpha in alphas:
 alphas = [0.05, 0.10, 0.20]
 result = cc.predict(X_test, alpha=alphas)
 
-print(f"\nMultiple alphas at once:")
+print("\nMultiple alphas at once:")
 print(f"  Input shape: X_test = {X_test.shape}")
 print(f"  Output shape: {result.shape}  (n_samples, n_classes, n_alphas)")
 print(f"  dtype: {result.dtype}")
@@ -113,8 +113,9 @@ for i, alpha in enumerate(alphas):
 
 from sklearn.datasets import fetch_california_housing
 from sklearn.ensemble import RandomForestRegressor
+
+from conformalpy.evaluation import average_interval_width, interval_coverage_score
 from conformalpy.regressor import ConformalRegressor
-from conformalpy.evaluation import interval_coverage_score, average_interval_width
 
 # Load data
 housing = fetch_california_housing()
@@ -163,10 +164,10 @@ for alpha in alphas:
 alphas = [0.05, 0.10, 0.20]
 intervals = cr.predict_interval(X_test, alpha=alphas)
 
-print(f"\nMultiple alphas at once:")
+print("\nMultiple alphas at once:")
 print(f"  Output shape: {intervals.shape}  (n_samples, 2, n_alphas)")
-print(f"  intervals[:, 0, i] = lower bounds for alpha[i]")
-print(f"  intervals[:, 1, i] = upper bounds for alpha[i]")
+print("  intervals[:, 0, i] = lower bounds for alpha[i]")
+print("  intervals[:, 1, i] = upper bounds for alpha[i]")
 
 # %%
 # Visualize Intervals at Multiple Confidence Levels
