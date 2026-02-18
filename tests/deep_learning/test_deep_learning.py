@@ -33,16 +33,20 @@ class TestLazyImports:
         if is_torch_available():
             pytest.skip("PyTorch is available")
 
+        import conformalpy.deep_learning as dl
+
         with pytest.raises(ImportError, match="requires PyTorch"):
-            pass
+            dl.TorchClassifierWrapper  # noqa: B018
 
     def test_import_keras_wrapper_without_keras_raises(self):
         """Test importing KerasClassifierWrapper without keras raises."""
         if is_keras_available():
             pytest.skip("Keras is available")
 
+        import conformalpy.deep_learning as dl
+
         with pytest.raises(ImportError, match="requires Keras"):
-            pass
+            dl.KerasClassifierWrapper  # noqa: B018
 
     def test_invalid_attribute_raises(self):
         """Test accessing invalid attribute raises AttributeError."""
