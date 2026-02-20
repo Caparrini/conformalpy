@@ -7,6 +7,12 @@ prediction-based decision frameworks:
 - Cost-benefit analysis of different decision strategies
 - Trade-off curves between automation and accuracy
 - Sensitivity analysis across confidence levels
+
+.. note::
+
+    This is a library-specific contribution that builds on the conformal
+    prediction sets from Vovk et al. (2005). The cost-benefit and
+    trade-off analysis framework is original to conformalpy.
 """
 
 from dataclasses import dataclass

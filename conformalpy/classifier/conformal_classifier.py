@@ -27,6 +27,65 @@ _LAC_FUNCTIONS = {
 
 
 class ConformalClassifier(BaseEstimator):
+    """
+    Split (Inductive) Conformal Classifier.
+
+    Wraps a fitted classifier and uses a held-out calibration set to compute
+    nonconformity score thresholds that guarantee finite-sample coverage.
+
+    Parameters
+    ----------
+    model : Any
+        The classification model to use for predictions. Must implement
+        `predict_proba()` and be already fitted.
+    alpha : float, default=0.1
+        Significance level for the conformal prediction. Must be in (0, 1).
+        The target coverage is 1 - alpha.
+    nonconformity_function : Callable, optional
+        Function to compute nonconformity scores. Should have signature
+        `func(y_true, y_prob) -> scores`. If None, must be set before
+        calling `calibrate()` or `fit()`.
+    mondrian : bool, default=False
+        Whether to use Mondrian (class-conditional) conformal prediction.
+        If True, separate quantiles are computed for each class, providing
+        class-conditional coverage guarantees as introduced by
+        Vovk et al. :cite:`vovk2005algorithmic` (Section 4.1).
+    verbose : int, default=0
+        Verbosity level:
+        - 0: Silent (default)
+        - 1: Key events (calibration start/end, prediction start/end)
+        - 2: Statistics (qhat, score distributions, set sizes)
+        - 3+: Debug (per-class breakdowns, timing)
+    callbacks : list, optional
+        List of callback objects for experiment tracking integration.
+        Callbacks can implement `on_calibrate_end(estimator, scores)` and
+        `on_predict_end(prediction_sets, y_true)` methods.
+        See `conformalpy.integrations.mlflow.ConformalMLflowCallback`.
+
+    Notes
+    -----
+    The calibration step computes a quantile threshold with finite-sample
+    correction:
+
+    .. math::
+
+        \\hat{q} = \\text{Quantile}\\left(s_1, \\dots, s_n;
+        \\frac{\\lceil (n+1)(1-\\alpha) \\rceil}{n}\\right)
+
+    This ensures coverage :math:`P(Y_{n+1} \\in C(X_{n+1})) \\geq 1-\\alpha`
+    for exchangeable data (Proposition 2.2 in
+    :cite:`vovk2005algorithmic`).
+
+    References
+    ----------
+    .. [1] Vovk, V., Gammerman, A., & Shafer, G. (2005).
+           *Algorithmic Learning in a Random World.* Springer.
+
+    .. [2] Papadopoulos, H., Proedrou, K., Vovk, V., & Gammerman, A. (2002).
+           Inductive Confidence Machines for Regression.
+           *Machine Learning and Applications*, 345--356.
+    """
+
     def __init__(
         self,
         model: Any = None,

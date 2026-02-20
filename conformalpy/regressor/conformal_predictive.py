@@ -273,7 +273,10 @@ class ConformalPredictiveDistribution(BaseEstimator, RegressorMixin):
     ----------
     .. [1] Vovk, V., Shen, J., Manokhin, V., & Xie, M. (2017).
            "Nonparametric Predictive Distributions Based on Conformal Prediction."
-           Machine Learning, 106(9), 1557-1576.
+           Machine Learning, 106(9), 1557--1576.
+
+    .. [2] Vovk, V., Gammerman, A., & Shafer, G. (2005).
+           *Algorithmic Learning in a Random World.* Springer, Chapter 6.
     """
 
     def __init__(self, model, alpha: float = 0.1):

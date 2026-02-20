@@ -8,6 +8,15 @@ This module provides various nonconformity measures for regression:
 - normalized_residual: |y - y_pred| / sigma (adaptive intervals)
 - gamma_residual: |y - y_pred| / |y_pred| (proportional error)
 - compute_conformal_quantile: utility for quantile computation
+
+References
+----------
+.. [1] Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L.
+       (2018). Distribution-Free Predictive Inference for Regression.
+       Journal of the American Statistical Association, 113(523), 1094--1111.
+
+.. [2] Vovk, V., Gammerman, A., & Shafer, G. (2005).
+       Algorithmic Learning in a Random World. Springer.
 """
 
 import numpy as np

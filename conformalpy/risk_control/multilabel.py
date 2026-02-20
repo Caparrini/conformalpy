@@ -339,10 +339,12 @@ class MultiLabelConformalClassifier(BaseEstimator, ClassifierMixin):
 
     def _calibrate_ltt(self, losses_matrix: np.ndarray) -> float:
         """
-        LTT calibration via hypothesis testing.
+        LTT (Learn Then Test) calibration via hypothesis testing.
 
         For each lambda_j, test H_j: R(lambda_j) > alpha.
-        Find the largest lambda that rejects.
+        Find the largest lambda that rejects. Uses Hoeffding-Bentkus
+        p-values with a multiple testing correction (Bonferroni or
+        fixed sequence).
 
         Parameters
         ----------
@@ -352,6 +354,15 @@ class MultiLabelConformalClassifier(BaseEstimator, ClassifierMixin):
         -------
         float
             Calibrated lambda.
+
+        References
+        ----------
+        .. [1] Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L., &
+               Schuster, T. (2024). Conformal Risk Control. ICLR.
+
+        .. [2] Bates, S., Angelopoulos, A., Lei, L., Malik, J., &
+               Jordan, M. (2021). Distribution-Free, Risk-Controlling
+               Prediction Sets. J. ACM, 68(6), 43:1--43:34.
         """
         n = self.n_calib_
         m = self.n_lambda

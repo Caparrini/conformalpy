@@ -441,3 +441,18 @@ targets with very different magnitudes.
 
 See :ref:`sphx_glr_auto_examples_regression_plot_multi_output.py` for a
 complete multi-output regression example.
+
+References
+----------
+
+- **Split conformal regression**: Lei et al. (2018) :cite:`lei2018distribution`,
+  Vovk et al. (2005) :cite:`vovk2005algorithmic`
+- **CQR**: Romano et al. (2019) :cite:`romano2019conformalized`
+- **Normalized CP**: Papadopoulos & Haralambous (2011) :cite:`papadopoulos2011normalized`,
+  Lei et al. (2018) :cite:`lei2018distribution`
+- **Jackknife+**: Barber et al. (2021) :cite:`barber2021predictive`,
+  Vovk (2015) :cite:`vovk2015cross`
+- **CPD**: Vovk et al. (2017) :cite:`vovk2017nonparametric`
+- **Multi-output**: Lei & Wasserman (2014) :cite:`lei2014distribution`,
+  Messoudi et al. (2021) :cite:`messoudi2021copula`
+- **Winkler score**: Winkler (1972) :cite:`winkler1972scoring`

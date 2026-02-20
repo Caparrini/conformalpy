@@ -57,6 +57,7 @@ classification (binary and multiclass), regression, and a complete operational f
    cheatsheet
    migration
    landscape
+   references
 
 .. toctree::
    :maxdepth: 2

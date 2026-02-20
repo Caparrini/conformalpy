@@ -94,3 +94,10 @@ For more control, use the martingale classes directly:
 
 See :ref:`sphx_glr_auto_examples_advanced_methods_plot_exchangeability_test.py` for
 a complete exchangeability testing example with drift detection.
+
+References
+~~~~~~~~~~
+
+- **Online testing of exchangeability**: Vovk et al. (2003) :cite:`vovk2003testing`
+- **Plug-in martingales**: Fedorova et al. (2012) :cite:`fedorova2012plugin`
+- **Testing randomness online**: Vovk (2021) :cite:`vovk2021testing`

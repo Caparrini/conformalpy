@@ -25,6 +25,40 @@ value with probability at least ``1 - α``.
 - **Regression** (``α = 0.10``): An interval ``[2.3, 4.7]`` containing the true value
   ≥90% of the time.
 
+Theoretical Foundation
+~~~~~~~~~~~~~~~~~~~~~~
+
+The finite-sample coverage guarantee for split (inductive) conformal prediction
+is stated as follows :cite:`vovk2005algorithmic`:
+
+**Theorem** (Coverage guarantee). *Let* :math:`(X_1, Y_1), \dots, (X_n, Y_n), (X_{n+1}, Y_{n+1})`
+*be exchangeable random variables. For any nonconformity function* :math:`s`
+*and any miscoverage level* :math:`\alpha \in (0, 1)`, *the prediction set*
+
+.. math::
+
+   C(X_{n+1}) = \{y : s(X_{n+1}, y) \leq \hat{q}\}
+
+*where*
+
+.. math::
+
+   \hat{q} = \text{Quantile}\left(s_1, \dots, s_n;\;
+   \frac{\lceil (n+1)(1-\alpha) \rceil}{n}\right)
+
+*satisfies*
+
+.. math::
+
+   P(Y_{n+1} \in C(X_{n+1})) \geq 1 - \alpha
+
+This guarantee is **distribution-free** (no distributional assumptions),
+**model-agnostic** (works with any fitted predictor), and holds in
+**finite samples** (not just asymptotically).
+
+For a comprehensive treatment, see :cite:`shafer2008tutorial` and
+:cite:`angelopoulos2023gentle`.
+
 Installation
 ------------
 

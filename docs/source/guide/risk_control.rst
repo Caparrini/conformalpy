@@ -253,10 +253,11 @@ Visualize how risk varies with the threshold:
    plt.axhline(y=alpha, color='red', linestyle='--')
    plt.axvline(x=mlcc.lambda_, color='blue', linestyle='--')
 
-**References:**
-
-    Angelopoulos et al. (2022). "Conformal Risk Control." ICLR 2024.
-    Bates et al. (2021). "Distribution-Free, Risk-Controlling Prediction Sets." JASA.
-
 See the :ref:`sphx_glr_auto_examples_advanced_methods_plot_multilabel_risk_control.py`
 example for a complete multi-label risk control workflow.
+
+References
+~~~~~~~~~~
+
+- **CRC**: Angelopoulos et al. (2024) :cite:`angelopoulos2022conformal`
+- **RCPS / LTT**: Bates et al. (2021) :cite:`bates2021distribution`

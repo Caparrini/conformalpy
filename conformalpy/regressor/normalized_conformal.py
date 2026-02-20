@@ -94,7 +94,11 @@ class NormalizedConformalRegressor(BaseEstimator, RegressorMixin):
     ----------
     .. [1] Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L. (2018).
            Distribution-free predictive inference for regression.
-           Journal of the American Statistical Association, 113(523), 1094-1111.
+           Journal of the American Statistical Association, 113(523), 1094--1111.
+
+    .. [2] Papadopoulos, H. & Haralambous, H. (2011).
+           Reliable prediction intervals with regression neural networks.
+           Neural Networks, 24(8), 842--851.
     """
 
     def __init__(

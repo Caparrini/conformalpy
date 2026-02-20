@@ -264,3 +264,14 @@ Zone assignments:
 
 See the :ref:`sphx_glr_auto_examples_quickstart_plot_multiclass_iris.py` example for
 a complete multiclass workflow with the Iris dataset.
+
+References
+----------
+
+- **Split conformal (ICP)**: Vovk et al. (2005) :cite:`vovk2005algorithmic`,
+  Papadopoulos et al. (2002) :cite:`papadopoulos2002inductive`
+- **LAC**: Sadinle et al. (2019) :cite:`sadinle2019least`
+- **APS**: Romano et al. (2020) :cite:`romano2020classification`
+- **RAPS**: Angelopoulos et al. (2021) :cite:`angelopoulos2021uncertainty`
+- **SAPS**: Huang et al. (2024) :cite:`huang2024conformal`
+- **Mondrian (class-conditional)**: Vovk et al. (2005) :cite:`vovk2005algorithmic` Section 4.1

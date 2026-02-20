@@ -10,6 +10,12 @@ decision zones based on conformal prediction outcomes:
 
 These zones enable operationalization of conformal predictions in real-world
 decision systems like P2P lending platforms.
+
+.. note::
+
+    This is a library-specific contribution that builds on the conformal
+    prediction sets from Vovk et al. (2005). The zone taxonomy (Safe,
+    Uncertain, Problematic) is original to conformalpy.
 """
 
 from dataclasses import dataclass
