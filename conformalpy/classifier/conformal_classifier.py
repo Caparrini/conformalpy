@@ -1,3 +1,5 @@
+import functools
+import logging
 from collections.abc import Callable
 from typing import Any, Optional, Union
 
@@ -17,10 +19,11 @@ from conformalpy.nonconformity.classification import (
     saps_nonconformity,
 )
 
+_logger = logging.getLogger(__name__)
+
 # Set of LAC-equivalent functions (simple 1 - prob formula)
 _LAC_FUNCTIONS = {
     lac_nonconformity,
-    hinge_nonconformity,
     inverse_probability_nonconformity,
     prob_complement_nonconformity,
 }
@@ -158,6 +161,64 @@ class ConformalClassifier(BaseEstimator):
             self._logger = get_logger("conformalpy.ConformalClassifier", self.verbose)
         return self._logger
 
+    def _detect_score_type(self) -> str:
+        """
+        Detect the type of the nonconformity function for dispatch.
+
+        Handles direct references, functools.partial, and wrapped functions.
+
+        Returns
+        -------
+        str
+            One of "lac", "hinge", "aps", "raps", "saps", or "generic".
+        """
+        func = self.nonconformity_function
+
+        # Direct identity check (covers the common case)
+        if func in _LAC_FUNCTIONS:
+            return "lac"
+
+        _KNOWN_FUNCTIONS = {
+            hinge_nonconformity: "hinge",
+            aps_nonconformity: "aps",
+            raps_nonconformity: "raps",
+            saps_nonconformity: "saps",
+        }
+        if func in _KNOWN_FUNCTIONS:
+            return _KNOWN_FUNCTIONS[func]
+
+        # Check functools.partial wrapper
+        if isinstance(func, functools.partial):
+            inner = func.func
+            if inner in _LAC_FUNCTIONS:
+                return "lac"
+            if inner in _KNOWN_FUNCTIONS:
+                return _KNOWN_FUNCTIONS[inner]
+
+        # Check __wrapped__ attribute (functools.wraps)
+        wrapped = getattr(func, "__wrapped__", None)
+        if wrapped is not None:
+            if wrapped in _LAC_FUNCTIONS:
+                return "lac"
+            if wrapped in _KNOWN_FUNCTIONS:
+                return _KNOWN_FUNCTIONS[wrapped]
+
+        # Check __name__ attribute (works for def-wrapped functions, not lambdas)
+        func_name = getattr(func, "__name__", "")
+        _NAME_MAP = {
+            "lac_nonconformity": "lac",
+            "hinge_nonconformity": "hinge",
+            "inverse_probability_nonconformity": "lac",
+            "prob_complement_nonconformity": "lac",
+            "aps_nonconformity": "aps",
+            "raps_nonconformity": "raps",
+            "saps_nonconformity": "saps",
+        }
+        if func_name in _NAME_MAP:
+            return _NAME_MAP[func_name]
+
+        return "generic"
+
     def _log(self, level: int, message: str) -> None:
         """
         Log a message if verbose level is sufficient.
@@ -291,6 +352,9 @@ class ConformalClassifier(BaseEstimator):
         # Store class information (sklearn convention: trailing underscore for fitted attributes)
         self.classes_ = np.unique(y_calib)
         self.n_classes_ = len(self.classes_)
+
+        # Detect and store the score type for dispatch at prediction time
+        self._score_type = self._detect_score_type()
 
         # Get predictions and compute nonconformity scores
         probs = self.model.predict_proba(X_calib)
@@ -443,8 +507,10 @@ class ConformalClassifier(BaseEstimator):
         Compute nonconformity scores for all (sample, class) pairs at test time.
 
         For LAC-type scores, this is simply 1 - probas.
+        For Hinge, uses max_{j!=y} P(j|x) - P(y|x) for each hypothetical y.
         For APS/RAPS/SAPS, we need to compute the score assuming each class
         is the true label, which requires iterating over classes.
+        For generic (unknown) functions, calls the function directly per class.
 
         Parameters
         ----------
@@ -459,16 +525,34 @@ class ConformalClassifier(BaseEstimator):
             Nonconformity scores for each (sample, class) pair.
         """
         n_samples, n_classes = probas.shape
+        score_type = getattr(self, "_score_type", None)
 
-        # Check if we're using a LAC-equivalent function (fast path)
-        if self.nonconformity_function in _LAC_FUNCTIONS:
+        # Fallback for objects calibrated before _score_type was added
+        if score_type is None:
+            score_type = self._detect_score_type()
+
+        # --- LAC fast path ---
+        if score_type == "lac":
             return 1.0 - probas
+
+        # --- Hinge fast path ---
+        if score_type == "hinge":
+            scores = np.zeros((n_samples, n_classes))
+            for y in range(n_classes):
+                # For each hypothetical true class y:
+                # score = max_{j!=y} P(j|x) - P(y|x)
+                prob_y = probas[:, y]
+                probas_masked = probas.copy()
+                probas_masked[:, y] = -np.inf
+                max_other = np.max(probas_masked, axis=1)
+                scores[:, y] = max_other - prob_y
+            return scores
 
         # For APS/RAPS/SAPS, we need to compute scores for each class
         # This is more expensive but necessary for correct coverage
         scores = np.zeros((n_samples, n_classes))
 
-        if self.nonconformity_function is aps_nonconformity:
+        if score_type == "aps":
             # APS: cumulative sum of sorted probs up to the assumed class
             rng = np.random.default_rng(random_state)
             u = rng.uniform(size=(n_samples, n_classes))
@@ -481,7 +565,7 @@ class ConformalClassifier(BaseEstimator):
                     cumsum_before = cumsum[rank_0idx - 1] if rank_0idx > 0 else 0.0
                     scores[i, y] = cumsum_before + u[i, y] * sorted_probs[rank_0idx]
 
-        elif self.nonconformity_function is raps_nonconformity:
+        elif score_type == "raps":
             # RAPS: APS + regularization penalty
             # Use default RAPS parameters (k_reg=1, lambda_reg=0.1)
             k_reg = 1
@@ -500,7 +584,7 @@ class ConformalClassifier(BaseEstimator):
                     penalty = lambda_reg * max(0, rank - k_reg)
                     scores[i, y] = aps_score + penalty
 
-        elif self.nonconformity_function is saps_nonconformity:
+        elif score_type == "saps":
             # SAPS: uses max probability and rank
             lambda_reg = 0.01  # default SAPS parameter
             rng = np.random.default_rng(random_state)
@@ -516,10 +600,14 @@ class ConformalClassifier(BaseEstimator):
                         scores[i, y] = max_prob + (rank - 2 + u[i, y]) * lambda_reg
 
         else:
-            # Unknown nonconformity function - fall back to LAC
-            # This handles custom functions that may be LAC-like
-            self._log(2, "Unknown nonconformity function, using LAC formula for prediction")
-            return 1.0 - probas
+            # Generic fallback: call the actual nonconformity function per class
+            _logger.debug(
+                "Using generic per-class computation for nonconformity function %r",
+                getattr(self.nonconformity_function, "__name__", repr(self.nonconformity_function)),
+            )
+            for y in range(n_classes):
+                y_labels = np.full(n_samples, y)
+                scores[:, y] = self.nonconformity_function(y_labels, probas)
 
         return scores
 

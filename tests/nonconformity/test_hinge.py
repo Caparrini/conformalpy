@@ -1,9 +1,10 @@
 """
-Tests for the Hinge (Inverse Probability) nonconformity score function.
+Tests for the Hinge (margin-based) nonconformity score function.
 
-The Hinge score is defined as: s(x, y) = 1 - P(y | x)
+The Hinge score is defined as: s(x, y) = max_{j != y} P(j | x) - P(y | x)
 
-Also known as: Inverse Probability, LAC score (when used in the LAC method).
+In binary classification, Hinge and LAC produce equivalent prediction sets
+(monotonic transformation). In multiclass (K > 2), they differ.
 """
 
 import numpy as np
@@ -18,8 +19,12 @@ def test_hinge_nonconformity_binary_basic():
     # Sample input (binary): 2 classes → shape (4, 2)
     y_true = [1, 0, 1, 0]
     y_prob = np.array([[0.1, 0.9], [0.8, 0.2], [0.4, 0.6], [0.9, 0.1]])
-    # Expected: 1 - P(y_true | x)
-    expected_scores = np.array([0.1, 0.2, 0.4, 0.1])
+    # Expected: max_{j!=y} P(j|x) - P(y|x)
+    # Sample 0: y=1, P(1)=0.9, max_other=P(0)=0.1 → 0.1-0.9=-0.8
+    # Sample 1: y=0, P(0)=0.8, max_other=P(1)=0.2 → 0.2-0.8=-0.6
+    # Sample 2: y=1, P(1)=0.6, max_other=P(0)=0.4 → 0.4-0.6=-0.2
+    # Sample 3: y=0, P(0)=0.9, max_other=P(1)=0.1 → 0.1-0.9=-0.8
+    expected_scores = np.array([-0.8, -0.6, -0.2, -0.8])
 
     scores = hinge_nonconformity(y_true, y_prob)
 
@@ -29,11 +34,15 @@ def test_hinge_nonconformity_binary_basic():
 
 
 def test_hinge_nonconformity_multiclass():
-    """Multiclass classification test."""
+    """Multiclass classification test — Hinge differs from LAC for K>2."""
     # Sample input: 3-class problem
     y_true = [0, 1, 2]
     y_prob = np.array([[0.7, 0.2, 0.1], [0.1, 0.8, 0.1], [0.05, 0.15, 0.80]])
-    expected_scores = 1 - np.array([0.7, 0.8, 0.80])
+    # Expected: max_{j!=y} P(j|x) - P(y|x)
+    # Sample 0: y=0, P(0)=0.7, max_other=max(0.2,0.1)=0.2 → 0.2-0.7=-0.5
+    # Sample 1: y=1, P(1)=0.8, max_other=max(0.1,0.1)=0.1 → 0.1-0.8=-0.7
+    # Sample 2: y=2, P(2)=0.8, max_other=max(0.05,0.15)=0.15 → 0.15-0.8=-0.65
+    expected_scores = np.array([-0.5, -0.7, -0.65])
 
     scores = hinge_nonconformity(y_true, y_prob)
 
@@ -48,7 +57,9 @@ def test_hinge_nonconformity_input_series():
     y_prob = pd.DataFrame([[0.2, 0.8], [0.9, 0.1]])
 
     scores = hinge_nonconformity(y_true, y_prob)
-    expected = np.array([0.2, 1 - 0.9])
+    # Sample 0: y=1, P(1)=0.8, max_other=0.2 → 0.2-0.8=-0.6
+    # Sample 1: y=0, P(0)=0.9, max_other=0.1 → 0.1-0.9=-0.8
+    expected = np.array([-0.6, -0.8])
     np.testing.assert_allclose(scores, expected)
 
 
@@ -84,7 +95,8 @@ def test_hinge_nonconformity_perfect_prediction():
     """Test with perfect predictions (probability = 1)."""
     y_true = [0, 1]
     y_prob = np.array([[1.0, 0.0], [0.0, 1.0]])
-    expected = np.array([0.0, 0.0])
+    # max_other=0.0, P(y)=1.0 → 0.0 - 1.0 = -1.0
+    expected = np.array([-1.0, -1.0])
 
     scores = hinge_nonconformity(y_true, y_prob)
     np.testing.assert_allclose(scores, expected)
@@ -94,33 +106,59 @@ def test_hinge_nonconformity_uncertain_prediction():
     """Test with uncertain predictions (probability = 0.5)."""
     y_true = [0, 1]
     y_prob = np.array([[0.5, 0.5], [0.5, 0.5]])
-    expected = np.array([0.5, 0.5])
+    # max_other=0.5, P(y)=0.5 → 0.5 - 0.5 = 0.0
+    expected = np.array([0.0, 0.0])
 
     scores = hinge_nonconformity(y_true, y_prob)
     np.testing.assert_allclose(scores, expected)
 
 
-def test_backward_compatibility_alias():
-    """Test that prob_complement_nonconformity still works as an alias."""
-    from conformalpy.nonconformity.classification import prob_complement_nonconformity
+def test_hinge_differs_from_lac_multiclass():
+    """Hinge and LAC produce different scores for K > 2."""
+    from conformalpy.nonconformity.classification import lac_nonconformity
 
-    y_true = [0, 1]
-    y_prob = np.array([[0.9, 0.1], [0.3, 0.7]])
-
-    scores_hinge = hinge_nonconformity(y_true, y_prob)
-    scores_alias = prob_complement_nonconformity(y_true, y_prob)
-
-    np.testing.assert_array_equal(scores_hinge, scores_alias)
-
-
-def test_inverse_probability_alias():
-    """Test that inverse_probability_nonconformity works as an alias."""
-    from conformalpy.nonconformity.classification import inverse_probability_nonconformity
-
-    y_true = [0, 1]
-    y_prob = np.array([[0.9, 0.1], [0.3, 0.7]])
+    y_true = np.array([0, 1, 2])
+    y_prob = np.array(
+        [
+            [0.5, 0.3, 0.2],
+            [0.1, 0.6, 0.3],
+            [0.4, 0.4, 0.2],
+        ]
+    )
 
     scores_hinge = hinge_nonconformity(y_true, y_prob)
-    scores_alias = inverse_probability_nonconformity(y_true, y_prob)
+    scores_lac = lac_nonconformity(y_true, y_prob)
 
-    np.testing.assert_array_equal(scores_hinge, scores_alias)
+    # In multiclass, these should NOT be equal
+    assert not np.allclose(scores_hinge, scores_lac), "Hinge and LAC should differ for multiclass (K>2)"
+
+    # Verify hinge scores are margin-based
+    # Sample 0: max_other=0.3, P(y=0)=0.5 → -0.2
+    # Sample 1: max_other=0.3, P(y=1)=0.6 → -0.3
+    # Sample 2: max_other=0.4, P(y=2)=0.2 → 0.2
+    expected = np.array([-0.2, -0.3, 0.2])
+    np.testing.assert_allclose(scores_hinge, expected)
+
+
+def test_hinge_equivalent_to_lac_binary():
+    """In binary classification, Hinge ordering matches LAC ordering."""
+    from conformalpy.nonconformity.classification import lac_nonconformity
+
+    y_true = np.array([0, 1, 0, 1])
+    y_prob = np.array(
+        [
+            [0.9, 0.1],
+            [0.2, 0.8],
+            [0.4, 0.6],
+            [0.5, 0.5],
+        ]
+    )
+
+    scores_hinge = hinge_nonconformity(y_true, y_prob)
+    scores_lac = lac_nonconformity(y_true, y_prob)
+
+    # For binary: hinge = 1 - 2*P(y) is monotonically related to lac = 1 - P(y)
+    # So ordering should be identical
+    hinge_order = np.argsort(scores_hinge)
+    lac_order = np.argsort(scores_lac)
+    np.testing.assert_array_equal(hinge_order, lac_order)

@@ -148,9 +148,81 @@ def lac_nonconformity(y_true, y_prob):
     return 1.0 - true_class_probs
 
 
-# Aliases for backward compatibility and alternative naming conventions
-hinge_nonconformity = lac_nonconformity
-"""Alias for :func:`lac_nonconformity`. In binary classification, LAC and Hinge are equivalent."""
+def hinge_nonconformity(y_true, y_prob):
+    """
+    Compute nonconformity scores using the Hinge (margin-based) method.
+
+    The Hinge nonconformity score is defined as:
+
+        s(x, y) = max_{j != y} P(j | x) - P(y | x)
+
+    This is the difference between the highest probability assigned to any
+    competing class and the probability of the true class. Negative scores
+    indicate the true class has the highest probability.
+
+    Parameters
+    ----------
+    y_true : array-like of shape (n_samples,)
+        True class labels (integers from 0 to n_classes - 1).
+
+    y_prob : array-like of shape (n_samples, n_classes)
+        Predicted class probabilities from the classifier.
+
+    Returns
+    -------
+    np.ndarray of shape (n_samples,)
+        Nonconformity scores for each instance.
+
+    Raises
+    ------
+    ValueError
+        If inputs are not of compatible shapes or contain invalid values.
+
+    See Also
+    --------
+    lac_nonconformity : LAC score (1 - P(y|x)).
+
+    Notes
+    -----
+    In **binary classification**, Hinge and LAC produce equivalent prediction
+    sets because ``max_{j!=y} P(j|x) - P(y|x) = 1 - 2*P(y|x)`` is a
+    monotonic transformation of ``1 - P(y|x)``.
+
+    For **multiclass** (K > 2), Hinge and LAC differ: Hinge considers the
+    strongest competing class, while LAC only considers the true class
+    probability.
+
+    References
+    ----------
+    .. [Hinge-Vovk2005] Vovk, V., Gammerman, A., & Shafer, G. (2005).
+           *Algorithmic Learning in a Random World.* Springer.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from conformalpy.nonconformity.classification import hinge_nonconformity
+    >>> y_true = np.array([0, 1, 2])
+    >>> y_prob = np.array([
+    ...     [0.7, 0.2, 0.1],
+    ...     [0.1, 0.8, 0.1],
+    ...     [0.4, 0.4, 0.2],
+    ... ])
+    >>> scores = hinge_nonconformity(y_true, y_prob)
+    >>> scores
+    array([-0.5, -0.6,  0. ])
+    """
+    y_true, y_prob, _ = _validate_inputs(y_true, y_prob)
+
+    # Probability of the true class
+    true_class_probs = y_prob[np.arange(len(y_true)), y_true]
+
+    # Mask out the true class to find max of competing classes
+    y_prob_masked = y_prob.copy()
+    y_prob_masked[np.arange(len(y_true)), y_true] = -np.inf
+    max_other_probs = np.max(y_prob_masked, axis=1)
+
+    return max_other_probs - true_class_probs
+
 
 inverse_probability_nonconformity = lac_nonconformity
 """Alias for :func:`lac_nonconformity`. Also known as Inverse Probability score."""

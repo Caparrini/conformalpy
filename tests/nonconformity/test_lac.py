@@ -100,17 +100,18 @@ def test_lac_nonconformity_uncertain_prediction():
     np.testing.assert_allclose(scores, expected)
 
 
-def test_hinge_alias():
-    """Test that hinge_nonconformity works as an alias for lac_nonconformity."""
+def test_hinge_is_distinct_from_lac():
+    """Test that hinge_nonconformity is a separate function (not a LAC alias)."""
     from conformalpy.nonconformity.classification import hinge_nonconformity
 
-    y_true = [0, 1]
-    y_prob = np.array([[0.9, 0.1], [0.3, 0.7]])
+    y_true = [0, 1, 2]
+    y_prob = np.array([[0.5, 0.3, 0.2], [0.1, 0.6, 0.3], [0.4, 0.4, 0.2]])
 
     scores_lac = lac_nonconformity(y_true, y_prob)
     scores_hinge = hinge_nonconformity(y_true, y_prob)
 
-    np.testing.assert_array_equal(scores_lac, scores_hinge)
+    # For multiclass, hinge and LAC differ
+    assert not np.allclose(scores_lac, scores_hinge)
 
 
 def test_inverse_probability_alias():

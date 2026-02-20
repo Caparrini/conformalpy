@@ -25,7 +25,10 @@ from sklearn.model_selection import train_test_split
 from conformalpy.classifier import ConformalClassifier
 from conformalpy.nonconformity.classification import (
     aps_nonconformity,
+    hinge_nonconformity,
     lac_nonconformity,
+    raps_nonconformity,
+    saps_nonconformity,
 )
 from conformalpy.nonconformity.regression import compute_conformal_quantile
 from conformalpy.regressor import ConformalRegressor
@@ -361,3 +364,98 @@ class TestCRCRiskControl:
 
         mean_risk = np.mean(risks)
         assert mean_risk <= alpha + 0.02, f"Mean risk {mean_risk:.4f} > alpha={alpha:.2f} + 0.02"
+
+
+# =============================================================================
+# Wrapped function dispatch correctness
+# =============================================================================
+
+
+class TestWrappedFunctionDispatch:
+    """Verify that wrapped (lambda/partial) nonconformity functions work correctly."""
+
+    @pytest.mark.parametrize(
+        "wrapped_fn, name",
+        [
+            (lambda y, p: raps_nonconformity(y, p, k_reg=1, lambda_reg=0.1, random_state=42), "lambda-RAPS"),
+            (lambda y, p: saps_nonconformity(y, p, lambda_reg=0.01, random_state=42), "lambda-SAPS"),
+            (lambda y, p: aps_nonconformity(y, p, random_state=42), "lambda-APS"),
+        ],
+    )
+    def test_wrapped_function_coverage(self, wrapped_fn, name):
+        """Lambda-wrapped score functions must still achieve valid coverage."""
+        alpha = 0.10
+        n_reps = 30
+        coverages = []
+        rng = np.random.default_rng(42)
+
+        for _rep in range(n_reps):
+            seed = rng.integers(0, 2**31)
+
+            X, y = make_classification(
+                n_samples=600,
+                n_features=10,
+                n_classes=3,
+                n_informative=5,
+                random_state=seed % (2**31),
+            )
+            X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=seed % (2**31))
+            X_cal, X_test, y_cal, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=seed % (2**31))
+
+            model = RandomForestClassifier(n_estimators=50, random_state=seed % (2**31))
+            model.fit(X_train, y_train)
+
+            cc = ConformalClassifier(
+                model=model,
+                alpha=alpha,
+                nonconformity_function=wrapped_fn,
+            )
+            cc.calibrate(X_cal, y_cal)
+            pred_sets = cc.predict(X_test)
+
+            covered = sum(1 for ps, yt in zip(pred_sets, y_test) if yt in ps)
+            coverage = covered / len(y_test)
+            coverages.append(coverage)
+
+        mean_coverage = np.mean(coverages)
+        assert mean_coverage >= (1 - alpha) - 0.03, (
+            f"{name}: mean coverage {mean_coverage:.4f} < {1 - alpha:.2f} - 0.03"
+        )
+
+    def test_hinge_coverage_multiclass(self):
+        """Hinge nonconformity must achieve valid coverage for multiclass."""
+        alpha = 0.10
+        n_reps = 30
+        coverages = []
+        rng = np.random.default_rng(42)
+
+        for _rep in range(n_reps):
+            seed = rng.integers(0, 2**31)
+
+            X, y = make_classification(
+                n_samples=600,
+                n_features=10,
+                n_classes=3,
+                n_informative=5,
+                random_state=seed % (2**31),
+            )
+            X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=seed % (2**31))
+            X_cal, X_test, y_cal, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=seed % (2**31))
+
+            model = RandomForestClassifier(n_estimators=50, random_state=seed % (2**31))
+            model.fit(X_train, y_train)
+
+            cc = ConformalClassifier(
+                model=model,
+                alpha=alpha,
+                nonconformity_function=hinge_nonconformity,
+            )
+            cc.calibrate(X_cal, y_cal)
+            pred_sets = cc.predict(X_test)
+
+            covered = sum(1 for ps, yt in zip(pred_sets, y_test) if yt in ps)
+            coverage = covered / len(y_test)
+            coverages.append(coverage)
+
+        mean_coverage = np.mean(coverages)
+        assert mean_coverage >= (1 - alpha) - 0.03, f"Hinge: mean coverage {mean_coverage:.4f} < {1 - alpha:.2f} - 0.03"

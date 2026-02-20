@@ -7,7 +7,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier.conformal_classifier import ConformalClassifier
-from conformalpy.nonconformity.classification import hinge_nonconformity
+from conformalpy.nonconformity.classification import hinge_nonconformity, lac_nonconformity
 
 
 @pytest.fixture
@@ -244,11 +244,10 @@ class TestPredictPValuesFormula:
         clf = object.__new__(ConformalClassifier)
         clf.model = model
         clf._alpha = 0.1
-        clf.nonconformity_function = hinge_nonconformity
+        clf.nonconformity_function = lac_nonconformity
         clf.mondrian = False
 
-        # Manually set calibration data
-        # Simulated calibration with 3 samples:
+        # Manually set calibration data (LAC scores: 1 - P(y|x)):
         # Sample 0: y=0, P(0)=0.9, score = 0.1
         # Sample 1: y=1, P(1)=0.9, score = 0.1
         # Sample 2: y=0, P(0)=0.8, score = 0.2
@@ -290,10 +289,11 @@ class TestPredictPValuesFormula:
         clf = object.__new__(ConformalClassifier)
         clf.model = model
         clf._alpha = 0.1
-        clf.nonconformity_function = hinge_nonconformity
+        clf.nonconformity_function = lac_nonconformity
         clf.mondrian = True
 
-        # Calibration: 2 samples of class 0, 2 samples of class 1
+        # Calibration (LAC scores: 1 - P(y|x)):
+        # 2 samples of class 0, 2 samples of class 1
         # Class 0 scores: [0.1, 0.2]
         # Class 1 scores: [0.1, 0.3]
         clf._calibration_scores = np.array([0.1, 0.2, 0.1, 0.3])
