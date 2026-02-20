@@ -36,6 +36,7 @@ classification (binary and multiclass), regression, and a complete operational f
    :caption: Part III — Unique Features:
 
    guide/outcomes
+   guide/fcod
    guide/operational_framework
    guide/fairness
 
