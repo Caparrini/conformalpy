@@ -348,3 +348,99 @@ class TestComputeInteractionFcod:
 
         with pytest.raises(ValueError, match="Unknown outcome"):
             compute_interaction_fcod(f1, f2, pred_sets, y_true, outcome="INVALID")
+
+
+# =============================================================================
+# Tests: Multiclass FCOD
+# =============================================================================
+
+
+@pytest.fixture
+def multiclass_data():
+    """Generate multiclass sample data for testing."""
+    np.random.seed(42)
+    n = 500
+    n_classes = 4
+
+    feature = np.random.randn(n)
+
+    prediction_sets = []
+    for f in feature:
+        if f > 0.5:
+            prediction_sets.append({0})  # Confident singleton
+        elif f < -0.5:
+            prediction_sets.append({1, 2})  # Multi-set, may or may not cover
+        else:
+            prediction_sets.append({0, 1, 2, 3})  # Full set
+
+    y_true = np.random.randint(0, n_classes, n)
+
+    return feature, prediction_sets, y_true
+
+
+class TestMulticlassFcod:
+    """Tests for FCOD with multiclass data."""
+
+    def test_multiclass_fcod_has_mc_mu_keys(self, multiclass_data):
+        """Multiclass FCOD should have MC/MU keys, not TS0/TS1."""
+        feature, pred_sets, y_true = multiclass_data
+
+        result = compute_fcod(feature, pred_sets, y_true, n_grid=20, n_classes=4)
+
+        assert "MC" in result
+        assert "MU" in result
+        assert "TS0" not in result
+        assert "TS1" not in result
+
+    def test_multiclass_fcod_proportions_sum_to_one(self, multiclass_data):
+        """Multiclass FCOD proportions should sum to ~1."""
+        feature, pred_sets, y_true = multiclass_data
+
+        result = compute_fcod(feature, pred_sets, y_true, n_grid=20, n_classes=4)
+
+        total = result["SC"] + result["SI"] + result["MC"] + result["MU"] + result["Empty"]
+
+        assert np.all((total >= 0.9) | (result["n_samples"] < 5))
+
+    def test_multiclass_smoothed_fcod_has_mc_mu(self, multiclass_data):
+        """Smoothed multiclass FCOD should have MC/MU keys."""
+        feature, pred_sets, y_true = multiclass_data
+
+        result = compute_fcod_smoothed(feature, pred_sets, y_true, n_grid=30, n_classes=4)
+
+        assert "MC" in result
+        assert "MU" in result
+        assert "TS0" not in result
+
+    def test_multiclass_smoothed_sums_to_one(self, multiclass_data):
+        """Smoothed multiclass FCOD should sum to 1."""
+        feature, pred_sets, y_true = multiclass_data
+
+        result = compute_fcod_smoothed(feature, pred_sets, y_true, n_grid=30, n_classes=4)
+
+        total = result["SC"] + result["SI"] + result["MC"] + result["MU"] + result["Empty"]
+
+        np.testing.assert_allclose(total, 1.0, rtol=1e-10)
+
+    def test_binary_fcod_still_has_ts_keys(self, sample_data):
+        """Binary FCOD should still have TS0/TS1 keys (backward compat)."""
+        feature, pred_sets, y_true = sample_data
+
+        result = compute_fcod(feature, pred_sets, y_true, n_grid=20)
+
+        assert "TS0" in result
+        assert "TS1" in result
+        assert "MC" not in result
+        assert "MU" not in result
+
+    def test_multiclass_interaction_fcod_with_mc(self, multiclass_data):
+        """Interaction FCOD should accept MC as outcome for multiclass."""
+        feature, pred_sets, y_true = multiclass_data
+        f2 = np.random.randn(len(feature))
+
+        result = compute_interaction_fcod(
+            feature, f2, pred_sets, y_true, outcome="MC", n_grid1=10, n_grid2=10, n_classes=4
+        )
+
+        assert result["outcome"] == "MC"
+        assert result["values"].shape == (10, 10)

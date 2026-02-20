@@ -2,10 +2,10 @@
 Outcome categorization for conformal prediction.
 
 This module provides functions to categorize conformal prediction sets into
-interpretable outcomes for binary classification:
+interpretable outcomes for both binary and multiclass classification.
 
 **Categorization Functions:**
-- :func:`categorize_outcomes`: Assign each sample to SC, SI, TS0, TS1, or Empty
+- :func:`categorize_outcomes`: Assign each sample to an outcome category
 - :func:`categorize_outcomes_vectorized`: Fast vectorized version
 
 **Counting & Proportions:**
@@ -24,8 +24,9 @@ interpretable outcomes for binary classification:
 **Utility Functions:**
 - :func:`outcome_indicators`: Boolean arrays for each outcome
 - :func:`get_outcome_mask`: Filter samples by outcome(s)
+- :func:`get_outcome_keys`: Get canonical outcome key list for a given n_classes
 
-**Outcome Definitions (Binary Classification):**
+**Outcome Definitions (Binary Classification, K=2):**
 
 +----------+-----------------------------------------------------------+
 | Outcome  | Meaning                                                   |
@@ -37,6 +38,22 @@ interpretable outcomes for binary classification:
 | **TS0**  | Two-Set true=0: Uncertain, actual outcome was negative    |
 +----------+-----------------------------------------------------------+
 | **TS1**  | Two-Set true=1: Uncertain, actual outcome was positive    |
++----------+-----------------------------------------------------------+
+| **Empty**| Empty set: No class meets threshold                       |
++----------+-----------------------------------------------------------+
+
+**Outcome Definitions (Multiclass Classification, K>2):**
+
++----------+-----------------------------------------------------------+
+| Outcome  | Meaning                                                   |
++==========+===========================================================+
+| **SC**   | Single Correct: Confident and correct                     |
++----------+-----------------------------------------------------------+
+| **SI**   | Single Incorrect: Confident but wrong (failure mode)      |
++----------+-----------------------------------------------------------+
+| **MC**   | Multi-set Covered: Uncertain, true label IS in the set    |
++----------+-----------------------------------------------------------+
+| **MU**   | Multi-set Uncovered: Uncertain, true label NOT in the set |
 +----------+-----------------------------------------------------------+
 | **Empty**| Empty set: No class meets threshold                       |
 +----------+-----------------------------------------------------------+
@@ -54,9 +71,12 @@ Confidence rate: 60%
 """
 
 from .categorization import (
+    BINARY_OUTCOMES,
+    MULTICLASS_OUTCOMES,
     Outcome,
     categorize_outcomes,
     categorize_outcomes_vectorized,
+    get_outcome_keys,
     get_outcome_mask,
     outcome_counts,
     outcome_indicators,
@@ -69,8 +89,10 @@ from .categorization import (
 )
 
 __all__ = [
-    # Enum
+    # Enum & Constants
     "Outcome",
+    "BINARY_OUTCOMES",
+    "MULTICLASS_OUTCOMES",
     # Categorization
     "categorize_outcomes",
     "categorize_outcomes_vectorized",
@@ -87,4 +109,5 @@ __all__ = [
     # Utilities
     "outcome_indicators",
     "get_outcome_mask",
+    "get_outcome_keys",
 ]

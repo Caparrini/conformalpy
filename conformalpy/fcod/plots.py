@@ -16,6 +16,8 @@ OUTCOME_COLORS = {
     "SI": "#e74c3c",  # Red - incorrect and confident (failure)
     "TS0": "#3498db",  # Blue - uncertain, true=0
     "TS1": "#9b59b6",  # Purple - uncertain, true=1
+    "MC": "#f39c12",  # Orange - multi-set covered (multiclass)
+    "MU": "#c0392b",  # Dark red - multi-set uncovered (multiclass)
     "Empty": "#95a5a6",  # Gray - empty sets
 }
 
@@ -24,6 +26,8 @@ OUTCOME_LABELS = {
     "SI": "Single Incorrect (SI)",
     "TS0": "Uncertain, true=0 (TS0)",
     "TS1": "Uncertain, true=1 (TS1)",
+    "MC": "Multi-set Covered (MC)",
+    "MU": "Multi-set Uncovered (MU)",
     "Empty": "Empty Set",
 }
 
@@ -32,8 +36,21 @@ OUTCOME_LABELS_SHORT = {
     "SI": "SI",
     "TS0": "TS0",
     "TS1": "TS1",
+    "MC": "MC",
+    "MU": "MU",
     "Empty": "Empty",
 }
+
+# Canonical outcome keys for auto-detection from FCOD results
+_BINARY_OUTCOME_KEYS = {"SC", "SI", "TS0", "TS1", "Empty"}
+_MULTICLASS_OUTCOME_KEYS = {"SC", "SI", "MC", "MU", "Empty"}
+
+
+def _detect_outcome_keys(fcod_result: dict) -> list[str]:
+    """Detect which outcome keys are present in an FCOD result dict."""
+    if "MC" in fcod_result or "MU" in fcod_result:
+        return ["SC", "SI", "MC", "MU"]
+    return ["SC", "SI", "TS0", "TS1"]
 
 
 def plot_fcod(
@@ -169,7 +186,7 @@ def plot_fcod(
         fig, ax = plt.subplots(figsize=figsize)
 
     if outcomes is None:
-        outcomes = ["SC", "SI", "TS0", "TS1"]
+        outcomes = _detect_outcome_keys(fcod_result)
 
     if colors is None:
         colors = OUTCOME_COLORS
@@ -384,7 +401,7 @@ def plot_stacked_fcod(
         fig, ax = plt.subplots(figsize=figsize)
 
     if outcomes is None:
-        outcomes = ["SC", "SI", "TS0", "TS1"]
+        outcomes = _detect_outcome_keys(fcod_result)
 
     if colors is None:
         colors = OUTCOME_COLORS
@@ -827,7 +844,14 @@ def plot_uncertainty_zones(
     grid = fcod_result["grid"]
     sc = fcod_result["SC"]
     si = fcod_result["SI"]
-    ts = fcod_result["TS0"] + fcod_result["TS1"]
+
+    # Compute uncertainty: TS0+TS1 for binary, MC+MU for multiclass
+    if "TS0" in fcod_result:
+        ts = fcod_result["TS0"] + fcod_result["TS1"]
+        ts_label = "TS (0+1)"
+    else:
+        ts = fcod_result.get("MC", np.zeros_like(sc)) + fcod_result.get("MU", np.zeros_like(sc))
+        ts_label = "MC + MU"
 
     # Classify zones
     safe_mask = sc >= safe_threshold
@@ -852,7 +876,7 @@ def plot_uncertainty_zones(
     # Plot outcome curves on top
     ax.plot(grid, sc, color=OUTCOME_COLORS["SC"], linewidth=2, label="SC")
     ax.plot(grid, si, color=OUTCOME_COLORS["SI"], linewidth=2, label="SI")
-    ax.plot(grid, ts, color="#3498db", linewidth=2, linestyle="--", label="TS (0+1)")
+    ax.plot(grid, ts, color="#3498db", linewidth=2, linestyle="--", label=ts_label)
 
     # Labels
     if xlabel is None:

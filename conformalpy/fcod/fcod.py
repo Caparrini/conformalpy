@@ -2,8 +2,11 @@
 Feature-Conditioned Outcome Distribution (FCOD) computation.
 
 This module computes Feature-Conditioned Outcome Distributions (FCODs) for
-conformal prediction outcomes (SC, SI, TS0, TS1). FCODs show how the
-conditional empirical distribution of each outcome varies with feature values.
+conformal prediction outcomes. FCODs show how the conditional empirical
+distribution of each outcome varies with feature values.
+
+For binary classification, outcomes are: SC, SI, TS0, TS1, Empty.
+For multiclass classification, outcomes are: SC, SI, MC, MU, Empty.
 
 Unlike traditional Partial Dependence Plots (Friedman, 2001) that marginalize
 over other features, FCODs directly compute outcome proportions conditioned
@@ -31,6 +34,7 @@ def compute_fcod(
     bandwidth: Optional[float] = None,
     min_samples_per_bin: int = 10,
     percentile_range: Optional[tuple] = None,
+    n_classes: int | None = None,
 ) -> dict:
     """
     Compute Feature-Conditioned Outcome Distribution on a single feature.
@@ -76,16 +80,18 @@ def compute_fcod(
         noise at feature extremes where data is sparse. If None,
         uses the full range (min to max). Ignored if grid is provided.
 
+    n_classes : int or None, default=None
+        Number of classes. If None, auto-detected. Determines which
+        outcome keys appear in the result (binary: TS0/TS1, multiclass: MC/MU).
+
     Returns
     -------
     result : dict
         Dictionary with:
             - grid: Array of feature values (n_grid,)
-            - SC: Array of SC proportions (n_grid,)
-            - SI: Array of SI proportions (n_grid,)
-            - TS0: Array of TS0 proportions (n_grid,)
-            - TS1: Array of TS1 proportions (n_grid,)
-            - Empty: Array of Empty proportions (n_grid,)
+            - Outcome arrays (n_grid,) — keys depend on n_classes:
+              binary → SC, SI, TS0, TS1, Empty;
+              multiclass → SC, SI, MC, MU, Empty
             - n_samples: Array of sample counts per grid point (n_grid,)
             - feature_name: None (can be set by caller)
             - method: Method used
@@ -106,7 +112,7 @@ def compute_fcod(
     -----
     The FCOD shows how outcome proportions change across the feature range.
     High SC proportion indicates the model is confident and correct.
-    High TS0/TS1 proportion indicates uncertainty (both classes predicted).
+    High TS0/TS1 (binary) or MC (multiclass) proportion indicates uncertainty.
     High SI proportion indicates confident but incorrect predictions.
     """
     feature_values = np.asarray(feature_values)
@@ -134,7 +140,7 @@ def compute_fcod(
         grid = np.asarray(grid)
 
     # Get outcome indicators
-    indicators = outcome_indicators(prediction_sets, y_true)
+    indicators = outcome_indicators(prediction_sets, y_true, n_classes=n_classes)
 
     if method == "binned":
         result = _compute_fcod_binned(feature_values, indicators, grid, min_samples_per_bin)
@@ -177,10 +183,9 @@ def _compute_fcod_binned(
     np.add.at(counts, bin_indices, 1)
 
     result = {"n_samples": counts}
-    outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
 
     # Compute sum and mean for each outcome in single pass
-    for outcome in outcomes:
+    for outcome in indicators:
         indicator = indicators[outcome].astype(np.float64)
         sums = np.zeros(n_grid, dtype=np.float64)
         np.add.at(sums, bin_indices, indicator)
@@ -210,7 +215,6 @@ def _compute_fcod_kernel(
         bandwidth = max(bandwidth, (grid[-1] - grid[0]) / n_grid)  # at least one bin
 
     result = {}
-    outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
 
     # Vectorized: compute all weights at once (n_samples x n_grid)
     # Using broadcasting: feature_values[:, np.newaxis] - grid[np.newaxis, :]
@@ -222,7 +226,7 @@ def _compute_fcod_kernel(
     W_norm = np.divide(W, weights_sum[np.newaxis, :], out=np.zeros_like(W), where=weights_sum[np.newaxis, :] > 0)
 
     # Compute estimates for all outcomes using matrix multiply
-    for outcome in outcomes:
+    for outcome in indicators:
         indicator = indicators[outcome].astype(float)
         # Matrix multiply: (1, n_samples) @ (n_samples, n_grid) = (1, n_grid)
         result[outcome] = indicator @ W_norm
@@ -242,6 +246,7 @@ def compute_fcod_smoothed(
     grid: Optional[np.ndarray] = None,
     sigma: float = 2.0,
     percentile_range: Optional[tuple] = None,
+    n_classes: int | None = None,
 ) -> dict:
     """
     Compute FCOD with Gaussian smoothing for publication-quality curves.
@@ -306,11 +311,15 @@ def compute_fcod_smoothed(
         n_grid=n_fine,
         method="binned",
         percentile_range=percentile_range,
+        n_classes=n_classes,
     )
+
+    # Detect outcome keys from the raw result
+    _meta_keys = {"grid", "n_samples", "feature_name", "method"}
+    outcomes = [k for k in raw_fcod if k not in _meta_keys]
 
     # Apply Gaussian smoothing
     result = {"grid": raw_fcod["grid"]}
-    outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
 
     for outcome in outcomes:
         # Handle NaN before smoothing
@@ -377,6 +386,7 @@ def compute_multi_feature_fcod(
     y_true: np.ndarray,
     n_grid: int = 50,
     method: Literal["binned", "kernel", "smoothed"] = "smoothed",
+    n_classes: int | None = None,
     **kwargs,
 ) -> dict:
     """
@@ -430,7 +440,7 @@ def compute_multi_feature_fcod(
     compute_func = compute_fcod_smoothed if method == "smoothed" else compute_fcod
 
     for i, name in enumerate(feature_names):
-        fcod = compute_func(X[:, i], prediction_sets, y_true, n_grid=n_grid, **kwargs)
+        fcod = compute_func(X[:, i], prediction_sets, y_true, n_grid=n_grid, n_classes=n_classes, **kwargs)
         fcod["feature_name"] = name
         fcods[name] = fcod
 
@@ -445,6 +455,7 @@ def compute_interaction_fcod(
     outcome: str = "SC",
     n_grid1: int = 20,
     n_grid2: int = 20,
+    n_classes: int | None = None,
 ) -> dict:
     """
     Compute 2D interaction FCOD for a specific outcome.
@@ -498,7 +509,7 @@ def compute_interaction_fcod(
     grid2 = np.linspace(feature2_values.min(), feature2_values.max(), n_grid2)
 
     # Get outcome indicator
-    indicators = outcome_indicators(prediction_sets, y_true)
+    indicators = outcome_indicators(prediction_sets, y_true, n_classes=n_classes)
     if outcome not in indicators:
         raise ValueError(f"Unknown outcome '{outcome}'")
     indicator = indicators[outcome].astype(float)

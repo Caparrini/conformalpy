@@ -107,7 +107,10 @@ def bootstrap_fcod_ci(
     # First compute on full data to get the grid
     full_fcod = compute_func(feature_values, prediction_sets, y_true, n_grid=n_grid, **kwargs)
     grid = full_fcod["grid"]
-    outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
+
+    # Detect outcome keys dynamically from the full FCOD result
+    _meta_keys = {"grid", "n_samples", "feature_name", "method"}
+    outcomes = [k for k in full_fcod if k not in _meta_keys]
 
     # Pre-convert prediction_sets to array for faster indexing
     prediction_sets_arr = np.array(prediction_sets, dtype=object)
@@ -222,7 +225,10 @@ def pointwise_binomial_ci(
 
     grid = fcod["grid"]
     n_samples_per_bin = fcod["n_samples"]
-    outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
+
+    # Detect outcome keys dynamically
+    _meta_keys = {"grid", "n_samples", "feature_name", "method"}
+    outcomes = [k for k in fcod if k not in _meta_keys]
 
     z = norm.ppf(1 - (1 - confidence_level) / 2)
 

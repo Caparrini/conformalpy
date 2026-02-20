@@ -278,14 +278,88 @@ plt.tight_layout()
 plt.show()
 
 # %%
+# Multiclass FCOD
+# ----------------
+# For multiclass classification (K>2), the outcome categories change:
+#
+# - **SC** and **SI** remain the same (singleton correct/incorrect)
+# - **MC** (Multi-set Covered) replaces TS0/TS1: multi-set containing the true label
+# - **MU** (Multi-set Uncovered): multi-set NOT containing the true label
+#
+# This generalizes naturally because in binary classification,
+# a two-set always covers both classes, making MU impossible.
+
+from conformalpy.fcod import compute_fcod_smoothed as compute_fcod_smoothed_fn
+
+np.random.seed(42)
+X_mc, y_mc = make_classification(
+    n_samples=3000,
+    n_features=5,
+    n_informative=3,
+    n_classes=4,
+    n_clusters_per_class=1,
+    weights=[0.3, 0.3, 0.2, 0.2],
+    random_state=42,
+)
+feature_names_mc = ["Feature_A", "Feature_B", "Feature_C", "Feature_D", "Feature_E"]
+
+X_train_mc, X_temp_mc, y_train_mc, y_temp_mc = train_test_split(X_mc, y_mc, test_size=0.4, random_state=42)
+X_cal_mc, X_test_mc, y_cal_mc, y_test_mc = train_test_split(
+    X_temp_mc, y_temp_mc, test_size=0.5, random_state=42
+)
+
+model_mc = GradientBoostingClassifier(n_estimators=100, random_state=42)
+model_mc.fit(X_train_mc, y_train_mc)
+
+conf_clf_mc = ConformalClassifier(
+    model=model_mc,
+    alpha=0.10,
+    nonconformity_function=lac_nonconformity,
+)
+conf_clf_mc.calibrate(X_cal_mc, y_cal_mc)
+prediction_sets_mc = conf_clf_mc.predict(X_test_mc)
+
+# Compute multiclass FCOD (uses MC/MU instead of TS0/TS1)
+feature_idx_mc = 0
+feature_values_mc = X_test_mc[:, feature_idx_mc]
+fcod_mc = compute_fcod_smoothed_fn(
+    feature_values_mc, prediction_sets_mc, y_test_mc, n_grid=50, n_classes=4
+)
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+# Line plot
+plot_fcod(
+    fcod_mc,
+    ax=axes[0],
+    xlabel=feature_names_mc[feature_idx_mc],
+    title=f"Multiclass FCOD: {feature_names_mc[feature_idx_mc]}",
+)
+
+# Stacked area plot
+plot_stacked_fcod(
+    fcod_mc,
+    ax=axes[1],
+    xlabel=feature_names_mc[feature_idx_mc],
+    title=f"Multiclass Outcome Distribution: {feature_names_mc[feature_idx_mc]}",
+)
+
+plt.tight_layout()
+plt.show()
+
+print("Multiclass FCOD outcome keys:", [k for k in fcod_mc if k not in ("grid", "n_samples", "feature_name", "method")])
+
+# %%
 # Interpretation
 # --------------
 # Key insights from outcome FCODs:
 #
 # - **Flat SC curve**: Model confidence is stable across feature range
 # - **Rising SC curve**: Model becomes more reliable at higher values
-# - **High TS region**: Feature range where model is uncertain
+# - **High TS region** (binary) / **High MC region** (multiclass):
+#   Feature range where the model is uncertain
 # - **SI spikes**: Dangerous regions where model is confidently wrong
+# - **MU spikes** (multiclass): Regions with multi-set coverage failures
 # - **Low density regions**: FCOD estimates may be unreliable
 #
 # Operational implications:

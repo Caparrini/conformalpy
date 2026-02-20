@@ -3,10 +3,10 @@
 Understanding Prediction Outcomes
 ===================================
 
-The Five Outcomes
-~~~~~~~~~~~~~~~~~
+Binary Classification Outcomes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-For binary classification, every prediction falls into one of five categories:
+For binary classification (K=2), every prediction falls into one of five categories:
 
 .. list-table::
    :header-rows: 1
@@ -36,6 +36,45 @@ For binary classification, every prediction falls into one of five categories:
      - Empty set
      - No class passed threshold
      - Edge case
+
+Multiclass Classification Outcomes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For multiclass classification (K>2), outcomes generalize naturally:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 25 30 30
+
+   * - Outcome
+     - Condition
+     - Meaning
+     - Action
+   * - **SC**
+     - |S|=1, y ∈ S
+     - Confident AND right
+     - Safe to automate
+   * - **SI**
+     - |S|=1, y ∉ S
+     - Confident BUT wrong
+     - Failure mode
+   * - **MC**
+     - |S|>1, y ∈ S
+     - Uncertain, true label covered
+     - Manual review
+   * - **MU**
+     - |S|>1, y ∉ S
+     - Uncertain, true label NOT covered
+     - Coverage failure
+   * - **Empty**
+     - |S|=0
+     - No class passed threshold
+     - Edge case
+
+**Relationship to binary outcomes:**
+In binary classification, MC is equivalent to TS0 ∪ TS1 (both are multi-sets
+that contain the true label, since |S|=2=K means all classes are included).
+MU is impossible in binary because a two-set always covers both classes.
 
 Using Outcomes
 ~~~~~~~~~~~~~~

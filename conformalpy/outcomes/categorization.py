@@ -1,8 +1,9 @@
 """
 Outcome categorization for conformal prediction sets.
 
-This module categorizes conformal prediction sets into interpretable outcomes
-for binary classification problems:
+This module categorizes conformal prediction sets into interpretable outcomes.
+
+**Binary classification (K=2):**
 
 - **SC (Single Correct)**: Singleton set containing the true label - the model
   is confident AND correct.
@@ -14,6 +15,15 @@ for binary classification problems:
   is uncertain, actual outcome was positive.
 - **Empty**: Empty prediction set - possible with some nonconformity measures
   (e.g., hinge/inverse probability).
+
+**Multiclass classification (K>2):**
+
+- **SC (Single Correct)**: Singleton set containing the true label.
+- **SI (Single Incorrect)**: Singleton set NOT containing the true label.
+- **MC (Multi-set Covered)**: Multi-set (|S|>1) that contains the true label.
+- **MU (Multi-set Uncovered)**: Multi-set (|S|>1) that does NOT contain the
+  true label (coverage failure with uncertainty).
+- **Empty**: Empty prediction set.
 
 These outcomes are fundamental for:
 1. Understanding where the model is confident vs uncertain
@@ -30,44 +40,104 @@ import numpy as np
 
 class Outcome(str, Enum):
     """
-    Enumeration of conformal prediction outcomes for binary classification.
+    Enumeration of conformal prediction outcomes.
 
     Attributes
     ----------
     SC : str
-        Single Correct - singleton set with correct class
+        Single Correct - singleton set with correct class.
     SI : str
-        Single Incorrect - singleton set with wrong class
+        Single Incorrect - singleton set with wrong class.
     TS0 : str
-        Two-Set with true label 0 - uncertain, actual negative
+        Two-Set with true label 0 - uncertain, actual negative (binary only).
     TS1 : str
-        Two-Set with true label 1 - uncertain, actual positive
+        Two-Set with true label 1 - uncertain, actual positive (binary only).
+    MC : str
+        Multi-set Covered - multi-set containing true label (multiclass).
+    MU : str
+        Multi-set Uncovered - multi-set not containing true label (multiclass).
     EMPTY : str
-        Empty prediction set
+        Empty prediction set.
     """
 
     SC = "SC"
     SI = "SI"
     TS0 = "TS0"
     TS1 = "TS1"
+    MC = "MC"
+    MU = "MU"
     EMPTY = "Empty"
 
 
 # Type alias for outcome values
-OutcomeType = Literal["SC", "SI", "TS0", "TS1", "Empty"]
+OutcomeType = Literal["SC", "SI", "TS0", "TS1", "MC", "MU", "Empty"]
+
+# Canonical outcome keys by classification type
+BINARY_OUTCOMES = ["SC", "SI", "TS0", "TS1", "Empty"]
+MULTICLASS_OUTCOMES = ["SC", "SI", "MC", "MU", "Empty"]
+
+
+def _detect_n_classes(
+    prediction_sets: list,
+    y_true: np.ndarray,
+) -> int:
+    """
+    Auto-detect the number of classes from prediction sets and true labels.
+
+    Parameters
+    ----------
+    prediction_sets : list of sets or lists
+        Conformal prediction sets.
+    y_true : ndarray
+        True labels.
+
+    Returns
+    -------
+    n_classes : int
+        Detected number of classes (minimum 2).
+    """
+    max_label = int(np.max(y_true)) if len(y_true) > 0 else 0
+    for pset in prediction_sets:
+        s = set(pset) if not isinstance(pset, set) else pset
+        if s:
+            max_label = max(max_label, max(s))
+    return max(max_label + 1, 2)
+
+
+def get_outcome_keys(n_classes: int | None = None) -> list[str]:
+    """
+    Return the canonical outcome keys for the given number of classes.
+
+    Parameters
+    ----------
+    n_classes : int or None
+        Number of classes. If None or 2, returns binary outcomes.
+
+    Returns
+    -------
+    keys : list of str
+        Outcome key names.
+    """
+    if n_classes is None or n_classes == 2:
+        return list(BINARY_OUTCOMES)
+    return list(MULTICLASS_OUTCOMES)
 
 
 def categorize_outcomes(
     prediction_sets: list,
     y_true: np.ndarray,
     return_type: Literal["array", "enum"] = "array",
+    n_classes: int | None = None,
 ) -> np.ndarray:
     """
-    Categorize each prediction set into one of five outcomes.
+    Categorize each prediction set into outcome categories.
 
-    For binary classification, this function assigns each prediction set
-    to one of: SC (Single Correct), SI (Single Incorrect), TS0 (Two-Set
-    with true=0), TS1 (Two-Set with true=1), or Empty.
+    For binary classification (n_classes=2), assigns each prediction set
+    to one of: SC, SI, TS0, TS1, or Empty.
+
+    For multiclass classification (n_classes>2), assigns each prediction set
+    to one of: SC, SI, MC (Multi-set Covered), MU (Multi-set Uncovered),
+    or Empty.
 
     Parameters
     ----------
@@ -76,10 +146,15 @@ def categorize_outcomes(
         a set or list containing the predicted class labels.
 
     y_true : array-like of shape (n_samples,)
-        True binary labels (0 or 1).
+        True labels.
 
     return_type : {"array", "enum"}, default="array"
         If "array", returns string labels. If "enum", returns Outcome enum values.
+
+    n_classes : int or None, default=None
+        Number of classes. If None, auto-detected from prediction sets and
+        y_true. If 2, uses binary outcomes (TS0/TS1). If >2, uses multiclass
+        outcomes (MC/MU).
 
     Returns
     -------
@@ -93,19 +168,22 @@ def categorize_outcomes(
     >>> categorize_outcomes(prediction_sets, y_true)
     array(['SC', 'SI', 'TS0', 'TS1', 'Empty'], dtype='<U5')
 
+    >>> # Multiclass example
+    >>> prediction_sets = [{0}, {1}, {0, 1, 2}, {1, 2}, set()]
+    >>> y_true = np.array([0, 0, 1, 0, 2])
+    >>> categorize_outcomes(prediction_sets, y_true, n_classes=3)
+    array(['SC', 'SI', 'MC', 'MU', 'Empty'], dtype='<U5')
+
     Notes
     -----
     The outcomes have the following interpretation:
 
     - **SC** indicates the model made a confident, correct prediction
     - **SI** indicates a confident but wrong prediction (failure mode)
-    - **TS0/TS1** indicate uncertainty - the model hedged by including both classes
+    - **TS0/TS1** (binary) indicate uncertainty with true class distinction
+    - **MC** (multiclass) indicates uncertainty but the true class is covered
+    - **MU** (multiclass) indicates uncertainty and the true class is NOT covered
     - **Empty** can occur with hinge nonconformity when no class meets the threshold
-
-    For operational frameworks:
-    - High SC rate → good for automatic decisions
-    - High SI rate → model needs improvement or recalibration
-    - High TS rate → consider manual review for these cases
     """
     y_true = np.asarray(y_true)
     n_samples = len(prediction_sets)
@@ -115,6 +193,10 @@ def categorize_outcomes(
             f"Length mismatch: prediction_sets has {n_samples} elements, y_true has {len(y_true)} elements"
         )
 
+    if n_classes is None:
+        n_classes = _detect_n_classes(prediction_sets, y_true)
+
+    is_binary = n_classes == 2
     outcomes = np.empty(n_samples, dtype=object)
 
     for i, (pset, y) in enumerate(zip(prediction_sets, y_true)):
@@ -128,18 +210,18 @@ def categorize_outcomes(
                 outcomes[i] = Outcome.SC if return_type == "enum" else "SC"
             else:
                 outcomes[i] = Outcome.SI if return_type == "enum" else "SI"
-        elif size == 2:
-            if y == 0:
-                outcomes[i] = Outcome.TS0 if return_type == "enum" else "TS0"
-            else:
-                outcomes[i] = Outcome.TS1 if return_type == "enum" else "TS1"
         else:
-            # For multiclass (>2 classes), treat as uncertain
-            # This shouldn't happen in binary classification
-            if y == 0:
-                outcomes[i] = Outcome.TS0 if return_type == "enum" else "TS0"
+            # Multi-set: |S| >= 2
+            if is_binary:
+                if y == 0:
+                    outcomes[i] = Outcome.TS0 if return_type == "enum" else "TS0"
+                else:
+                    outcomes[i] = Outcome.TS1 if return_type == "enum" else "TS1"
             else:
-                outcomes[i] = Outcome.TS1 if return_type == "enum" else "TS1"
+                if y in pset:
+                    outcomes[i] = Outcome.MC if return_type == "enum" else "MC"
+                else:
+                    outcomes[i] = Outcome.MU if return_type == "enum" else "MU"
 
     if return_type == "array":
         return outcomes.astype(str)
@@ -150,6 +232,7 @@ def categorize_outcomes(
 def categorize_outcomes_vectorized(
     prediction_sets: list,
     y_true: np.ndarray,
+    n_classes: int | None = None,
 ) -> np.ndarray:
     """
     Vectorized version of outcome categorization for better performance.
@@ -166,6 +249,10 @@ def categorize_outcomes_vectorized(
         True labels. For binary classification, should be 0 or 1.
         For multiclass, can be any integer class labels.
 
+    n_classes : int or None, default=None
+        Number of classes. If None, auto-detected. If 2, uses binary
+        outcomes (TS0/TS1). If >2, uses multiclass outcomes (MC/MU).
+
     Returns
     -------
     outcomes : ndarray of shape (n_samples,)
@@ -178,17 +265,18 @@ def categorize_outcomes_vectorized(
     Notes
     -----
     For binary classification (2 classes), outcomes are:
-    - SC: singleton correct
-    - SI: singleton incorrect
-    - TS0: two-set with true label 0
-    - TS1: two-set with true label 1
-    - Empty: empty set
+    SC, SI, TS0, TS1, Empty.
 
-    For multiclass (>2 classes), multi-sets are still labeled TS0/TS1
-    based on whether true label is 0 or not, for backward compatibility.
+    For multiclass (>2 classes), outcomes are:
+    SC, SI, MC (Multi-set Covered), MU (Multi-set Uncovered), Empty.
     """
     y_true = np.asarray(y_true)
     n_samples = len(prediction_sets)
+
+    if n_classes is None:
+        n_classes = _detect_n_classes(prediction_sets, y_true)
+
+    is_binary = n_classes == 2
 
     # Compute set sizes and containment
     sizes = np.array([len(pset) for pset in prediction_sets])
@@ -212,9 +300,12 @@ def categorize_outcomes_vectorized(
     outcomes[singleton_mask & ~contains_true] = "SI"
 
     # Multi-sets (two or more classes)
-    # For backward compatibility with binary, use TS0 when y=0, TS1 otherwise
-    outcomes[multiset_mask & (y_true == 0)] = "TS0"
-    outcomes[multiset_mask & (y_true != 0)] = "TS1"
+    if is_binary:
+        outcomes[multiset_mask & (y_true == 0)] = "TS0"
+        outcomes[multiset_mask & (y_true != 0)] = "TS1"
+    else:
+        outcomes[multiset_mask & contains_true] = "MC"
+        outcomes[multiset_mask & ~contains_true] = "MU"
 
     return outcomes
 
@@ -222,6 +313,7 @@ def categorize_outcomes_vectorized(
 def outcome_counts(
     prediction_sets: list,
     y_true: np.ndarray,
+    n_classes: int | None = None,
 ) -> dict[str, int]:
     """
     Count the number of samples in each outcome category.
@@ -232,13 +324,17 @@ def outcome_counts(
         Conformal prediction sets, one per sample.
 
     y_true : array-like of shape (n_samples,)
-        True binary labels (0 or 1).
+        True labels.
+
+    n_classes : int or None, default=None
+        Number of classes. If None, auto-detected.
 
     Returns
     -------
     counts : dict
         Dictionary mapping outcome names to counts.
-        Keys are: "SC", "SI", "TS0", "TS1", "Empty"
+        Keys are "SC", "SI", "TS0", "TS1", "Empty" for binary,
+        or "SC", "SI", "MC", "MU", "Empty" for multiclass.
 
     Examples
     --------
@@ -247,18 +343,21 @@ def outcome_counts(
     >>> outcome_counts(prediction_sets, y_true)
     {'SC': 2, 'SI': 1, 'TS0': 1, 'TS1': 1, 'Empty': 0}
     """
-    outcomes = categorize_outcomes_vectorized(prediction_sets, y_true)
+    outcomes = categorize_outcomes_vectorized(prediction_sets, y_true, n_classes=n_classes)
     unique, counts = np.unique(outcomes, return_counts=True)
     count_dict = dict(zip(unique, counts))
 
-    # Ensure all outcomes are present
-    all_outcomes = ["SC", "SI", "TS0", "TS1", "Empty"]
+    if n_classes is None:
+        n_classes = _detect_n_classes(prediction_sets, np.asarray(y_true))
+
+    all_outcomes = get_outcome_keys(n_classes)
     return {outcome: count_dict.get(outcome, 0) for outcome in all_outcomes}
 
 
 def outcome_proportions(
     prediction_sets: list,
     y_true: np.ndarray,
+    n_classes: int | None = None,
 ) -> dict[str, float]:
     """
     Compute the proportion of samples in each outcome category.
@@ -269,13 +368,15 @@ def outcome_proportions(
         Conformal prediction sets, one per sample.
 
     y_true : array-like of shape (n_samples,)
-        True binary labels (0 or 1).
+        True labels.
+
+    n_classes : int or None, default=None
+        Number of classes. If None, auto-detected.
 
     Returns
     -------
     proportions : dict
         Dictionary mapping outcome names to proportions (0 to 1).
-        Keys are: "SC", "SI", "TS0", "TS1", "Empty"
 
     Examples
     --------
@@ -289,7 +390,7 @@ def outcome_proportions(
     -----
     The proportions always sum to 1.0 (within floating point precision).
     """
-    counts = outcome_counts(prediction_sets, y_true)
+    counts = outcome_counts(prediction_sets, y_true, n_classes=n_classes)
     total = sum(counts.values())
 
     if total == 0:
@@ -301,6 +402,7 @@ def outcome_proportions(
 def outcome_indicators(
     prediction_sets: list,
     y_true: np.ndarray,
+    n_classes: int | None = None,
 ) -> dict[str, np.ndarray]:
     """
     Compute binary indicator arrays for each outcome.
@@ -314,14 +416,19 @@ def outcome_indicators(
         Conformal prediction sets, one per sample.
 
     y_true : array-like of shape (n_samples,)
-        True binary labels (0 or 1).
+        True labels.
+
+    n_classes : int or None, default=None
+        Number of classes. If None, auto-detected.
 
     Returns
     -------
     indicators : dict
         Dictionary mapping outcome names to boolean arrays.
         Each array has shape (n_samples,) with True where the sample
-        belongs to that outcome.
+        belongs to that outcome. Keys depend on n_classes:
+        binary → SC, SI, TS0, TS1, Empty;
+        multiclass → SC, SI, MC, MU, Empty.
 
     Examples
     --------
@@ -333,20 +440,19 @@ def outcome_indicators(
     >>> indicators['TS1']
     array([False, False, False,  True, False])
     """
-    outcomes = categorize_outcomes_vectorized(prediction_sets, y_true)
+    outcomes = categorize_outcomes_vectorized(prediction_sets, y_true, n_classes=n_classes)
 
-    return {
-        "SC": outcomes == "SC",
-        "SI": outcomes == "SI",
-        "TS0": outcomes == "TS0",
-        "TS1": outcomes == "TS1",
-        "Empty": outcomes == "Empty",
-    }
+    if n_classes is None:
+        n_classes = _detect_n_classes(prediction_sets, np.asarray(y_true))
+
+    keys = get_outcome_keys(n_classes)
+    return {key: outcomes == key for key in keys}
 
 
 def outcome_summary(
     prediction_sets: list,
     y_true: np.ndarray,
+    n_classes: int | None = None,
 ) -> dict:
     """
     Compute a comprehensive summary of outcome statistics.
@@ -357,7 +463,10 @@ def outcome_summary(
         Conformal prediction sets, one per sample.
 
     y_true : array-like of shape (n_samples,)
-        True binary labels (0 or 1).
+        True labels.
+
+    n_classes : int or None, default=None
+        Number of classes. If None, auto-detected.
 
     Returns
     -------
@@ -367,9 +476,9 @@ def outcome_summary(
             - counts: Count per outcome
             - proportions: Proportion per outcome
             - confidence_rate: Proportion of singleton sets (SC + SI)
-            - uncertainty_rate: Proportion of two-sets (TS0 + TS1)
-            - accuracy_when_confident: SC / (SC + SI) - accuracy among confident predictions
-            - coverage: Proportion where true label is in set (SC + TS0 + TS1) / total
+            - uncertainty_rate: Proportion of multi-sets
+            - accuracy_when_confident: SC / (SC + SI)
+            - coverage: Proportion where true label is in prediction set
 
     Examples
     --------
@@ -379,13 +488,22 @@ def outcome_summary(
     >>> print(f"Confidence rate: {summary['confidence_rate']:.1%}")
     Confidence rate: 60.0%
     """
-    counts = outcome_counts(prediction_sets, y_true)
-    proportions = outcome_proportions(prediction_sets, y_true)
+    counts = outcome_counts(prediction_sets, y_true, n_classes=n_classes)
+    proportions = outcome_proportions(prediction_sets, y_true, n_classes=n_classes)
     n_samples = sum(counts.values())
+
+    if n_classes is None:
+        n_classes = _detect_n_classes(prediction_sets, np.asarray(y_true))
 
     # Derived metrics
     confident_count = counts["SC"] + counts["SI"]
-    uncertain_count = counts["TS0"] + counts["TS1"]
+
+    if n_classes == 2:
+        uncertain_count = counts["TS0"] + counts["TS1"]
+        covered_count = counts["SC"] + counts["TS0"] + counts["TS1"]
+    else:
+        uncertain_count = counts["MC"] + counts["MU"]
+        covered_count = counts["SC"] + counts["MC"]
 
     confidence_rate = confident_count / n_samples if n_samples > 0 else 0.0
     uncertainty_rate = uncertain_count / n_samples if n_samples > 0 else 0.0
@@ -394,7 +512,6 @@ def outcome_summary(
     accuracy_when_confident = counts["SC"] / confident_count if confident_count > 0 else np.nan
 
     # Coverage (true label in prediction set)
-    covered_count = counts["SC"] + counts["TS0"] + counts["TS1"]
     coverage = covered_count / n_samples if n_samples > 0 else 0.0
 
     return {
@@ -412,6 +529,7 @@ def get_outcome_mask(
     prediction_sets: list,
     y_true: np.ndarray,
     outcomes: Union[str, list[str]],
+    n_classes: int | None = None,
 ) -> np.ndarray:
     """
     Get a boolean mask for samples belonging to specified outcomes.
@@ -422,11 +540,14 @@ def get_outcome_mask(
         Conformal prediction sets, one per sample.
 
     y_true : array-like of shape (n_samples,)
-        True binary labels (0 or 1).
+        True labels.
 
     outcomes : str or list of str
         Outcome(s) to select. Can be a single outcome like "SC" or
-        a list like ["TS0", "TS1"].
+        a list like ["TS0", "TS1"] (binary) or ["MC", "MU"] (multiclass).
+
+    n_classes : int or None, default=None
+        Number of classes. If None, auto-detected.
 
     Returns
     -------
@@ -451,12 +572,13 @@ def get_outcome_mask(
     if isinstance(outcomes, str):
         outcomes = [outcomes]
 
-    indicators = outcome_indicators(prediction_sets, y_true)
+    indicators = outcome_indicators(prediction_sets, y_true, n_classes=n_classes)
 
     mask = np.zeros(len(prediction_sets), dtype=bool)
     for outcome in outcomes:
         if outcome not in indicators:
-            raise ValueError(f"Unknown outcome '{outcome}'. Valid outcomes are: SC, SI, TS0, TS1, Empty")
+            valid = ", ".join(indicators.keys())
+            raise ValueError(f"Unknown outcome '{outcome}'. Valid outcomes are: {valid}")
         mask |= indicators[outcome]
 
     return mask

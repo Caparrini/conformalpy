@@ -3,7 +3,10 @@ Feature-Conditioned Outcome Distribution (FCOD) for conformal prediction.
 
 This module provides tools for computing and visualizing Feature-Conditioned
 Outcome Distributions (FCODs) that show how the proportion of each conformal
-outcome (SC, SI, TS0, TS1) varies with feature values.
+outcome varies with feature values.
+
+For binary classification, outcomes are: SC, SI, TS0, TS1, Empty.
+For multiclass classification (K>2), outcomes are: SC, SI, MC, MU, Empty.
 
 Unlike traditional Partial Dependence Plots (Friedman, 2001) that show expected
 predictions marginalized over other features, FCODs compute the conditional
