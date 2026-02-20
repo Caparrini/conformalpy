@@ -28,8 +28,6 @@ outcomes
     Outcome categorization (SC, SI, TS0, TS1)
 fcod
     Feature-Conditioned Outcome Distribution
-pdp
-    Deprecated alias for fcod (backward compatibility)
 framework
     Operational decision framework (zones, rules, impact)
 plots
@@ -56,7 +54,6 @@ from . import (
     logging,
     nonconformity,
     outcomes,
-    pdp,
     plots,
     regressor,
     risk_control,
@@ -77,7 +74,6 @@ __all__ = [
     "nonconformity",
     "outcomes",
     "fcod",
-    "pdp",
     "plots",
     "regressor",
     "risk_control",

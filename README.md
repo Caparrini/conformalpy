@@ -14,8 +14,8 @@ A Python library for **Conformal Prediction** with a focus on operational deploy
 - **Classification**: Binary and multiclass with ICP, CV+, and Mondrian methods
 - **Regression**: Split conformal, CQR, Normalized, and Jackknife+ methods
 - **Runtime Alpha**: Change confidence level at prediction time without recalibration
-- **Operational Framework**: Outcome categorization (SC/SI/TS), decision rules, cost-benefit analysis
-- **Rich Visualization**: Coverage analysis, prediction intervals, outcome PDPs
+- **Operational Framework**: Outcome categorization (SC/SI/TS0/TS1 for binary; SC/SI/MC/MU for multiclass), decision rules, cost-benefit analysis
+- **Rich Visualization**: Coverage analysis, prediction intervals, FCODs (Feature-Conditioned Outcome Distributions)
 - **sklearn Compatible**: Follows scikit-learn API conventions
 
 ## Installation
@@ -107,9 +107,11 @@ intervals_multi = conformal.predict_interval(X_test, alpha=[0.05, 0.10, 0.20])
 ```python
 from conformalpy.classifier import ConformalClassifier
 from conformalpy.nonconformity.classification import (
-    lac_nonconformity,   # LAC (Least Ambiguous Classifier): smallest sets
-    aps_nonconformity,   # APS (Adaptive Prediction Sets): no empty sets
-    raps_nonconformity,  # RAPS (Regularized APS): balanced
+    lac_nonconformity,    # LAC (Least Ambiguous Classifier): smallest sets
+    aps_nonconformity,    # APS (Adaptive Prediction Sets): no empty sets
+    raps_nonconformity,   # RAPS (Regularized APS): balanced
+    saps_nonconformity,   # SAPS (Sorted Adaptive Prediction Sets): sorted variant
+    hinge_nonconformity,  # Hinge: margin-based scores
 )
 
 # Standard ICP
@@ -131,13 +133,13 @@ cv_plus.fit(X_train, y_train)  # No separate calibration needed
 ### Regression
 
 ```python
-from conformalpy.regressor import ConformalRegressor, CQRRegressor, NormalizedConformalRegressor
+from conformalpy.regressor import ConformalRegressor, CQR, NormalizedConformalRegressor
 
 # Split conformal (symmetric intervals)
 split = ConformalRegressor(model, alpha=0.1)
 
 # CQR (adaptive intervals via quantile regression)
-cqr = CQRRegressor(quantile_model, alpha=0.1)
+cqr = CQR(model_lower=quantile_lower, model_upper=quantile_upper, alpha=0.1)
 
 # Normalized (scaled by predicted uncertainty)
 normalized = NormalizedConformalRegressor(model, sigma_model, alpha=0.1)
@@ -172,7 +174,8 @@ winkler = winkler_score(intervals, y_test, alpha=0.1)
 from conformalpy.outcomes import categorize_outcomes, outcome_summary
 from conformalpy.framework import classify_zones, compute_expected_cost
 
-# Categorize predictions: SC (correct), SI (incorrect), TS (uncertain)
+# Binary: SC (correct), SI (incorrect), TS0/TS1 (two-set)
+# Multiclass: SC (correct), SI (incorrect), MC (multi-covered), MU (multi-uncovered)
 outcomes = categorize_outcomes(prediction_sets, y_test)
 
 # Operational zones: Safe, Uncertain, Problematic
@@ -189,6 +192,76 @@ cost = compute_expected_cost(outcomes, costs={'si': 100, 'review': 10})
 | LAC | Possible | Smallest | When empty sets are acceptable |
 | APS | Never | Larger | When adaptiveness is important |
 | RAPS | Never | Small | General use (recommended) |
+| SAPS | Never | Small | Sorted variant of APS |
+| Hinge | Possible | Smallest | Margin-based scoring |
+
+## Additional Features
+
+### Time Series
+
+Adaptive Conformal Inference (ACI) for sequential data under distribution shift.
+
+```python
+from conformalpy.timeseries import AdaptiveConformalRegressor
+
+aci = AdaptiveConformalRegressor(model=model, alpha=0.1, gamma=0.01)
+```
+
+### Risk Control
+
+Conformal Risk Control (CRC), RCPS, and Learn-then-Test (LTT) for multi-label and custom loss functions.
+
+```python
+from conformalpy.risk_control import ConformalRiskController
+```
+
+### FCODs (Feature-Conditioned Outcome Distributions)
+
+Visualize how prediction outcomes (SC, SI, MC, MU, etc.) vary as a function of input features — an original contribution of conformalpy.
+
+```python
+from conformalpy.fcod import compute_fcod, plot_fcod
+```
+
+### Multi-Output Regression
+
+Marginal, Bonferroni-corrected, and max-residual strategies for multi-target regression.
+
+```python
+from conformalpy.regressor import MultiOutputConformalRegressor
+```
+
+### Jackknife+
+
+Leave-one-out conformal regressor with finite-sample coverage guarantees.
+
+```python
+from conformalpy.regressor import JackknifePlusRegressor
+```
+
+### Conformal Predictive Distributions
+
+Full predictive distributions (CDFs) via conformal prediction.
+
+```python
+from conformalpy.regressor import ConformalPredictiveDistribution
+```
+
+### Deep Learning Integration
+
+Adapters for PyTorch and TensorFlow models.
+
+```python
+from conformalpy.deep_learning import TorchClassifierWrapper
+```
+
+### Diagnostics
+
+Exchangeability testing via martingales and plugin methods.
+
+```python
+from conformalpy.diagnostics import ExchangeabilityTest
+```
 
 ## Documentation
 
@@ -215,7 +288,13 @@ See `benchmarks/` for full comparison.
 - Sadinle, M., Lei, J., & Wasserman, L. (2019). *Least Ambiguous Set-Valued Classifiers*. JASA. (LAC)
 - Romano, Y., Sesia, M., & Candès, E. J. (2020). *Classification with Valid and Adaptive Coverage*. NeurIPS. (APS)
 - Angelopoulos, A. N., et al. (2021). *Uncertainty Sets for Image Classifiers using Conformal Prediction*. ICLR. (RAPS)
+- Huang, J., et al. (2024). *Conformal Prediction for Deep Classifier via Label Ranking*. ICML. (SAPS)
 - Romano, Y., Patterson, E., & Candès, E. J. (2019). *Conformalized Quantile Regression*. NeurIPS. (CQR)
+
+**Additional Methods:**
+- Gibbs, I. & Candès, E. (2021). *Adaptive Conformal Inference Under Distribution Shift*. NeurIPS. (ACI)
+- Barber, R. F., et al. (2021). *Predictive Inference with the Jackknife+*. Annals of Statistics.
+- Bates, S., et al. (2021). *Distribution-Free, Risk-Controlling Prediction Sets*. Journal of the ACM.
 
 ## Contributing
 
