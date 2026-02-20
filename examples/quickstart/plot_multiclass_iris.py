@@ -55,12 +55,8 @@ print(f"Dataset: {len(y)} samples, {len(class_names)} classes")
 print(f"Classes: {list(class_names)}")
 
 # Split: 60% train, 20% calibration, 20% test
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42, stratify=y
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
 
 print("\nSplit sizes:")
 print(f"  Train: {len(y_train)}")
@@ -128,16 +124,16 @@ for i in range(10):
 
 summary = conformal_classification_summary(prediction_sets, y_test)
 
-print(f"\n{'='*50}")
+print(f"\n{'=' * 50}")
 print("COVERAGE METRICS")
-print(f"{'='*50}")
+print(f"{'=' * 50}")
 print(f"Target coverage (1 - α): {1 - alpha:.1%}")
 print(f"Empirical coverage:      {summary['coverage']:.1%}")
 print(f"Average set size:        {summary['avg_set_size']:.2f}")
-print(f"{'='*50}")
+print(f"{'=' * 50}")
 
 # Verify guarantee
-if summary['coverage'] >= 1 - alpha - 0.01:  # Small tolerance for finite sample
+if summary["coverage"] >= 1 - alpha - 0.01:  # Small tolerance for finite sample
     print("✓ Coverage guarantee satisfied!")
 else:
     print("✗ Coverage below target (may happen with small samples)")
@@ -149,7 +145,7 @@ else:
 
 eff = efficiency_score(prediction_sets, n_classes=cc.n_classes_)
 print(f"\nEfficiency score: {eff:.3f}")
-print(f"  (1.0 = all singletons, {1/cc.n_classes_:.3f} = all full sets)")
+print(f"  (1.0 = all singletons, {1 / cc.n_classes_:.3f} = all full sets)")
 
 # %%
 # Class-Conditional Coverage
@@ -179,7 +175,7 @@ print("\n" + classification_coverage_report(prediction_sets, y_test, alpha=alpha
 
 outcomes = categorize_outcomes(prediction_sets, y_test)
 outcome_stats = outcome_summary(prediction_sets, y_test)
-proportions = outcome_stats['proportions']
+proportions = outcome_stats["proportions"]
 
 print("\nOutcome Distribution:")
 print("-" * 40)
@@ -189,7 +185,7 @@ print(f"  Multi-sets (TS0+TS1):     {outcome_stats['uncertainty_rate']:.1%}")
 print(f"  Empty sets:               {proportions['Empty']:.1%}")
 
 print(f"\nConfidence rate (singletons): {outcome_stats['confidence_rate']:.1%}")
-if not np.isnan(outcome_stats['accuracy_when_confident']):
+if not np.isnan(outcome_stats["accuracy_when_confident"]):
     print(f"Accuracy when confident:      {outcome_stats['accuracy_when_confident']:.1%}")
 else:
     print("Accuracy when confident:      N/A (no singletons)")
@@ -204,7 +200,7 @@ zone_stats = zone_summary(prediction_sets, y_test)
 
 print("\nOperational Zone Distribution:")
 print("-" * 40)
-for zone, prop in zone_stats['proportions'].items():
+for zone, prop in zone_stats["proportions"].items():
     print(f"  {zone:15s}: {prop:.1%}")
 
 # %%
@@ -214,10 +210,7 @@ for zone, prop in zone_stats['proportions'].items():
 
 from conformalpy.plots import plot_prediction_set_size_distribution
 
-plot_prediction_set_size_distribution(
-    prediction_sets,
-    title="Prediction Set Size Distribution (Iris, 3-class)"
-)
+plot_prediction_set_size_distribution(prediction_sets, title="Prediction Set Size Distribution (Iris, 3-class)")
 plt.tight_layout()
 plt.show()
 
@@ -230,20 +223,21 @@ fig, ax = plt.subplots(figsize=(8, 5))
 
 classes = list(class_cov.keys())
 coverages = [class_cov[c] for c in classes]
-colors = ['#2ecc71' if c >= 1 - alpha else '#e74c3c' for c in coverages]
+colors = ["#2ecc71" if c >= 1 - alpha else "#e74c3c" for c in coverages]
 
-bars = ax.bar([class_names[c] for c in classes], coverages, color=colors, edgecolor='black')
-ax.axhline(y=1 - alpha, color='red', linestyle='--', linewidth=2, label=f'Target (1-α = {1-alpha:.0%})')
-ax.set_xlabel('Class')
-ax.set_ylabel('Coverage')
-ax.set_title('Class-Conditional Coverage (Iris Dataset)')
+bars = ax.bar([class_names[c] for c in classes], coverages, color=colors, edgecolor="black")
+ax.axhline(y=1 - alpha, color="red", linestyle="--", linewidth=2, label=f"Target (1-α = {1 - alpha:.0%})")
+ax.set_xlabel("Class")
+ax.set_ylabel("Coverage")
+ax.set_title("Class-Conditional Coverage (Iris Dataset)")
 ax.set_ylim(0, 1.1)
 ax.legend()
 
 # Add value labels on bars
 for bar, cov in zip(bars, coverages):
-    ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.02,
-            f'{cov:.1%}', ha='center', va='bottom', fontsize=10)
+    ax.text(
+        bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.02, f"{cov:.1%}", ha="center", va="bottom", fontsize=10
+    )
 
 plt.tight_layout()
 plt.show()
@@ -263,28 +257,26 @@ outcome_counts = Counter(outcomes)
 labels = []
 sizes = []
 colors_map = {
-    'SC': '#2ecc71',   # Green - correct
-    'SI': '#e74c3c',   # Red - incorrect
-    'TS0': '#3498db',  # Blue - uncertain
-    'TS1': '#9b59b6',  # Purple - uncertain
-    'Empty': '#95a5a6', # Gray - empty
+    "SC": "#2ecc71",  # Green - correct
+    "SI": "#e74c3c",  # Red - incorrect
+    "TS0": "#3498db",  # Blue - uncertain
+    "TS1": "#9b59b6",  # Purple - uncertain
+    "Empty": "#95a5a6",  # Gray - empty
 }
 
 # For multiclass, we may have outcomes like "TS0" for covered multi-sets
-for outcome in ['SC', 'SI', 'TS0', 'TS1', 'Empty']:
+for outcome in ["SC", "SI", "TS0", "TS1", "Empty"]:
     count = outcome_counts.get(outcome, 0)
     if count > 0:
         labels.append(outcome)
         sizes.append(count)
 
-colors = [colors_map.get(l, '#95a5a6') for l in labels]
+colors = [colors_map.get(l, "#95a5a6") for l in labels]
 
 wedges, texts, autotexts = ax.pie(
-    sizes, labels=labels, colors=colors,
-    autopct='%1.1f%%', startangle=90,
-    explode=[0.02] * len(sizes)
+    sizes, labels=labels, colors=colors, autopct="%1.1f%%", startangle=90, explode=[0.02] * len(sizes)
 )
-ax.set_title('Outcome Distribution (Iris Dataset)')
+ax.set_title("Outcome Distribution (Iris Dataset)")
 
 plt.tight_layout()
 plt.show()
@@ -302,13 +294,13 @@ plt.show()
 # The conformalpy library handles multiclass classification naturally,
 # extending all binary classification functionality to K > 2 classes.
 
-print("\n" + "="*50)
+print("\n" + "=" * 50)
 print("SUMMARY")
-print("="*50)
+print("=" * 50)
 print(f"Dataset:           Iris ({cc.n_classes_} classes)")
-print(f"Target coverage:   {1-alpha:.0%}")
+print(f"Target coverage:   {1 - alpha:.0%}")
 print(f"Achieved coverage: {summary['coverage']:.1%}")
 print(f"Efficiency:        {eff:.1%}")
 print(f"Confidence rate:   {outcome_stats['confidence_rate']:.1%}")
 print(f"Accuracy (conf.):  {outcome_stats['accuracy_when_confident']:.1%}")
-print("="*50)
+print("=" * 50)

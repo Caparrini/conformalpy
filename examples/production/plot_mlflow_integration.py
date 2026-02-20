@@ -40,12 +40,8 @@ X, y = make_classification(
 )
 
 # Split into train, calibration, and test sets
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
 
 print(f"Train: {len(y_train)}, Calibration: {len(y_calib)}, Test: {len(y_test)}")
 
@@ -102,9 +98,9 @@ if MLFLOW_AVAILABLE:
     with mlflow.start_run(run_name="rf_conformal_alpha_0.1"):
         # Create callback for automatic logging
         callback = ConformalMLflowCallback(
-            log_params=True,   # Log estimator parameters
+            log_params=True,  # Log estimator parameters
             log_metrics=True,  # Log calibration and prediction metrics
-            prefix="",         # Prefix for metric names (useful for multiple models)
+            prefix="",  # Prefix for metric names (useful for multiple models)
         )
 
         # Create conformal classifier with callback
@@ -142,7 +138,7 @@ if MLFLOW_AVAILABLE:
     with mlflow.start_run(run_name="multi_alpha_comparison"):
         for alpha in alphas:
             # Use prefix to distinguish metrics
-            prefix = f"alpha{int(alpha*100):02d}_"
+            prefix = f"alpha{int(alpha * 100):02d}_"
             callback = ConformalMLflowCallback(prefix=prefix)
 
             cc = ConformalClassifier(
@@ -158,10 +154,12 @@ if MLFLOW_AVAILABLE:
             pred_sets = cc.predict(X_test)
             avg_size = np.mean([len(s) for s in pred_sets])
 
-            mlflow.log_metrics({
-                f"{prefix}test_coverage": coverage,
-                f"{prefix}test_avg_set_size": avg_size,
-            })
+            mlflow.log_metrics(
+                {
+                    f"{prefix}test_coverage": coverage,
+                    f"{prefix}test_avg_set_size": avg_size,
+                }
+            )
 
             print(f"Alpha={alpha}: coverage={coverage:.3f}, avg_size={avg_size:.2f}")
 
@@ -203,12 +201,8 @@ from conformalpy.regressor import ConformalRegressor
 
 # Create regression data
 X_reg, y_reg = make_regression(n_samples=1000, n_features=10, random_state=42)
-X_train_r, X_temp_r, y_train_r, y_temp_r = train_test_split(
-    X_reg, y_reg, test_size=0.4, random_state=42
-)
-X_calib_r, X_test_r, y_calib_r, y_test_r = train_test_split(
-    X_temp_r, y_temp_r, test_size=0.5, random_state=42
-)
+X_train_r, X_temp_r, y_train_r, y_temp_r = train_test_split(X_reg, y_reg, test_size=0.4, random_state=42)
+X_calib_r, X_test_r, y_calib_r, y_test_r = train_test_split(X_temp_r, y_temp_r, test_size=0.5, random_state=42)
 
 # Train regressor
 reg_model = RandomForestRegressor(n_estimators=50, random_state=42)
@@ -232,10 +226,12 @@ if MLFLOW_AVAILABLE:
         coverage = cr.score(X_test_r, y_test_r)
         avg_width = np.mean(intervals[:, 1] - intervals[:, 0])
 
-        mlflow.log_metrics({
-            "test_coverage": coverage,
-            "test_avg_interval_width": avg_width,
-        })
+        mlflow.log_metrics(
+            {
+                "test_coverage": coverage,
+                "test_avg_interval_width": avg_width,
+            }
+        )
 
         print(f"Regression - Coverage: {coverage:.3f}, Avg width: {avg_width:.2f}")
 

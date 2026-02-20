@@ -122,7 +122,7 @@ std_pred_sets = std_cp.predict(X_test)
 std_avg_size = np.mean([len(s) for s in std_pred_sets])
 
 print("\n=== Standard Conformal Prediction ===")
-print(f"Target coverage: {1-alpha:.0%}")
+print(f"Target coverage: {1 - alpha:.0%}")
 print(f"Actual coverage: {std_coverage:.1%}")
 print(f"Average set size: {std_avg_size:.2f}")
 
@@ -199,7 +199,7 @@ weighted_pred_sets = weighted_cp.predict(X_test)
 weighted_avg_size = np.mean([len(s) for s in weighted_pred_sets])
 
 print("\n=== Weighted Conformal Prediction ===")
-print(f"Target coverage: {1-alpha:.0%}")
+print(f"Target coverage: {1 - alpha:.0%}")
 print(f"Actual coverage: {weighted_coverage:.1%}")
 print(f"Average set size: {weighted_avg_size:.2f}")
 
@@ -210,10 +210,11 @@ print(f"Average set size: {weighted_avg_size:.2f}")
 print("\n=== Comparison ===")
 print(f"{'Method':<25} {'Coverage':>12} {'Avg Set Size':>15} {'Coverage Gap':>15}")
 print("-" * 70)
-print(f"{'Standard CP':<25} {std_coverage:>11.1%} {std_avg_size:>15.2f} "
-      f"{std_coverage - (1-alpha):>+14.1%}")
-print(f"{'Weighted CP':<25} {weighted_coverage:>11.1%} {weighted_avg_size:>15.2f} "
-      f"{weighted_coverage - (1-alpha):>+14.1%}")
+print(f"{'Standard CP':<25} {std_coverage:>11.1%} {std_avg_size:>15.2f} {std_coverage - (1 - alpha):>+14.1%}")
+print(
+    f"{'Weighted CP':<25} {weighted_coverage:>11.1%} {weighted_avg_size:>15.2f} "
+    f"{weighted_coverage - (1 - alpha):>+14.1%}"
+)
 
 # %%
 # Visualize Weight Distribution
@@ -223,8 +224,8 @@ fig, axes = plt.subplots(1, 3, figsize=(14, 4))
 
 # Weight histogram
 ax = axes[0]
-ax.hist(weights, bins=30, edgecolor='black', alpha=0.7)
-ax.axvline(1.0, color='red', linestyle='--', label='Uniform weight')
+ax.hist(weights, bins=30, edgecolor="black", alpha=0.7)
+ax.axvline(1.0, color="red", linestyle="--", label="Uniform weight")
 ax.set_xlabel("Importance Weight")
 ax.set_ylabel("Count")
 ax.set_title("Distribution of Importance Weights")
@@ -241,9 +242,9 @@ ax.set_title("Weight vs Feature Value")
 ax = axes[2]
 methods = ["Standard CP", "Weighted CP"]
 coverages = [std_coverage, weighted_coverage]
-colors = ['steelblue', 'seagreen']
-bars = ax.bar(methods, coverages, color=colors, edgecolor='black')
-ax.axhline(1 - alpha, color='red', linestyle='--', label=f"Target ({1-alpha:.0%})")
+colors = ["steelblue", "seagreen"]
+bars = ax.bar(methods, coverages, color=colors, edgecolor="black")
+ax.axhline(1 - alpha, color="red", linestyle="--", label=f"Target ({1 - alpha:.0%})")
 ax.set_ylabel("Coverage")
 ax.set_title("Coverage Comparison")
 ax.set_ylim(0.5, 1.0)
@@ -251,9 +252,9 @@ ax.legend()
 
 # Add value labels on bars
 for bar, cov in zip(bars, coverages):
-    ax.annotate(f'{cov:.1%}',
-                xy=(bar.get_x() + bar.get_width()/2, bar.get_height()),
-                ha='center', va='bottom', fontsize=10)
+    ax.annotate(
+        f"{cov:.1%}", xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()), ha="center", va="bottom", fontsize=10
+    )
 
 plt.tight_layout()
 plt.suptitle("Weighted Conformal Prediction: Handling Covariate Shift", y=1.02, fontsize=13)
@@ -270,8 +271,7 @@ results = []
 for s in shifts:
     # Generate shifted test data
     X_test_s = np.random.randn(n_test, 5) + s
-    y_test_s = ((X_test_s[:, 0] + 0.5 * X_test_s[:, 1] +
-                 0.2 * np.random.randn(n_test)) > 0).astype(int)
+    y_test_s = ((X_test_s[:, 0] + 0.5 * X_test_s[:, 1] + 0.2 * np.random.randn(n_test)) > 0).astype(int)
 
     # Standard CP
     std_cov = std_cp.score(X_test_s, y_test_s)
@@ -286,11 +286,13 @@ for s in shifts:
     wcp.calibrate(X_cal, y_cal, weights=w)
     weighted_cov = wcp.score(X_test_s, y_test_s)
 
-    results.append({
-        "shift": s,
-        "std_coverage": std_cov,
-        "weighted_coverage": weighted_cov,
-    })
+    results.append(
+        {
+            "shift": s,
+            "std_coverage": std_cov,
+            "weighted_coverage": weighted_cov,
+        }
+    )
 
 # %%
 # Plot Coverage vs Shift Magnitude
@@ -302,12 +304,9 @@ shifts_plot = [r["shift"] for r in results]
 std_coverages = [r["std_coverage"] for r in results]
 weighted_coverages = [r["weighted_coverage"] for r in results]
 
-ax.plot(shifts_plot, std_coverages, 'o-', markersize=8, linewidth=2,
-        label="Standard CP", color='steelblue')
-ax.plot(shifts_plot, weighted_coverages, 's--', markersize=8, linewidth=2,
-        label="Weighted CP", color='seagreen')
-ax.axhline(1 - alpha, color='red', linestyle=':', linewidth=2,
-           label=f"Target ({1-alpha:.0%})")
+ax.plot(shifts_plot, std_coverages, "o-", markersize=8, linewidth=2, label="Standard CP", color="steelblue")
+ax.plot(shifts_plot, weighted_coverages, "s--", markersize=8, linewidth=2, label="Weighted CP", color="seagreen")
+ax.axhline(1 - alpha, color="red", linestyle=":", linewidth=2, label=f"Target ({1 - alpha:.0%})")
 
 ax.set_xlabel("Distribution Shift Magnitude", fontsize=11)
 ax.set_ylabel("Coverage", fontsize=11)
@@ -317,10 +316,13 @@ ax.set_ylim(0.5, 1.05)
 ax.grid(True, alpha=0.3)
 
 # Add annotation
-ax.annotate("Weighted CP maintains\ncoverage under shift",
-            xy=(2.0, weighted_coverages[4]), xytext=(2.5, 0.75),
-            arrowprops=dict(arrowstyle="->", color="gray"),
-            fontsize=9)
+ax.annotate(
+    "Weighted CP maintains\ncoverage under shift",
+    xy=(2.0, weighted_coverages[4]),
+    xytext=(2.5, 0.75),
+    arrowprops=dict(arrowstyle="->", color="gray"),
+    fontsize=9,
+)
 
 plt.tight_layout()
 plt.show()

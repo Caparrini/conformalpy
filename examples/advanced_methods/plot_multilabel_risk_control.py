@@ -57,9 +57,7 @@ print(f"Avg labels per sample: {y_test.sum(axis=1).mean():.2f}")
 # monotone losses.
 
 alpha = 0.15
-crc = MultiLabelConformalClassifier(
-    model=model, alpha=alpha, method="crc", loss="recall"
-)
+crc = MultiLabelConformalClassifier(model=model, alpha=alpha, method="crc", loss="recall")
 crc.calibrate(X_calib, y_calib)
 
 pred_crc = crc.predict(X_test)
@@ -79,9 +77,7 @@ print(f"Calibrated lambda: {crc.lambda_:.4f}")
 # RCPS provides P(recall_loss <= alpha) >= 1 - delta.
 # More conservative than CRC but with stronger guarantee.
 
-rcps = MultiLabelConformalClassifier(
-    model=model, alpha=alpha, method="rcps", loss="recall", delta=0.1
-)
+rcps = MultiLabelConformalClassifier(model=model, alpha=alpha, method="rcps", loss="recall", delta=0.1)
 rcps.calibrate(X_calib, y_calib)
 
 pred_rcps = rcps.predict(X_test)
@@ -100,9 +96,7 @@ print(f"Calibrated lambda: {rcps.lambda_:.4f}")
 # LTT can control non-monotone losses like precision,
 # which CRC and RCPS cannot handle.
 
-ltt = MultiLabelConformalClassifier(
-    model=model, alpha=0.3, method="ltt", loss="precision", delta=0.1
-)
+ltt = MultiLabelConformalClassifier(model=model, alpha=0.3, method="ltt", loss="precision", delta=0.1)
 ltt.calibrate(X_calib, y_calib)
 
 pred_ltt = ltt.predict(X_test)

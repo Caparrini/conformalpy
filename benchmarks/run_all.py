@@ -27,18 +27,21 @@ def get_library_versions() -> dict:
 
     try:
         import conformalpy
+
         versions["conformalpy"] = getattr(conformalpy, "__version__", "unknown")
     except ImportError:
         versions["conformalpy"] = "not installed"
 
     try:
         import mapie
+
         versions["MAPIE"] = getattr(mapie, "__version__", "unknown")
     except ImportError:
         versions["MAPIE"] = "not installed"
 
     try:
         import crepes
+
         versions["Crepes"] = getattr(crepes, "__version__", "unknown")
     except ImportError:
         versions["Crepes"] = "not installed"
@@ -58,9 +61,9 @@ def generate_report(cls_results: pd.DataFrame, reg_results: pd.DataFrame) -> str
 
 | Library | Version |
 |---------|---------|
-| conformalpy | {versions.get('conformalpy', 'unknown')} |
-| MAPIE | {versions.get('MAPIE', 'unknown')} |
-| Crepes | {versions.get('Crepes', 'unknown')} |
+| conformalpy | {versions.get("conformalpy", "unknown")} |
+| MAPIE | {versions.get("MAPIE", "unknown")} |
+| Crepes | {versions.get("Crepes", "unknown")} |
 
 ---
 
@@ -78,12 +81,18 @@ def generate_report(cls_results: pd.DataFrame, reg_results: pd.DataFrame) -> str
 
 """
     # Classification analysis
-    cls_grouped = cls_results.groupby("library").agg({
-        "coverage": "mean",
-        "avg_set_size": "mean",
-        "singleton_rate": "mean",
-        "total_time": "mean",
-    }).round(4)
+    cls_grouped = (
+        cls_results.groupby("library")
+        .agg(
+            {
+                "coverage": "mean",
+                "avg_set_size": "mean",
+                "singleton_rate": "mean",
+                "total_time": "mean",
+            }
+        )
+        .round(4)
+    )
 
     report += "**Average across all configurations:**\n\n"
     report += "| Library | Avg Coverage | Avg Set Size | Avg Singleton Rate | Avg Time (s) |\n"
@@ -94,11 +103,17 @@ def generate_report(cls_results: pd.DataFrame, reg_results: pd.DataFrame) -> str
     report += "\n### Regression\n\n"
 
     # Regression analysis
-    reg_grouped = reg_results.groupby("library").agg({
-        "coverage": "mean",
-        "avg_width": "mean",
-        "total_time": "mean",
-    }).round(4)
+    reg_grouped = (
+        reg_results.groupby("library")
+        .agg(
+            {
+                "coverage": "mean",
+                "avg_width": "mean",
+                "total_time": "mean",
+            }
+        )
+        .round(4)
+    )
 
     report += "**Average across all configurations:**\n\n"
     report += "| Library | Avg Coverage | Avg Width | Avg Time (s) |\n"

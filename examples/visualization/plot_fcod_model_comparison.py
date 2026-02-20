@@ -112,16 +112,10 @@ feature_name = "Feature 0"
 feature_values = X_test[:, feature_idx]
 
 # Compute FCODs with CI
-fcod_lr = compute_fcod_with_ci(
-    feature_values, pred_sets_lr, y_test,
-    n_bootstrap=100, n_grid=30
-)
+fcod_lr = compute_fcod_with_ci(feature_values, pred_sets_lr, y_test, n_bootstrap=100, n_grid=30)
 fcod_lr["feature_name"] = feature_name
 
-fcod_gb = compute_fcod_with_ci(
-    feature_values, pred_sets_gb, y_test,
-    n_bootstrap=100, n_grid=30
-)
+fcod_gb = compute_fcod_with_ci(feature_values, pred_sets_gb, y_test, n_bootstrap=100, n_grid=30)
 fcod_gb["feature_name"] = feature_name
 
 # %%
@@ -188,15 +182,15 @@ plt.show()
 # ------------------------------
 # Find regions where models disagree on uncertainty.
 
-ts_lr = fcod_lr['TS0'] + fcod_lr['TS1']
-ts_gb = fcod_gb['TS0'] + fcod_gb['TS1']
-grid = fcod_lr['grid']
+ts_lr = fcod_lr["TS0"] + fcod_lr["TS1"]
+ts_gb = fcod_gb["TS0"] + fcod_gb["TS1"]
+grid = fcod_lr["grid"]
 
 fig, ax = plt.subplots(figsize=(10, 5))
 
-ax.plot(grid, ts_lr, label='Logistic Regression', linewidth=2)
-ax.plot(grid, ts_gb, label='Gradient Boosting', linewidth=2)
-ax.fill_between(grid, ts_lr, ts_gb, alpha=0.3, label='Difference')
+ax.plot(grid, ts_lr, label="Logistic Regression", linewidth=2)
+ax.plot(grid, ts_gb, label="Gradient Boosting", linewidth=2)
+ax.fill_between(grid, ts_lr, ts_gb, alpha=0.3, label="Difference")
 
 ax.set_xlabel(feature_name)
 ax.set_ylabel("Uncertainty Rate (TS0 + TS1)")

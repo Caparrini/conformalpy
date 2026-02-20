@@ -164,9 +164,9 @@ def run_regression_benchmark(
     results : DataFrame
         Benchmark results for all libraries.
     """
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"Regression Benchmark: {dataset}, α={alpha}")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
 
     # Generate/load data
     if dataset == "synthetic":
@@ -187,12 +187,8 @@ def run_regression_benchmark(
         raise ValueError(f"Unknown dataset: {dataset}")
 
     # Split: 60% train, 20% calibration, 20% test
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=random_state
-    )
-    X_cal, X_test, y_cal, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.5, random_state=random_state
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=random_state)
+    X_cal, X_test, y_cal, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=random_state)
 
     print(f"Train: {len(X_train)}, Calibration: {len(X_cal)}, Test: {len(X_test)}")
 
@@ -213,8 +209,10 @@ def run_regression_benchmark(
         result["alpha"] = alpha
         result["n_test"] = len(X_test)
         results.append(result)
-        print(f"  conformalpy: coverage={result['coverage']:.3f}, "
-              f"width={result['avg_width']:.2f}, time={result['total_time']:.4f}s")
+        print(
+            f"  conformalpy: coverage={result['coverage']:.3f}, "
+            f"width={result['avg_width']:.2f}, time={result['total_time']:.4f}s"
+        )
     except Exception as e:
         print(f"  conformalpy: ERROR - {e}")
 
@@ -225,8 +223,10 @@ def run_regression_benchmark(
         result["alpha"] = alpha
         result["n_test"] = len(X_test)
         results.append(result)
-        print(f"  MAPIE:       coverage={result['coverage']:.3f}, "
-              f"width={result['avg_width']:.2f}, time={result['total_time']:.4f}s")
+        print(
+            f"  MAPIE:       coverage={result['coverage']:.3f}, "
+            f"width={result['avg_width']:.2f}, time={result['total_time']:.4f}s"
+        )
     except Exception as e:
         print(f"  MAPIE: ERROR - {e}")
 
@@ -237,8 +237,10 @@ def run_regression_benchmark(
         result["alpha"] = alpha
         result["n_test"] = len(X_test)
         results.append(result)
-        print(f"  Crepes:      coverage={result['coverage']:.3f}, "
-              f"width={result['avg_width']:.2f}, time={result['total_time']:.4f}s")
+        print(
+            f"  Crepes:      coverage={result['coverage']:.3f}, "
+            f"width={result['avg_width']:.2f}, time={result['total_time']:.4f}s"
+        )
     except Exception as e:
         print(f"  Crepes: ERROR - {e}")
 
@@ -293,6 +295,7 @@ if __name__ == "__main__":
 
     # Save results
     import os
+
     os.makedirs("benchmarks/results", exist_ok=True)
     results.to_csv("benchmarks/results/regression_benchmark.csv", index=False)
 

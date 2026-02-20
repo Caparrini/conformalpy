@@ -41,12 +41,8 @@ X, y = make_regression(
 )
 
 # Split data
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
 
 print(f"Training samples: {len(y_train)}")
 print(f"Calibration samples: {len(y_calib)}")
@@ -88,7 +84,7 @@ print(f"Distribution std: {dist.std():.2f}")
 print("\nQuantiles:")
 for tau in [0.05, 0.25, 0.5, 0.75, 0.95]:
     q = dist.quantile(tau)
-    print(f"  Q{int(tau*100):02d}: {q:.2f}")
+    print(f"  Q{int(tau * 100):02d}: {q:.2f}")
 
 # Compute 90% prediction interval
 lower, upper = dist.interval(alpha=0.1)
@@ -103,17 +99,13 @@ fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 
 # CDF plot
 ax = axes[0]
-y_range = np.linspace(
-    dist.point_prediction - 3 * dist.std(),
-    dist.point_prediction + 3 * dist.std(),
-    200
-)
+y_range = np.linspace(dist.point_prediction - 3 * dist.std(), dist.point_prediction + 3 * dist.std(), 200)
 cdf_values = dist.cdf(y_range)
 
-ax.plot(y_range, cdf_values, 'b-', linewidth=2, label='CDF')
-ax.axvline(y_test[0], color='red', linestyle='--', label='True value')
-ax.axvline(dist.point_prediction, color='green', linestyle=':', label='Prediction')
-ax.axhline(0.5, color='gray', linestyle=':', alpha=0.5)
+ax.plot(y_range, cdf_values, "b-", linewidth=2, label="CDF")
+ax.axvline(y_test[0], color="red", linestyle="--", label="True value")
+ax.axvline(dist.point_prediction, color="green", linestyle=":", label="Prediction")
+ax.axhline(0.5, color="gray", linestyle=":", alpha=0.5)
 ax.set_xlabel("y")
 ax.set_ylabel("P(Y ≤ y)")
 ax.set_title("Conformal Predictive Distribution CDF")
@@ -124,9 +116,9 @@ ax.grid(True, alpha=0.3)
 ax = axes[1]
 pdf_values = dist.pdf_approx(y_range)
 
-ax.plot(y_range, pdf_values, 'b-', linewidth=2, label='Approximate PDF')
-ax.axvline(y_test[0], color='red', linestyle='--', label='True value')
-ax.axvline(dist.point_prediction, color='green', linestyle=':', label='Prediction')
+ax.plot(y_range, pdf_values, "b-", linewidth=2, label="Approximate PDF")
+ax.axvline(y_test[0], color="red", linestyle="--", label="True value")
+ax.axvline(dist.point_prediction, color="green", linestyle=":", label="Prediction")
 ax.fill_between(y_range, pdf_values, alpha=0.3)
 ax.set_xlabel("y")
 ax.set_ylabel("Density")
@@ -159,10 +151,8 @@ print("-" * 50)
 cpd_widths = cpd_intervals[:, 1] - cpd_intervals[:, 0]
 cr_widths = cr_intervals[:, 1] - cr_intervals[:, 0]
 
-cpd_cov = np.mean((y_test[:20] >= cpd_intervals[:, 0]) &
-                  (y_test[:20] <= cpd_intervals[:, 1]))
-cr_cov = np.mean((y_test[:20] >= cr_intervals[:, 0]) &
-                 (y_test[:20] <= cr_intervals[:, 1]))
+cpd_cov = np.mean((y_test[:20] >= cpd_intervals[:, 0]) & (y_test[:20] <= cpd_intervals[:, 1]))
+cr_cov = np.mean((y_test[:20] >= cr_intervals[:, 0]) & (y_test[:20] <= cr_intervals[:, 1]))
 
 print(f"{'CPD (quantile-based)':<25} {np.mean(cpd_widths):>12.2f} {cpd_cov:>12.1%}")
 print(f"{'Standard (symmetric)':<25} {np.mean(cr_widths):>12.2f} {cr_cov:>12.1%}")
@@ -188,18 +178,31 @@ upper_asym = cpd.predict_quantile(X_test[:n_plot], 0.92)  # 92nd percentile
 x_pos = np.arange(n_plot)
 
 # Plot symmetric intervals
-ax.errorbar(x_pos - 0.15, predictions,
-            yerr=[predictions - intervals_sym[:, 0], intervals_sym[:, 1] - predictions],
-            fmt='o', capsize=3, capthick=1, label='Symmetric 90%', alpha=0.7)
+ax.errorbar(
+    x_pos - 0.15,
+    predictions,
+    yerr=[predictions - intervals_sym[:, 0], intervals_sym[:, 1] - predictions],
+    fmt="o",
+    capsize=3,
+    capthick=1,
+    label="Symmetric 90%",
+    alpha=0.7,
+)
 
 # Plot asymmetric intervals
-ax.errorbar(x_pos + 0.15, predictions,
-            yerr=[predictions - lower_asym, upper_asym - predictions],
-            fmt='s', capsize=3, capthick=1, label='Asymmetric (2%, 92%)', alpha=0.7)
+ax.errorbar(
+    x_pos + 0.15,
+    predictions,
+    yerr=[predictions - lower_asym, upper_asym - predictions],
+    fmt="s",
+    capsize=3,
+    capthick=1,
+    label="Asymmetric (2%, 92%)",
+    alpha=0.7,
+)
 
 # Plot true values
-ax.scatter(x_pos, y_test[:n_plot], color='red', marker='x', s=80,
-           zorder=5, label='True values')
+ax.scatter(x_pos, y_test[:n_plot], color="red", marker="x", s=80, zorder=5, label="True values")
 
 ax.set_xlabel("Test Sample Index")
 ax.set_ylabel("Value")
@@ -236,28 +239,24 @@ fig, axes = plt.subplots(2, 2, figsize=(12, 10))
 sample_indices = [0, 10, 20, 30]
 
 for ax, idx in zip(axes.flat, sample_indices):
-    dist = cpd.predict_distribution(X_test[idx:idx+1])[0]
+    dist = cpd.predict_distribution(X_test[idx : idx + 1])[0]
 
-    y_range = np.linspace(
-        dist.point_prediction - 3 * dist.std(),
-        dist.point_prediction + 3 * dist.std(),
-        200
-    )
+    y_range = np.linspace(dist.point_prediction - 3 * dist.std(), dist.point_prediction + 3 * dist.std(), 200)
     cdf_values = dist.cdf(y_range)
 
-    ax.plot(y_range, cdf_values, 'b-', linewidth=2)
-    ax.axvline(y_test[idx], color='red', linestyle='--', linewidth=2, label='True')
-    ax.axvline(dist.point_prediction, color='green', linestyle=':', linewidth=2, label='Pred')
+    ax.plot(y_range, cdf_values, "b-", linewidth=2)
+    ax.axvline(y_test[idx], color="red", linestyle="--", linewidth=2, label="True")
+    ax.axvline(dist.point_prediction, color="green", linestyle=":", linewidth=2, label="Pred")
 
     # Mark 90% interval
     lower, upper = dist.interval(0.1)
-    ax.axvspan(lower, upper, alpha=0.2, color='blue', label='90% CI')
+    ax.axvspan(lower, upper, alpha=0.2, color="blue", label="90% CI")
 
     ax.set_xlabel("y")
     ax.set_ylabel("P(Y ≤ y)")
     ax.set_title(f"Sample {idx}: pred={dist.point_prediction:.1f}, true={y_test[idx]:.1f}")
     if idx == 0:
-        ax.legend(loc='lower right', fontsize=9)
+        ax.legend(loc="lower right", fontsize=9)
     ax.grid(True, alpha=0.3)
 
 plt.suptitle("Conformal Predictive Distributions for Different Test Samples", y=1.02)
@@ -283,7 +282,7 @@ print("\n=== Coverage Analysis ===")
 print(f"{'Alpha':<10} {'Target':>10} {'Actual':>10} {'Width':>10}")
 print("-" * 45)
 for a, c, w in zip(alphas, coverages, widths):
-    print(f"{a:<10.2f} {1-a:>10.0%} {c:>10.1%} {w:>10.2f}")
+    print(f"{a:<10.2f} {1 - a:>10.0%} {c:>10.1%} {w:>10.2f}")
 
 # %%
 # Summary

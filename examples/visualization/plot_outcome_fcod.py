@@ -79,13 +79,7 @@ print(f"Base model accuracy: {model.score(X_test, y_test):.3f}")
 feature_idx = 0
 feature_values = X_test[:, feature_idx]
 
-fcod = compute_fcod(
-    feature_values,
-    prediction_sets,
-    y_test,
-    n_grid=30,
-    method="binned"
-)
+fcod = compute_fcod(feature_values, prediction_sets, y_test, n_grid=30, method="binned")
 
 print(f"Grid shape: {fcod['grid'].shape}")
 print(f"SC range: [{fcod['SC'].min():.2f}, {fcod['SC'].max():.2f}]")
@@ -165,7 +159,7 @@ fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 # Plot SC (confidence)
 ax1 = axes[0]
 for name, fcod in fcods.items():
-    ax1.plot(fcod['grid'], fcod['SC'], label=name, linewidth=2)
+    ax1.plot(fcod["grid"], fcod["SC"], label=name, linewidth=2)
 ax1.set_xlabel("Feature Value (standardized)")
 ax1.set_ylabel("SC Proportion")
 ax1.set_title("Where is the model confident and correct?")
@@ -175,8 +169,8 @@ ax1.grid(True, alpha=0.3)
 # Plot TS (uncertainty)
 ax2 = axes[1]
 for name, fcod in fcods.items():
-    ts = fcod['TS0'] + fcod['TS1']
-    ax2.plot(fcod['grid'], ts, label=name, linewidth=2)
+    ts = fcod["TS0"] + fcod["TS1"]
+    ax2.plot(fcod["grid"], ts, label=name, linewidth=2)
 ax2.set_xlabel("Feature Value (standardized)")
 ax2.set_ylabel("TS Proportion (TS0 + TS1)")
 ax2.set_title("Where is the model uncertain?")
@@ -194,13 +188,13 @@ plt.show()
 variances = {}
 for name, fcod in fcods.items():
     variances[name] = {
-        "SC_var": np.var(fcod['SC']),
-        "TS_var": np.var(fcod['TS0'] + fcod['TS1']),
+        "SC_var": np.var(fcod["SC"]),
+        "TS_var": np.var(fcod["TS0"] + fcod["TS1"]),
     }
 
 print("Feature Importance (FCOD Variance):")
 print("-" * 40)
-for name, var in sorted(variances.items(), key=lambda x: x[1]['SC_var'], reverse=True):
+for name, var in sorted(variances.items(), key=lambda x: x[1]["SC_var"], reverse=True):
     print(f"{name}: SC var={var['SC_var']:.4f}, TS var={var['TS_var']:.4f}")
 
 # %%
@@ -212,15 +206,10 @@ for name, var in sorted(variances.items(), key=lambda x: x[1]['SC_var'], reverse
 from conformalpy.fcod import compute_fcod_smoothed
 
 # Full range (default)
-fcod_full = compute_fcod_smoothed(
-    feature_values, prediction_sets, y_test, n_grid=50
-)
+fcod_full = compute_fcod_smoothed(feature_values, prediction_sets, y_test, n_grid=50)
 
 # Trimmed to 5th-95th percentile
-fcod_trimmed = compute_fcod_smoothed(
-    feature_values, prediction_sets, y_test, n_grid=50,
-    percentile_range=(5, 95)
-)
+fcod_trimmed = compute_fcod_smoothed(feature_values, prediction_sets, y_test, n_grid=50, percentile_range=(5, 95))
 
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 

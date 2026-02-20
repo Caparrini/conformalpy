@@ -33,9 +33,7 @@ def benchmark_conformalpy(
 
     # Calibration
     start = time.perf_counter()
-    cc = ConformalClassifier(
-        model=model, alpha=alpha, nonconformity_function=lac_nonconformity
-    )
+    cc = ConformalClassifier(model=model, alpha=alpha, nonconformity_function=lac_nonconformity)
     cc.calibrate(X_cal, y_cal)
     cal_time = time.perf_counter() - start
 
@@ -166,9 +164,9 @@ def run_classification_benchmark(
     results : DataFrame
         Benchmark results for all libraries.
     """
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"Classification Benchmark: {n_classes} classes, α={alpha}")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
 
     # Generate data
     X, y = make_classification(
@@ -181,9 +179,7 @@ def run_classification_benchmark(
     )
 
     # Split: 60% train, 20% calibration, 20% test
-    X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.4, random_state=random_state, stratify=y
-    )
+    X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=random_state, stratify=y)
     X_cal, X_test, y_cal, y_test = train_test_split(
         X_temp, y_temp, test_size=0.5, random_state=random_state, stratify=y_temp
     )
@@ -207,8 +203,10 @@ def run_classification_benchmark(
         result["alpha"] = alpha
         result["n_test"] = len(X_test)
         results.append(result)
-        print(f"  conformalpy: coverage={result['coverage']:.3f}, "
-              f"set_size={result['avg_set_size']:.2f}, time={result['total_time']:.4f}s")
+        print(
+            f"  conformalpy: coverage={result['coverage']:.3f}, "
+            f"set_size={result['avg_set_size']:.2f}, time={result['total_time']:.4f}s"
+        )
     except Exception as e:
         print(f"  conformalpy: ERROR - {e}")
 
@@ -219,8 +217,10 @@ def run_classification_benchmark(
         result["alpha"] = alpha
         result["n_test"] = len(X_test)
         results.append(result)
-        print(f"  MAPIE:       coverage={result['coverage']:.3f}, "
-              f"set_size={result['avg_set_size']:.2f}, time={result['total_time']:.4f}s")
+        print(
+            f"  MAPIE:       coverage={result['coverage']:.3f}, "
+            f"set_size={result['avg_set_size']:.2f}, time={result['total_time']:.4f}s"
+        )
     except Exception as e:
         print(f"  MAPIE: ERROR - {e}")
 
@@ -231,8 +231,10 @@ def run_classification_benchmark(
         result["alpha"] = alpha
         result["n_test"] = len(X_test)
         results.append(result)
-        print(f"  Crepes:      coverage={result['coverage']:.3f}, "
-              f"set_size={result['avg_set_size']:.2f}, time={result['total_time']:.4f}s")
+        print(
+            f"  Crepes:      coverage={result['coverage']:.3f}, "
+            f"set_size={result['avg_set_size']:.2f}, time={result['total_time']:.4f}s"
+        )
     except Exception as e:
         print(f"  Crepes: ERROR - {e}")
 
@@ -292,6 +294,7 @@ if __name__ == "__main__":
 
     # Save results
     import os
+
     os.makedirs("benchmarks/results", exist_ok=True)
     results.to_csv("benchmarks/results/classification_benchmark.csv", index=False)
 

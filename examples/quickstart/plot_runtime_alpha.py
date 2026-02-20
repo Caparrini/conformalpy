@@ -42,12 +42,8 @@ X, y = make_classification(
     random_state=42,
 )
 
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
 
 # Train and calibrate ONCE
 model = RandomForestClassifier(n_estimators=100, random_state=42)
@@ -121,12 +117,8 @@ from conformalpy.regressor import ConformalRegressor
 housing = fetch_california_housing()
 X, y = housing.data, housing.target
 
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
 
 # Train and calibrate ONCE
 model = RandomForestRegressor(n_estimators=50, random_state=42, n_jobs=-1)
@@ -154,7 +146,7 @@ for alpha in alphas:
     cov = interval_coverage_score(y_test, intervals)
     width = average_interval_width(intervals)
 
-    print(f"{alpha:>8.2f}  {1-alpha:>10.1%}  {cov:>10.1%}  ${width*100:>10.0f}k")
+    print(f"{alpha:>8.2f}  {1 - alpha:>10.1%}  {cov:>10.1%}  ${width * 100:>10.0f}k")
 
 # %%
 # Multiple Alphas Simultaneously
@@ -187,28 +179,21 @@ for ax_idx, (ax, alpha) in enumerate(zip(axes, [0.05, 0.10, 0.20])):
     x_pos = np.arange(n_show)
 
     # Plot intervals
-    ax.fill_between(
-        x_pos,
-        intervals_sorted[:, 0],
-        intervals_sorted[:, 1],
-        alpha=0.3,
-        color='blue',
-        label='Interval'
-    )
+    ax.fill_between(x_pos, intervals_sorted[:, 0], intervals_sorted[:, 1], alpha=0.3, color="blue", label="Interval")
 
     # Plot true values
     covered = (y_sorted >= intervals_sorted[:, 0]) & (y_sorted <= intervals_sorted[:, 1])
-    ax.scatter(x_pos[covered], y_sorted[covered], color='green', s=15, zorder=5)
-    ax.scatter(x_pos[~covered], y_sorted[~covered], color='red', s=15, zorder=5)
+    ax.scatter(x_pos[covered], y_sorted[covered], color="green", s=15, zorder=5)
+    ax.scatter(x_pos[~covered], y_sorted[~covered], color="red", s=15, zorder=5)
 
     cov = np.mean(covered)
     width = np.mean(intervals_sorted[:, 1] - intervals_sorted[:, 0])
 
-    ax.set_title(f'α={alpha} (Target: {1-alpha:.0%}, Actual: {cov:.0%})')
-    ax.set_xlabel('Sample (sorted)')
-    ax.set_ylabel('Value')
+    ax.set_title(f"α={alpha} (Target: {1 - alpha:.0%}, Actual: {cov:.0%})")
+    ax.set_xlabel("Sample (sorted)")
+    ax.set_ylabel("Value")
 
-plt.suptitle('Prediction Intervals at Different Confidence Levels', y=1.02)
+plt.suptitle("Prediction Intervals at Different Confidence Levels", y=1.02)
 plt.tight_layout()
 plt.show()
 
@@ -216,6 +201,7 @@ plt.show()
 # Practical Use Case: Interactive Confidence Selection
 # ----------------------------------------------------
 # A common scenario is letting users choose their desired confidence level.
+
 
 def get_prediction_with_confidence(model, X_sample, confidence_level):
     """
@@ -240,10 +226,10 @@ def get_prediction_with_confidence(model, X_sample, confidence_level):
     interval = model.predict_interval(X_sample.reshape(1, -1), alpha=alpha)[0]
 
     return {
-        'prediction': point_pred,
-        'lower': interval[0],
-        'upper': interval[1],
-        'confidence': confidence_level,
+        "prediction": point_pred,
+        "lower": interval[0],
+        "upper": interval[1],
+        "confidence": confidence_level,
     }
 
 
@@ -254,10 +240,12 @@ print("-" * 50)
 sample = X_test[0]
 for conf in [0.80, 0.90, 0.95, 0.99]:
     result = get_prediction_with_confidence(cr, sample, conf)
-    width = result['upper'] - result['lower']
-    print(f"  {conf:.0%} confidence: ${result['prediction']*100:.0f}k "
-          f"[${result['lower']*100:.0f}k, ${result['upper']*100:.0f}k] "
-          f"(width: ${width*100:.0f}k)")
+    width = result["upper"] - result["lower"]
+    print(
+        f"  {conf:.0%} confidence: ${result['prediction'] * 100:.0f}k "
+        f"[${result['lower'] * 100:.0f}k, ${result['upper'] * 100:.0f}k] "
+        f"(width: ${width * 100:.0f}k)"
+    )
 
 # %%
 # Summary

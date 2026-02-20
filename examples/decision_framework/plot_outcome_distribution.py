@@ -105,8 +105,8 @@ for outcome, prop in props.items():
 
 # Colors matching the PDP module
 colors = {
-    "SC": "#2ecc71",   # Green
-    "SI": "#e74c3c",   # Red
+    "SC": "#2ecc71",  # Green
+    "SI": "#e74c3c",  # Red
     "TS0": "#3498db",  # Blue
     "TS1": "#9b59b6",  # Purple
     "Empty": "#95a5a6",  # Gray
@@ -119,7 +119,7 @@ labels = [k for k in props.keys() if props[k] > 0]
 sizes = [props[k] for k in labels]
 pie_colors = [colors[k] for k in labels]
 
-ax1.pie(sizes, labels=labels, colors=pie_colors, autopct='%1.1f%%', startangle=90)
+ax1.pie(sizes, labels=labels, colors=pie_colors, autopct="%1.1f%%", startangle=90)
 ax1.set_title("Outcome Distribution (α=0.10)")
 
 # Bar chart
@@ -135,8 +135,7 @@ ax2.set_ylim(0, 1)
 
 # Add value labels
 for bar, height in zip(bars, bar_heights):
-    ax2.text(bar.get_x() + bar.get_width()/2, height + 0.02,
-             f'{height:.1%}', ha='center', va='bottom')
+    ax2.text(bar.get_x() + bar.get_width() / 2, height + 0.02, f"{height:.1%}", ha="center", va="bottom")
 
 plt.tight_layout()
 plt.show()
@@ -168,7 +167,7 @@ for alpha in alpha_values:
     conf_clf.calibrate(X_cal, y_cal)
     pred_sets = conf_clf.predict(X_test)
     props = outcome_proportions(pred_sets, y_test)
-    props['alpha'] = alpha
+    props["alpha"] = alpha
     results.append(props)
 
 # Plot
@@ -206,10 +205,7 @@ conf_clf.calibrate(X_cal, y_cal)
 prediction_sets = conf_clf.predict(X_test)
 
 # Get SI error breakdown
-si_result = si_error_analysis(
-    prediction_sets, y_test,
-    class_names={0: "negative", 1: "positive"}
-)
+si_result = si_error_analysis(prediction_sets, y_test, class_names={0: "negative", 1: "positive"})
 
 print("\n" + "=" * 50)
 print("SI Error Analysis")
@@ -224,36 +220,38 @@ print(f"  False negatives (pred=0, true=1): {si_result['confusion']['false_negat
 # ---------------
 # Generate a formatted text report similar to sklearn's classification_report.
 
-print(si_error_report(
-    prediction_sets, y_test,
-    class_names={0: "negative", 1: "positive"}
-))
+print(si_error_report(prediction_sets, y_test, class_names={0: "negative", 1: "positive"}))
 
 # %%
 # Visualize SI Error Breakdown
 # ----------------------------
 # See which type of confident-but-wrong error is more common.
 
-if si_result['n_si'] > 0:
+if si_result["n_si"] > 0:
     fig, ax = plt.subplots(figsize=(8, 4))
 
     error_types = ["False Negative\n(pred=0, true=1)", "False Positive\n(pred=1, true=0)"]
     error_counts = [
-        si_result['confusion']['false_negative'],
-        si_result['confusion']['false_positive'],
+        si_result["confusion"]["false_negative"],
+        si_result["confusion"]["false_positive"],
     ]
     error_colors = ["#e74c3c", "#c0392b"]  # Different red shades
 
-    bars = ax.bar(error_types, error_counts, color=error_colors, edgecolor='black')
+    bars = ax.bar(error_types, error_counts, color=error_colors, edgecolor="black")
 
     ax.set_ylabel("Count")
     ax.set_title("SI Error Breakdown: Confident but Wrong Predictions")
 
     # Add value labels
     for bar, count in zip(bars, error_counts):
-        prop = count / si_result['n_si'] * 100
-        ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.5,
-                f'{count} ({prop:.0f}%)', ha='center', va='bottom')
+        prop = count / si_result["n_si"] * 100
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + 0.5,
+            f"{count} ({prop:.0f}%)",
+            ha="center",
+            va="bottom",
+        )
 
     plt.tight_layout()
     plt.show()
@@ -267,10 +265,7 @@ else:
 # (confident) predictions, including both SC (correct) and SI (incorrect).
 # This answers: "When the model is confident, how is it performing?"
 
-cm_result = singleton_confusion_matrix(
-    prediction_sets, y_test,
-    class_names={0: "negative", 1: "positive"}
-)
+cm_result = singleton_confusion_matrix(prediction_sets, y_test, class_names={0: "negative", 1: "positive"})
 
 print("\n" + "=" * 50)
 print("Singleton Confusion Matrix")
@@ -289,10 +284,7 @@ print(f"  TP (true positive): {cm_result['counts']['TP']}")
 # --------------------------
 # Generate a formatted text report for singleton predictions.
 
-print(singleton_confusion_report(
-    prediction_sets, y_test,
-    class_names={0: "negative", 1: "positive"}
-))
+print(singleton_confusion_report(prediction_sets, y_test, class_names={0: "negative", 1: "positive"}))
 
 # %%
 # Visualize Singleton Confusion Matrix
@@ -301,9 +293,7 @@ print(singleton_confusion_report(
 # the composition of SC vs SI outcomes.
 
 fig, axes = plot_singleton_confusion_matrix(
-    prediction_sets, y_test,
-    class_names={0: "negative", 1: "positive"},
-    title="Singleton Prediction Analysis (α=0.10)"
+    prediction_sets, y_test, class_names={0: "negative", 1: "positive"}, title="Singleton Prediction Analysis (α=0.10)"
 )
 
 # %%
@@ -311,20 +301,20 @@ fig, axes = plot_singleton_confusion_matrix(
 # -----------------
 # Analyze the precision and composition metrics for singleton predictions.
 
-metrics = cm_result['metrics']
+metrics = cm_result["metrics"]
 
 print("\nSingleton Metrics:")
 print(f"  Precision for negative predictions: {metrics['precision_class_0']:.1%}")
 print(f"  Precision for positive predictions: {metrics['precision_class_1']:.1%}")
 
 print("\nSC Composition (within correct predictions):")
-sc_comp = metrics['sc_composition']
+sc_comp = metrics["sc_composition"]
 print(f"  True Negatives: {sc_comp['TN_ratio']:.1%}")
 print(f"  True Positives: {sc_comp['TP_ratio']:.1%}")
 
-if cm_result['n_si'] > 0:
+if cm_result["n_si"] > 0:
     print("\nSI Composition (within incorrect predictions):")
-    si_comp = metrics['si_composition']
+    si_comp = metrics["si_composition"]
     print(f"  False Negatives: {si_comp['FN_ratio']:.1%}")
     print(f"  False Positives: {si_comp['FP_ratio']:.1%}")
 

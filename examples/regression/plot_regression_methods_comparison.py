@@ -75,8 +75,8 @@ print(f"Width Std: {np.std(intervals_split[:, 1] - intervals_split[:, 0]):.4f}")
 # Conformalized Quantile Regression with adaptive intervals.
 
 # Train quantile models
-model_lo = GradientBoostingRegressor(loss='quantile', alpha=0.05, n_estimators=100, random_state=42)
-model_hi = GradientBoostingRegressor(loss='quantile', alpha=0.95, n_estimators=100, random_state=42)
+model_lo = GradientBoostingRegressor(loss="quantile", alpha=0.05, n_estimators=100, random_state=42)
+model_hi = GradientBoostingRegressor(loss="quantile", alpha=0.95, n_estimators=100, random_state=42)
 model_lo.fit(X_train, y_train)
 model_hi.fit(X_train, y_train)
 
@@ -130,29 +130,24 @@ def plot_width_hist(ax, widths, color, title, coverage):
     mean_width = np.mean(widths)
     if np.std(widths) < 1e-10:
         # Fixed-width intervals: use a bar chart instead
-        ax.bar([mean_width], [len(widths)], width=mean_width * 0.1,
-               edgecolor='black', alpha=0.7, color=color)
+        ax.bar([mean_width], [len(widths)], width=mean_width * 0.1, edgecolor="black", alpha=0.7, color=color)
         ax.set_xlim(mean_width * 0.8, mean_width * 1.2)
-        ax.annotate(f'Fixed width\n{mean_width:.2f}',
-                    xy=(mean_width, len(widths)),
-                    ha='center', va='bottom', fontsize=10)
+        ax.annotate(
+            f"Fixed width\n{mean_width:.2f}", xy=(mean_width, len(widths)), ha="center", va="bottom", fontsize=10
+        )
     else:
-        ax.hist(widths, bins=30, edgecolor='black', alpha=0.7, color=color)
-        ax.axvline(mean_width, color='red', linestyle='--',
-                   label=f'Mean: {mean_width:.2f}')
+        ax.hist(widths, bins=30, edgecolor="black", alpha=0.7, color=color)
+        ax.axvline(mean_width, color="red", linestyle="--", label=f"Mean: {mean_width:.2f}")
         ax.legend()
-    ax.set_title(f'{title}\n(Coverage: {coverage:.1%})')
-    ax.set_xlabel('Interval Width')
+    ax.set_title(f"{title}\n(Coverage: {coverage:.1%})")
+    ax.set_xlabel("Interval Width")
 
 
-plot_width_hist(axes[0], widths_split, 'blue', 'Split Conformal',
-                summary_split["coverage"])
-plot_width_hist(axes[1], widths_cqr, 'green', 'CQR',
-                summary_cqr["coverage"])
-plot_width_hist(axes[2], widths_norm, 'orange', 'Normalized CP',
-                summary_norm["coverage"])
+plot_width_hist(axes[0], widths_split, "blue", "Split Conformal", summary_split["coverage"])
+plot_width_hist(axes[1], widths_cqr, "green", "CQR", summary_cqr["coverage"])
+plot_width_hist(axes[2], widths_norm, "orange", "Normalized CP", summary_norm["coverage"])
 
-plt.suptitle('Interval Width Distributions by Method', fontsize=14)
+plt.suptitle("Interval Width Distributions by Method", fontsize=14)
 plt.tight_layout()
 plt.show()
 
@@ -171,8 +166,8 @@ sort_idx = np.argsort(y_test[idx])
 for ax, intervals, name, color in zip(
     axes,
     [intervals_split, intervals_cqr, intervals_norm],
-    ['Split Conformal', 'CQR', 'Normalized CP'],
-    ['blue', 'green', 'orange']
+    ["Split Conformal", "CQR", "Normalized CP"],
+    ["blue", "green", "orange"],
 ):
     y_sorted = y_test[idx][sort_idx]
     int_sorted = intervals[idx][sort_idx]
@@ -180,12 +175,12 @@ for ax, intervals, name, color in zip(
 
     x_pos = np.arange(n_show)
     ax.fill_between(x_pos, int_sorted[:, 0], int_sorted[:, 1], alpha=0.3, color=color)
-    ax.scatter(x_pos[covered], y_sorted[covered], color='green', s=15, zorder=5)
-    ax.scatter(x_pos[~covered], y_sorted[~covered], color='red', s=15, zorder=5)
-    ax.set_ylabel('Value')
-    ax.set_title(f'{name} (Coverage: {np.mean(covered):.1%})')
+    ax.scatter(x_pos[covered], y_sorted[covered], color="green", s=15, zorder=5)
+    ax.scatter(x_pos[~covered], y_sorted[~covered], color="red", s=15, zorder=5)
+    ax.set_ylabel("Value")
+    ax.set_title(f"{name} (Coverage: {np.mean(covered):.1%})")
 
-axes[-1].set_xlabel('Sample (sorted by true value)')
+axes[-1].set_xlabel("Sample (sorted by true value)")
 plt.tight_layout()
 plt.show()
 
@@ -194,15 +189,19 @@ plt.show()
 # ------------------
 # Compare all methods side by side.
 
-print("\n" + "="*60)
+print("\n" + "=" * 60)
 print("SUMMARY COMPARISON")
-print("="*60)
+print("=" * 60)
 print(f"{'Method':<25} {'Coverage':>12} {'Avg Width':>12} {'Width Std':>12}")
-print("-"*60)
-print(f"{'Split Conformal':<25} {summary_split['coverage']:>11.1%} {summary_split['avg_width']:>12.3f} {np.std(widths_split):>12.4f}")
+print("-" * 60)
+print(
+    f"{'Split Conformal':<25} {summary_split['coverage']:>11.1%} {summary_split['avg_width']:>12.3f} {np.std(widths_split):>12.4f}"
+)
 print(f"{'CQR':<25} {summary_cqr['coverage']:>11.1%} {summary_cqr['avg_width']:>12.3f} {np.std(widths_cqr):>12.3f}")
-print(f"{'Normalized CP':<25} {summary_norm['coverage']:>11.1%} {summary_norm['avg_width']:>12.3f} {np.std(widths_norm):>12.3f}")
-print("="*60)
+print(
+    f"{'Normalized CP':<25} {summary_norm['coverage']:>11.1%} {summary_norm['avg_width']:>12.3f} {np.std(widths_norm):>12.3f}"
+)
+print("=" * 60)
 
 # %%
 # Key Observations

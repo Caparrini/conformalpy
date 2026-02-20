@@ -38,12 +38,8 @@ X, y = make_regression(
 )
 
 # For split conformal: train/calibrate/test split
-X_train_full, X_test, y_train_full, y_test = train_test_split(
-    X, y, test_size=0.3, random_state=42
-)
-X_train, X_calib, y_train, y_calib = train_test_split(
-    X_train_full, y_train_full, test_size=0.4, random_state=42
-)
+X_train_full, X_test, y_train_full, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+X_train, X_calib, y_train, y_calib = train_test_split(X_train_full, y_train_full, test_size=0.4, random_state=42)
 
 print("Split Conformal data sizes:")
 print(f"  Train: {len(y_train)}, Calibrate: {len(y_calib)}, Test: {len(y_test)}")
@@ -121,36 +117,50 @@ print(f"Avg width: {width_cv:.2f}")
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 
-methods = ['Split CP', 'J+ (LOO)', 'J+ (CV)']
+methods = ["Split CP", "J+ (LOO)", "J+ (CV)"]
 coverages = [coverage_split, coverage_loo, coverage_cv]
 widths = [width_split, width_loo, width_cv]
-colors = ['steelblue', 'coral', 'mediumseagreen']
+colors = ["steelblue", "coral", "mediumseagreen"]
 
 # Coverage comparison
 ax = axes[0]
-bars = ax.bar(methods, coverages, color=colors, edgecolor='black', alpha=0.8)
-ax.axhline(y=0.90, color='red', linestyle='--', linewidth=2, label='Target (90%)')
-ax.set_ylabel('Coverage')
-ax.set_title('Coverage Comparison')
+bars = ax.bar(methods, coverages, color=colors, edgecolor="black", alpha=0.8)
+ax.axhline(y=0.90, color="red", linestyle="--", linewidth=2, label="Target (90%)")
+ax.set_ylabel("Coverage")
+ax.set_title("Coverage Comparison")
 ax.set_ylim(0.8, 1.0)
 ax.legend()
 
 for bar, cov in zip(bars, coverages):
-    ax.annotate(f'{cov:.1%}', xy=(bar.get_x() + bar.get_width()/2, bar.get_height()),
-                xytext=(0, 3), textcoords='offset points', ha='center', va='bottom', fontsize=11)
+    ax.annotate(
+        f"{cov:.1%}",
+        xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()),
+        xytext=(0, 3),
+        textcoords="offset points",
+        ha="center",
+        va="bottom",
+        fontsize=11,
+    )
 
 # Width comparison
 ax2 = axes[1]
-bars2 = ax2.bar(methods, widths, color=colors, edgecolor='black', alpha=0.8)
-ax2.set_ylabel('Average Interval Width')
-ax2.set_title('Interval Width Comparison')
+bars2 = ax2.bar(methods, widths, color=colors, edgecolor="black", alpha=0.8)
+ax2.set_ylabel("Average Interval Width")
+ax2.set_title("Interval Width Comparison")
 
 for bar, w in zip(bars2, widths):
-    ax2.annotate(f'{w:.1f}', xy=(bar.get_x() + bar.get_width()/2, bar.get_height()),
-                 xytext=(0, 3), textcoords='offset points', ha='center', va='bottom', fontsize=11)
+    ax2.annotate(
+        f"{w:.1f}",
+        xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()),
+        xytext=(0, 3),
+        textcoords="offset points",
+        ha="center",
+        va="bottom",
+        fontsize=11,
+    )
 
 plt.tight_layout()
-plt.suptitle('Jackknife+ vs Split Conformal', fontsize=14, y=1.02)
+plt.suptitle("Jackknife+ vs Split Conformal", fontsize=14, y=1.02)
 plt.show()
 
 # %%
@@ -165,11 +175,11 @@ n_show = 50
 sort_idx = np.argsort(y_test)[:n_show]
 
 methods_data = [
-    ('Split Conformal', intervals_split),
-    ('Jackknife+ (LOO)', intervals_loo),
-    ('Jackknife+ (CV)', intervals_cv),
+    ("Split Conformal", intervals_split),
+    ("Jackknife+ (LOO)", intervals_loo),
+    ("Jackknife+ (CV)", intervals_cv),
 ]
-colors = ['steelblue', 'coral', 'mediumseagreen']
+colors = ["steelblue", "coral", "mediumseagreen"]
 
 for ax, (name, intervals), color in zip(axes, methods_data, colors):
     y_sorted = y_test[sort_idx]
@@ -178,14 +188,14 @@ for ax, (name, intervals), color in zip(axes, methods_data, colors):
 
     x_pos = np.arange(n_show)
     ax.fill_between(x_pos, int_sorted[:, 0], int_sorted[:, 1], alpha=0.3, color=color)
-    ax.scatter(x_pos[covered], y_sorted[covered], color='green', s=20, zorder=5, label='Covered')
-    ax.scatter(x_pos[~covered], y_sorted[~covered], color='red', s=20, zorder=5, label='Not covered')
-    ax.set_ylabel('Value')
-    ax.set_title(f'{name} (Coverage: {np.mean(covered):.1%})')
+    ax.scatter(x_pos[covered], y_sorted[covered], color="green", s=20, zorder=5, label="Covered")
+    ax.scatter(x_pos[~covered], y_sorted[~covered], color="red", s=20, zorder=5, label="Not covered")
+    ax.set_ylabel("Value")
+    ax.set_title(f"{name} (Coverage: {np.mean(covered):.1%})")
     if ax == axes[0]:
-        ax.legend(loc='upper left')
+        ax.legend(loc="upper left")
 
-axes[-1].set_xlabel('Sample (sorted by true value)')
+axes[-1].set_xlabel("Sample (sorted by true value)")
 plt.tight_layout()
 plt.show()
 
@@ -210,12 +220,12 @@ plt.show()
 # - LOO: O(n) model fits (slow for large n)
 # - CV mode: O(K) model fits (use for n > 500)
 
-print("\n" + "="*60)
+print("\n" + "=" * 60)
 print("SUMMARY")
-print("="*60)
+print("=" * 60)
 print(f"{'Method':<25} {'Coverage':>12} {'Avg Width':>12}")
-print("-"*60)
+print("-" * 60)
 print(f"{'Split Conformal':<25} {coverage_split:>11.1%} {width_split:>12.2f}")
 print(f"{'Jackknife+ (LOO)':<25} {coverage_loo:>11.1%} {width_loo:>12.2f}")
 print(f"{'Jackknife+ (5-fold CV)':<25} {coverage_cv:>11.1%} {width_cv:>12.2f}")
-print("="*60)
+print("=" * 60)

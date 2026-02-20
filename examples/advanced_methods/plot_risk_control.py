@@ -57,12 +57,8 @@ X, y = make_classification(
 )
 
 # Split: train / calibration / test
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42, stratify=y
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
 
 print(f"Train: {len(X_train)}, Calibration: {len(X_calib)}, Test: {len(X_test)}")
 print(f"Positive rate: {y_train.mean():.1%}")
@@ -155,8 +151,7 @@ ax.set_ylabel("Coverage")
 ax.set_title("Coverage")
 ax.set_ylim(0.7, 1.0)
 for bar, cov in zip(bars, coverages):
-    ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.01,
-            f"{cov:.1%}", ha="center", fontsize=10)
+    ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.01, f"{cov:.1%}", ha="center", fontsize=10)
 
 # Set size comparison
 ax = axes[1]
@@ -165,8 +160,7 @@ bars = ax.bar(methods, sizes, color=colors)
 ax.set_ylabel("Average Set Size")
 ax.set_title("Prediction Set Size")
 for bar, size in zip(bars, sizes):
-    ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.02,
-            f"{size:.2f}", ha="center", fontsize=10)
+    ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.02, f"{size:.2f}", ha="center", fontsize=10)
 
 # FNR comparison
 ax = axes[2]
@@ -177,8 +171,7 @@ ax.set_ylabel("False Negative Rate")
 ax.set_title("FNR (lower is better)")
 ax.set_ylim(0, 0.15)
 for bar, fnr in zip(bars, fnrs):
-    ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.003,
-            f"{fnr:.1%}", ha="center", fontsize=10)
+    ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.003, f"{fnr:.1%}", ha="center", fontsize=10)
 
 plt.tight_layout()
 plt.show()
@@ -195,8 +188,9 @@ fig, ax = plt.subplots(figsize=(10, 6))
 
 ax.plot(lambdas, risks, color="#e74c3c", linewidth=2, label="FNR Risk")
 ax.axhline(0.05, color="gray", linestyle="--", alpha=0.7, label="Target alpha (0.05)")
-ax.axvline(crc_fnr.lambda_, color="green", linestyle="-", linewidth=2,
-           label=f"Calibrated lambda = {crc_fnr.lambda_:.3f}")
+ax.axvline(
+    crc_fnr.lambda_, color="green", linestyle="-", linewidth=2, label=f"Calibrated lambda = {crc_fnr.lambda_:.3f}"
+)
 
 ax.set_xlabel("Lambda (threshold)")
 ax.set_ylabel("Expected FNR")

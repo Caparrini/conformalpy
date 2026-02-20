@@ -52,12 +52,8 @@ print(f"Features: {X.shape[1]}")
 print("Target: Median house value (in $100k)")
 
 # Split: 60% train, 20% calibration, 20% test
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
 
 print("\nSplit sizes:")
 print(f"  Train: {len(y_train)}")
@@ -125,17 +121,17 @@ for i in range(10):
 
 summary = regression_summary(y_test, intervals, alpha=alpha)
 
-print(f"\n{'='*50}")
+print(f"\n{'=' * 50}")
 print("EVALUATION METRICS")
-print(f"{'='*50}")
+print(f"{'=' * 50}")
 print(f"Target coverage (1 - α):    {1 - alpha:.1%}")
 print(f"Empirical coverage:         {summary['coverage']:.1%}")
 print(f"Average interval width:     ${summary['avg_width'] * 100:.0f}k")
 print(f"Winkler score:              {summary['winkler']:.4f}")
-print(f"{'='*50}")
+print(f"{'=' * 50}")
 
 # Verify guarantee
-if summary['coverage'] >= 1 - alpha - 0.01:
+if summary["coverage"] >= 1 - alpha - 0.01:
     print("✓ Coverage guarantee satisfied!")
 else:
     print("✗ Coverage slightly below target (finite sample variance)")
@@ -157,36 +153,17 @@ intervals_sorted = intervals[:n_show][sort_idx]
 
 # Plot intervals
 ax.fill_between(
-    x_pos,
-    intervals_sorted[:, 0],
-    intervals_sorted[:, 1],
-    alpha=0.3,
-    color='blue',
-    label='Prediction interval'
+    x_pos, intervals_sorted[:, 0], intervals_sorted[:, 1], alpha=0.3, color="blue", label="Prediction interval"
 )
 
 # Plot true values
 covered = (y_sorted >= intervals_sorted[:, 0]) & (y_sorted <= intervals_sorted[:, 1])
-ax.scatter(
-    x_pos[covered],
-    y_sorted[covered],
-    color='green',
-    s=20,
-    label='Covered',
-    zorder=5
-)
-ax.scatter(
-    x_pos[~covered],
-    y_sorted[~covered],
-    color='red',
-    s=20,
-    label='Not covered',
-    zorder=5
-)
+ax.scatter(x_pos[covered], y_sorted[covered], color="green", s=20, label="Covered", zorder=5)
+ax.scatter(x_pos[~covered], y_sorted[~covered], color="red", s=20, label="Not covered", zorder=5)
 
-ax.set_xlabel('Sample (sorted by true value)')
-ax.set_ylabel('House value ($100k)')
-ax.set_title(f'Conformal Prediction Intervals (α={alpha}, Coverage={summary["coverage"]:.1%})')
+ax.set_xlabel("Sample (sorted by true value)")
+ax.set_ylabel("House value ($100k)")
+ax.set_title(f"Conformal Prediction Intervals (α={alpha}, Coverage={summary['coverage']:.1%})")
 ax.legend()
 
 plt.tight_layout()
@@ -213,8 +190,8 @@ for a in alphas:
     cov = interval_coverage_score(y_test, intervals_temp)
     width = average_interval_width(intervals_temp)
 
-    results.append({'alpha': a, 'coverage': cov, 'width': width})
-    print(f"{a:>8.2f}  {1-a:>10.1%}  {cov:>10.1%}  ${width*100:>8.0f}k")
+    results.append({"alpha": a, "coverage": cov, "width": width})
+    print(f"{a:>8.2f}  {1 - a:>10.1%}  {cov:>10.1%}  ${width * 100:>8.0f}k")
 
 # %%
 # Plot Coverage vs Interval Width Trade-off
@@ -223,22 +200,21 @@ for a in alphas:
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
 # Coverage plot
-ax1.plot([r['alpha'] for r in results], [r['coverage'] for r in results],
-         'bo-', linewidth=2, markersize=8, label='Empirical')
-ax1.plot([r['alpha'] for r in results], [1 - r['alpha'] for r in results],
-         'r--', linewidth=2, label='Target (1-α)')
-ax1.set_xlabel('Alpha (α)')
-ax1.set_ylabel('Coverage')
-ax1.set_title('Coverage vs Alpha')
+ax1.plot(
+    [r["alpha"] for r in results], [r["coverage"] for r in results], "bo-", linewidth=2, markersize=8, label="Empirical"
+)
+ax1.plot([r["alpha"] for r in results], [1 - r["alpha"] for r in results], "r--", linewidth=2, label="Target (1-α)")
+ax1.set_xlabel("Alpha (α)")
+ax1.set_ylabel("Coverage")
+ax1.set_title("Coverage vs Alpha")
 ax1.legend()
 ax1.grid(True, alpha=0.3)
 
 # Width plot
-ax2.plot([r['alpha'] for r in results], [r['width'] * 100 for r in results],
-         'go-', linewidth=2, markersize=8)
-ax2.set_xlabel('Alpha (α)')
-ax2.set_ylabel('Average Interval Width ($k)')
-ax2.set_title('Interval Width vs Alpha')
+ax2.plot([r["alpha"] for r in results], [r["width"] * 100 for r in results], "go-", linewidth=2, markersize=8)
+ax2.set_xlabel("Alpha (α)")
+ax2.set_ylabel("Average Interval Width ($k)")
+ax2.set_title("Interval Width vs Alpha")
 ax2.grid(True, alpha=0.3)
 
 plt.tight_layout()
@@ -256,12 +232,12 @@ plt.show()
 # The conformalpy library makes it easy to add prediction intervals with
 # coverage guarantees to any sklearn-compatible regression model.
 
-print("\n" + "="*50)
+print("\n" + "=" * 50)
 print("SUMMARY")
-print("="*50)
+print("=" * 50)
 print("Dataset:           California Housing")
 print("Model:             Random Forest")
-print(f"Target coverage:   {1-alpha:.0%}")
+print(f"Target coverage:   {1 - alpha:.0%}")
 print(f"Achieved coverage: {summary['coverage']:.1%}")
-print(f"Average width:     ${summary['avg_width']*100:.0f}k")
-print("="*50)
+print(f"Average width:     ${summary['avg_width'] * 100:.0f}k")
+print("=" * 50)

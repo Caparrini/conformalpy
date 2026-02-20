@@ -34,12 +34,8 @@ from conformalpy.nonconformity.classification import lac_nonconformity
 X, y = load_digits(return_X_y=True)
 class_names = [str(i) for i in range(10)]
 
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42, stratify=y
-)
-X_cal, X_test, y_cal, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+X_cal, X_test, y_cal, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
 
 print(f"Train: {len(X_train)}, Calibration: {len(X_cal)}, Test: {len(X_test)}")
 print(f"Number of classes: {len(np.unique(y))}")
@@ -77,8 +73,7 @@ top_3 = conf_clf.predict_top_k(X_test, k=3)
 top_5 = conf_clf.predict_top_k(X_test, k=5)
 
 print("\nSet size comparison:")
-print(f"  Threshold-based: mean={np.mean(threshold_sizes):.2f}, "
-      f"range=[{min(threshold_sizes)}, {max(threshold_sizes)}]")
+print(f"  Threshold-based: mean={np.mean(threshold_sizes):.2f}, range=[{min(threshold_sizes)}, {max(threshold_sizes)}]")
 print("  Top-1: exactly 1 class per sample")
 print("  Top-3: exactly 3 classes per sample")
 print("  Top-5: exactly 5 classes per sample")

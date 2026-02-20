@@ -53,12 +53,8 @@ X, y = make_classification(
 )
 
 # Split data
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.6, random_state=42, stratify=y
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.6, random_state=42, stratify=y)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
 
 print(f"Train: {len(X_train)}, Calibration: {len(X_calib)}, Test: {len(X_test)}")
 
@@ -93,12 +89,12 @@ true_labels = []
 
 for i in range(len(X_test)):
     # Get prediction using current alpha
-    pred_sets = aci.predict(X_test[i:i+1])
+    pred_sets = aci.predict(X_test[i : i + 1])
     predictions_before_update.append(pred_sets[0])
     true_labels.append(y_test[i])
 
     # Update with true label (this would happen after observing ground truth)
-    aci.update(X_test[i:i+1], y_test[i:i+1])
+    aci.update(X_test[i : i + 1], y_test[i : i + 1])
 
 print(f"\nAfter {aci.n_updates_} updates:")
 print(f"Final alpha: {aci.alpha_:.4f}")
@@ -135,8 +131,8 @@ ax = axes[1, 0]
 window = 20
 errors = np.array(aci.error_history_)
 if len(errors) >= window:
-    smoothed = np.convolve(errors, np.ones(window)/window, mode='valid')
-    ax.plot(range(window-1, len(errors)), smoothed, color="#e74c3c", linewidth=1.5)
+    smoothed = np.convolve(errors, np.ones(window) / window, mode="valid")
+    ax.plot(range(window - 1, len(errors)), smoothed, color="#e74c3c", linewidth=1.5)
     ax.axhline(0.1, color="red", linestyle="--", alpha=0.7, label="Target error rate (10%)")
 else:
     ax.plot(errors, color="#e74c3c", linewidth=1.5)
@@ -150,8 +146,13 @@ ax.grid(True, alpha=0.3)
 ax = axes[1, 1]
 ax.hist(aci.alpha_history_, bins=30, color="#9b59b6", edgecolor="white", alpha=0.8)
 ax.axvline(0.1, color="red", linestyle="--", alpha=0.7, label="Target alpha")
-ax.axvline(np.mean(aci.alpha_history_), color="blue", linestyle="-",
-           linewidth=2, label=f"Mean: {np.mean(aci.alpha_history_):.3f}")
+ax.axvline(
+    np.mean(aci.alpha_history_),
+    color="blue",
+    linestyle="-",
+    linewidth=2,
+    label=f"Mean: {np.mean(aci.alpha_history_):.3f}",
+)
 ax.set_xlabel("Alpha")
 ax.set_ylabel("Frequency")
 ax.set_title("Alpha Distribution")
@@ -175,12 +176,8 @@ X_reg, y_reg = make_regression(
 )
 
 # Split
-X_train_r, X_temp_r, y_train_r, y_temp_r = train_test_split(
-    X_reg, y_reg, test_size=0.6, random_state=42
-)
-X_calib_r, X_test_r, y_calib_r, y_test_r = train_test_split(
-    X_temp_r, y_temp_r, test_size=0.5, random_state=42
-)
+X_train_r, X_temp_r, y_train_r, y_temp_r = train_test_split(X_reg, y_reg, test_size=0.6, random_state=42)
+X_calib_r, X_test_r, y_calib_r, y_test_r = train_test_split(X_temp_r, y_temp_r, test_size=0.5, random_state=42)
 
 # Train regressor
 reg_model = GradientBoostingRegressor(n_estimators=100, random_state=42)
@@ -202,10 +199,10 @@ print(f"Regression - Initial alpha: {acr.alpha_:.4f}")
 
 for i in range(len(X_test_r)):
     # Get interval
-    intervals = acr.predict_interval(X_test_r[i:i+1])
+    intervals = acr.predict_interval(X_test_r[i : i + 1])
 
     # Update with true value
-    acr.update(X_test_r[i:i+1], y_test_r[i:i+1])
+    acr.update(X_test_r[i : i + 1], y_test_r[i : i + 1])
 
 print(f"\nAfter {acr.n_updates_} updates:")
 print(f"Final alpha: {acr.alpha_:.4f}")
@@ -263,15 +260,13 @@ for gamma, color in zip(gammas, colors):
     aci_temp.calibrate(X_calib, y_calib)
 
     for i in range(len(X_test)):
-        aci_temp.update(X_test[i:i+1], y_test[i:i+1])
+        aci_temp.update(X_test[i : i + 1], y_test[i : i + 1])
 
     # Plot alpha
-    axes[0].plot(aci_temp.alpha_history_, color=color, linewidth=1.5,
-                 label=f"gamma={gamma}", alpha=0.8)
+    axes[0].plot(aci_temp.alpha_history_, color=color, linewidth=1.5, label=f"gamma={gamma}", alpha=0.8)
 
     # Plot coverage
-    axes[1].plot(aci_temp.coverage_history_, color=color, linewidth=1.5,
-                 label=f"gamma={gamma}", alpha=0.8)
+    axes[1].plot(aci_temp.coverage_history_, color=color, linewidth=1.5, label=f"gamma={gamma}", alpha=0.8)
 
 axes[0].axhline(0.1, color="black", linestyle="--", alpha=0.5)
 axes[0].set_xlabel("Time step")

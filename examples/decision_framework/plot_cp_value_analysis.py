@@ -80,11 +80,11 @@ print(f"Model accuracy: {(y_pred == y_test).mean():.1%}")
 # much more costly than false positives (rejected good loans).
 
 costs = CostMatrix(
-    true_negative_cost=0,       # Correctly approved good loan
-    true_positive_cost=0,       # Correctly rejected default
-    false_negative_cost=1000,   # Approved default - principal loss!
-    false_positive_cost=100,    # Rejected good loan - opportunity cost
-    manual_review_cost=50,      # Cost to manually review a loan
+    true_negative_cost=0,  # Correctly approved good loan
+    true_positive_cost=0,  # Correctly rejected default
+    false_negative_cost=1000,  # Approved default - principal loss!
+    false_positive_cost=100,  # Rejected good loan - opportunity cost
+    manual_review_cost=50,  # Cost to manually review a loan
 )
 
 print("Cost Matrix:")
@@ -99,7 +99,10 @@ print(f"  Cost ratio FN/FP: {costs.false_negative_cost / costs.false_positive_co
 # Compare the three operational scenarios.
 
 analysis = compute_cp_value_analysis(
-    prediction_sets, y_test, y_pred, costs,
+    prediction_sets,
+    y_test,
+    y_pred,
+    costs,
     human_accuracy=0.85,  # Assume reviewers are 85% accurate
 )
 
@@ -107,7 +110,7 @@ print("\n" + "=" * 60)
 print("CP VALUE ANALYSIS RESULTS")
 print("=" * 60)
 
-for scenario in analysis['scenarios']:
+for scenario in analysis["scenarios"]:
     print(f"\n{scenario.name}:")
     print(f"  Automation rate: {scenario.automation_rate:.1%}")
     print(f"  Accuracy: {scenario.accuracy:.1%}")
@@ -137,9 +140,7 @@ print(cp_value_report(prediction_sets, y_test, y_pred, costs, human_accuracy=0.8
 # Bar chart comparing the three scenarios.
 
 fig, ax = plot_cp_value_comparison(
-    analysis,
-    show_breakdown=True,
-    title="Cost Comparison: Full Automation vs CP with Human Review"
+    analysis, show_breakdown=True, title="Cost Comparison: Full Automation vs CP with Human Review"
 )
 plt.show()
 
@@ -149,16 +150,16 @@ plt.show()
 # How does the total cost vary with human reviewer accuracy?
 
 sensitivity = compute_human_accuracy_sensitivity(
-    prediction_sets, y_test, y_pred, costs,
+    prediction_sets,
+    y_test,
+    y_pred,
+    costs,
     accuracy_range=(0.50, 1.00),
     n_points=25,
 )
 
 fig, ax = plot_human_accuracy_sensitivity(
-    sensitivity,
-    show_baseline=True,
-    show_breakeven=True,
-    title="Sensitivity: Total Cost vs Human Reviewer Accuracy"
+    sensitivity, show_baseline=True, show_breakeven=True, title="Sensitivity: Total Cost vs Human Reviewer Accuracy"
 )
 plt.show()
 
@@ -173,21 +174,21 @@ print("=" * 60)
 print(f"""
 1. AUTOMATION REDUCTION
    - Baseline: 100% automated
-   - With CP: {analysis['realistic_review'].automation_rate:.1%} automated
-   - Two-sets requiring review: {100 - analysis['realistic_review'].automation_rate * 100:.1f}%
+   - With CP: {analysis["realistic_review"].automation_rate:.1%} automated
+   - Two-sets requiring review: {100 - analysis["realistic_review"].automation_rate * 100:.1f}%
 
 2. ERROR REDUCTION
-   - FN errors reduced: {analysis['baseline'].fn_count} → {analysis['realistic_review'].fn_count} ({analysis['errors_avoided_fn']} avoided)
-   - FP errors reduced: {analysis['baseline'].fp_count} → {analysis['realistic_review'].fp_count} ({analysis['errors_avoided_fp']} avoided)
+   - FN errors reduced: {analysis["baseline"].fn_count} → {analysis["realistic_review"].fn_count} ({analysis["errors_avoided_fn"]} avoided)
+   - FP errors reduced: {analysis["baseline"].fp_count} → {analysis["realistic_review"].fp_count} ({analysis["errors_avoided_fp"]} avoided)
 
 3. COST IMPACT
-   - Baseline cost: ${analysis['baseline'].total_cost:,.0f}
-   - CP cost: ${analysis['realistic_review'].total_cost:,.0f}
-   - Savings: ${analysis['delta_cost']:,.0f} ({analysis['delta_cost_pct']:.1%})
+   - Baseline cost: ${analysis["baseline"].total_cost:,.0f}
+   - CP cost: ${analysis["realistic_review"].total_cost:,.0f}
+   - Savings: ${analysis["delta_cost"]:,.0f} ({analysis["delta_cost_pct"]:.1%})
 
 4. BREAKEVEN ANALYSIS
-   - Breakeven accuracy: {analysis['breakeven_accuracy']:.1%}
-   - CP is profitable if human reviewers are better than {analysis['breakeven_accuracy']:.0%} accurate
+   - Breakeven accuracy: {analysis["breakeven_accuracy"]:.1%}
+   - CP is profitable if human reviewers are better than {analysis["breakeven_accuracy"]:.0%} accurate
 """)
 
 # %%

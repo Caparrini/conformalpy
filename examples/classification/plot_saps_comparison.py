@@ -53,9 +53,7 @@ X, y = make_classification(
 )
 
 # Split data
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.3, stratify=y, random_state=42
-)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, stratify=y, random_state=42)
 
 print(f"Dataset: {n_classes} classes")
 print(f"Train: {len(y_train)}, Test: {len(y_test)}")
@@ -98,8 +96,9 @@ for name, func, kwargs in [
 ]:
     scores = func(y_test, rf_probs, **kwargs)
     score_results[name] = {"rf": scores}
-    print(f"{name:<10} {np.mean(scores):>10.4f} {np.std(scores):>10.4f} "
-          f"{np.min(scores):>10.4f} {np.max(scores):>10.4f}")
+    print(
+        f"{name:<10} {np.mean(scores):>10.4f} {np.std(scores):>10.4f} {np.min(scores):>10.4f} {np.max(scores):>10.4f}"
+    )
 
 print("\n=== Score Statistics (MLP) ===")
 print(f"{'Score':<10} {'Mean':>10} {'Std':>10} {'Min':>10} {'Max':>10}")
@@ -113,8 +112,9 @@ for name, func, kwargs in [
 ]:
     scores = func(y_test, mlp_probs, **kwargs)
     score_results[name]["mlp"] = scores
-    print(f"{name:<10} {np.mean(scores):>10.4f} {np.std(scores):>10.4f} "
-          f"{np.min(scores):>10.4f} {np.max(scores):>10.4f}")
+    print(
+        f"{name:<10} {np.mean(scores):>10.4f} {np.std(scores):>10.4f} {np.min(scores):>10.4f} {np.max(scores):>10.4f}"
+    )
 
 # %%
 # Visualize Score Distributions
@@ -123,10 +123,12 @@ for name, func, kwargs in [
 
 fig, axes = plt.subplots(2, 2, figsize=(12, 10))
 
-for idx, (name, model_name) in enumerate([
-    ("RandomForest", "rf"),
-    ("MLP", "mlp"),
-]):
+for idx, (name, model_name) in enumerate(
+    [
+        ("RandomForest", "rf"),
+        ("MLP", "mlp"),
+    ]
+):
     ax = axes[idx, 0]
     for score_name in ["LAC", "APS", "RAPS", "SAPS"]:
         scores = score_results[score_name][model_name]
@@ -140,8 +142,7 @@ for idx, (name, model_name) in enumerate([
     for score_name in ["LAC", "SAPS"]:
         scores = score_results[score_name][model_name]
         sorted_scores = np.sort(scores)
-        ax.plot(np.arange(len(sorted_scores)) / len(sorted_scores),
-                sorted_scores, label=score_name, linewidth=2)
+        ax.plot(np.arange(len(sorted_scores)) / len(sorted_scores), sorted_scores, label=score_name, linewidth=2)
     ax.set_xlabel("Quantile")
     ax.set_ylabel("Score Value")
     ax.set_title(f"{name}: Score CDFs (LAC vs SAPS)")
@@ -182,8 +183,13 @@ for rank in [1, 2, 3, 4, 5]:
     mask = rf_ranks == rank
     if np.sum(mask) > 5:
         scores = saps_rf[mask]
-        ax.scatter(np.full(len(scores), rank) + np.random.uniform(-0.1, 0.1, len(scores)),
-                   scores, alpha=0.3, s=20, label=f"Rank {rank} (n={np.sum(mask)})")
+        ax.scatter(
+            np.full(len(scores), rank) + np.random.uniform(-0.1, 0.1, len(scores)),
+            scores,
+            alpha=0.3,
+            s=20,
+            label=f"Rank {rank} (n={np.sum(mask)})",
+        )
 
 ax.set_xlabel("True Class Rank")
 ax.set_ylabel("SAPS Score")
@@ -196,8 +202,13 @@ for rank in [1, 2, 3, 4, 5]:
     mask = mlp_ranks == rank
     if np.sum(mask) > 5:
         scores = saps_mlp[mask]
-        ax.scatter(np.full(len(scores), rank) + np.random.uniform(-0.1, 0.1, len(scores)),
-                   scores, alpha=0.3, s=20, label=f"Rank {rank} (n={np.sum(mask)})")
+        ax.scatter(
+            np.full(len(scores), rank) + np.random.uniform(-0.1, 0.1, len(scores)),
+            scores,
+            alpha=0.3,
+            s=20,
+            label=f"Rank {rank} (n={np.sum(mask)})",
+        )
 
 ax.set_xlabel("True Class Rank")
 ax.set_ylabel("SAPS Score")
@@ -215,8 +226,7 @@ print("-" * 50)
 for rank in range(1, 6):
     mask = rf_ranks == rank
     if np.sum(mask) > 0:
-        print(f"{rank:<10} {np.sum(mask):>10} {np.mean(saps_rf[mask]):>15.4f} "
-              f"{np.std(saps_rf[mask]):>15.4f}")
+        print(f"{rank:<10} {np.sum(mask):>10} {np.mean(saps_rf[mask]):>15.4f} {np.std(saps_rf[mask]):>15.4f}")
 
 print("\nMLP:")
 print(f"{'Rank':<10} {'Count':>10} {'Mean Score':>15} {'Std Score':>15}")
@@ -224,8 +234,7 @@ print("-" * 50)
 for rank in range(1, 6):
     mask = mlp_ranks == rank
     if np.sum(mask) > 0:
-        print(f"{rank:<10} {np.sum(mask):>10} {np.mean(saps_mlp[mask]):>15.4f} "
-              f"{np.std(saps_mlp[mask]):>15.4f}")
+        print(f"{rank:<10} {np.sum(mask):>10} {np.mean(saps_mlp[mask]):>15.4f} {np.std(saps_mlp[mask]):>15.4f}")
 
 # %%
 # SAPS Lambda Sensitivity

@@ -44,18 +44,16 @@ X, y = make_classification(
 )
 
 # Create geographic regions with different difficulty levels
-groups = np.random.choice(['North', 'South', 'West'], size=len(y), p=[0.4, 0.35, 0.25])
+groups = np.random.choice(["North", "South", "West"], size=len(y), p=[0.4, 0.35, 0.25])
 
 # Make 'West' region harder (flip some labels)
-west_mask = groups == 'West'
+west_mask = groups == "West"
 flip_prob = 0.2
 flip_mask = np.random.rand(len(y)) < flip_prob
 y[west_mask & flip_mask] = 1 - y[west_mask & flip_mask]
 
 # Split data
-X_train, X_temp, y_train, y_temp, g_train, g_temp = train_test_split(
-    X, y, groups, test_size=0.4, random_state=42
-)
+X_train, X_temp, y_train, y_temp, g_train, g_temp = train_test_split(X, y, groups, test_size=0.4, random_state=42)
 X_calib, X_test, y_calib, y_test, g_calib, g_test = train_test_split(
     X_temp, y_temp, g_temp, test_size=0.5, random_state=42
 )
@@ -92,7 +90,7 @@ print(f"Global qhat: {cc_standard.qhat_:.4f}")
 
 # Coverage per region
 print("\nCoverage by region:")
-for region in ['North', 'South', 'West']:
+for region in ["North", "South", "West"]:
     mask = g_test == region
     covered = [y_test[i] in pred_sets_standard[i] for i in np.where(mask)[0]]
     cov = np.mean(covered)
@@ -121,7 +119,7 @@ print(f"Per-group qhat: {cc_mondrian.qhat_per_group_}")
 
 # Coverage per region
 print("\nCoverage by region:")
-for region in ['North', 'South', 'West']:
+for region in ["North", "South", "West"]:
     mask = g_test == region
     covered = [y_test[i] in pred_sets_mondrian[i] for i in np.where(mask)[0]]
     cov = np.mean(covered)
@@ -134,7 +132,7 @@ for region in ['North', 'South', 'West']:
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 
-regions = ['North', 'South', 'West']
+regions = ["North", "South", "West"]
 coverages_standard = []
 coverages_mondrian = []
 counts = []
@@ -156,12 +154,12 @@ width = 0.35
 
 # Coverage comparison
 ax = axes[0]
-bars1 = ax.bar(x - width/2, coverages_standard, width, label='Standard CP', color='steelblue')
-bars2 = ax.bar(x + width/2, coverages_mondrian, width, label='Flexible Mondrian', color='coral')
-ax.axhline(y=0.90, color='red', linestyle='--', linewidth=2, label='Target (90%)')
-ax.set_ylabel('Coverage')
-ax.set_xlabel('Region')
-ax.set_title('Coverage by Region')
+bars1 = ax.bar(x - width / 2, coverages_standard, width, label="Standard CP", color="steelblue")
+bars2 = ax.bar(x + width / 2, coverages_mondrian, width, label="Flexible Mondrian", color="coral")
+ax.axhline(y=0.90, color="red", linestyle="--", linewidth=2, label="Target (90%)")
+ax.set_ylabel("Coverage")
+ax.set_xlabel("Region")
+ax.set_title("Coverage by Region")
 ax.set_xticks(x)
 ax.set_xticklabels(regions)
 ax.legend()
@@ -169,30 +167,52 @@ ax.set_ylim(0.8, 1.0)
 
 # Add value labels
 for bar, cov in zip(bars1, coverages_standard):
-    ax.annotate(f'{cov:.1%}', xy=(bar.get_x() + bar.get_width()/2, bar.get_height()),
-                xytext=(0, 3), textcoords='offset points', ha='center', va='bottom', fontsize=9)
+    ax.annotate(
+        f"{cov:.1%}",
+        xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()),
+        xytext=(0, 3),
+        textcoords="offset points",
+        ha="center",
+        va="bottom",
+        fontsize=9,
+    )
 for bar, cov in zip(bars2, coverages_mondrian):
-    ax.annotate(f'{cov:.1%}', xy=(bar.get_x() + bar.get_width()/2, bar.get_height()),
-                xytext=(0, 3), textcoords='offset points', ha='center', va='bottom', fontsize=9)
+    ax.annotate(
+        f"{cov:.1%}",
+        xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()),
+        xytext=(0, 3),
+        textcoords="offset points",
+        ha="center",
+        va="bottom",
+        fontsize=9,
+    )
 
 # Per-group qhat
 ax2 = axes[1]
 qhats = [cc_mondrian.qhat_per_group_[r] for r in regions]
-bars = ax2.bar(regions, qhats, color=['#2ca02c', '#ff7f0e', '#d62728'])
-ax2.axhline(y=cc_standard.qhat_, color='steelblue', linestyle='--',
-            linewidth=2, label=f'Global qhat ({cc_standard.qhat_:.3f})')
-ax2.set_ylabel('qhat (threshold)')
-ax2.set_xlabel('Region')
-ax2.set_title('Calibrated Thresholds by Region')
+bars = ax2.bar(regions, qhats, color=["#2ca02c", "#ff7f0e", "#d62728"])
+ax2.axhline(
+    y=cc_standard.qhat_, color="steelblue", linestyle="--", linewidth=2, label=f"Global qhat ({cc_standard.qhat_:.3f})"
+)
+ax2.set_ylabel("qhat (threshold)")
+ax2.set_xlabel("Region")
+ax2.set_title("Calibrated Thresholds by Region")
 ax2.legend()
 
 # Add value labels
 for bar, qhat in zip(bars, qhats):
-    ax2.annotate(f'{qhat:.3f}', xy=(bar.get_x() + bar.get_width()/2, bar.get_height()),
-                 xytext=(0, 3), textcoords='offset points', ha='center', va='bottom', fontsize=10)
+    ax2.annotate(
+        f"{qhat:.3f}",
+        xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()),
+        xytext=(0, 3),
+        textcoords="offset points",
+        ha="center",
+        va="bottom",
+        fontsize=10,
+    )
 
 plt.tight_layout()
-plt.suptitle('Flexible Mondrian vs Standard Conformal Prediction', fontsize=14, y=1.02)
+plt.suptitle("Flexible Mondrian vs Standard Conformal Prediction", fontsize=14, y=1.02)
 plt.show()
 
 # %%

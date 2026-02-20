@@ -71,12 +71,8 @@ X, y = make_classification(
 )
 
 # Split data
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42, stratify=y
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
 
 print("Dataset Summary:")
 print(f"  Train: {len(y_train)}, Calibration: {len(y_calib)}, Test: {len(y_test)}")
@@ -99,9 +95,7 @@ alpha = 0.1  # Target 90% coverage
 conformal = ConformalClassifier(
     model=model,
     alpha=alpha,
-    nonconformity_function=lambda y, p: raps_nonconformity(
-        y, p, k_reg=1, lambda_reg=0.1, random_state=42
-    ),
+    nonconformity_function=lambda y, p: raps_nonconformity(y, p, k_reg=1, lambda_reg=0.1, random_state=42),
 )
 conformal.calibrate(X_calib, y_calib)
 prediction_sets = conformal.predict(X_test)
@@ -120,7 +114,7 @@ gap = coverage_gap(prediction_sets, y_test)
 print("=" * 60)
 print("COVERAGE ANALYSIS")
 print("=" * 60)
-print(f"\nMarginal Coverage: {marginal_cov:.1%} (target: {1-alpha:.0%})")
+print(f"\nMarginal Coverage: {marginal_cov:.1%} (target: {1 - alpha:.0%})")
 print("\nClass-Conditional Coverage:")
 for c, cov in sorted(class_cov.items()):
     n_samples = (y_test == c).sum()
@@ -144,7 +138,7 @@ coverages = [class_cov[c] for c in classes]
 colors = ["#2ecc71" if cov >= (1 - alpha) else "#e74c3c" for cov in coverages]
 
 bars = ax.bar(classes, coverages, color=colors, alpha=0.7, edgecolor="black")
-ax.axhline(1 - alpha, color="black", linestyle="--", linewidth=2, label=f"Target ({1-alpha:.0%})")
+ax.axhline(1 - alpha, color="black", linestyle="--", linewidth=2, label=f"Target ({1 - alpha:.0%})")
 ax.axhline(marginal_cov, color="blue", linestyle=":", linewidth=2, label=f"Marginal ({marginal_cov:.1%})")
 ax.set_xlabel("Class")
 ax.set_ylabel("Coverage")
@@ -222,7 +216,7 @@ coverages = [size_cov[s] for s in sizes]
 counts = [sum(1 for ps in prediction_sets if len(ps) == s) for s in sizes]
 
 bars = ax.bar(sizes, coverages, color="#9b59b6", alpha=0.7, edgecolor="black")
-ax.axhline(1 - alpha, color="black", linestyle="--", linewidth=2, label=f"Target ({1-alpha:.0%})")
+ax.axhline(1 - alpha, color="black", linestyle="--", linewidth=2, label=f"Target ({1 - alpha:.0%})")
 ax.set_xlabel("Prediction Set Size")
 ax.set_ylabel("Coverage")
 ax.set_title("Coverage by Set Size")
@@ -273,9 +267,7 @@ print(classification_coverage_report(prediction_sets, y_test, alpha=alpha))
 # --------------------------
 # Get the report as a dictionary for visualization.
 
-report = classification_coverage_report(
-    prediction_sets, y_test, alpha=alpha, output_dict=True
-)
+report = classification_coverage_report(prediction_sets, y_test, alpha=alpha, output_dict=True)
 
 fig, ax = plt.subplots(figsize=(10, 5))
 

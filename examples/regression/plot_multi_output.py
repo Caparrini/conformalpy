@@ -46,12 +46,8 @@ X, y = make_regression(
 target_names = ["Temperature", "Humidity", "Pressure"]
 
 # Split data
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
 
 print(f"Targets: {len(target_names)}")
 print(f"Train: {len(y_train)}, Calibration: {len(y_calib)}, Test: {len(y_test)}")
@@ -60,9 +56,7 @@ print(f"Train: {len(y_train)}, Calibration: {len(y_calib)}, Test: {len(y_test)}"
 # Train Multi-Output Model
 # ------------------------
 
-model = MultiOutputRegressor(
-    RandomForestRegressor(n_estimators=100, random_state=42)
-)
+model = MultiOutputRegressor(RandomForestRegressor(n_estimators=100, random_state=42))
 model.fit(X_train, y_train)
 
 # Check base model performance
@@ -84,9 +78,7 @@ print(f"\n{'Strategy':<15} {'Joint Cov':>12} {'Target 1':>10} {'Target 2':>10} {
 print("-" * 60)
 
 for strategy in strategies:
-    cr = MultiOutputConformalRegressor(
-        model=model, alpha=0.1, strategy=strategy
-    )
+    cr = MultiOutputConformalRegressor(model=model, alpha=0.1, strategy=strategy)
     cr.calibrate(X_calib, y_calib)
 
     joint_cov = cr.score(X_test, y_test)
@@ -100,10 +92,7 @@ for strategy in strategies:
         "avg_widths": avg_widths,
     }
 
-    print(
-        f"{strategy:<15} {joint_cov:>12.1%}"
-        + "".join(f" {c:>10.1%}" for c in marginal_covs)
-    )
+    print(f"{strategy:<15} {joint_cov:>12.1%}" + "".join(f" {c:>10.1%}" for c in marginal_covs))
 
 # %%
 # Visualize Coverage Comparison
@@ -130,15 +119,20 @@ ax.legend(fontsize=8)
 # Plot joint coverage
 ax = axes[1]
 joint_covs = [results[s]["joint_coverage"] for s in strategies]
-bars = ax.bar(strategies, joint_covs, color=["steelblue", "coral", "seagreen"],
-              edgecolor="black")
+bars = ax.bar(strategies, joint_covs, color=["steelblue", "coral", "seagreen"], edgecolor="black")
 ax.axhline(y=0.90, color="red", linestyle="--", linewidth=2, label="Target (90%)")
 ax.set_ylabel("Joint Coverage")
 ax.set_title("Joint Coverage (all targets)")
 ax.set_ylim(0.80, 1.02)
 for bar, cov in zip(bars, joint_covs):
-    ax.annotate(f"{cov:.1%}", xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()),
-                xytext=(0, 3), textcoords="offset points", ha="center", fontsize=10)
+    ax.annotate(
+        f"{cov:.1%}",
+        xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()),
+        xytext=(0, 3),
+        textcoords="offset points",
+        ha="center",
+        fontsize=10,
+    )
 ax.legend(fontsize=8)
 
 # Plot average interval width
@@ -153,8 +147,7 @@ ax.set_xticklabels(target_names, fontsize=9)
 ax.legend(fontsize=8)
 
 plt.tight_layout()
-plt.suptitle("Multi-Output Conformal Regression: Strategy Comparison",
-             fontsize=13, y=1.02)
+plt.suptitle("Multi-Output Conformal Regression: Strategy Comparison", fontsize=13, y=1.02)
 plt.show()
 
 # %%
@@ -178,13 +171,11 @@ for j, (name, ax) in enumerate(zip(target_names, axes)):
     upper = intervals[sorted_idx, 1, j]
 
     x_pos = np.arange(n_show)
-    ax.fill_between(x_pos, lower, upper, alpha=0.3, color="steelblue",
-                    label="Prediction Interval")
+    ax.fill_between(x_pos, lower, upper, alpha=0.3, color="steelblue", label="Prediction Interval")
     ax.scatter(x_pos, true_vals, color="red", s=20, zorder=5, label="True Value")
     covered = (true_vals >= lower) & (true_vals <= upper)
     if np.any(~covered):
-        ax.scatter(x_pos[~covered], true_vals[~covered], color="black",
-                   marker="x", s=40, zorder=6, label="Not Covered")
+        ax.scatter(x_pos[~covered], true_vals[~covered], color="black", marker="x", s=40, zorder=6, label="Not Covered")
     ax.set_title(f"{name} (Bonferroni)")
     ax.set_xlabel("Sample (sorted)")
     ax.set_ylabel("Value")
@@ -198,9 +189,7 @@ plt.show()
 # ---------------------
 # Compute intervals at multiple coverage levels without recalibration.
 
-cr = MultiOutputConformalRegressor(
-    model=model, alpha=0.1, strategy="bonferroni"
-)
+cr = MultiOutputConformalRegressor(model=model, alpha=0.1, strategy="bonferroni")
 cr.calibrate(X_calib, y_calib)
 
 alphas = [0.05, 0.10, 0.20]
@@ -227,11 +216,13 @@ for a_idx, alpha in enumerate(alphas):
 np.random.seed(42)
 n = 1500
 X_scaled = np.random.randn(n, 5)
-y_scaled = np.column_stack([
-    X_scaled[:, 0] + np.random.randn(n) * 0.5,        # scale ~1
-    X_scaled[:, 1] * 100 + np.random.randn(n) * 50,    # scale ~100
-    X_scaled[:, 2] * 10000 + np.random.randn(n) * 5000, # scale ~10000
-])
+y_scaled = np.column_stack(
+    [
+        X_scaled[:, 0] + np.random.randn(n) * 0.5,  # scale ~1
+        X_scaled[:, 1] * 100 + np.random.randn(n) * 50,  # scale ~100
+        X_scaled[:, 2] * 10000 + np.random.randn(n) * 5000,  # scale ~10000
+    ]
+)
 
 X_tr, X_tmp, y_tr, y_tmp = train_test_split(X_scaled, y_scaled, test_size=0.4, random_state=42)
 X_cal, X_ts, y_cal, y_ts = train_test_split(X_tmp, y_tmp, test_size=0.5, random_state=42)
@@ -243,9 +234,7 @@ print("\n=== Different Scale Targets ===")
 print(f"Target scales: {np.std(y_scaled, axis=0).round(1)}")
 
 for strategy in strategies:
-    cr = MultiOutputConformalRegressor(
-        model=model_scaled, alpha=0.1, strategy=strategy
-    )
+    cr = MultiOutputConformalRegressor(model=model_scaled, alpha=0.1, strategy=strategy)
     cr.calibrate(X_cal, y_cal)
 
     joint_cov = cr.score(X_ts, y_ts)

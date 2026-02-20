@@ -101,10 +101,10 @@ fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 
 # Distribution of set sizes
 sizes = [len(s) for s in pred_sets]
-axes[0].hist(sizes, bins=[0.5, 1.5, 2.5, 3.5], rwidth=0.8, color='steelblue')
-axes[0].set_xlabel('Prediction Set Size')
-axes[0].set_ylabel('Count')
-axes[0].set_title('Distribution of Set Sizes')
+axes[0].hist(sizes, bins=[0.5, 1.5, 2.5, 3.5], rwidth=0.8, color="steelblue")
+axes[0].set_xlabel("Prediction Set Size")
+axes[0].set_ylabel("Count")
+axes[0].set_title("Distribution of Set Sizes")
 axes[0].set_xticks([1, 2, 3])
 
 # Coverage by class
@@ -114,11 +114,11 @@ for c in range(3):
     class_cov = np.mean([y_test[i] in pred_sets[i] for i in range(len(y_test)) if mask[i]])
     class_coverage.append(class_cov)
 
-axes[1].bar(range(3), class_coverage, color=['#2ecc71', '#e74c3c', '#3498db'])
-axes[1].axhline(y=0.9, color='black', linestyle='--', label='Target (90%)')
-axes[1].set_xlabel('Class')
-axes[1].set_ylabel('Coverage')
-axes[1].set_title('Per-Class Coverage')
+axes[1].bar(range(3), class_coverage, color=["#2ecc71", "#e74c3c", "#3498db"])
+axes[1].axhline(y=0.9, color="black", linestyle="--", label="Target (90%)")
+axes[1].set_xlabel("Class")
+axes[1].set_ylabel("Coverage")
+axes[1].set_title("Per-Class Coverage")
 axes[1].set_ylim(0, 1.1)
 axes[1].legend()
 

@@ -75,7 +75,11 @@ print(f"Baseline model accuracy (full automation): {baseline_acc:.1%}")
 # as we change the confidence level (alpha).
 
 curve = compute_accuracy_coverage_curve(
-    conf_clf, X_cal, y_cal, X_test, y_test,
+    conf_clf,
+    X_cal,
+    y_cal,
+    X_test,
+    y_test,
     alpha_range=(0.01, 0.30),
     n_points=30,
 )
@@ -120,11 +124,11 @@ print(f"{'Alpha':>8} {'Coverage':>12} {'Accuracy':>12} {'n_singletons':>12}")
 print("-" * 60)
 
 for i in [0, 9, 19, 29]:  # Sample a few points
-    if i < len(curve['alpha']):
-        alpha = curve['alpha'][i]
-        cov = curve['coverage'][i]
-        acc = curve['accuracy'][i]
-        n_sing = curve['n_singletons'][i]
+    if i < len(curve["alpha"]):
+        alpha = curve["alpha"][i]
+        cov = curve["coverage"][i]
+        acc = curve["accuracy"][i]
+        n_sing = curve["n_singletons"][i]
         print(f"{alpha:8.2f} {cov:12.1%} {acc:12.1%} {n_sing:12d}")
 
 print("-" * 60)
@@ -149,14 +153,12 @@ for alpha in alpha_values:
 y_pred = model.predict(X_test)
 
 # Compute curve from sets
-curve_from_sets = compute_accuracy_coverage_from_sets(
-    sets_by_alpha, y_test, y_pred, alpha_values
-)
+curve_from_sets = compute_accuracy_coverage_from_sets(sets_by_alpha, y_test, y_pred, alpha_values)
 
 print("\nCurve from Pre-computed Sets:")
 for i, alpha in enumerate(alpha_values):
-    cov = curve_from_sets['coverage'][i]
-    acc = curve_from_sets['accuracy'][i]
+    cov = curve_from_sets["coverage"][i]
+    acc = curve_from_sets["accuracy"][i]
     print(f"  α={alpha:.2f}: Coverage={cov:.1%}, Accuracy={acc:.1%}")
 
 # %%
@@ -179,34 +181,40 @@ gb_clf = ConformalClassifier(
 
 # Compute curves for both models
 curve_lr = compute_accuracy_coverage_curve(
-    conf_clf, X_cal, y_cal, X_test, y_test,
-    alpha_range=(0.01, 0.30), n_points=20
+    conf_clf, X_cal, y_cal, X_test, y_test, alpha_range=(0.01, 0.30), n_points=20
 )
-curve_gb = compute_accuracy_coverage_curve(
-    gb_clf, X_cal, y_cal, X_test, y_test,
-    alpha_range=(0.01, 0.30), n_points=20
-)
+curve_gb = compute_accuracy_coverage_curve(gb_clf, X_cal, y_cal, X_test, y_test, alpha_range=(0.01, 0.30), n_points=20)
 
 # Plot comparison
 fig, ax = plt.subplots(figsize=(10, 6))
 
 # Filter NaN values
-lr_valid = ~np.isnan(curve_lr['accuracy'])
-gb_valid = ~np.isnan(curve_gb['accuracy'])
+lr_valid = ~np.isnan(curve_lr["accuracy"])
+gb_valid = ~np.isnan(curve_gb["accuracy"])
 
-ax.plot(curve_lr['coverage'][lr_valid], curve_lr['accuracy'][lr_valid],
-        'b-o', markersize=4, label=f"Logistic Regression (baseline: {curve_lr['baseline_accuracy']:.1%})")
-ax.plot(curve_gb['coverage'][gb_valid], curve_gb['accuracy'][gb_valid],
-        'g-s', markersize=4, label=f"Gradient Boosting (baseline: {curve_gb['baseline_accuracy']:.1%})")
+ax.plot(
+    curve_lr["coverage"][lr_valid],
+    curve_lr["accuracy"][lr_valid],
+    "b-o",
+    markersize=4,
+    label=f"Logistic Regression (baseline: {curve_lr['baseline_accuracy']:.1%})",
+)
+ax.plot(
+    curve_gb["coverage"][gb_valid],
+    curve_gb["accuracy"][gb_valid],
+    "g-s",
+    markersize=4,
+    label=f"Gradient Boosting (baseline: {curve_gb['baseline_accuracy']:.1%})",
+)
 
 # Add baseline points
-ax.scatter([1.0], [curve_lr['baseline_accuracy']], color='blue', s=100, marker='*', zorder=5)
-ax.scatter([1.0], [curve_gb['baseline_accuracy']], color='green', s=100, marker='*', zorder=5)
+ax.scatter([1.0], [curve_lr["baseline_accuracy"]], color="blue", s=100, marker="*", zorder=5)
+ax.scatter([1.0], [curve_gb["baseline_accuracy"]], color="green", s=100, marker="*", zorder=5)
 
 ax.set_xlabel("Coverage (automation rate)")
 ax.set_ylabel("Accuracy on automated decisions")
 ax.set_title("Model Comparison: Accuracy-Coverage Curves")
-ax.legend(loc='lower right')
+ax.legend(loc="lower right")
 ax.grid(True, alpha=0.3)
 ax.set_xlim(0, 1.05)
 
@@ -219,11 +227,12 @@ plt.show()
 # The area under the accuracy-coverage curve can serve as a single
 # summary metric for selective prediction performance.
 
+
 def compute_auc_ac(curve_data):
     """Compute area under accuracy-coverage curve."""
-    valid = ~np.isnan(curve_data['accuracy'])
-    coverage = curve_data['coverage'][valid]
-    accuracy = curve_data['accuracy'][valid]
+    valid = ~np.isnan(curve_data["accuracy"])
+    coverage = curve_data["coverage"][valid]
+    accuracy = curve_data["accuracy"][valid]
 
     # Sort by coverage
     sort_idx = np.argsort(coverage)
@@ -232,6 +241,7 @@ def compute_auc_ac(curve_data):
 
     # Trapezoidal integration
     return np.trapezoid(accuracy, coverage)
+
 
 auc_lr = compute_auc_ac(curve_lr)
 auc_gb = compute_auc_ac(curve_gb)

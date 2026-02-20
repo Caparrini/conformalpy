@@ -39,17 +39,11 @@ from conformalpy.regressor import ConformalRegressor
 np.random.seed(42)
 
 # Generate data
-X, y = make_regression(
-    n_samples=2000, n_features=10, noise=15.0, random_state=42
-)
+X, y = make_regression(n_samples=2000, n_features=10, noise=15.0, random_state=42)
 
 # Split data
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42)
 
 # Train model
 model = RandomForestRegressor(n_estimators=100, random_state=42)
@@ -73,9 +67,7 @@ test_preds = model.predict(X_test)
 test_scores = np.abs(y_test - test_preds)
 
 # Compute conformal p-values
-p_values_iid = compute_conformal_p_values(
-    cr.calibration_scores_, test_scores, random_state=42
-)
+p_values_iid = compute_conformal_p_values(cr.calibration_scores_, test_scores, random_state=42)
 
 print("\n=== Scenario 1: Same Distribution ===")
 print(f"P-value mean: {np.mean(p_values_iid):.3f} (expected ~0.5)")
@@ -92,9 +84,7 @@ X_shifted = X_test + 5  # Moderate covariate shift
 shifted_preds = model.predict(X_shifted)
 shifted_scores = np.abs(y_test - shifted_preds)
 
-p_values_shifted = compute_conformal_p_values(
-    cr.calibration_scores_, shifted_scores, random_state=42
-)
+p_values_shifted = compute_conformal_p_values(cr.calibration_scores_, shifted_scores, random_state=42)
 
 print("\n=== Scenario 2: Distribution Shift ===")
 print(f"P-value mean: {np.mean(p_values_shifted):.3f}")
@@ -107,8 +97,7 @@ print(f"P-value std: {np.std(p_values_shifted):.3f}")
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 
 ax = axes[0]
-ax.hist(p_values_iid, bins=20, density=True, alpha=0.7, edgecolor="black",
-        label="Observed")
+ax.hist(p_values_iid, bins=20, density=True, alpha=0.7, edgecolor="black", label="Observed")
 ax.axhline(y=1.0, color="red", linestyle="--", linewidth=2, label="Uniform")
 ax.set_xlabel("P-value")
 ax.set_ylabel("Density")
@@ -116,8 +105,7 @@ ax.set_title("Same Distribution (Exchangeable)")
 ax.legend()
 
 ax = axes[1]
-ax.hist(p_values_shifted, bins=20, density=True, alpha=0.7, edgecolor="black",
-        color="coral", label="Observed")
+ax.hist(p_values_shifted, bins=20, density=True, alpha=0.7, edgecolor="black", color="coral", label="Observed")
 ax.axhline(y=1.0, color="red", linestyle="--", linewidth=2, label="Uniform")
 ax.set_xlabel("P-value")
 ax.set_ylabel("Density")
@@ -135,10 +123,12 @@ plt.show()
 
 fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 
-for col, (p_vals, title) in enumerate([
-    (p_values_iid, "Same Distribution"),
-    (p_values_shifted, "Shifted Distribution"),
-]):
+for col, (p_vals, title) in enumerate(
+    [
+        (p_values_iid, "Same Distribution"),
+        (p_values_shifted, "Shifted Distribution"),
+    ]
+):
     # Power Martingale
     pm = PowerMartingale(epsilon=0.92)
     pm_values = pm.update(p_vals)
@@ -158,8 +148,7 @@ for col, (p_vals, title) in enumerate([
     sj_values = sj.update(p_vals)
 
     ax = axes[1, col]
-    ax.semilogy(range(1, len(sj_values) + 1), sj_values, linewidth=1.5,
-                color="seagreen")
+    ax.semilogy(range(1, len(sj_values) + 1), sj_values, linewidth=1.5, color="seagreen")
     ax.axhline(y=100, color="red", linestyle="--", linewidth=2, label="Threshold (c=100)")
     ax.axhline(y=1, color="gray", linestyle=":", alpha=0.5)
     ax.set_xlabel("Sample Index")
@@ -208,9 +197,7 @@ preds_gradual = model.predict(X_gradual)
 y_gradual = np.concatenate([y_test[:n_half], y_test[n_half:]])
 scores_gradual = np.abs(y_gradual - preds_gradual)
 
-p_values_gradual = compute_conformal_p_values(
-    cr.calibration_scores_, scores_gradual, random_state=42
-)
+p_values_gradual = compute_conformal_p_values(cr.calibration_scores_, scores_gradual, random_state=42)
 
 sj = SimpleJumper()
 gradual_values = sj.update(p_values_gradual)
@@ -219,8 +206,7 @@ fig, ax = plt.subplots(figsize=(10, 5))
 ax.semilogy(range(1, len(gradual_values) + 1), gradual_values, linewidth=1.5)
 ax.axhline(y=100, color="red", linestyle="--", linewidth=2, label="Threshold (c=100)")
 ax.axhline(y=1, color="gray", linestyle=":", alpha=0.5)
-ax.axvline(x=n_half, color="orange", linestyle="-.", linewidth=2,
-           label=f"Drift starts (n={n_half})")
+ax.axvline(x=n_half, color="orange", linestyle="-.", linewidth=2, label=f"Drift starts (n={n_half})")
 ax.set_xlabel("Sample Index")
 ax.set_ylabel("Martingale Value (log)")
 ax.set_title("Detecting Gradual Distribution Drift")
@@ -232,8 +218,7 @@ plt.show()
 # Find when threshold was first exceeded
 exceeded_idx = np.where(gradual_values >= 100)[0]
 if len(exceeded_idx) > 0:
-    print(f"Threshold exceeded at sample {exceeded_idx[0] + 1} "
-          f"(drift started at sample {n_half})")
+    print(f"Threshold exceeded at sample {exceeded_idx[0] + 1} (drift started at sample {n_half})")
     print(f"Detection delay: {exceeded_idx[0] + 1 - n_half} samples after drift")
 else:
     print("Threshold not exceeded (drift not detected with this threshold)")

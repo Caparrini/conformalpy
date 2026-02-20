@@ -112,8 +112,7 @@ ax.set_ylim(0, 1)
 
 for bar, h in zip(bars, heights):
     if h > 0.01:
-        ax.text(bar.get_x() + bar.get_width()/2, h + 0.02,
-                f'{h:.1%}', ha='center', va='bottom')
+        ax.text(bar.get_x() + bar.get_width() / 2, h + 0.02, f"{h:.1%}", ha="center", va="bottom")
 
 plt.tight_layout()
 plt.show()
@@ -130,9 +129,9 @@ print("-" * 50)
 print(f"{'Zone':<15} {'Count':>8} {'Coverage':>10} {'Accuracy':>10}")
 print("-" * 50)
 for zone in zones_order:
-    count = summary['counts'][zone]
-    cov = summary['coverage_per_zone'].get(zone, float('nan'))
-    acc = summary['accuracy_per_zone'].get(zone, float('nan'))
+    count = summary["counts"][zone]
+    cov = summary["coverage_per_zone"].get(zone, float("nan"))
+    acc = summary["accuracy_per_zone"].get(zone, float("nan"))
     cov_str = f"{cov:.1%}" if not np.isnan(cov) else "N/A"
     acc_str = f"{acc:.1%}" if not np.isnan(acc) else "N/A"
     print(f"{zone:<15} {count:>8} {cov_str:>10} {acc_str:>10}")
@@ -182,8 +181,7 @@ ax.set_ylim(0, 1)
 
 for bar, h in zip(bars, heights):
     if h > 0.01:
-        ax.text(bar.get_x() + bar.get_width()/2, h + 0.02,
-                f'{h:.1%}', ha='center', va='bottom')
+        ax.text(bar.get_x() + bar.get_width() / 2, h + 0.02, f"{h:.1%}", ha="center", va="bottom")
 
 plt.tight_layout()
 plt.show()
@@ -195,17 +193,15 @@ plt.show()
 
 # Realistic lending costs
 costs = CostMatrix(
-    true_negative_cost=-100,    # Profit from good loan
-    true_positive_cost=0,       # Avoided loss from rejected default
-    false_positive_cost=50,     # Opportunity cost of rejecting good borrower
-    false_negative_cost=1000,   # Loss from approved default
-    manual_review_cost=25,      # Labor cost for manual review
-    audit_cost=100,             # Investigation cost
+    true_negative_cost=-100,  # Profit from good loan
+    true_positive_cost=0,  # Avoided loss from rejected default
+    false_positive_cost=50,  # Opportunity cost of rejecting good borrower
+    false_negative_cost=1000,  # Loss from approved default
+    manual_review_cost=25,  # Labor cost for manual review
+    audit_cost=100,  # Investigation cost
 )
 
-cost_result = compute_expected_cost(
-    prediction_sets, y_pred, y_test, costs, framework
-)
+cost_result = compute_expected_cost(prediction_sets, y_pred, y_test, costs, framework)
 
 print("\nCost Analysis:")
 print("-" * 40)
@@ -213,7 +209,7 @@ print(f"Total cost: ${cost_result['total_cost']:,.0f}")
 print(f"Cost per sample: ${cost_result['cost_per_sample']:.2f}")
 
 print("\nCost Breakdown by Outcome:")
-for outcome, cost in cost_result['cost_by_outcome'].items():
+for outcome, cost in cost_result["cost_by_outcome"].items():
     if cost != 0:
         print(f"  {outcome:20} ${cost:>10,.0f}")
 
@@ -233,26 +229,28 @@ for alpha in alpha_values:
     auto_rate = automation_rate(pred_sets, y_pred)
     cost = compute_expected_cost(pred_sets, y_pred, y_test, costs)
 
-    results.append({
-        'alpha': alpha,
-        'automation_rate': auto_rate,
-        'cost_per_sample': cost['cost_per_sample'],
-    })
+    results.append(
+        {
+            "alpha": alpha,
+            "automation_rate": auto_rate,
+            "cost_per_sample": cost["cost_per_sample"],
+        }
+    )
 
 # Plot trade-off
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
-alphas = [r['alpha'] for r in results]
-auto_rates = [r['automation_rate'] for r in results]
-costs_per_sample = [r['cost_per_sample'] for r in results]
+alphas = [r["alpha"] for r in results]
+auto_rates = [r["automation_rate"] for r in results]
+costs_per_sample = [r["cost_per_sample"] for r in results]
 
-ax1.plot(alphas, auto_rates, 'o-', linewidth=2, markersize=8)
+ax1.plot(alphas, auto_rates, "o-", linewidth=2, markersize=8)
 ax1.set_xlabel("Alpha (α)")
 ax1.set_ylabel("Automation Rate")
 ax1.set_title("Automation Rate vs Confidence Level")
 ax1.grid(True, alpha=0.3)
 
-ax2.plot(alphas, costs_per_sample, 'o-', linewidth=2, markersize=8, color='red')
+ax2.plot(alphas, costs_per_sample, "o-", linewidth=2, markersize=8, color="red")
 ax2.set_xlabel("Alpha (α)")
 ax2.set_ylabel("Cost per Sample ($)")
 ax2.set_title("Expected Cost vs Confidence Level")

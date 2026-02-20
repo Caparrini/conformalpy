@@ -53,7 +53,7 @@ print(f"CuPy installed: {info['cupy_installed']}")
 print(f"GPU available: {info['gpu_available']}")
 print(f"Number of GPUs: {info['n_gpus']}")
 
-if info['gpu_available']:
+if info["gpu_available"]:
     print(f"GPU name: {info['gpu_name']}")
     print(f"GPU memory: {info['gpu_memory'] / 1e9:.1f} GB")
     print(f"CUDA version: {info['cuda_version']}")
@@ -118,12 +118,8 @@ X, y = make_classification(
     random_state=42,
 )
 
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42, stratify=y
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
 
 print(f"\nData: {len(X_train)} train, {len(X_calib)} calib, {len(X_test)} test")
 
@@ -265,7 +261,8 @@ ax.grid(True, alpha=0.3)
 # Add note about GPU availability
 if not is_gpu_available():
     ax.text(
-        0.5, 0.95,
+        0.5,
+        0.95,
         "Note: GPU not available, both lines show CPU performance",
         transform=ax.transAxes,
         ha="center",

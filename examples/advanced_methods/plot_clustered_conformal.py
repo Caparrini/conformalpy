@@ -60,12 +60,8 @@ perm = rng.permutation(n_samples)
 X, y = X[perm], y[perm]
 
 # Split data
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.5, stratify=y, random_state=42
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, stratify=y_temp, random_state=42
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.5, stratify=y, random_state=42)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, stratify=y_temp, random_state=42)
 
 print(f"Dataset: {n_classes} classes, {n_features} features")
 print(f"Train: {len(y_train)}, Calibration: {len(y_calib)}, Test: {len(y_test)}")
@@ -132,7 +128,7 @@ cc_clustered = ClusteredConformalClassifier(
     alpha=0.10,
     nonconformity_function=lac_nonconformity,
     n_clusters="auto",  # Will use min(K//2, 10) = 10 clusters
-    gamma="auto",       # Will use K/(K+75) for split ratio
+    gamma="auto",  # Will use K/(K+75) for split ratio
     random_state=42,
 )
 
@@ -166,6 +162,7 @@ for cluster_id, classes in sorted(cluster_info["classes_per_cluster"].items()):
 # --------------------------
 # Compare coverage for each class across the three methods.
 
+
 def compute_per_class_coverage(pred_sets, y_true, n_classes):
     """Compute coverage for each class."""
     coverages = []
@@ -178,6 +175,7 @@ def compute_per_class_coverage(pred_sets, y_true, n_classes):
             coverages.append(np.mean(covered))
     return np.array(coverages)
 
+
 cov_standard = compute_per_class_coverage(pred_sets_standard, y_test, n_classes)
 cov_mondrian = compute_per_class_coverage(pred_sets_mondrian, y_test, n_classes)
 cov_clustered = compute_per_class_coverage(pred_sets_clustered, y_test, n_classes)
@@ -185,12 +183,18 @@ cov_clustered = compute_per_class_coverage(pred_sets_clustered, y_test, n_classe
 print("\n=== Per-Class Coverage Summary ===")
 print(f"{'Method':<15} {'Min':>8} {'Max':>8} {'Mean':>8} {'Std':>8}")
 print("-" * 47)
-print(f"{'Standard':<15} {np.nanmin(cov_standard):>8.1%} {np.nanmax(cov_standard):>8.1%} "
-      f"{np.nanmean(cov_standard):>8.1%} {np.nanstd(cov_standard):>8.1%}")
-print(f"{'Mondrian':<15} {np.nanmin(cov_mondrian):>8.1%} {np.nanmax(cov_mondrian):>8.1%} "
-      f"{np.nanmean(cov_mondrian):>8.1%} {np.nanstd(cov_mondrian):>8.1%}")
-print(f"{'Clustered':<15} {np.nanmin(cov_clustered):>8.1%} {np.nanmax(cov_clustered):>8.1%} "
-      f"{np.nanmean(cov_clustered):>8.1%} {np.nanstd(cov_clustered):>8.1%}")
+print(
+    f"{'Standard':<15} {np.nanmin(cov_standard):>8.1%} {np.nanmax(cov_standard):>8.1%} "
+    f"{np.nanmean(cov_standard):>8.1%} {np.nanstd(cov_standard):>8.1%}"
+)
+print(
+    f"{'Mondrian':<15} {np.nanmin(cov_mondrian):>8.1%} {np.nanmax(cov_mondrian):>8.1%} "
+    f"{np.nanmean(cov_mondrian):>8.1%} {np.nanstd(cov_mondrian):>8.1%}"
+)
+print(
+    f"{'Clustered':<15} {np.nanmin(cov_clustered):>8.1%} {np.nanmax(cov_clustered):>8.1%} "
+    f"{np.nanmean(cov_clustered):>8.1%} {np.nanstd(cov_clustered):>8.1%}"
+)
 
 # %%
 # Visualize Coverage Comparison
@@ -203,27 +207,27 @@ fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 ax = axes[0, 0]
 x = np.arange(n_classes)
 width = 0.25
-ax.bar(x - width, cov_standard, width, label='Standard', alpha=0.8)
-ax.bar(x, cov_mondrian, width, label='Mondrian', alpha=0.8)
-ax.bar(x + width, cov_clustered, width, label='Clustered', alpha=0.8)
-ax.axhline(y=0.90, color='red', linestyle='--', linewidth=2, label='Target (90%)')
-ax.set_xlabel('Class')
-ax.set_ylabel('Coverage')
-ax.set_title('Per-Class Coverage Comparison')
-ax.legend(loc='lower right')
+ax.bar(x - width, cov_standard, width, label="Standard", alpha=0.8)
+ax.bar(x, cov_mondrian, width, label="Mondrian", alpha=0.8)
+ax.bar(x + width, cov_clustered, width, label="Clustered", alpha=0.8)
+ax.axhline(y=0.90, color="red", linestyle="--", linewidth=2, label="Target (90%)")
+ax.set_xlabel("Class")
+ax.set_ylabel("Coverage")
+ax.set_title("Per-Class Coverage Comparison")
+ax.legend(loc="lower right")
 ax.set_ylim(0.5, 1.05)
 ax.set_xticks(x[::5])  # Show every 5th class
 
 # Coverage distribution histogram
 ax = axes[0, 1]
 bins = np.linspace(0.5, 1.0, 11)
-ax.hist(cov_standard, bins=bins, alpha=0.5, label='Standard', edgecolor='black')
-ax.hist(cov_mondrian, bins=bins, alpha=0.5, label='Mondrian', edgecolor='black')
-ax.hist(cov_clustered, bins=bins, alpha=0.5, label='Clustered', edgecolor='black')
-ax.axvline(x=0.90, color='red', linestyle='--', linewidth=2, label='Target')
-ax.set_xlabel('Coverage')
-ax.set_ylabel('Number of Classes')
-ax.set_title('Distribution of Per-Class Coverage')
+ax.hist(cov_standard, bins=bins, alpha=0.5, label="Standard", edgecolor="black")
+ax.hist(cov_mondrian, bins=bins, alpha=0.5, label="Mondrian", edgecolor="black")
+ax.hist(cov_clustered, bins=bins, alpha=0.5, label="Clustered", edgecolor="black")
+ax.axvline(x=0.90, color="red", linestyle="--", linewidth=2, label="Target")
+ax.set_xlabel("Coverage")
+ax.set_ylabel("Number of Classes")
+ax.set_title("Distribution of Per-Class Coverage")
 ax.legend()
 
 # Coverage by cluster (for Clustered CP)
@@ -239,11 +243,11 @@ for cluster_id, classes in sorted(cluster_info["classes_per_cluster"].items()):
         cluster_coverages.append(np.mean(covered))
         cluster_labels.append(f"C{cluster_id}\n({len(classes)})")
 
-bars = ax.bar(range(len(cluster_coverages)), cluster_coverages, color='coral', edgecolor='black')
-ax.axhline(y=0.90, color='red', linestyle='--', linewidth=2, label='Target (90%)')
-ax.set_xlabel('Cluster (# classes)')
-ax.set_ylabel('Coverage')
-ax.set_title('Clustered CP: Coverage by Cluster')
+bars = ax.bar(range(len(cluster_coverages)), cluster_coverages, color="coral", edgecolor="black")
+ax.axhline(y=0.90, color="red", linestyle="--", linewidth=2, label="Target (90%)")
+ax.set_xlabel("Cluster (# classes)")
+ax.set_ylabel("Coverage")
+ax.set_title("Clustered CP: Coverage by Cluster")
 ax.set_xticks(range(len(cluster_labels)))
 ax.set_xticklabels(cluster_labels)
 ax.set_ylim(0.7, 1.0)
@@ -251,7 +255,7 @@ ax.legend()
 
 # Summary comparison
 ax = axes[1, 1]
-methods = ['Standard', 'Mondrian', 'Clustered']
+methods = ["Standard", "Mondrian", "Clustered"]
 overall_coverage = [
     coverage_score(pred_sets_standard, y_test),
     coverage_score(pred_sets_mondrian, y_test),
@@ -271,29 +275,41 @@ worst_class_coverage = [
 x = np.arange(len(methods))
 width = 0.25
 
-bars1 = ax.bar(x - width, overall_coverage, width, label='Overall Coverage', color='steelblue')
-bars2 = ax.bar(x, worst_class_coverage, width, label='Worst-Class Coverage', color='coral')
-ax.axhline(y=0.90, color='red', linestyle='--', linewidth=2, alpha=0.7)
-ax.set_ylabel('Coverage')
-ax.set_xlabel('Method')
-ax.set_title('Coverage Summary')
+bars1 = ax.bar(x - width, overall_coverage, width, label="Overall Coverage", color="steelblue")
+bars2 = ax.bar(x, worst_class_coverage, width, label="Worst-Class Coverage", color="coral")
+ax.axhline(y=0.90, color="red", linestyle="--", linewidth=2, alpha=0.7)
+ax.set_ylabel("Coverage")
+ax.set_xlabel("Method")
+ax.set_title("Coverage Summary")
 ax.set_xticks(x)
 ax.set_xticklabels(methods)
-ax.legend(loc='lower right')
+ax.legend(loc="lower right")
 ax.set_ylim(0.6, 1.0)
 
 # Add value labels
 for bar in bars1:
-    ax.annotate(f'{bar.get_height():.1%}',
-                xy=(bar.get_x() + bar.get_width()/2, bar.get_height()),
-                xytext=(0, 3), textcoords='offset points', ha='center', va='bottom', fontsize=9)
+    ax.annotate(
+        f"{bar.get_height():.1%}",
+        xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()),
+        xytext=(0, 3),
+        textcoords="offset points",
+        ha="center",
+        va="bottom",
+        fontsize=9,
+    )
 for bar in bars2:
-    ax.annotate(f'{bar.get_height():.1%}',
-                xy=(bar.get_x() + bar.get_width()/2, bar.get_height()),
-                xytext=(0, 3), textcoords='offset points', ha='center', va='bottom', fontsize=9)
+    ax.annotate(
+        f"{bar.get_height():.1%}",
+        xy=(bar.get_x() + bar.get_width() / 2, bar.get_height()),
+        xytext=(0, 3),
+        textcoords="offset points",
+        ha="center",
+        va="bottom",
+        fontsize=9,
+    )
 
 plt.tight_layout()
-plt.suptitle(f'Clustered Conformal Prediction ({n_classes} Classes)', fontsize=14, y=1.02)
+plt.suptitle(f"Clustered Conformal Prediction ({n_classes} Classes)", fontsize=14, y=1.02)
 plt.show()
 
 # %%

@@ -64,12 +64,8 @@ X, y = load_iris(return_X_y=True)
 class_names = load_iris().target_names
 
 # Split: train / calibration / test
-X_train, X_temp, y_train, y_temp = train_test_split(
-    X, y, test_size=0.4, random_state=42, stratify=y
-)
-X_calib, X_test, y_calib, y_test = train_test_split(
-    X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp
-)
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)
+X_calib, X_test, y_calib, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
 
 print(f"Train: {len(y_train)}, Calibration: {len(y_calib)}, Test: {len(y_test)}")
 print(f"Classes: {class_names}")
@@ -298,7 +294,7 @@ print(f"Target coverage: {1 - alpha:.0%}")
 print()
 for r in results:
     print(f"{r['method']}:")
-    print(f"  Coverage: {r['coverage']:.1%} (target: {1-alpha:.0%})")
+    print(f"  Coverage: {r['coverage']:.1%} (target: {1 - alpha:.0%})")
     print(f"  Avg set size: {r['avg_set_size']:.2f}")
     print(f"  Empty sets: {r['empty_sets']:.1%}")
     print(f"  Single correct: {r['one_class_correct']:.1%}")
