@@ -304,9 +304,7 @@ X_mc, y_mc = make_classification(
 feature_names_mc = ["Feature_A", "Feature_B", "Feature_C", "Feature_D", "Feature_E"]
 
 X_train_mc, X_temp_mc, y_train_mc, y_temp_mc = train_test_split(X_mc, y_mc, test_size=0.4, random_state=42)
-X_cal_mc, X_test_mc, y_cal_mc, y_test_mc = train_test_split(
-    X_temp_mc, y_temp_mc, test_size=0.5, random_state=42
-)
+X_cal_mc, X_test_mc, y_cal_mc, y_test_mc = train_test_split(X_temp_mc, y_temp_mc, test_size=0.5, random_state=42)
 
 model_mc = GradientBoostingClassifier(n_estimators=100, random_state=42)
 model_mc.fit(X_train_mc, y_train_mc)
@@ -322,9 +320,7 @@ prediction_sets_mc = conf_clf_mc.predict(X_test_mc)
 # Compute multiclass FCOD (uses MC/MU instead of TS0/TS1)
 feature_idx_mc = 0
 feature_values_mc = X_test_mc[:, feature_idx_mc]
-fcod_mc = compute_fcod_smoothed_fn(
-    feature_values_mc, prediction_sets_mc, y_test_mc, n_grid=50, n_classes=4
-)
+fcod_mc = compute_fcod_smoothed_fn(feature_values_mc, prediction_sets_mc, y_test_mc, n_grid=50, n_classes=4)
 
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
