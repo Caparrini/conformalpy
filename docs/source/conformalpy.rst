@@ -15,6 +15,7 @@ Subpackages
    conformalpy.deep_learning
    conformalpy.backends
    conformalpy.evaluation
+   conformalpy.explainability
    conformalpy.framework
    conformalpy.nonconformity
    conformalpy.outcomes

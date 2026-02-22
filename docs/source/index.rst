@@ -37,6 +37,7 @@ classification (binary and multiclass), regression, and a complete operational f
 
    guide/outcomes
    guide/fcod
+   guide/explainability
    guide/operational_framework
    guide/fairness
 

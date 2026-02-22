@@ -48,6 +48,7 @@ autodoc_mock_imports = [
     "keras",
     "mlflow",
     "cupy",
+    "shap",
 ]
 
 templates_path = ["_templates"]
@@ -99,6 +100,7 @@ sphinx_gallery_conf = {
             "../../examples/fairness",
             "../../examples/advanced_methods",
             "../../examples/visualization",
+            "../../examples/explainability",
             "../../examples/deep_learning",
             "../../examples/performance",
             "../../examples/production",
