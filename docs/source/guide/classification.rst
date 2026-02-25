@@ -203,14 +203,17 @@ For multiclass, prediction sets are categorized as:
    * - **SI**
      - Singleton NOT containing true class
      - Confident but wrong
-   * - **TS0/TS1**
-     - Multi-set (2+ classes)
-     - Uncertain (hedged prediction)
+   * - **MC**
+     - Multi-set containing true class
+     - Uncertain but covered
+   * - **MU**
+     - Multi-set NOT containing true class
+     - Uncertain and uncovered (coverage failure)
    * - **Empty**
      - Empty set
      - No class passed threshold
 
-For backward compatibility, multi-sets use TS0 when true=0 and TS1 otherwise.
+For binary classification (K=2), multi-sets use TS0 (true=0) and TS1 (true=1) instead of MC/MU.
 
 .. code-block:: python
 

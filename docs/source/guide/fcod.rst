@@ -158,7 +158,7 @@ Uncertainty zone visualization highlights regions of high uncertainty:
 
    from conformalpy.fcod import plot_uncertainty_zones
 
-   plot_uncertainty_zones(fcod, feature_name="income")
+   plot_uncertainty_zones(fcod, xlabel="income")
 
 Practical Interpretation
 ~~~~~~~~~~~~~~~~~~~~~~~~~

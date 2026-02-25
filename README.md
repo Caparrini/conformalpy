@@ -182,7 +182,10 @@ outcomes = categorize_outcomes(prediction_sets, y_test)
 zones = classify_zones(prediction_sets, y_test)
 
 # Cost-benefit analysis
-cost = compute_expected_cost(outcomes, costs={'si': 100, 'review': 10})
+from conformalpy.framework import CostMatrix
+costs = CostMatrix(false_negative_cost=1000, false_positive_cost=100, manual_review_cost=50)
+y_pred = model.predict(X_test)
+cost = compute_expected_cost(prediction_sets, y_pred, y_test, costs)
 ```
 
 ## Score Function Comparison
@@ -204,7 +207,7 @@ Adaptive Conformal Inference (ACI) for sequential data under distribution shift.
 ```python
 from conformalpy.timeseries import AdaptiveConformalRegressor
 
-aci = AdaptiveConformalRegressor(model=model, alpha=0.1, gamma=0.01)
+aci = AdaptiveConformalRegressor(model=model, target_coverage=0.9, gamma=0.01)
 ```
 
 ### Risk Control
