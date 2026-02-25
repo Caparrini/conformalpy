@@ -285,7 +285,7 @@ def categorize_outcomes_vectorized(
     )
 
     # Initialize outcomes array
-    outcomes = np.empty(n_samples, dtype="<U5")
+    outcomes = np.empty(n_samples, dtype="<U10")
 
     # Classify based on size and correctness
     empty_mask = sizes == 0
@@ -794,7 +794,6 @@ def si_error_report(
     if class_names is None:
         class_names = {0: "class_0", 1: "class_1"}
 
-    len(prediction_sets)
     n_si = analysis["n_si"]
 
     lines = [
