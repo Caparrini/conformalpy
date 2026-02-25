@@ -232,8 +232,34 @@ def hinge_nonconformity(y_true, y_prob):
 inverse_probability_nonconformity = lac_nonconformity
 """Alias for :func:`lac_nonconformity`. Also known as Inverse Probability score."""
 
-prob_complement_nonconformity = lac_nonconformity
-"""Deprecated alias for :func:`lac_nonconformity`. Use ``lac_nonconformity`` instead."""
+
+def prob_complement_nonconformity(y_true, y_prob):
+    """
+    Deprecated alias for :func:`lac_nonconformity`.
+
+    .. deprecated::
+        Use ``lac_nonconformity`` instead. This alias will be removed in a future version.
+
+    Parameters
+    ----------
+    y_true : array-like of shape (n_samples,)
+        True class labels.
+    y_prob : array-like of shape (n_samples, n_classes)
+        Predicted class probabilities.
+
+    Returns
+    -------
+    np.ndarray of shape (n_samples,)
+        Nonconformity scores.
+    """
+    import warnings
+
+    warnings.warn(
+        "prob_complement_nonconformity is deprecated. Use lac_nonconformity instead.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return lac_nonconformity(y_true, y_prob)
 
 
 def _aps_single_sample(probs, true_label, u_val):

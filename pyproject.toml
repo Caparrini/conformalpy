@@ -61,7 +61,7 @@ exclude = ["tests*", "data*", "notebooks*", "output*", "models*"]
 
 [project.urls]
 Homepage = "https://github.com/Caparrini/conformalpy"
-Source = "https://github.com/caparrini/conformalpy"
+Source = "https://github.com/Caparrini/conformalpy"
 Issues = "https://github.com/Caparrini/conformalpy/issues"
 Documentation = "https://caparrini.github.io/conformalpy/"
 
@@ -74,7 +74,15 @@ build-backend = "setuptools.build_meta"
 [dependency-groups]
 dev = [
     "crepes>=0.8.0",
+    "ipykernel>=7.1.0",
+    "jupyter>=1.1.1",
     "mapie>=1.2.0",
+    "nbclient>=0.10.4",
+    "nbformat>=5.10.4",
+    "pytest>=9.0.2",
+    "quartodoc>=0.11.1",
+    "ruff>=0.15.1",
+    "shap>=0.49.1",
     "sphinxcontrib-bibtex>=2.6.5",
 ]
 

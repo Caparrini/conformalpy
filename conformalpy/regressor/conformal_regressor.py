@@ -6,6 +6,7 @@ This module provides the ConformalRegressor class that wraps any sklearn-compati
 regression model and provides prediction intervals with coverage guarantees.
 """
 
+import warnings
 from typing import Optional, Union
 
 import numpy as np
@@ -175,6 +176,15 @@ class ConformalRegressor(BaseEstimator, RegressorMixin):
         """
         X = np.asarray(X)
         y = np.asarray(y)
+
+        if len(y) == 0:
+            raise ValueError("Calibration set is empty. At least one sample is required.")
+
+        if len(y) < 10:
+            warnings.warn(
+                f"Calibration set has only {len(y)} samples. Coverage guarantee may be very conservative.",
+                stacklevel=2,
+            )
 
         # Log calibration start
         self._log(1, f"Calibrating on {len(y)} samples, alpha={self.alpha}")

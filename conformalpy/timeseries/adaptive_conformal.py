@@ -12,11 +12,36 @@ Reference:
     Advances in Neural Information Processing Systems (NeurIPS).
 """
 
+import functools
 from collections.abc import Callable
 from typing import Any, Optional
 
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
+
+from conformalpy.nonconformity.classification import (
+    aps_nonconformity,
+    hinge_nonconformity,
+    inverse_probability_nonconformity,
+    lac_nonconformity,
+    prob_complement_nonconformity,
+    raps_nonconformity,
+    saps_nonconformity,
+)
+
+# Set of LAC-equivalent functions (simple 1 - prob formula)
+_LAC_FUNCTIONS = {
+    lac_nonconformity,
+    inverse_probability_nonconformity,
+    prob_complement_nonconformity,
+}
+
+_KNOWN_FUNCTIONS = {
+    hinge_nonconformity: "hinge",
+    aps_nonconformity: "aps",
+    raps_nonconformity: "raps",
+    saps_nonconformity: "saps",
+}
 
 
 class AdaptiveConformalClassifier(BaseEstimator, ClassifierMixin):
@@ -135,6 +160,77 @@ class AdaptiveConformalClassifier(BaseEstimator, ClassifierMixin):
         self.calibration_scores_ = None
         self.qhat_ = None
 
+    def _detect_score_type(self) -> str:
+        """
+        Detect the type of the nonconformity function for dispatch.
+
+        Returns
+        -------
+        str
+            One of "lac", "hinge", "aps", "raps", "saps", or "generic".
+        """
+        func = self.nonconformity_function
+
+        if func in _LAC_FUNCTIONS:
+            return "lac"
+        if func in _KNOWN_FUNCTIONS:
+            return _KNOWN_FUNCTIONS[func]
+
+        # Check functools.partial wrapper
+        if isinstance(func, functools.partial):
+            inner = func.func
+            if inner in _LAC_FUNCTIONS:
+                return "lac"
+            if inner in _KNOWN_FUNCTIONS:
+                return _KNOWN_FUNCTIONS[inner]
+
+        # Check __wrapped__ attribute
+        wrapped = getattr(func, "__wrapped__", None)
+        if wrapped is not None:
+            if wrapped in _LAC_FUNCTIONS:
+                return "lac"
+            if wrapped in _KNOWN_FUNCTIONS:
+                return _KNOWN_FUNCTIONS[wrapped]
+
+        return "generic"
+
+    def _compute_test_nonconformity_scores(self, probas: np.ndarray) -> np.ndarray:
+        """
+        Compute nonconformity scores for all (sample, class) pairs at test time.
+
+        Parameters
+        ----------
+        probas : np.ndarray of shape (n_samples, n_classes)
+            Predicted class probabilities.
+
+        Returns
+        -------
+        np.ndarray of shape (n_samples, n_classes)
+            Nonconformity scores for each (sample, class) pair.
+        """
+        n_samples, n_classes = probas.shape
+        score_type = self._detect_score_type()
+
+        if score_type == "lac":
+            return 1.0 - probas
+
+        if score_type == "hinge":
+            scores = np.zeros((n_samples, n_classes))
+            for y in range(n_classes):
+                prob_y = probas[:, y]
+                probas_masked = probas.copy()
+                probas_masked[:, y] = -np.inf
+                max_other = np.max(probas_masked, axis=1)
+                scores[:, y] = max_other - prob_y
+            return scores
+
+        # For APS/RAPS/SAPS and generic: call the function per class
+        scores = np.zeros((n_samples, n_classes))
+        for y in range(n_classes):
+            y_labels = np.full(n_samples, y)
+            scores[:, y] = self.nonconformity_function(y_labels, probas)
+        return scores
+
     def _validate_params(self) -> None:
         """Validate parameters."""
         if self.model is None:
@@ -246,8 +342,8 @@ class AdaptiveConformalClassifier(BaseEstimator, ClassifierMixin):
         probas = self.model.predict_proba(X)
         n_samples = probas.shape[0]
 
-        # Compute nonconformity scores for all classes
-        nonconformity_scores = 1.0 - probas
+        # Compute nonconformity scores for all classes using proper dispatch
+        nonconformity_scores = self._compute_test_nonconformity_scores(probas)
 
         # Build prediction sets
         in_set = nonconformity_scores <= qhat

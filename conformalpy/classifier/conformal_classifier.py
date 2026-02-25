@@ -1,5 +1,6 @@
 import functools
 import logging
+import warnings
 from collections.abc import Callable
 from typing import Any, Optional, Union
 
@@ -134,6 +135,10 @@ class ConformalClassifier(BaseEstimator):
         self.mondrian = mondrian
         self.verbose = verbose
         self.callbacks = callbacks if callbacks is not None else []
+
+        # Validate alpha
+        if not (0 < self.alpha < 1):
+            raise ValueError(f"alpha must be in (0, 1), got {self.alpha}")
 
         # Internal state (set during calibration)
         self._calibration_scores = None
@@ -340,6 +345,16 @@ class ConformalClassifier(BaseEstimator):
 
         self._validate_model()
 
+        y_calib = np.asarray(y_calib)
+        if len(y_calib) == 0:
+            raise ValueError("Calibration set is empty. At least one sample is required.")
+
+        if len(y_calib) < 10:
+            warnings.warn(
+                f"Calibration set has only {len(y_calib)} samples. Coverage guarantee may be very conservative.",
+                stacklevel=2,
+            )
+
         # Log calibration start
         mode = "Mondrian" if self.mondrian else "standard"
         if groups is not None:
@@ -400,6 +415,17 @@ class ConformalClassifier(BaseEstimator):
             for y in classes:
                 scores_y = self._scores_per_group_[y]
                 n_y = len(scores_y)
+                if n_y == 0:
+                    raise ValueError(
+                        f"Class {y} has zero calibration samples. "
+                        "Mondrian conformal prediction requires at least one sample per class."
+                    )
+                if n_y < 10:
+                    warnings.warn(
+                        f"Class {y} has only {n_y} calibration samples. "
+                        "Per-class coverage guarantee may be very conservative.",
+                        stacklevel=2,
+                    )
                 # Finite-sample correction per class
                 quantile_level_y = np.ceil((n_y + 1) * (1 - self.alpha)) / n_y
                 quantile_level_y = min(quantile_level_y, 1.0)
