@@ -5,8 +5,8 @@ Diagnostic tools for conformal prediction.
 This module provides tools for validating the assumptions underlying
 conformal prediction, primarily the exchangeability assumption.
 
-Classes
--------
+Provided classes
+----------------
 ExchangeabilityTest
     Test exchangeability using martingale-based methods.
 PowerMartingale

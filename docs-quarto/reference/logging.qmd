@@ -1,0 +1,97 @@
+# logging { #conformalpy.logging }
+
+`logging`
+
+Logging utilities for conformalpy.
+
+This module provides a configurable logger that integrates with the
+`verbose` parameter following scikit-learn conventions.
+
+## Verbosity Levels {.doc-section .doc-section-verbosity-levels}
+
+0 : Silent (default) - Only warnings and errors
+1 : Key events - Calibration start/end, prediction start/end
+2 : Statistics - qhat, score distributions, set sizes
+3 : Debug - Per-class breakdowns, timing information
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from conformalpy.logging import get_logger
+>>> logger = get_logger("conformalpy", verbose=2)
+>>> logger.info("Calibrating on 10000 samples")
+[conformalpy] Calibrating on 10000 samples
+```
+
+## Classes
+
+| Name | Description |
+| --- | --- |
+| [VerboseMixin](#conformalpy.logging.VerboseMixin) | Mixin class providing verbose logging support for estimators. |
+
+### VerboseMixin { #conformalpy.logging.VerboseMixin }
+
+```python
+logging.VerboseMixin()
+```
+
+Mixin class providing verbose logging support for estimators.
+
+Add this mixin to estimator classes to enable consistent verbose
+logging across the library.
+
+#### Attributes {.doc-section .doc-section-attributes}
+
+| Name    | Type           | Description                                                  |
+|---------|----------------|--------------------------------------------------------------|
+| verbose | int            | Verbosity level (0=silent, 1=key events, 2=stats, 3+=debug). |
+| _logger | logging.Logger | Logger instance, created lazily on first access.             |
+
+#### Examples {.doc-section .doc-section-examples}
+
+```python
+>>> class MyEstimator(VerboseMixin, BaseEstimator):
+...     def __init__(self, verbose=0):
+...         self.verbose = verbose
+...
+...     def fit(self, X, y):
+...         self._log(1, f"Fitting on {len(y)} samples")
+...         # ... fitting logic ...
+...         self._log(2, f"Fitted, score_mean={np.mean(scores):.4f}")
+```
+
+## Functions
+
+| Name | Description |
+| --- | --- |
+| [get_logger](#conformalpy.logging.get_logger) | Get a logger configured based on verbose level. |
+
+### get_logger { #conformalpy.logging.get_logger }
+
+```python
+logging.get_logger(name='conformalpy', verbose=0, *, force_reconfigure=False)
+```
+
+Get a logger configured based on verbose level.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name              | Type   | Description                                                                                                                                                                       | Default         |
+|-------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------|
+| name              | str    | Logger name. Use module-specific names for fine-grained control.                                                                                                                  | `"conformalpy"` |
+| verbose           | int    | Verbosity level: - 0: WARNING and above (silent for normal operation) - 1: INFO (key events) - 2: INFO (key events + statistics) - 3+: DEBUG (detailed per-class/per-sample info) | `0`             |
+| force_reconfigure | bool   | If True, reconfigure existing handlers even if already set up. Useful when changing verbose level mid-session.                                                                    | `False`         |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type           | Description                 |
+|--------|----------------|-----------------------------|
+|        | logging.Logger | Configured logger instance. |
+
+#### Examples {.doc-section .doc-section-examples}
+
+```python
+>>> logger = get_logger("conformalpy.classifier", verbose=1)
+>>> logger.info("Calibrating with 5000 samples")
+[conformalpy.classifier] Calibrating with 5000 samples
+```

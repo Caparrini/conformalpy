@@ -4,8 +4,8 @@ conformalpy - Conformal Prediction for Classification and Regression.
 A Python library for conformal prediction with focus on classification,
 regression, visualization, and operational decision-making.
 
-Modules
--------
+Provided modules
+----------------
 classifier
     Conformal classifiers (ICP, Mondrian, CV+, Jackknife+)
 regressor

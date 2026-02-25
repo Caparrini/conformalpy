@@ -1,0 +1,115 @@
+# Function reference {.doc .doc-index}
+
+## Classification
+
+Conformal classifiers and prediction sets
+
+| | |
+| --- | --- |
+| [classifier](classifier.qmd#conformalpy.classifier) |  |
+
+## Regression
+
+Conformal regressors and prediction intervals
+
+| | |
+| --- | --- |
+| [regressor](regressor.qmd#conformalpy.regressor) | Conformal Regressor module. |
+
+## Time Series
+
+Adaptive conformal methods for sequential data
+
+| | |
+| --- | --- |
+| [timeseries](timeseries.qmd#conformalpy.timeseries) | Time Series and Online Conformal Prediction. |
+
+## Risk Control
+
+Conformal risk control and RCPS
+
+| | |
+| --- | --- |
+| [risk_control](risk_control.qmd#conformalpy.risk_control) | Conformal Risk Control. |
+
+## Nonconformity Functions
+
+Score functions for classification and regression
+
+| | |
+| --- | --- |
+| [nonconformity](nonconformity.qmd#conformalpy.nonconformity) | Nonconformity score functions for conformal prediction. |
+
+## Evaluation
+
+Coverage, efficiency, and calibration metrics
+
+| | |
+| --- | --- |
+| [evaluation](evaluation.qmd#conformalpy.evaluation) | Evaluation metrics for conformal prediction. |
+
+## Outcomes
+
+Outcome categorization (SC, SI, TS, MC, MU)
+
+| | |
+| --- | --- |
+| [outcomes](outcomes.qmd#conformalpy.outcomes) | Outcome categorization for conformal prediction. |
+
+## FCOD
+
+Feature-Conditioned Outcome Distributions
+
+| | |
+| --- | --- |
+| [fcod](fcod.qmd#conformalpy.fcod) | Feature-Conditioned Outcome Distribution (FCOD) for conformal prediction. |
+
+## Operational Framework
+
+Zones, cost matrices, and decision rules
+
+| | |
+| --- | --- |
+| [framework](framework.qmd#conformalpy.framework) | Operational framework for conformal prediction-based decisions. |
+
+## Explainability
+
+Conformal SHAP and feature importance
+
+| | |
+| --- | --- |
+| [explainability](explainability.qmd#conformalpy.explainability) | Explainability utilities for conformal prediction. |
+
+## Deep Learning
+
+PyTorch and TensorFlow adapters
+
+| | |
+| --- | --- |
+| [deep_learning](deep_learning.qmd#conformalpy.deep_learning) | Deep Learning Integration for Conformal Prediction. |
+
+## Diagnostics
+
+Exchangeability tests and calibration checks
+
+| | |
+| --- | --- |
+| [diagnostics](diagnostics.qmd#conformalpy.diagnostics) | Diagnostic tools for conformal prediction. |
+
+## Plots
+
+Visualization utilities
+
+| | |
+| --- | --- |
+| [plots](plots.qmd#conformalpy.plots) |  |
+
+## Backends & Integrations
+
+GPU backends and MLflow integration
+
+| | |
+| --- | --- |
+| [backends](backends.qmd#conformalpy.backends) | Backend abstraction for CPU/GPU computation. |
+| [integrations](integrations.qmd#conformalpy.integrations) | Integrations with external logging and experiment tracking tools. |
+| [logging](logging.qmd#conformalpy.logging) | Logging utilities for conformalpy. |

@@ -54,6 +54,7 @@ mlflow = [
 ]
 docs-quarto = [
     "quartodoc>=0.9",
+    "griffe>=1.0,<1.6",
     "jupyter>=1.0",
 ]
 all = [

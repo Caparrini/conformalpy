@@ -147,65 +147,67 @@ bibliography: references.bib
 
 quartodoc:
   package: conformalpy
+  source_dir: ..
   dir: reference
   style: pkgdown
   parser: numpy
+  dynamic: true
   sections:
     - title: "Classification"
       desc: "Conformal classifiers and prediction sets"
       contents:
-        - conformalpy.classifier
+        - classifier
     - title: "Regression"
       desc: "Conformal regressors and prediction intervals"
       contents:
-        - conformalpy.regressor
+        - regressor
     - title: "Time Series"
       desc: "Adaptive conformal methods for sequential data"
       contents:
-        - conformalpy.timeseries
+        - timeseries
     - title: "Risk Control"
       desc: "Conformal risk control and RCPS"
       contents:
-        - conformalpy.risk_control
+        - risk_control
     - title: "Nonconformity Functions"
       desc: "Score functions for classification and regression"
       contents:
-        - conformalpy.nonconformity
+        - nonconformity
     - title: "Evaluation"
       desc: "Coverage, efficiency, and calibration metrics"
       contents:
-        - conformalpy.evaluation
+        - evaluation
     - title: "Outcomes"
       desc: "Outcome categorization (SC, SI, TS, MC, MU)"
       contents:
-        - conformalpy.outcomes
+        - outcomes
     - title: "FCOD"
       desc: "Feature-Conditioned Outcome Distributions"
       contents:
-        - conformalpy.fcod
+        - fcod
     - title: "Operational Framework"
       desc: "Zones, cost matrices, and decision rules"
       contents:
-        - conformalpy.framework
+        - framework
     - title: "Explainability"
       desc: "Conformal SHAP and feature importance"
       contents:
-        - conformalpy.explainability
+        - explainability
     - title: "Deep Learning"
       desc: "PyTorch and TensorFlow adapters"
       contents:
-        - conformalpy.deep_learning
+        - deep_learning
     - title: "Diagnostics"
       desc: "Exchangeability tests and calibration checks"
       contents:
-        - conformalpy.diagnostics
+        - diagnostics
     - title: "Plots"
       desc: "Visualization utilities"
       contents:
-        - conformalpy.plots
+        - plots
     - title: "Backends & Integrations"
       desc: "GPU backends and MLflow integration"
       contents:
-        - conformalpy.backends
-        - conformalpy.integrations
-        - conformalpy.logging
+        - backends
+        - integrations
+        - logging

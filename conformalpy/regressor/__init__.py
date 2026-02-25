@@ -5,8 +5,8 @@ Conformal Regressor module.
 This module provides conformal prediction for regression tasks,
 producing prediction intervals with coverage guarantees.
 
-Classes
--------
+Provided classes
+----------------
 ConformalRegressor
     Split conformal prediction with fixed-width intervals.
 CQR

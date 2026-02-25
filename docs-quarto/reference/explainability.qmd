@@ -1,0 +1,141 @@
+# explainability { #conformalpy.explainability }
+
+`explainability`
+
+Explainability utilities for conformal prediction.
+
+This module provides wrapper functions that expose the conformal prediction
+pipeline as callable functions suitable for use with SHAP's KernelExplainer.
+Instead of training surrogate models and explaining the surrogates, these
+wrappers allow direct explanation of the actual conformal pipeline
+(:cite:`johansson2025explaining`).
+
+The key idea: wrap ``x -> model.predict_proba -> nonconformity scores -> p-values``
+as a single callable, then pass it to ``shap.KernelExplainer``. Margin and
+confidence SHAP values are derived from per-class p-value SHAP values by
+linearity of Shapley values.
+
+## Classes
+
+| Name | Description |
+| --- | --- |
+| [ConformalPValueFunction](#conformalpy.explainability.ConformalPValueFunction) | Wrap a ConformalClassifier's p-value computation as a callable. |
+| [NumericOnlyPValueFunction](#conformalpy.explainability.NumericOnlyPValueFunction) | Wrap p-value computation for a subset of numeric features. |
+
+### ConformalPValueFunction { #conformalpy.explainability.ConformalPValueFunction }
+
+```python
+explainability.ConformalPValueFunction(conf_clf, feature_names)
+```
+
+Wrap a ConformalClassifier's p-value computation as a callable.
+
+This is intended for use with ``shap.KernelExplainer``. The callable
+accepts a 2-D numpy array and returns p-values for all classes.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name          | Type                | Description                                               | Default    |
+|---------------|---------------------|-----------------------------------------------------------|------------|
+| conf_clf      | ConformalClassifier | A calibrated conformal classifier.                        | _required_ |
+| feature_names | list\[str\]         | Column names expected by the underlying sklearn pipeline. | _required_ |
+
+#### Examples {.doc-section .doc-section-examples}
+
+```python
+>>> func = ConformalPValueFunction(conf_clf, feature_names=X_train.columns.tolist())
+>>> explainer = shap.KernelExplainer(func, X_background)
+>>> shap_values = explainer.shap_values(X_explain)
+```
+
+### NumericOnlyPValueFunction { #conformalpy.explainability.NumericOnlyPValueFunction }
+
+```python
+explainability.NumericOnlyPValueFunction(
+    conf_clf,
+    numeric_cols,
+    all_feature_names,
+    reference_values,
+)
+```
+
+Wrap p-value computation for a subset of numeric features.
+
+Categorical features are fixed at reference values (modes from the
+training data). Only numeric features vary, which makes the wrapper
+suitable for ``shap.KernelExplainer`` with a small number of features.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name              | Type                | Description                                                              | Default    |
+|-------------------|---------------------|--------------------------------------------------------------------------|------------|
+| conf_clf          | ConformalClassifier | A calibrated conformal classifier.                                       | _required_ |
+| numeric_cols      | list\[str\]         | Names of the numeric features that will be varied.                       | _required_ |
+| all_feature_names | list\[str\]         | All column names expected by the underlying pipeline.                    | _required_ |
+| reference_values  | dict\[str, object\] | Fixed values for non-numeric features (typically mode of training data). | _required_ |
+
+#### Examples {.doc-section .doc-section-examples}
+
+```python
+>>> ref = {col: X_train[col].mode()[0] for col in categorical_cols}
+>>> func = NumericOnlyPValueFunction(conf_clf, numeric_cols, all_cols, ref)
+>>> explainer = shap.KernelExplainer(func, X_background_numeric)
+```
+
+## Functions
+
+| Name | Description |
+| --- | --- |
+| [derive_confidence_shap](#conformalpy.explainability.derive_confidence_shap) | Derive SHAP values for confidence from per-class p-value SHAP values. |
+| [derive_margin_shap](#conformalpy.explainability.derive_margin_shap) | Derive SHAP values for margin of correctness from p-value SHAP values. |
+
+### derive_confidence_shap { #conformalpy.explainability.derive_confidence_shap }
+
+```python
+explainability.derive_confidence_shap(shap_p_values, p_values)
+```
+
+Derive SHAP values for confidence from per-class p-value SHAP values.
+
+Confidence = 1 - second largest p-value. For binary classification,
+this is ``1 - min(p_0, p_1)``. By linearity:
+SHAP(confidence)_j = -SHAP(p_second)_j
+
+where ``p_second`` is the class with the smaller p-value for each sample.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name          | Type               | Description                                                                           | Default    |
+|---------------|--------------------|---------------------------------------------------------------------------------------|------------|
+| shap_p_values | list\[np.ndarray\] | List of SHAP value arrays, one per class. Each has shape ``(n_samples, n_features)``. | _required_ |
+| p_values      | np.ndarray         | Actual p-values of shape ``(n_samples, n_classes)``.                                  | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type       | Description                                                    |
+|--------|------------|----------------------------------------------------------------|
+|        | np.ndarray | SHAP values for confidence, shape ``(n_samples, n_features)``. |
+
+### derive_margin_shap { #conformalpy.explainability.derive_margin_shap }
+
+```python
+explainability.derive_margin_shap(shap_p_true, shap_p_false)
+```
+
+Derive SHAP values for margin of correctness from p-value SHAP values.
+
+Margin = p_true - p_false. By linearity of Shapley values:
+SHAP(margin)_j = SHAP(p_true)_j - SHAP(p_false)_j
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name         | Type       | Description                                                                    | Default    |
+|--------------|------------|--------------------------------------------------------------------------------|------------|
+| shap_p_true  | np.ndarray | SHAP values for p-value of the true class, shape ``(n_samples, n_features)``.  | _required_ |
+| shap_p_false | np.ndarray | SHAP values for p-value of the false class, shape ``(n_samples, n_features)``. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type       | Description                                                |
+|--------|------------|------------------------------------------------------------|
+|        | np.ndarray | SHAP values for margin, shape ``(n_samples, n_features)``. |

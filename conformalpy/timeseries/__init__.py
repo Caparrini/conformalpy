@@ -8,8 +8,8 @@ The main class is :class:`AdaptiveConformalClassifier` which implements
 Adaptive Conformal Inference (ACI) for classification tasks with potential
 distribution shift.
 
-Classes
--------
+Provided classes
+----------------
 AdaptiveConformalClassifier
     Online classifier with adaptive alpha (ACI) for non-exchangeable data.
 AdaptiveConformalRegressor
