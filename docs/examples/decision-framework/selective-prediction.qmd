@@ -1,7 +1,6 @@
 ---
 title: "Accuracy-Coverage Curve for Selective Prediction"
 execute:
-  eval: false
   warning: false
 ---
 

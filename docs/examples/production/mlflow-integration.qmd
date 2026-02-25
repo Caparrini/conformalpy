@@ -1,7 +1,6 @@
 ---
 title: "MLflow Integration for Experiment Tracking"
 execute:
-  eval: false
   warning: false
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Score Functions: Hinge vs APS vs RAPS"
 execute:
-  eval: false
   warning: false
 ---
 

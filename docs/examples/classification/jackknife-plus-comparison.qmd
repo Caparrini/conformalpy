@@ -1,7 +1,6 @@
 ---
 title: "Jackknife+ for Classification"
 execute:
-  eval: false
   warning: false
 ---
 

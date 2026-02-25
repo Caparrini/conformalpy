@@ -1,7 +1,6 @@
 ---
 title: "Fairness-Aware Conformal Prediction"
 execute:
-  eval: false
   warning: false
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Clustered Conformal Prediction for Many Classes"
 execute:
-  eval: false
   warning: false
 ---
 

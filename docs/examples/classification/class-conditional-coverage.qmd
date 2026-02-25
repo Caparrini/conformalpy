@@ -1,7 +1,6 @@
 ---
 title: "Class-Conditional Coverage: Fairness Analysis"
 execute:
-  eval: false
   warning: false
 ---
 

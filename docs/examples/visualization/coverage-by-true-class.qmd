@@ -1,7 +1,6 @@
 ---
 title: "Coverage by True Class: Small Multiples Visualization"
 execute:
-  eval: false
   warning: false
 ---
 

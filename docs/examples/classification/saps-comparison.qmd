@@ -1,7 +1,6 @@
 ---
 title: "SAPS: Sorted Adaptive Prediction Sets"
 execute:
-  eval: false
   warning: false
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Coverage by Class: Visualizing Conformal Prediction Performance"
 execute:
-  eval: false
   warning: false
 ---
 

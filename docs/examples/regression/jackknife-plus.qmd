@@ -1,7 +1,6 @@
 ---
 title: "Jackknife+ for Regression"
 execute:
-  eval: false
   warning: false
 ---
 

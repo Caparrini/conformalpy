@@ -1,7 +1,6 @@
 ---
 title: "Top-K Prediction Sets"
 execute:
-  eval: false
   warning: false
 ---
 

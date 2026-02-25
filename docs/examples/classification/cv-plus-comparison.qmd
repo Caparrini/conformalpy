@@ -1,7 +1,6 @@
 ---
 title: "CV+ vs Split Conformal: Efficiency Comparison"
 execute:
-  eval: false
   warning: false
 ---
 

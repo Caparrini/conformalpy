@@ -1,7 +1,6 @@
 ---
 title: "Weighted Conformal Prediction for Covariate Shift"
 execute:
-  eval: false
   warning: false
 ---
 

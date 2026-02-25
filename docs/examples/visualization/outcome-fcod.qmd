@@ -1,7 +1,6 @@
 ---
 title: "Feature-Conditioned Outcome Distributions"
 execute:
-  eval: false
   warning: false
 ---
 

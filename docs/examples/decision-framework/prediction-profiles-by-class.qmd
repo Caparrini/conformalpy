@@ -1,7 +1,6 @@
 ---
 title: "Prediction Profiles by Feature and Class"
 execute:
-  eval: false
   warning: false
 ---
 

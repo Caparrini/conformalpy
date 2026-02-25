@@ -1,7 +1,6 @@
 ---
 title: "Operational Decision Framework"
 execute:
-  eval: false
   warning: false
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Explaining Conformal Predictions with SHAP"
 execute:
-  eval: false
   warning: false
 ---
 

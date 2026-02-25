@@ -1,7 +1,6 @@
 ---
 title: "CP Value Analysis: Quantifying Conformal Prediction Benefits"
 execute:
-  eval: false
   warning: false
 ---
 

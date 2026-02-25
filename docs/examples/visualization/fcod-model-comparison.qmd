@@ -1,7 +1,6 @@
 ---
 title: "Model Comparison with FCODs"
 execute:
-  eval: false
   warning: false
 ---
 

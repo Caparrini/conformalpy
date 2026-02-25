@@ -1,7 +1,6 @@
 ---
 title: "Multiclass Conformal Prediction with Iris"
 execute:
-  eval: false
   warning: false
 ---
 

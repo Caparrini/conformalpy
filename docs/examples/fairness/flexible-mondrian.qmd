@@ -1,7 +1,6 @@
 ---
 title: "Flexible Mondrian: Per-Group Coverage"
 execute:
-  eval: false
   warning: false
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Testing Exchangeability with Conformal Martingales"
 execute:
-  eval: false
   warning: false
 ---
 

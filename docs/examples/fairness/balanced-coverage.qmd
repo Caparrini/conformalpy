@@ -1,7 +1,6 @@
 ---
 title: "Balanced Coverage: Fair Visualization for Imbalanced Data"
 execute:
-  eval: false
   warning: false
 ---
 
