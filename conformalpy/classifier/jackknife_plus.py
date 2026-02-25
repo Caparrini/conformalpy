@@ -219,8 +219,15 @@ class JackknifePlusClassifier(BaseEstimator, ClassifierMixin):
         n_samples, n_classes = probas.shape
 
         # Compute nonconformity scores for all classes
-        # For LAC: score = 1 - probability
-        nonconformity_scores = 1.0 - probas
+        if self.nonconformity_function is not None:
+            nonconformity_scores = np.zeros((n_samples, n_classes))
+            for y in range(n_classes):
+                y_dummy = np.full(n_samples, y)
+                nonconformity_scores[:, y] = self.nonconformity_function(
+                    y_dummy, probas
+                )
+        else:
+            nonconformity_scores = 1.0 - probas
 
         # Handle alpha parameter
         if alpha is None:
@@ -355,7 +362,15 @@ class JackknifePlusClassifier(BaseEstimator, ClassifierMixin):
             raise ValueError(f"k={k} exceeds number of classes ({n_classes}). k must be between 1 and {n_classes}.")
 
         # Compute nonconformity scores
-        nonconformity_scores = 1.0 - probas
+        if self.nonconformity_function is not None:
+            nonconformity_scores = np.zeros((n_samples, n_classes))
+            for y in range(n_classes):
+                y_dummy = np.full(n_samples, y)
+                nonconformity_scores[:, y] = self.nonconformity_function(
+                    y_dummy, probas
+                )
+        else:
+            nonconformity_scores = 1.0 - probas
 
         # For each sample, get indices of k smallest nonconformity scores
         if k == n_classes:

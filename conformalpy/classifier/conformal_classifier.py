@@ -350,7 +350,10 @@ class ConformalClassifier(BaseEstimator):
         self._y_calib = np.asarray(y_calib)
 
         # Store class information (sklearn convention: trailing underscore for fitted attributes)
-        self.classes_ = np.unique(y_calib)
+        if hasattr(self.model, "classes_"):
+            self.classes_ = self.model.classes_
+        else:
+            self.classes_ = np.unique(y_calib)
         self.n_classes_ = len(self.classes_)
 
         # Detect and store the score type for dispatch at prediction time
@@ -441,8 +444,9 @@ class ConformalClassifier(BaseEstimator):
 
         Returns
         -------
-        float
-            The quantile threshold.
+        float or dict
+            The quantile threshold. In Mondrian mode, returns a dict
+            mapping class labels to per-class thresholds.
         """
         if self._qhat is None:
             raise ValueError("Calibration must be performed before getting qhat.")
@@ -567,9 +571,8 @@ class ConformalClassifier(BaseEstimator):
 
         elif score_type == "raps":
             # RAPS: APS + regularization penalty
-            # Use default RAPS parameters (k_reg=1, lambda_reg=0.1)
-            k_reg = 1
-            lambda_reg = 0.1
+            k_reg = getattr(self.nonconformity_function, "keywords", {}).get("k_reg", 1)
+            lambda_reg = getattr(self.nonconformity_function, "keywords", {}).get("lambda_reg", 0.1)
             rng = np.random.default_rng(random_state)
             u = rng.uniform(size=(n_samples, n_classes))
             for i in range(n_samples):
@@ -586,7 +589,7 @@ class ConformalClassifier(BaseEstimator):
 
         elif score_type == "saps":
             # SAPS: uses max probability and rank
-            lambda_reg = 0.01  # default SAPS parameter
+            lambda_reg = getattr(self.nonconformity_function, "keywords", {}).get("lambda_reg", 0.01)
             rng = np.random.default_rng(random_state)
             u = rng.uniform(size=(n_samples, n_classes))
             for i in range(n_samples):
