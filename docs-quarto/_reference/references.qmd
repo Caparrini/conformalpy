@@ -2,4 +2,7 @@
 title: "References"
 ---
 
-Content coming soon.
+# References
+
+::: {#refs}
+:::
