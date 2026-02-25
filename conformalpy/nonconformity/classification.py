@@ -55,6 +55,12 @@ def _validate_inputs(y_true, y_prob):
             f"Number of samples in `y_true` and `y_prob` must match. Got {len(y_true)} and {y_prob.shape[0]}."
         )
 
+    if not np.issubdtype(y_true.dtype, np.integer):
+        raise TypeError(
+            f"`y_true` must be an integer array, got dtype {y_true.dtype}. "
+            "Labels must be zero-indexed integers."
+        )
+
     n_classes = y_prob.shape[1]
     if not np.all((y_true >= 0) & (y_true < n_classes)):
         raise ValueError(f"Values in `y_true` must be integers between 0 and {n_classes - 1}.")

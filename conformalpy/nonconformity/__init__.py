@@ -8,8 +8,9 @@ Nonconformity score functions for conformal prediction.
 - :func:`raps_nonconformity` (RAPS): Regularized APS, smaller sets
 - :func:`saps_nonconformity` (SAPS): Sorted APS, robust to miscalibration
 
-Note: In binary classification, LAC and Hinge are mathematically equivalent.
-``hinge_nonconformity`` is provided as an alias for backward compatibility.
+Note: ``hinge_nonconformity`` is equivalent to LAC in binary classification
+but differs in multiclass (it uses the margin between the top competing class
+and the true class).
 
 **Regression:**
 
@@ -27,7 +28,7 @@ Example
 
 from .classification import (
     aps_nonconformity,
-    hinge_nonconformity,  # Alias for lac_nonconformity (backward compatibility)
+    hinge_nonconformity,  # Equivalent to LAC for binary; distinct for multiclass
     inverse_probability_nonconformity,
     lac_nonconformity,
     prob_complement_nonconformity,  # Deprecated alias
@@ -45,7 +46,7 @@ from .regression import (
 __all__ = [
     # Classification
     "lac_nonconformity",
-    "hinge_nonconformity",  # Alias for backward compatibility
+    "hinge_nonconformity",  # Equivalent to LAC for binary; distinct for multiclass
     "inverse_probability_nonconformity",
     "prob_complement_nonconformity",  # Deprecated alias
     "aps_nonconformity",
