@@ -8,7 +8,7 @@ This module provides wrapper functions that expose the conformal prediction
 pipeline as callable functions suitable for use with SHAP's KernelExplainer.
 Instead of training surrogate models and explaining the surrogates, these
 wrappers allow direct explanation of the actual conformal pipeline
-(:cite:`johansson2025explaining`).
+(Johansson et al., 2025).
 
 The key idea: wrap ``x -> model.predict_proba -> nonconformity scores -> p-values``
 as a single callable, then pass it to ``shap.KernelExplainer``. Margin and
