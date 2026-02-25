@@ -57,8 +57,7 @@ def _validate_inputs(y_true, y_prob):
 
     if not np.issubdtype(y_true.dtype, np.integer):
         raise TypeError(
-            f"`y_true` must be an integer array, got dtype {y_true.dtype}. "
-            "Labels must be zero-indexed integers."
+            f"`y_true` must be an integer array, got dtype {y_true.dtype}. Labels must be zero-indexed integers."
         )
 
     n_classes = y_prob.shape[1]

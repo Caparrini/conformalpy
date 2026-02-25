@@ -223,9 +223,7 @@ class JackknifePlusClassifier(BaseEstimator, ClassifierMixin):
             nonconformity_scores = np.zeros((n_samples, n_classes))
             for y in range(n_classes):
                 y_dummy = np.full(n_samples, y)
-                nonconformity_scores[:, y] = self.nonconformity_function(
-                    y_dummy, probas
-                )
+                nonconformity_scores[:, y] = self.nonconformity_function(y_dummy, probas)
         else:
             nonconformity_scores = 1.0 - probas
 
@@ -366,9 +364,7 @@ class JackknifePlusClassifier(BaseEstimator, ClassifierMixin):
             nonconformity_scores = np.zeros((n_samples, n_classes))
             for y in range(n_classes):
                 y_dummy = np.full(n_samples, y)
-                nonconformity_scores[:, y] = self.nonconformity_function(
-                    y_dummy, probas
-                )
+                nonconformity_scores[:, y] = self.nonconformity_function(y_dummy, probas)
         else:
             nonconformity_scores = 1.0 - probas
 
