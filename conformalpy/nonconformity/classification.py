@@ -276,8 +276,8 @@ def aps_nonconformity(y_true, y_prob, random_state=None, parallel=False, n_jobs=
         reproducible results.
 
     parallel : bool, default=False
-        If True, use parallel processing for large datasets (n_samples > 5000).
-        Can provide 2-4x speedup on large datasets.
+        If True, use parallel processing for large datasets
+        (n_samples > 100,000). Can provide 2-4x speedup on large datasets.
 
     n_jobs : int, default=-1
         Number of parallel jobs. -1 uses all available cores.
@@ -403,8 +403,8 @@ def raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=Non
         reproducible results.
 
     parallel : bool, default=False
-        If True, use parallel processing for large datasets (n_samples > 5000).
-        Can provide 2-4x speedup on large datasets.
+        If True, use parallel processing for large datasets
+        (n_samples > 100,000). Can provide 2-4x speedup on large datasets.
 
     n_jobs : int, default=-1
         Number of parallel jobs. -1 uses all available cores.
