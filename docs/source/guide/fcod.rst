@@ -138,8 +138,9 @@ For comparing models side by side:
    from conformalpy.fcod import plot_model_comparison_fcod
 
    plot_model_comparison_fcod(
-       fcods={"RF": fcod_rf, "XGB": fcod_xgb},
-       feature_name="income",
+       fcod_results={"RF": fcod_rf, "XGB": fcod_xgb},
+       outcome="SC",
+       xlabel="income",
    )
 
 Multi-feature grid and interaction plots:
@@ -148,8 +149,8 @@ Multi-feature grid and interaction plots:
 
    from conformalpy.fcod import plot_multi_feature_fcod, plot_interaction_fcod
 
-   plot_multi_feature_fcod(multi_fcod, feature_names=feature_names)
-   plot_interaction_fcod(interaction, feature_names=("income", "age"))
+   plot_multi_feature_fcod(multi_fcod)
+   plot_interaction_fcod(interaction, xlabel="income", ylabel="age")
 
 Uncertainty zone visualization highlights regions of high uncertainty:
 

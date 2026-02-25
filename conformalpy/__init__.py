@@ -24,6 +24,8 @@ nonconformity
     Nonconformity score functions (LAC, APS, RAPS, SAPS)
 evaluation
     Evaluation metrics (coverage, set size, fairness)
+explainability
+    SHAP wrappers for explaining conformal p-values
 outcomes
     Outcome categorization (SC, SI, TS0, TS1)
 fcod

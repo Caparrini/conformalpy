@@ -19,7 +19,8 @@ negation of SHAP values for class 1 — they carry no independent information.
 Conformal p-values are fundamentally different:
 
 - Each class p-value is computed **independently** by ranking the instance's
-  nonconformity score against a separate calibration partition.
+  nonconformity score against the calibration set (or against a per-class
+  partition in Mondrian mode).
 - P-values **do not sum to 1**. Both can be large (the instance looks
   conforming to multiple classes) or both can be small (globally strange
   instance).
@@ -98,8 +99,15 @@ competing-class evidence:
 
    from conformalpy.explainability import derive_margin_shap, derive_confidence_shap
 
+   import numpy as np
    # shap_values[0] = SHAP for class 0 p-value, shap_values[1] = SHAP for class 1
-   margin_shap = derive_margin_shap(shap_values[y_true], shap_values[1 - y_true])
+   shap_p_true = np.where(
+       y_true[:, None] == 1, shap_values[1], shap_values[0]
+   )
+   shap_p_false = np.where(
+       y_true[:, None] == 1, shap_values[0], shap_values[1]
+   )
+   margin_shap = derive_margin_shap(shap_p_true, shap_p_false)
    confidence_shap = derive_confidence_shap(shap_values, p_values)
 
 .. important::
