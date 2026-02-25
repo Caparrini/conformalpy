@@ -27,12 +27,9 @@ dev = [
     "ruff>=0.4",
 ]
 docs = [
-    "sphinx>=7.0",
-    "sphinx-autodoc-typehints>=2.0",
-    "myst-parser>=3.0",
-    "furo>=2024.0",
-    "sphinx-gallery>=0.16",
-    "sphinxcontrib-bibtex>=2.6",
+    "quartodoc>=0.9",
+    "griffe>=1.0,<1.6",
+    "jupyter>=1.0",
 ]
 explainability = [
     "shap>=0.42",
@@ -51,11 +48,6 @@ deep-learning = [
 ]
 mlflow = [
     "mlflow>=2.0",
-]
-docs-quarto = [
-    "quartodoc>=0.9",
-    "griffe>=1.0,<1.6",
-    "jupyter>=1.0",
 ]
 all = [
     "conformalpy[dev,docs,mlflow]",

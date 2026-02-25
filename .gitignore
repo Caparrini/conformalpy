@@ -209,6 +209,11 @@ instance/
 docs/_build/
 doc/_build/
 
+# Quarto build artifacts
+docs/_site/
+docs/.quarto/
+docs/objects.json
+
 # Sphinx Gallery execution times (auto-generated)
 **/sg_execution_times.rst
 
