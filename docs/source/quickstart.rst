@@ -197,7 +197,7 @@ For regression tasks, use ``ConformalRegressor``:
    intervals = conf_reg.predict_interval(X_test)
 
    # Evaluate
-   print(f"Coverage: {interval_coverage_score(intervals, y_test):.1%}")
+   print(f"Coverage: {interval_coverage_score(y_test, intervals):.1%}")
    print(f"Avg width: {average_interval_width(intervals):.2f}")
 
    # Runtime alpha: multiple confidence levels

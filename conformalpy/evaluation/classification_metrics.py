@@ -278,7 +278,7 @@ def conformal_classification_summary(prediction_sets, true_labels, include_class
     true_labels : array-like
         True class labels.
 
-    include_class_coverage : bool, default=True
+    include_class_coverage : bool, default=False
         If True, includes per-class coverage in the output.
 
     Returns

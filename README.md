@@ -126,7 +126,7 @@ conformal.predict(X_test, groups=test_groups)
 
 # CV+ (cross-validation based)
 from conformalpy.classifier import CVPlusClassifier
-cv_plus = CVPlusClassifier(model, alpha=0.1, cv=5)
+cv_plus = CVPlusClassifier(model, alpha=0.1, n_splits=5)
 cv_plus.fit(X_train, y_train)  # No separate calibration needed
 ```
 
@@ -163,9 +163,9 @@ avg_size = average_set_size(prediction_sets)
 class_cov = class_conditional_coverage(prediction_sets, y_test)
 
 # Regression metrics
-cov = interval_coverage_score(intervals, y_test)
+cov = interval_coverage_score(y_test, intervals)
 width = average_interval_width(intervals)
-winkler = winkler_score(intervals, y_test, alpha=0.1)
+winkler = winkler_score(y_test, intervals, alpha=0.1)
 ```
 
 ### Operational Framework

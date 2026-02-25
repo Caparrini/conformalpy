@@ -126,10 +126,10 @@ conformalpy provides several plotting functions for FCODs:
    from conformalpy.fcod import plot_fcod, plot_stacked_fcod
 
    # Line plot showing outcome proportions vs feature
-   plot_fcod(fcod, feature_name="income")
+   plot_fcod(fcod, xlabel="income")
 
    # Stacked area plot
-   plot_stacked_fcod(fcod, feature_name="income")
+   plot_stacked_fcod(fcod, xlabel="income")
 
 For comparing models side by side:
 

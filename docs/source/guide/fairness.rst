@@ -89,7 +89,7 @@ distribution differs from the calibration distribution. This is common in:
    )
 
    # Estimate importance weights (density ratio P_test / P_cal)
-   # See estimate_weights_logistic function below
+   # Defined below — see "Estimating Weights" section
    weights = estimate_weights_logistic(X_calib, X_test)
 
    # Calibrate with weights
