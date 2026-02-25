@@ -1,0 +1,211 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "conformalpy"
+  site-url: "https://caparrini.github.io/conformalpy/"
+  repo-url: "https://github.com/Caparrini/conformalpy"
+  repo-actions: [issue]
+  navbar:
+    background: primary
+    search: true
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "Get Started"
+        href: getting-started/introduction.qmd
+      - text: "Guides"
+        href: guide/classification.qmd
+      - text: "Examples"
+        href: examples/index.qmd
+      - text: "API Reference"
+        href: reference/index.qmd
+    right:
+      - icon: github
+        href: https://github.com/Caparrini/conformalpy
+  sidebar:
+    - id: getting-started
+      title: "Get Started"
+      style: docked
+      contents:
+        - getting-started/why-conformalpy.qmd
+        - getting-started/introduction.qmd
+        - getting-started/quickstart.qmd
+        - getting-started/choose-method.qmd
+    - id: guides
+      title: "User Guide"
+      style: docked
+      collapse-level: 2
+      contents:
+        - section: "Core Workflows"
+          contents:
+            - guide/classification.qmd
+            - guide/regression.qmd
+            - guide/evaluation.qmd
+            - guide/advanced-classification.qmd
+        - section: "Unique Features"
+          contents:
+            - guide/outcomes.qmd
+            - guide/fcod.qmd
+            - guide/explainability.qmd
+            - guide/operational-framework.qmd
+            - guide/fairness.qmd
+        - section: "Advanced Topics"
+          contents:
+            - guide/timeseries.qmd
+            - guide/risk-control.qmd
+            - guide/deep-learning.qmd
+            - guide/diagnostics.qmd
+        - section: "Production"
+          contents:
+            - guide/production.qmd
+    - id: examples
+      title: "Examples"
+      style: docked
+      contents:
+        - examples/index.qmd
+        - section: "Quickstart"
+          contents:
+            - examples/quickstart/classification-5min.qmd
+            - examples/quickstart/multiclass-iris.qmd
+            - examples/quickstart/regression-basic.qmd
+            - examples/quickstart/runtime-alpha.qmd
+        - section: "Classification"
+          contents:
+            - examples/classification/class-conditional-coverage.qmd
+            - examples/classification/cv-plus-comparison.qmd
+            - examples/classification/jackknife-plus-comparison.qmd
+            - examples/classification/saps-comparison.qmd
+            - examples/classification/score-functions-comparison.qmd
+            - examples/classification/top-k-prediction.qmd
+        - section: "Regression"
+          contents:
+            - examples/regression/conformal-predictive.qmd
+            - examples/regression/jackknife-plus.qmd
+            - examples/regression/multi-output.qmd
+            - examples/regression/regression-methods-comparison.qmd
+        - section: "Decision Framework"
+          contents:
+            - examples/decision-framework/cp-value-analysis.qmd
+            - examples/decision-framework/operational-framework.qmd
+            - examples/decision-framework/outcome-distribution.qmd
+            - examples/decision-framework/prediction-profiles-by-class.qmd
+            - examples/decision-framework/prediction-set-profiles.qmd
+            - examples/decision-framework/selective-prediction.qmd
+        - section: "Fairness"
+          contents:
+            - examples/fairness/balanced-coverage.qmd
+            - examples/fairness/coverage-by-class.qmd
+            - examples/fairness/fair-conformal.qmd
+            - examples/fairness/flexible-mondrian.qmd
+            - examples/fairness/weighted-conformal.qmd
+        - section: "Advanced Methods"
+          contents:
+            - examples/advanced-methods/adaptive-conformal.qmd
+            - examples/advanced-methods/clustered-conformal.qmd
+            - examples/advanced-methods/exchangeability-test.qmd
+            - examples/advanced-methods/multilabel-risk-control.qmd
+            - examples/advanced-methods/risk-control.qmd
+        - section: "Visualization"
+          contents:
+            - examples/visualization/coverage-by-true-class.qmd
+            - examples/visualization/fcod-model-comparison.qmd
+            - examples/visualization/outcome-fcod.qmd
+        - section: "Explainability"
+          contents:
+            - examples/explainability/conformal-shap.qmd
+        - section: "Deep Learning"
+          contents:
+            - examples/deep-learning/deep-learning.qmd
+        - section: "Performance"
+          contents:
+            - examples/performance/gpu-acceleration.qmd
+        - section: "Production"
+          contents:
+            - examples/production/mlflow-integration.qmd
+    - id: reference-pages
+      title: "Reference"
+      style: docked
+      contents:
+        - _reference/faq.qmd
+        - _reference/cheatsheet.qmd
+        - _reference/migration.qmd
+        - _reference/landscape.qmd
+        - _reference/references.qmd
+
+format:
+  html:
+    theme: cosmo
+    code-fold: true
+    code-copy: true
+    toc: true
+    toc-depth: 3
+    number-sections: false
+
+bibliography: references.bib
+
+quartodoc:
+  package: conformalpy
+  dir: reference
+  style: pkgdown
+  parser: numpy
+  sections:
+    - title: "Classification"
+      desc: "Conformal classifiers and prediction sets"
+      contents:
+        - conformalpy.classifier
+    - title: "Regression"
+      desc: "Conformal regressors and prediction intervals"
+      contents:
+        - conformalpy.regressor
+    - title: "Time Series"
+      desc: "Adaptive conformal methods for sequential data"
+      contents:
+        - conformalpy.timeseries
+    - title: "Risk Control"
+      desc: "Conformal risk control and RCPS"
+      contents:
+        - conformalpy.risk_control
+    - title: "Nonconformity Functions"
+      desc: "Score functions for classification and regression"
+      contents:
+        - conformalpy.nonconformity
+    - title: "Evaluation"
+      desc: "Coverage, efficiency, and calibration metrics"
+      contents:
+        - conformalpy.evaluation
+    - title: "Outcomes"
+      desc: "Outcome categorization (SC, SI, TS, MC, MU)"
+      contents:
+        - conformalpy.outcomes
+    - title: "FCOD"
+      desc: "Feature-Conditioned Outcome Distributions"
+      contents:
+        - conformalpy.fcod
+    - title: "Operational Framework"
+      desc: "Zones, cost matrices, and decision rules"
+      contents:
+        - conformalpy.framework
+    - title: "Explainability"
+      desc: "Conformal SHAP and feature importance"
+      contents:
+        - conformalpy.explainability
+    - title: "Deep Learning"
+      desc: "PyTorch and TensorFlow adapters"
+      contents:
+        - conformalpy.deep_learning
+    - title: "Diagnostics"
+      desc: "Exchangeability tests and calibration checks"
+      contents:
+        - conformalpy.diagnostics
+    - title: "Plots"
+      desc: "Visualization utilities"
+      contents:
+        - conformalpy.plots
+    - title: "Backends & Integrations"
+      desc: "GPU backends and MLflow integration"
+      contents:
+        - conformalpy.backends
+        - conformalpy.integrations
+        - conformalpy.logging

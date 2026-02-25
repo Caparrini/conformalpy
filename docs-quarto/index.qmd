@@ -1,0 +1,40 @@
+---
+title: "conformalpy"
+subtitle: "Conformal Prediction for Python"
+page-layout: full
+---
+
+**conformalpy** is a Python library for conformal prediction with support for
+classification (binary and multiclass), regression, and a complete operational framework.
+
+## Key Features
+
+- **Classification**: ICP, CV+, Mondrian (class-conditional and flexible groups)
+- **Regression**: Split conformal, CQR, Normalized, Jackknife+
+- **Runtime Alpha**: Change confidence level at prediction time without recalibration
+- **Operational Framework**: Outcome categorization, decision rules, cost-benefit analysis
+- **Rich Visualization**: Coverage plots, prediction intervals, outcome FCODs
+- **sklearn Compatible**: Follows scikit-learn API conventions
+
+## Quick Example
+
+```python
+from conformalpy.classifier import ConformalClassifier
+cc = ConformalClassifier(model=model, alpha=0.10)
+cc.calibrate(X_cal, y_cal)
+prediction_sets = cc.predict(X_test)  # Sets with 90% coverage guarantee
+```
+
+## Get Started
+
+- [Why conformalpy?](getting-started/why-conformalpy.qmd) — What makes this library different
+- [Introduction](getting-started/introduction.qmd) — Installation and core concepts
+- [Quickstart](getting-started/quickstart.qmd) — Hands-on walkthrough
+- [Choose a Method](getting-started/choose-method.qmd) — Select the right approach
+
+## Citation
+
+If you use conformalpy in your research, please cite [@vovk2005algorithmic].
+
+::: {#refs}
+:::

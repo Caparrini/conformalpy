@@ -52,6 +52,10 @@ deep-learning = [
 mlflow = [
     "mlflow>=2.0",
 ]
+docs-quarto = [
+    "quartodoc>=0.9",
+    "jupyter>=1.0",
+]
 all = [
     "conformalpy[dev,docs,mlflow]",
 ]
