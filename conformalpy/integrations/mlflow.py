@@ -266,8 +266,22 @@ def log_prediction(
             covered = np.array([y_true[i] in prediction_sets[i] for i in range(n_samples)])
         metrics[f"{prefix}coverage"] = float(np.mean(covered))
 
-    with contextlib.suppress(Exception):
-        mlflow.log_metrics(metrics)
+        # Outcome metrics (if y_true provided)
+        if y_true is not None:
+            from conformalpy.outcomes import outcome_summary
+
+            y_true = np.asarray(y_true)
+            stats = outcome_summary(prediction_sets, y_true, n_classes=n_classes)
+
+            metrics[f"{prefix}sc_rate"] = stats["proportions"]["SC"]
+            metrics[f"{prefix}si_rate"] = stats["proportions"]["SI"]
+            metrics[f"{prefix}uncertainty_rate"] = stats["uncertainty_rate"]
+            metrics[f"{prefix}confidence_rate"] = stats["confidence_rate"]
+            if not np.isnan(stats["accuracy_when_confident"]):
+                metrics[f"{prefix}accuracy_when_confident"] = stats["accuracy_when_confident"]
+
+        with contextlib.suppress(Exception):
+            mlflow.log_metrics(metrics)
 
 
 def log_interval_prediction(
@@ -379,12 +393,14 @@ class ConformalMLflowCallback:
             log_params: bool = True,
             log_metrics: bool = True,
             log_model: bool = True,
-            prefix: str = "",
+            calibration_prefix: str = "cal_",
+            prediction_prefix: str = "test_",
     ):
         self.log_params = log_params
         self.log_metrics = log_metrics
         self.log_model = log_model
-        self.prefix = prefix
+        self.calibration_prefix = calibration_prefix
+        self.prediction_prefix = prediction_prefix
         self._calibration_logged = False
         self._model_logged = False
 
@@ -414,7 +430,7 @@ class ConformalMLflowCallback:
             scores,
             log_params=log_params,
             log_metrics=self.log_metrics,
-            prefix=self.prefix,
+            prefix=self.calibration_prefix,
         )
         self._calibration_logged = True
 
@@ -453,7 +469,7 @@ class ConformalMLflowCallback:
         log_prediction(
             prediction_sets,
             y_true,
-            prefix=self.prefix,
+            prefix=self.prediction_prefix,
             n_classes=n_classes,
         )
 
@@ -482,4 +498,15 @@ class ConformalMLflowCallback:
             intervals,
             y_true,
             prefix=self.prefix,
+        )
+
+    def on_score_end(self, prediction_sets, y_true=None, **kwargs):
+        if not MLFLOW_AVAILABLE or not self.log_metrics:
+            return
+
+        log_prediction(
+            prediction_sets,
+            y_true,
+            prefix=self.prediction_prefix,
+            n_classes=kwargs.get("n_classes"),
         )

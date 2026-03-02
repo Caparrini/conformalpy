@@ -298,6 +298,10 @@ class ConformalClassifier(BaseEstimator):
         """
         prediction_sets = self.predict(X)
         y = np.asarray(y)
+
+        # Notify callbacks with y_true for evaluation logging
+        self._notify_callbacks("score_end", prediction_sets=prediction_sets, y_true=y)
+
         covered = np.array([y[i] in prediction_sets[i] for i in range(len(y))])
         return float(np.mean(covered))
 
