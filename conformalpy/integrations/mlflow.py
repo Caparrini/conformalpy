@@ -160,11 +160,9 @@ def log_calibration(
             if isinstance(qhat, (int, float, np.floating)):
                 metrics[f"{prefix}qhat"] = float(qhat)
             elif isinstance(qhat, dict):
-                # Mondrian: log global stats
-                qhat_values = list(qhat.values())
-                metrics[f"{prefix}qhat_mean"] = float(np.mean(qhat_values))
-                metrics[f"{prefix}qhat_min"] = float(np.min(qhat_values))
-                metrics[f"{prefix}qhat_max"] = float(np.max(qhat_values))
+                # Mondrian: log per-class qhat
+                for cls, qhat_val in qhat.items():
+                    metrics[f"{prefix}qhat_class_{cls}"] = float(qhat_val)
 
         # Score statistics
         if len(scores) > 0:
