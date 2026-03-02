@@ -375,15 +375,18 @@ class ConformalMLflowCallback:
     """
 
     def __init__(
-        self,
-        log_params: bool = True,
-        log_metrics: bool = True,
-        prefix: str = "",
+            self,
+            log_params: bool = True,
+            log_metrics: bool = True,
+            log_model: bool = True,
+            prefix: str = "",
     ):
         self.log_params = log_params
         self.log_metrics = log_metrics
+        self.log_model = log_model
         self.prefix = prefix
         self._calibration_logged = False
+        self._model_logged = False
 
     def on_calibrate_end(
         self,
@@ -414,6 +417,13 @@ class ConformalMLflowCallback:
             prefix=self.prefix,
         )
         self._calibration_logged = True
+
+        # Log the conformal model as artifact
+        if self.log_model and not self._model_logged:
+            with contextlib.suppress(Exception):
+                import mlflow.sklearn
+                mlflow.sklearn.log_model(estimator, artifact_path="conformal_model")
+                self._model_logged = True
 
     def on_predict_end(
         self,
