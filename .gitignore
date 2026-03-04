@@ -250,6 +250,9 @@ celerybeat.pid
 # SageMath parsed files
 *.sage.py
 
+# Copilot
+.copilot
+
 # Environments
 .env
 .venv
