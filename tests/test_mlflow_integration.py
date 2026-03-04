@@ -174,7 +174,8 @@ class TestConformalMLflowCallback:
         callback = ConformalMLflowCallback()
         assert callback.log_params is True
         assert callback.log_metrics is True
-        assert callback.prefix == ""
+        assert callback.calibration_prefix == "cal_"
+        assert callback.prediction_prefix == "test_"
 
     def test_callback_custom_parameters(self):
         """Callback should accept custom parameters."""
@@ -183,10 +184,16 @@ class TestConformalMLflowCallback:
         except ImportError:
             pytest.skip("MLflow not installed")
 
-        callback = ConformalMLflowCallback(log_params=False, log_metrics=True, prefix="test_")
+        callback = ConformalMLflowCallback(
+            log_params=False,
+            log_metrics=True,
+            calibration_prefix="cal_custom_",
+            prediction_prefix="pred_custom_"
+        )
         assert callback.log_params is False
         assert callback.log_metrics is True
-        assert callback.prefix == "test_"
+        assert callback.calibration_prefix == "cal_custom_"
+        assert callback.prediction_prefix == "pred_custom_"
 
     def test_callback_on_calibrate_end(self, setup_classifier):
         """Callback should have on_calibrate_end method."""
@@ -446,3 +453,259 @@ class TestEdgeCases:
             # All metric names should have prefix
             for key in call_args:
                 assert key.startswith("test_")
+
+
+class TestNewMetrics:
+    """Tests for new metrics: n_samples, coverage_gap, per-class coverage, SI composition."""
+
+    def test_n_samples_logged(self):
+        """n_samples should be logged."""
+        try:
+            import mlflow
+
+            from conformalpy.integrations.mlflow import log_prediction
+        except ImportError:
+            pytest.skip("MLflow not installed")
+
+        mock_run = MagicMock()
+        with (
+            patch.object(mlflow, "active_run", return_value=mock_run),
+            patch.object(mlflow, "log_metrics") as mock_log_metrics,
+        ):
+            prediction_sets = [[0], [1], [0, 1], [0]]
+
+            log_prediction(prediction_sets, prefix="test_")
+
+            call_args = mock_log_metrics.call_args[0][0]
+            assert "test_n_samples" in call_args
+            assert call_args["test_n_samples"] == 4
+
+    def test_coverage_gap_logged(self):
+        """coverage_gap should be logged when alpha is provided."""
+        try:
+            import mlflow
+
+            from conformalpy.integrations.mlflow import log_prediction
+        except ImportError:
+            pytest.skip("MLflow not installed")
+
+        mock_run = MagicMock()
+        with (
+            patch.object(mlflow, "active_run", return_value=mock_run),
+            patch.object(mlflow, "log_metrics") as mock_log_metrics,
+        ):
+            # idx 0: pred={0}, true=0 -> covered
+            # idx 1: pred={1}, true=1 -> covered
+            # idx 2: pred={0,1}, true=0 -> covered
+            # idx 3: pred={0}, true=1 -> NOT covered
+            prediction_sets = [[0], [1], [0, 1], [0]]
+            y_true = np.array([0, 1, 0, 1])
+
+            log_prediction(prediction_sets, y_true, prefix="test_", alpha=0.1)
+
+            call_args = mock_log_metrics.call_args[0][0]
+            assert "test_coverage_gap" in call_args
+            # Coverage = 3/4 = 0.75, target = 0.9, gap = 0.75 - 0.9 = -0.15
+            expected_gap = 0.75 - 0.9
+            assert abs(call_args["test_coverage_gap"] - expected_gap) < 0.01
+
+    def test_per_class_coverage_binary(self):
+        """Per-class coverage should be logged for binary classification."""
+        try:
+            import mlflow
+
+            from conformalpy.integrations.mlflow import log_prediction
+        except ImportError:
+            pytest.skip("MLflow not installed")
+
+        mock_run = MagicMock()
+        with (
+            patch.object(mlflow, "active_run", return_value=mock_run),
+            patch.object(mlflow, "log_metrics") as mock_log_metrics,
+        ):
+            # Class 0: covered in samples 0, 2; Class 1: covered in samples 1, 3
+            prediction_sets = [[0], [1], [0, 1], [0, 1]]
+            y_true = np.array([0, 1, 0, 1])
+
+            log_prediction(prediction_sets, y_true, prefix="test_", n_classes=2)
+
+            call_args = mock_log_metrics.call_args[0][0]
+            assert "test_coverage_class_0" in call_args
+            assert "test_coverage_class_1" in call_args
+
+            # Class 0 appears at indices 0, 2: covered at 0 (yes), 2 (yes) = 100%
+            assert call_args["test_coverage_class_0"] == 1.0
+            # Class 1 appears at indices 1, 3: covered at 1 (yes), 3 (yes) = 100%
+            assert call_args["test_coverage_class_1"] == 1.0
+
+    def test_per_class_coverage_multiclass(self):
+        """Per-class coverage should be logged for multiclass classification."""
+        try:
+            import mlflow
+
+            from conformalpy.integrations.mlflow import log_prediction
+        except ImportError:
+            pytest.skip("MLflow not installed")
+
+        mock_run = MagicMock()
+        with (
+            patch.object(mlflow, "active_run", return_value=mock_run),
+            patch.object(mlflow, "log_metrics") as mock_log_metrics,
+        ):
+            # Class 0 at idx 0,3; Class 1 at idx 1,4; Class 2 at idx 2,5
+            prediction_sets = [[0], [1], [2], [0, 1], [1], [1, 2]]
+            y_true = np.array([0, 1, 2, 0, 1, 2])
+
+            log_prediction(prediction_sets, y_true, prefix="test_", n_classes=3)
+
+            call_args = mock_log_metrics.call_args[0][0]
+            assert "test_coverage_class_0" in call_args
+            assert "test_coverage_class_1" in call_args
+            assert "test_coverage_class_2" in call_args
+
+            # Class 0: idx 0 (covered), 3 (covered) = 100%
+            assert call_args["test_coverage_class_0"] == 1.0
+            # Class 1: idx 1 (covered), 4 (covered) = 100%
+            assert call_args["test_coverage_class_1"] == 1.0
+            # Class 2: idx 2 (covered), 5 (covered) = 100%
+            assert call_args["test_coverage_class_2"] == 1.0
+
+    def test_si_composition_binary(self):
+        """SI composition (FP/FN rates) should be logged for binary classification."""
+        try:
+            import mlflow
+
+            from conformalpy.integrations.mlflow import log_prediction
+        except ImportError:
+            pytest.skip("MLflow not installed")
+
+        mock_run = MagicMock()
+        with (
+            patch.object(mlflow, "active_run", return_value=mock_run),
+            patch.object(mlflow, "log_metrics") as mock_log_metrics,
+        ):
+            # SI cases: singleton incorrect
+            # idx 0: pred={0}, true=1 -> FN
+            # idx 1: pred={1}, true=0 -> FP
+            # idx 2: pred={0}, true=1 -> FN
+            # idx 3: pred={1}, true=0 -> FP
+            prediction_sets = [[0], [1], [0], [1]]
+            y_true = np.array([1, 0, 1, 0])
+
+            log_prediction(prediction_sets, y_true, prefix="test_", n_classes=2)
+
+            call_args = mock_log_metrics.call_args[0][0]
+            assert "test_si_fp_rate" in call_args
+            assert "test_si_fn_rate" in call_args
+
+            # 2 FP, 2 FN out of 4 SI total
+            assert call_args["test_si_fp_rate"] == 0.5
+            assert call_args["test_si_fn_rate"] == 0.5
+
+    def test_si_composition_multiclass(self):
+        """SI composition (over/under prediction) should be logged for multiclass."""
+        try:
+            import mlflow
+
+            from conformalpy.integrations.mlflow import log_prediction
+        except ImportError:
+            pytest.skip("MLflow not installed")
+
+        mock_run = MagicMock()
+        with (
+            patch.object(mlflow, "active_run", return_value=mock_run),
+            patch.object(mlflow, "log_metrics") as mock_log_metrics,
+        ):
+            # SI cases: singleton incorrect
+            # idx 0: pred={2}, true=0 -> overprediction (2 > 0)
+            # idx 1: pred={0}, true=2 -> underprediction (0 < 2)
+            # idx 2: pred={2}, true=1 -> overprediction (2 > 1)
+            # idx 3: pred={1}, true=2 -> underprediction (1 < 2)
+            prediction_sets = [[2], [0], [2], [1]]
+            y_true = np.array([0, 2, 1, 2])
+
+            log_prediction(prediction_sets, y_true, prefix="test_", n_classes=3)
+
+            call_args = mock_log_metrics.call_args[0][0]
+            assert "test_si_overpred_rate" in call_args
+            assert "test_si_underpred_rate" in call_args
+
+            # 2 overpredictions, 2 underpredictions out of 4 SI total
+            assert call_args["test_si_overpred_rate"] == 0.5
+            assert call_args["test_si_underpred_rate"] == 0.5
+
+    def test_no_si_cases(self):
+        """Should handle case with no SI outcomes gracefully."""
+        try:
+            import mlflow
+
+            from conformalpy.integrations.mlflow import log_prediction
+        except ImportError:
+            pytest.skip("MLflow not installed")
+
+        mock_run = MagicMock()
+        with (
+            patch.object(mlflow, "active_run", return_value=mock_run),
+            patch.object(mlflow, "log_metrics") as mock_log_metrics,
+        ):
+            # All correct or uncertain
+            prediction_sets = [[0], [1], [0, 1], [0, 1]]
+            y_true = np.array([0, 1, 0, 1])
+
+            log_prediction(prediction_sets, y_true, prefix="test_", n_classes=2)
+
+            call_args = mock_log_metrics.call_args[0][0]
+            # SI metrics should not be present when there are no SI outcomes
+            assert "test_si_fp_rate" not in call_args
+            assert "test_si_fn_rate" not in call_args
+
+    def test_boolean_array_format_with_new_metrics(self):
+        """New metrics should work with boolean array format."""
+        try:
+            import mlflow
+
+            from conformalpy.integrations.mlflow import log_prediction
+        except ImportError:
+            pytest.skip("MLflow not installed")
+
+        mock_run = MagicMock()
+        with (
+            patch.object(mlflow, "active_run", return_value=mock_run),
+            patch.object(mlflow, "log_metrics") as mock_log_metrics,
+        ):
+            # Boolean array: (n_samples, n_classes)
+            # idx 0: pred={0}, true=0 -> class 0 covered
+            # idx 1: pred={1}, true=1 -> class 1 covered
+            # idx 2: pred={0,1}, true=0 -> class 0 covered
+            # idx 3: pred={0}, true=1 -> class 1 NOT covered
+            prediction_sets = np.array(
+                [
+                    [True, False],   # 0
+                    [False, True],   # 1
+                    [True, True],    # 0,1
+                    [True, False],   # 0
+                ]
+            )
+            y_true = np.array([0, 1, 0, 1])
+
+            log_prediction(prediction_sets, y_true, prefix="test_", n_classes=2, alpha=0.1)
+
+            call_args = mock_log_metrics.call_args[0][0]
+
+            # Basic metrics
+            assert "test_n_samples" in call_args
+            assert call_args["test_n_samples"] == 4
+
+            # Coverage gap
+            assert "test_coverage_gap" in call_args
+
+            # Per-class coverage
+            assert "test_coverage_class_0" in call_args
+            assert "test_coverage_class_1" in call_args
+
+            # Coverage for class 0: samples at idx 0,2 -> both have class 0 in pred set = 100%
+            assert call_args["test_coverage_class_0"] == 1.0
+            # Coverage for class 1: samples at idx 1,3 -> idx 1 has class 1 (yes), idx 3 NO = 50%
+            assert call_args["test_coverage_class_1"] == 0.5
+
+

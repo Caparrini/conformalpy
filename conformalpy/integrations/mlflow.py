@@ -183,6 +183,7 @@ def log_prediction(
     *,
     prefix: str = "",
     n_classes: int | None = None,
+    alpha: float | None = None,
 ) -> None:
     """
     Log prediction metrics to active MLflow run.
@@ -201,14 +202,21 @@ def log_prediction(
     n_classes : int, optional
         Number of classes (for computing relative set size). Inferred from
         prediction_sets if not provided.
+    alpha : float, optional
+        Significance level. If provided, computes coverage gap.
 
     Notes
     -----
     Logged metrics:
+        - `{prefix}n_samples`: Number of test samples
         - `{prefix}avg_set_size`: Mean prediction set size
         - `{prefix}singleton_rate`: Proportion of single-class predictions
         - `{prefix}empty_rate`: Proportion of empty prediction sets
         - `{prefix}coverage`: Coverage (if y_true provided)
+        - `{prefix}coverage_gap`: coverage - (1 - alpha) (if y_true and alpha provided)
+        - `{prefix}coverage_class_{i}`: Per-class coverage for Mondrian (if y_true provided)
+        - `{prefix}si_fp_rate`: False approval rate within SI outcomes (if y_true provided)
+        - `{prefix}si_fn_rate`: False rejection rate within SI outcomes (if y_true provided)
 
     Examples
     --------
@@ -217,7 +225,7 @@ def log_prediction(
     >>>
     >>> with mlflow.start_run():
     ...     pred_sets = clf.predict(X_test)
-    ...     log_prediction(pred_sets, y_test, prefix="test_")
+    ...     log_prediction(pred_sets, y_test, prefix="test_", alpha=0.1)
     """
     if not _is_active_run():
         return
@@ -245,6 +253,9 @@ def log_prediction(
         if n_classes is None:
             n_classes = max((max(s) if s else 0 for s in prediction_sets), default=0) + 1
 
+    # Basic metrics
+    metrics[f"{prefix}n_samples"] = n_samples
+
     # Set size metrics
     metrics[f"{prefix}avg_set_size"] = float(np.mean(set_sizes))
     metrics[f"{prefix}singleton_rate"] = float(np.mean(set_sizes == 1))
@@ -264,24 +275,93 @@ def log_prediction(
         else:
             # List of lists
             covered = np.array([y_true[i] in prediction_sets[i] for i in range(n_samples)])
-        metrics[f"{prefix}coverage"] = float(np.mean(covered))
+
+        coverage = float(np.mean(covered))
+        metrics[f"{prefix}coverage"] = coverage
+
+        # Coverage gap (if alpha provided)
+        if alpha is not None:
+            coverage_gap = coverage - (1.0 - alpha)
+            metrics[f"{prefix}coverage_gap"] = float(coverage_gap)
+
+        # Per-class coverage (Mondrian CP)
+        # This is crucial for understanding class-conditional coverage
+        for class_idx in range(n_classes):
+            class_mask = (y_true == class_idx)
+            if np.sum(class_mask) > 0:
+                if isinstance(prediction_sets, np.ndarray):
+                    if prediction_sets.ndim == 2:
+                        class_covered = prediction_sets[class_mask, class_idx]
+                    else:
+                        class_covered = prediction_sets[class_mask, class_idx, 0]
+                else:
+                    class_covered = np.array([
+                        class_idx in prediction_sets[i]
+                        for i in np.where(class_mask)[0]
+                    ])
+                metrics[f"{prefix}coverage_class_{class_idx}"] = float(np.mean(class_covered))
 
         # Outcome metrics (if y_true provided)
-        if y_true is not None:
-            from conformalpy.outcomes import outcome_summary
+        # SI composition: within singleton incorrect (SI), what's the breakdown?
+        from conformalpy.outcomes import outcome_summary
 
-            y_true = np.asarray(y_true)
-            stats = outcome_summary(prediction_sets, y_true, n_classes=n_classes)
+        stats = outcome_summary(prediction_sets, y_true, n_classes=n_classes)
 
-            metrics[f"{prefix}sc_rate"] = stats["proportions"]["SC"]
-            metrics[f"{prefix}si_rate"] = stats["proportions"]["SI"]
-            metrics[f"{prefix}uncertainty_rate"] = stats["uncertainty_rate"]
-            metrics[f"{prefix}confidence_rate"] = stats["confidence_rate"]
-            if not np.isnan(stats["accuracy_when_confident"]):
-                metrics[f"{prefix}accuracy_when_confident"] = stats["accuracy_when_confident"]
+        metrics[f"{prefix}sc_rate"] = stats["proportions"]["SC"]
+        metrics[f"{prefix}si_rate"] = stats["proportions"]["SI"]
+        metrics[f"{prefix}uncertainty_rate"] = stats["uncertainty_rate"]
+        metrics[f"{prefix}confidence_rate"] = stats["confidence_rate"]
+        if not np.isnan(stats["accuracy_when_confident"]):
+            metrics[f"{prefix}accuracy_when_confident"] = stats["accuracy_when_confident"]
 
-        with contextlib.suppress(Exception):
-            mlflow.log_metrics(metrics)
+        # SI composition: false approval vs false rejection
+        # SI = singleton incorrect = model predicted one class confidently, but was wrong
+        # - False approval (FP): predicted positive, was actually negative
+        # - False rejection (FN): predicted negative, was actually positive
+        # For multiclass: we consider "positive" as the predicted class
+        si_count = stats["counts"]["SI"]
+        if si_count > 0:
+            # Get SI mask
+            from conformalpy.outcomes import get_outcome_mask
+            si_mask = get_outcome_mask(prediction_sets, y_true, "SI", n_classes=n_classes)
+
+            # For each SI sample, get predicted class (the singleton)
+            if isinstance(prediction_sets, np.ndarray):
+                # Boolean array format
+                if prediction_sets.ndim == 2:
+                    pred_sets_arr = prediction_sets
+                else:
+                    pred_sets_arr = prediction_sets[:, :, 0]
+                # For SI, there's exactly one True value per row
+                predicted_classes = np.argmax(pred_sets_arr[si_mask], axis=1)
+            else:
+                # List format
+                si_indices = np.where(si_mask)[0]
+                predicted_classes = np.array([list(prediction_sets[i])[0] for i in si_indices])
+
+            y_true_si = y_true[si_mask]
+
+            # For binary: FP = predicted 1, was 0; FN = predicted 0, was 1
+            # For multiclass: we generalize as "predicted class > true class" vs "<"
+            # A better approach: count per-class errors
+            if n_classes == 2:
+                # Classic FP/FN for binary
+                fp_count = np.sum((predicted_classes == 1) & (y_true_si == 0))
+                fn_count = np.sum((predicted_classes == 0) & (y_true_si == 1))
+                metrics[f"{prefix}si_fp_rate"] = float(fp_count / si_count)
+                metrics[f"{prefix}si_fn_rate"] = float(fn_count / si_count)
+            else:
+                # For multiclass: just track the distribution
+                # "False approval" = predicted higher class than true
+                # "False rejection" = predicted lower class than true
+                # This is domain-specific, so we'll just log both directions
+                fp_count = np.sum(predicted_classes > y_true_si)
+                fn_count = np.sum(predicted_classes < y_true_si)
+                metrics[f"{prefix}si_overpred_rate"] = float(fp_count / si_count)  # predicted higher
+                metrics[f"{prefix}si_underpred_rate"] = float(fn_count / si_count)  # predicted lower
+
+    with contextlib.suppress(Exception):
+        mlflow.log_metrics(metrics)
 
 
 def log_interval_prediction(
@@ -498,7 +578,7 @@ class ConformalMLflowCallback:
         log_interval_prediction(
             intervals,
             y_true,
-            prefix=self.prefix,
+            prefix=self.prediction_prefix,
         )
 
     def on_score_end(self, prediction_sets, y_true=None, **kwargs):
