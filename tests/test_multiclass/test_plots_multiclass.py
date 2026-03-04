@@ -113,25 +113,31 @@ class TestSetSizeDistributionMulticlass:
 
     def test_basic_functionality(self, multiclass_data_5class):
         """Function should run without errors for 5-class data."""
-        plot_prediction_set_size_distribution(
+        fig, ax = plot_prediction_set_size_distribution(
             multiclass_data_5class["prediction_sets"],
         )
-        plt.close("all")
+        assert isinstance(fig, plt.Figure)
+        assert isinstance(ax, plt.Axes)
+        plt.close(fig)
 
     def test_10class_data(self, multiclass_data_10class):
         """Function should handle 10-class data."""
-        plot_prediction_set_size_distribution(
+        fig, ax = plot_prediction_set_size_distribution(
             multiclass_data_10class["prediction_sets"],
         )
-        plt.close("all")
+        assert isinstance(fig, plt.Figure)
+        assert isinstance(ax, plt.Axes)
+        plt.close(fig)
 
     def test_with_custom_title(self, multiclass_data_5class):
         """Function should accept custom title."""
-        plot_prediction_set_size_distribution(
+        fig, ax = plot_prediction_set_size_distribution(
             multiclass_data_5class["prediction_sets"],
             title="Custom Title for 5-Class Data",
         )
-        plt.close("all")
+        assert isinstance(fig, plt.Figure)
+        assert isinstance(ax, plt.Axes)
+        plt.close(fig)
 
 
 class TestSetSizeVsTrueLabelMulticlass:
@@ -270,18 +276,18 @@ class TestPlotsBackwardCompatibilityBinary:
 
     def test_set_size_distribution_binary(self, binary_data):
         """Set size distribution should work for binary data."""
-        plot_prediction_set_size_distribution(
+        fig, ax = plot_prediction_set_size_distribution(
             binary_data["prediction_sets"],
         )
-        plt.close("all")
+        plt.close(fig)
 
     def test_set_size_vs_true_label_binary(self, binary_data):
         """Set size vs true label should work for binary data."""
-        plot_set_size_vs_true_label(
+        fig, ax = plot_set_size_vs_true_label(
             binary_data["prediction_sets"],
             binary_data["y_true"],
         )
-        plt.close("all")
+        plt.close(fig)
 
 
 # =============================================================================
@@ -297,8 +303,8 @@ class TestEdgeCasesPlots:
         prediction_sets = [{i % 5} for i in range(100)]
         np.arange(100) % 5
 
-        plot_prediction_set_size_distribution(prediction_sets)
-        plt.close("all")
+        fig, ax = plot_prediction_set_size_distribution(prediction_sets)
+        plt.close(fig)
 
     def test_all_full_sets(self):
         """Should handle all full prediction sets."""
@@ -306,16 +312,16 @@ class TestEdgeCasesPlots:
         prediction_sets = [full_set.copy() for _ in range(100)]
         np.arange(100) % 5
 
-        plot_prediction_set_size_distribution(prediction_sets)
-        plt.close("all")
+        fig, ax = plot_prediction_set_size_distribution(prediction_sets)
+        plt.close(fig)
 
     def test_empty_sets_only(self):
         """Should handle all empty prediction sets."""
         prediction_sets = [set() for _ in range(100)]
         np.arange(100) % 5
 
-        plot_prediction_set_size_distribution(prediction_sets)
-        plt.close("all")
+        fig, ax = plot_prediction_set_size_distribution(prediction_sets)
+        plt.close(fig)
 
     def test_mixed_set_sizes(self):
         """Should handle varied set sizes."""
@@ -329,8 +335,8 @@ class TestEdgeCasesPlots:
         ]
         y_true = np.array([0, 0, 0, 0, 0, 0])
 
-        plot_prediction_set_size_distribution(prediction_sets)
-        plt.close("all")
+        fig, ax = plot_prediction_set_size_distribution(prediction_sets)
+        plt.close(fig)
 
         plot_set_size_vs_true_label(prediction_sets, y_true)
         plt.close("all")

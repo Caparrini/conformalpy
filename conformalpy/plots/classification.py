@@ -18,6 +18,13 @@ def plot_coverage_vs_confidence(summary_df: pd.DataFrame, title: str = "Coverage
         Must contain columns: ['Confidence', 'Coverage', 'One_Class_Correct', 'One_Class_Incorrect', 'Two_Class_Sets', 'No_Sets']
     title : str
         Title of the plot.
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+        The figure object.
+    ax : matplotlib.axes.Axes
+        The axes object.
     """
     # Convert to long format for area chart
     melted = summary_df.melt(
@@ -43,7 +50,8 @@ def plot_coverage_vs_confidence(summary_df: pd.DataFrame, title: str = "Coverage
     ax.legend()
     ax.grid(True)
     plt.tight_layout()
-    plt.show()
+
+    return fig, ax
 
 
 def plot_prediction_set_size_distribution(prediction_sets: list, title: str = "Prediction Set Size Distribution"):
@@ -56,18 +64,27 @@ def plot_prediction_set_size_distribution(prediction_sets: list, title: str = "P
         Each inner list is the prediction set for one sample.
     title : str
         Title of the plot.
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+        The figure object.
+    ax : matplotlib.axes.Axes
+        The axes object.
     """
     sizes = [len(s) for s in prediction_sets]
     size_series = pd.Series(sizes)
 
-    plt.figure(figsize=(8, 5))
-    sns.countplot(x=size_series)
-    plt.xlabel("Prediction Set Size")
-    plt.ylabel("Count")
-    plt.title(title)
-    plt.grid(True, axis="y")
+    fig = plt.figure(figsize=(8, 5))
+    ax = fig.gca()
+    sns.countplot(x=size_series, ax=ax)
+    ax.set_xlabel("Prediction Set Size")
+    ax.set_ylabel("Count")
+    ax.set_title(title)
+    ax.grid(True, axis="y")
     plt.tight_layout()
-    plt.show()
+
+    return fig, ax
 
 
 def plot_set_size_vs_true_label(prediction_sets: list, y_true: list, title: str = "Set Size vs True Label"):
@@ -82,6 +99,13 @@ def plot_set_size_vs_true_label(prediction_sets: list, y_true: list, title: str 
         True labels for each instance.
     title : str
         Title of the plot.
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+        The figure object.
+    ax : matplotlib.axes.Axes
+        The axes object.
     """
     sizes = [len(s) for s in prediction_sets]
     df = pd.DataFrame({"Set_Size": sizes, "True_Label": y_true})
@@ -89,14 +113,16 @@ def plot_set_size_vs_true_label(prediction_sets: list, y_true: list, title: str 
     size_label_counts = df.groupby(["Set_Size", "True_Label"]).size().unstack(fill_value=0)
     size_label_props = size_label_counts.div(size_label_counts.sum(axis=1), axis=0)
 
-    size_label_props.plot(kind="bar", stacked=True, figsize=(8, 5))
-    plt.xlabel("Prediction Set Size")
-    plt.ylabel("Proportion of True Labels")
-    plt.title(title)
-    plt.legend(title="True Label")
-    plt.grid(True, axis="y")
+    ax = size_label_props.plot(kind="bar", stacked=True, figsize=(8, 5))
+    fig = ax.get_figure()
+    ax.set_xlabel("Prediction Set Size")
+    ax.set_ylabel("Proportion of True Labels")
+    ax.set_title(title)
+    ax.legend(title="True Label")
+    ax.grid(True, axis="y")
     plt.tight_layout()
-    plt.show()
+
+    return fig, ax
 
 
 def plot_nonconformity_scores(
@@ -127,6 +153,13 @@ def plot_nonconformity_scores(
 
     palette : dict, optional
         Color mapping for class labels. Defaults to {0: "red", 1: "cyan"}.
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+        The figure object.
+    ax : matplotlib.axes.Axes
+        The axes object.
     """
     if palette is None:
         palette = {0: "red", 1: "cyan"}
@@ -139,17 +172,18 @@ def plot_nonconformity_scores(
 
     df_plot = pd.concat([df_calib, df_test], ignore_index=True)
 
-    plt.figure(figsize=(12, 5))
-    sns.scatterplot(data=df_plot, x="Instance", y="Score", hue="Default", style="Set", alpha=0.3, palette=palette)
-    plt.axhline(y=qhat, color="cyan", linestyle="dashed", label="Umbral q̂")
-    plt.ylim(0, 1)
-    plt.title(title)
-    plt.ylabel("Nonconformity Score")
-    plt.xlabel("Instance")
-    plt.legend(title="Class / Set")
-    plt.grid(True, linestyle="--", alpha=0.4)
+    fig, ax = plt.subplots(figsize=(12, 5))
+    sns.scatterplot(data=df_plot, x="Instance", y="Score", hue="Default", style="Set", alpha=0.3, palette=palette, ax=ax)
+    ax.axhline(y=qhat, color="cyan", linestyle="dashed", label="Umbral q̂")
+    ax.set_ylim(0, 1)
+    ax.set_title(title)
+    ax.set_ylabel("Nonconformity Score")
+    ax.set_xlabel("Instance")
+    ax.legend(title="Class / Set")
+    ax.grid(True, linestyle="--", alpha=0.4)
     plt.tight_layout()
-    plt.show()
+
+    return fig, ax
 
 
 def plot_conformal_coverage_vs_confidence(calibration_scores, probs_test, y_test, alphas=None):
@@ -172,8 +206,10 @@ def plot_conformal_coverage_vs_confidence(calibration_scores, probs_test, y_test
 
     Returns
     -------
-    None
-        Displays the plot.
+    fig : matplotlib.figure.Figure
+        The figure object.
+    ax : matplotlib.axes.Axes
+        The axes object.
     """
     if alphas is None:
         alphas = np.arange(0.01, 0.61, 0.01)
@@ -216,21 +252,22 @@ def plot_conformal_coverage_vs_confidence(calibration_scores, probs_test, y_test
     colors = ["#2ca02c", "#d62728", "#1f77b4", "#7f7f7f"]
 
     # Plot
-    plt.figure(figsize=(12, 6))
-    plt.stackplot(x, *y_values, labels=labels, colors=colors, alpha=0.5)
+    fig, ax = plt.subplots(figsize=(12, 6))
+    ax.stackplot(x, *y_values, labels=labels, colors=colors, alpha=0.5)
 
     # Overlay coverage line
-    plt.plot(x, df["Coverage"], color="blue", linewidth=2, label="Coverage")
-    plt.plot(x, x, linestyle="--", color="red", label="Ideal")
+    ax.plot(x, df["Coverage"], color="blue", linewidth=2, label="Coverage")
+    ax.plot(x, x, linestyle="--", color="red", label="Ideal")
 
-    plt.title("Coverage and Prediction Set Uncertainty")
-    plt.xlabel("Confidence Level (1 - α)")
-    plt.ylabel("Empirical Coverage / Percentage")
-    plt.ylim(0, 1.05)
-    plt.legend(loc="upper left", title="Set Type")
-    plt.grid(True, linestyle="--", alpha=0.4)
+    ax.set_title("Coverage and Prediction Set Uncertainty")
+    ax.set_xlabel("Confidence Level (1 - α)")
+    ax.set_ylabel("Empirical Coverage / Percentage")
+    ax.set_ylim(0, 1.05)
+    ax.legend(loc="upper left", title="Set Type")
+    ax.grid(True, linestyle="--", alpha=0.4)
     plt.tight_layout()
-    plt.show()
+
+    return fig, ax
 
 
 def _classify_prediction(y_true, pset):
@@ -300,8 +337,10 @@ def plot_conformal_coverage_by_class(
 
     Returns
     -------
-    None
-        Displays the plot.
+    fig : matplotlib.figure.Figure
+        The figure object.
+    ax : matplotlib.axes.Axes
+        The axes object.
     """
     if alphas is None:
         alphas = np.arange(0, 1, 0.1)
@@ -389,27 +428,28 @@ def plot_conformal_coverage_by_class(
         "#525252",
     ]
 
-    plt.figure(figsize=(10, 7))
-    plt.stackplot(x, *y_values, labels=labels, colors=colors, alpha=0.9)
+    fig, ax = plt.subplots(figsize=(10, 7))
+    ax.stackplot(x, *y_values, labels=labels, colors=colors, alpha=0.9)
 
-    plt.plot(x, df["Coverage"], color="black", linewidth=2, label="Empirical coverage")
-    plt.plot(x, x, linestyle="--", color="red", linewidth=1.5, label="Ideal (x = y)")
+    ax.plot(x, df["Coverage"], color="black", linewidth=2, label="Empirical coverage")
+    ax.plot(x, x, linestyle="--", color="red", linewidth=1.5, label="Ideal (x = y)")
 
     if cutoff_confidence is not None:
-        plt.axvline(
+        ax.axvline(
             x=cutoff_confidence, color="orange", linestyle="--", linewidth=2, label=f"Cutoff {cutoff_confidence:.2f}"
         )
 
-    plt.title("Coverage and Prediction Set Types by Class" + (" (Mondrian)" if mondrian else ""))
-    plt.xlabel("Confidence Level (1 - α)")
-    plt.ylabel("Proportion")
-    plt.ylim(0, 1.05)
-    plt.xlim(0, 1.0)
-    plt.gca().set_aspect("equal", adjustable="box")
-    plt.legend(loc="upper left", fontsize=9)
-    plt.grid(True, linestyle="--", alpha=0.4)
+    ax.set_title("Coverage and Prediction Set Types by Class" + (" (Mondrian)" if mondrian else ""))
+    ax.set_xlabel("Confidence Level (1 - α)")
+    ax.set_ylabel("Proportion")
+    ax.set_ylim(0, 1.05)
+    ax.set_xlim(0, 1.0)
+    ax.set_aspect("equal", adjustable="box")
+    ax.legend(loc="upper left", fontsize=9)
+    ax.grid(True, linestyle="--", alpha=0.4)
     plt.tight_layout()
-    plt.show()
+
+    return fig, ax
 
 
 def plot_balanced_conformal_coverage(
@@ -453,8 +493,10 @@ def plot_balanced_conformal_coverage(
 
     Returns
     -------
-    None
-        Displays the plot.
+    fig : matplotlib.figure.Figure
+        The figure object.
+    ax : matplotlib.axes.Axes
+        The axes object.
 
     Raises
     ------
@@ -567,27 +609,28 @@ def plot_balanced_conformal_coverage(
         "#525252",
     ]
 
-    plt.figure(figsize=(10, 7))
-    plt.stackplot(x, *y_values, labels=labels, colors=colors, alpha=0.9)
+    fig, ax = plt.subplots(figsize=(10, 7))
+    ax.stackplot(x, *y_values, labels=labels, colors=colors, alpha=0.9)
 
-    plt.plot(x, df["Coverage"], color="black", linewidth=2, label="Balanced empirical coverage")
-    plt.plot(x, x, linestyle="--", color="red", linewidth=1.5, label="Ideal (x = y)")
+    ax.plot(x, df["Coverage"], color="black", linewidth=2, label="Balanced empirical coverage")
+    ax.plot(x, x, linestyle="--", color="red", linewidth=1.5, label="Ideal (x = y)")
 
     if cutoff_confidence is not None:
-        plt.axvline(
+        ax.axvline(
             x=cutoff_confidence, color="orange", linestyle="--", linewidth=2, label=f"Cutoff {cutoff_confidence:.2f}"
         )
 
-    plt.title("Balanced Coverage by Class" + (" (Mondrian)" if mondrian else ""))
-    plt.xlabel("Confidence Level (1 - α)")
-    plt.ylabel("Class-balanced proportion")
-    plt.xlim(0, 1.0)
-    plt.ylim(0, 1.05)
-    plt.gca().set_aspect("equal", adjustable="box")
-    plt.legend(loc="upper left", fontsize=9)
-    plt.grid(True, linestyle="--", alpha=0.4)
+    ax.set_title("Balanced Coverage by Class" + (" (Mondrian)" if mondrian else ""))
+    ax.set_xlabel("Confidence Level (1 - α)")
+    ax.set_ylabel("Class-balanced proportion")
+    ax.set_xlim(0, 1.0)
+    ax.set_ylim(0, 1.05)
+    ax.set_aspect("equal", adjustable="box")
+    ax.legend(loc="upper left", fontsize=9)
+    ax.grid(True, linestyle="--", alpha=0.4)
     plt.tight_layout()
-    plt.show()
+
+    return fig, ax
 
 
 def plot_conformal_by_true_class(
@@ -635,8 +678,10 @@ def plot_conformal_by_true_class(
 
     Returns
     -------
-    None
-        Displays the plot with two panels (one per class).
+    fig : matplotlib.figure.Figure
+        The figure object.
+    axes : array of matplotlib.axes.Axes
+        Array of axes objects (one per class).
 
     Raises
     ------
@@ -749,7 +794,8 @@ def plot_conformal_by_true_class(
     fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.02))
     fig.suptitle("Conformal outcomes by true class" + (" (Mondrian)" if mondrian else ""), y=1.08, fontsize=12)
     plt.tight_layout()
-    plt.show()
+
+    return fig, axes
 
 
 # =============================================================================
@@ -790,12 +836,16 @@ def plot_prediction_set_profiles_by_feature(
 
     Returns
     -------
-    None
-        Displays the plot.
+    fig : matplotlib.figure.Figure
+        The figure object.
+    ax1 : matplotlib.axes.Axes
+        Primary axes object.
+    ax2 : matplotlib.axes.Axes
+        Secondary axes object (for sample count).
 
     Examples
     --------
-    >>> plot_prediction_set_profiles_by_feature(
+    >>> fig, ax1, ax2 = plot_prediction_set_profiles_by_feature(
     ...     X_test["age"].values,
     ...     prediction_sets,
     ...     y_test
@@ -869,9 +919,10 @@ def plot_prediction_set_profiles_by_feature(
     lines2, labels2 = ax2.get_legend_handles_labels()
     ax1.legend(lines1 + lines2, labels1 + labels2, loc="upper right", title="Legend")
 
-    plt.title(title)
+    fig.suptitle(title)
     plt.tight_layout()
-    plt.show()
+
+    return fig, ax1, ax2
 
 
 def plot_prediction_set_profiles_by_category(
@@ -943,12 +994,16 @@ def plot_prediction_set_profiles_by_category(
 
     Returns
     -------
-    None
-        Displays the plot.
+    fig : matplotlib.figure.Figure
+        The figure object.
+    ax1 : matplotlib.axes.Axes
+        Primary axes object.
+    ax2 : matplotlib.axes.Axes
+        Secondary axes object (for sample count).
 
     Examples
     --------
-    >>> plot_prediction_set_profiles_by_category(
+    >>> fig, ax1, ax2 = plot_prediction_set_profiles_by_category(
     ...     X_test["home_ownership"].values,
     ...     prediction_sets,
     ...     y_test,
@@ -1105,9 +1160,10 @@ def plot_prediction_set_profiles_by_category(
     lines2, labels2 = ax2.get_legend_handles_labels()
     ax1.legend(lines1 + lines2, labels1 + labels2, loc="upper right", title="Legend")
 
-    plt.title(title)
+    fig.suptitle(title)
     plt.tight_layout()
-    plt.show()
+
+    return fig, ax1, ax2
 
 
 def plot_prediction_set_profiles_split_by_true(
@@ -1192,12 +1248,14 @@ def plot_prediction_set_profiles_split_by_true(
 
     Returns
     -------
-    None
-        Displays the plot.
+    fig : matplotlib.figure.Figure
+        The figure object.
+    axes : numpy.ndarray of matplotlib.axes.Axes
+        Array of axes objects.
 
     Examples
     --------
-    >>> plot_prediction_set_profiles_split_by_true(
+    >>> fig, axes = plot_prediction_set_profiles_split_by_true(
     ...     X_test["purpose"].values,
     ...     prediction_sets,
     ...     y_test,
@@ -1347,7 +1405,8 @@ def plot_prediction_set_profiles_split_by_true(
 
     fig.suptitle(title, y=0.995, fontsize=14)
     plt.tight_layout(rect=[0, 0, 1, 0.96])
-    plt.show()
+
+    return fig, axes
 
 
 # =============================================================================
@@ -1616,7 +1675,6 @@ def plot_prediction_profiles_by_feature_class(
 
     fig.suptitle(title, fontsize=14)
     plt.tight_layout(rect=[0, 0, 1, 0.96])
-    plt.show()
 
     return fig, axes
 

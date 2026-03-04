@@ -1,5 +1,6 @@
 """Tests for prediction set profile plotting functions."""
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
@@ -43,56 +44,62 @@ class TestPlotPredictionSetProfilesByCategory:
 
     def test_runs_without_error(self, mock_data):
         """Basic smoke test."""
-        plot_prediction_set_profiles_by_category(
+        fig, ax1, ax2 = plot_prediction_set_profiles_by_category(
             mock_data["categories"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
         )
+        plt.close(fig)
 
     def test_with_top_n(self, mock_data):
         """Test top_n parameter."""
-        plot_prediction_set_profiles_by_category(
+        fig, ax1, ax2 = plot_prediction_set_profiles_by_category(
             mock_data["categories"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             top_n=2,
         )
+        plt.close(fig)
 
     def test_with_min_count(self, mock_data):
         """Test min_count parameter."""
-        plot_prediction_set_profiles_by_category(
+        fig, ax1, ax2 = plot_prediction_set_profiles_by_category(
             mock_data["categories"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             min_count=10,
         )
+        plt.close(fig)
 
     def test_stacked_style(self, mock_data):
         """Test stacked bar style."""
-        plot_prediction_set_profiles_by_category(
+        fig, ax1, ax2 = plot_prediction_set_profiles_by_category(
             mock_data["categories"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             style="stacked",
         )
+        plt.close(fig)
 
     def test_count_mode(self, mock_data):
         """Test y_mode='count'."""
-        plot_prediction_set_profiles_by_category(
+        fig, ax1, ax2 = plot_prediction_set_profiles_by_category(
             mock_data["categories"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             y_mode="count",
         )
+        plt.close(fig)
 
     def test_alpha_order(self, mock_data):
         """Test alphabetical ordering."""
-        plot_prediction_set_profiles_by_category(
+        fig, ax1, ax2 = plot_prediction_set_profiles_by_category(
             mock_data["categories"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             category_order="alpha",
         )
+        plt.close(fig)
 
     def test_invalid_y_mode_raises(self, mock_data):
         """Test that invalid y_mode raises ValueError."""
@@ -110,20 +117,22 @@ class TestPlotPredictionSetProfilesByFeature:
 
     def test_runs_without_error(self, mock_data):
         """Basic smoke test."""
-        plot_prediction_set_profiles_by_feature(
+        fig, ax1, ax2 = plot_prediction_set_profiles_by_feature(
             mock_data["feature_values"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
         )
+        plt.close(fig)
 
     def test_with_custom_bins(self, mock_data):
         """Test custom number of bins."""
-        plot_prediction_set_profiles_by_feature(
+        fig, ax1, ax2 = plot_prediction_set_profiles_by_feature(
             mock_data["feature_values"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             bins=5,
         )
+        plt.close(fig)
 
     def test_mismatched_lengths_raises(self, mock_data):
         """Test that mismatched lengths raise ValueError."""
@@ -140,47 +149,52 @@ class TestPlotPredictionSetProfilesSplitByTrue:
 
     def test_runs_without_error(self, mock_data):
         """Basic smoke test."""
-        plot_prediction_set_profiles_split_by_true(
+        fig, axes = plot_prediction_set_profiles_split_by_true(
             mock_data["categories"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
         )
+        plt.close(fig)
 
     def test_with_label_names(self, mock_data):
         """Test custom label names."""
-        plot_prediction_set_profiles_split_by_true(
+        fig, axes = plot_prediction_set_profiles_split_by_true(
             mock_data["categories"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             label_names={0: "No Default", 1: "Default"},
         )
+        plt.close(fig)
 
     def test_with_top_n(self, mock_data):
         """Test top_n parameter."""
-        plot_prediction_set_profiles_split_by_true(
+        fig, axes = plot_prediction_set_profiles_split_by_true(
             mock_data["categories"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             top_n=2,
         )
+        plt.close(fig)
 
     def test_stacked_style(self, mock_data):
         """Test stacked bar style."""
-        plot_prediction_set_profiles_split_by_true(
+        fig, axes = plot_prediction_set_profiles_split_by_true(
             mock_data["categories"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             style="stacked",
         )
+        plt.close(fig)
 
     def test_custom_ncols(self, mock_data):
         """Test custom number of columns."""
-        plot_prediction_set_profiles_split_by_true(
+        fig, axes = plot_prediction_set_profiles_split_by_true(
             mock_data["categories"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             ncols=1,
         )
+        plt.close(fig)
 
 
 class TestPlotPredictionProfilesByFeatureClass:
@@ -188,56 +202,62 @@ class TestPlotPredictionProfilesByFeatureClass:
 
     def test_runs_without_error(self, mock_data):
         """Basic smoke test with default parameters."""
-        plot_prediction_profiles_by_feature_class(
+        fig, axes = plot_prediction_profiles_by_feature_class(
             mock_data["feature_values"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
         )
+        plt.close(fig)
 
     def test_split_by_true(self, mock_data):
         """Test split_by='true' parameter."""
-        plot_prediction_profiles_by_feature_class(
+        fig, axes = plot_prediction_profiles_by_feature_class(
             mock_data["feature_values"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             split_by="true",
         )
+        plt.close(fig)
 
     def test_split_by_predicted(self, mock_data):
         """Test split_by='predicted' parameter."""
-        plot_prediction_profiles_by_feature_class(
+        fig, axes = plot_prediction_profiles_by_feature_class(
             mock_data["feature_values"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             split_by="predicted",
         )
+        plt.close(fig)
 
     def test_custom_bins(self, mock_data):
         """Test custom number of bins."""
-        plot_prediction_profiles_by_feature_class(
+        fig, axes = plot_prediction_profiles_by_feature_class(
             mock_data["feature_values"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             bins=5,
         )
+        plt.close(fig)
 
     def test_custom_title(self, mock_data):
         """Test custom title."""
-        plot_prediction_profiles_by_feature_class(
+        fig, axes = plot_prediction_profiles_by_feature_class(
             mock_data["feature_values"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             title="Custom Title",
         )
+        plt.close(fig)
 
     def test_no_histogram(self, mock_data):
         """Test without histogram background."""
-        plot_prediction_profiles_by_feature_class(
+        fig, axes = plot_prediction_profiles_by_feature_class(
             mock_data["feature_values"],
             mock_data["prediction_sets"],
             mock_data["y_true"],
             show_histogram=False,
         )
+        plt.close(fig)
 
     def test_invalid_split_by_raises(self, mock_data):
         """Test that invalid split_by raises ValueError."""
