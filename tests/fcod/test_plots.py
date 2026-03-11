@@ -184,6 +184,41 @@ class TestPlotStackedFcodDensity:
         plt.close("all")
 
 
+@pytest.fixture
+def multiclass_fcod_with_empty():
+    """Multiclass FCOD result where Empty is non-zero."""
+    grid = np.linspace(0, 10, 50)
+    sc = 0.40 * np.ones(50)
+    mc = 0.30 * np.ones(50)
+    si = 0.10 * np.ones(50)
+    mu = 0.10 * np.ones(50)
+    empty = 0.10 * np.ones(50)
+    return {"grid": grid, "SC": sc, "SI": si, "MC": mc, "MU": mu,
+            "Empty": empty, "feature_name": "test_feature"}
+
+
+class TestPlotStackedFcodEmpty:
+    """Empty prediction sets must appear in stacked area."""
+
+    def test_empty_included_by_default_multiclass(self, multiclass_fcod_with_empty):
+        """plot_stacked_fcod auto-detection includes Empty for multiclass."""
+        ax = plot_stacked_fcod(multiclass_fcod_with_empty)
+        poly_collections = [c for c in ax.get_children()
+                            if c.__class__.__name__ == "FillBetweenPolyCollection"]
+        assert len(poly_collections) == 5  # SC, SI, MC, MU, Empty
+        plt.close("all")
+
+    def test_empty_not_added_when_absent(self, sample_fcod_result):
+        """If Empty key is missing, stacked plot uses only present keys."""
+        result_no_empty = {k: v for k, v in sample_fcod_result.items()
+                           if k != "Empty"}
+        ax = plot_stacked_fcod(result_no_empty)
+        poly_collections = [c for c in ax.get_children()
+                            if c.__class__.__name__ == "FillBetweenPolyCollection"]
+        assert len(poly_collections) == 4  # SC, SI, TS0, TS1
+        plt.close("all")
+
+
 class TestDensityWithProvidedAxes:
     """Tests for density when axes are provided."""
 

@@ -402,6 +402,8 @@ def plot_stacked_fcod(
 
     if outcomes is None:
         outcomes = _detect_outcome_keys(fcod_result)
+        if "Empty" in fcod_result:
+            outcomes = outcomes + ["Empty"]
 
     if colors is None:
         colors = OUTCOME_COLORS
