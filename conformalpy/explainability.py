@@ -147,12 +147,21 @@ def derive_margin_shap(
     Margin = p_true - p_false. By linearity of Shapley values:
     SHAP(margin)_j = SHAP(p_true)_j - SHAP(p_false)_j
 
+    Works for both binary and multiclass settings:
+
+    - **Binary**: ``shap_p_false`` is the single competing class's SHAP values
+      (shape ``(n_samples, n_features)``).
+    - **Multiclass**: ``shap_p_false`` should be the strongest competitor's SHAP
+      values, extracted per-sample from the 3-D array using :func:`select_class_shap`.
+
     Parameters
     ----------
     shap_p_true : np.ndarray
         SHAP values for p-value of the true class, shape ``(n_samples, n_features)``.
     shap_p_false : np.ndarray
-        SHAP values for p-value of the false class, shape ``(n_samples, n_features)``.
+        SHAP values for p-value of the competing class, shape ``(n_samples, n_features)``.
+        For multiclass, use :func:`select_class_shap` to build this array by selecting
+        the strongest competitor per sample from the 3-D SHAP array.
 
     Returns
     -------
@@ -162,17 +171,48 @@ def derive_margin_shap(
     return shap_p_true - shap_p_false
 
 
+def select_class_shap(
+    shap_values: np.ndarray,
+    class_indices: np.ndarray,
+) -> np.ndarray:
+    """Select per-sample SHAP values for given class indices.
+
+    Converts a 3-D SHAP array to 2-D by picking, for each sample i,
+    the slice ``shap_values[i, :, class_indices[i]]``.
+
+    Parameters
+    ----------
+    shap_values : np.ndarray
+        3-D array of shape ``(n_samples, n_features, n_classes)``.
+    class_indices : np.ndarray
+        Class index for each sample, shape ``(n_samples,)``.
+
+    Returns
+    -------
+    np.ndarray
+        2-D array of shape ``(n_samples, n_features)``.
+    """
+    return shap_values[np.arange(shap_values.shape[0]), :, class_indices]
+
+
 def derive_confidence_shap(
     shap_p_values: list[np.ndarray],
     p_values: np.ndarray,
 ) -> np.ndarray:
     """Derive SHAP values for confidence from per-class p-value SHAP values.
 
-    Confidence = 1 - second largest p-value. For binary classification,
-    this is ``1 - min(p_0, p_1)``. By linearity:
-    SHAP(confidence)_j = -SHAP(p_second)_j
+    Confidence = 1 - p_second_largest, where ``p_second_largest`` is the
+    p-value of the strongest competing class (second-highest p-value across
+    all classes). By linearity of Shapley values:
 
-    where ``p_second`` is the class with the smaller p-value for each sample.
+    SHAP(confidence)_j = -SHAP(p_second_largest)_j
+
+    Works for both binary and multiclass settings:
+
+    - **Binary** (K=2): the second-largest p-value is the minimum, so this
+      reduces to ``confidence = 1 - min(p_0, p_1)``.
+    - **Multiclass** (K>2): the second-largest p-value is the highest p-value
+      among all non-predicted classes; the formula is the same.
 
     Parameters
     ----------
@@ -190,14 +230,50 @@ def derive_confidence_shap(
     n_samples, n_features = shap_p_values[0].shape
     n_classes = len(shap_p_values)
 
-    if n_classes != 2:
-        raise NotImplementedError("derive_confidence_shap currently supports binary classification only.")
+    if n_classes < 2:
+        raise ValueError("derive_confidence_shap requires at least 2 classes.")
 
-    # For each sample, find which class has the smaller p-value (second largest)
-    second_class = np.argmin(p_values, axis=1)  # shape (n_samples,)
+    # For each sample, find the class with the second largest p-value
+    second_class = np.argsort(p_values, axis=1)[:, -2]  # shape (n_samples,)
 
     result = np.zeros((n_samples, n_features))
     for i in range(n_samples):
         result[i] = -shap_p_values[second_class[i]][i]
 
+    return result
+
+
+def derive_margin_shap_multiclass(
+    shap_per_class: list[np.ndarray],
+    p_values: np.ndarray,
+    y_true: np.ndarray,
+) -> np.ndarray:
+    """Derive SHAP values for margin in multiclass setting.
+
+    Margin = p_true - p_best_false, where p_best_false is the highest
+    p-value among non-true classes. By linearity of Shapley values:
+    SHAP(margin)_j = SHAP(p_true)_j - SHAP(p_best_false)_j
+
+    Parameters
+    ----------
+    shap_per_class : list[np.ndarray]
+        SHAP values per class, each of shape (n_samples, n_features).
+    p_values : np.ndarray
+        Actual p-values, shape (n_samples, n_classes).
+    y_true : np.ndarray
+        True class indices, shape (n_samples,).
+
+    Returns
+    -------
+    np.ndarray
+        SHAP values for margin, shape (n_samples, n_features).
+    """
+    n_samples, n_features = shap_per_class[0].shape
+    result = np.zeros((n_samples, n_features))
+    for i in range(n_samples):
+        k = int(y_true[i])
+        p_other = p_values[i].copy()
+        p_other[k] = -np.inf
+        best_false = int(np.argmax(p_other))
+        result[i] = shap_per_class[k][i] - shap_per_class[best_false][i]
     return result
