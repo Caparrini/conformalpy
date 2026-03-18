@@ -14,9 +14,9 @@ import numpy as np
 OUTCOME_COLORS = {
     "SC": "#2ecc71",  # Green - correct and confident
     "SI": "#e74c3c",  # Red - incorrect and confident (failure)
-    "TS0": "#3498db",  # Blue - uncertain, true=0
-    "TS1": "#9b59b6",  # Purple - uncertain, true=1
-    "MC": "#f39c12",  # Orange - multi-set covered (multiclass)
+    "TS0": "#f7dc6f",  # Light yellow - uncertain covered, true=0
+    "TS1": "#f39c12",  # Yellow-orange - uncertain covered, true=1
+    "MC": "#f39c12",  # Yellow-orange - multi-set covered (multiclass)
     "MU": "#c0392b",  # Dark red - multi-set uncovered (multiclass)
     "Empty": "#95a5a6",  # Gray - empty sets
 }

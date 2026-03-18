@@ -259,8 +259,8 @@ sizes = []
 colors_map = {
     "SC": "#2ecc71",  # Green - correct
     "SI": "#e74c3c",  # Red - incorrect
-    "TS0": "#3498db",  # Blue - uncertain
-    "TS1": "#9b59b6",  # Purple - uncertain
+    "TS0": "#f7dc6f",  # Light yellow - uncertain covered
+    "TS1": "#f39c12",  # Yellow-orange - uncertain covered
     "Empty": "#95a5a6",  # Gray - empty
 }
 

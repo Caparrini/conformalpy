@@ -107,8 +107,8 @@ for outcome, prop in props.items():
 colors = {
     "SC": "#2ecc71",  # Green
     "SI": "#e74c3c",  # Red
-    "TS0": "#3498db",  # Blue
-    "TS1": "#9b59b6",  # Purple
+    "TS0": "#f7dc6f",  # Light yellow - uncertain covered
+    "TS1": "#f39c12",  # Yellow-orange - uncertain covered
     "Empty": "#95a5a6",  # Gray
 }
 

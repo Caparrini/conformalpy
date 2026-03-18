@@ -24,8 +24,8 @@ from ..outcomes import categorize_outcomes_vectorized
 DEFAULT_OUTCOME_COLORS = {
     "SC": "#2ca02c",  # Green - correct and confident
     "SI": "#d62728",  # Red - wrong but confident
-    "TS0": "#1f77b4",  # Blue - uncertain, true=0
-    "TS1": "#9467bd",  # Purple - uncertain, true=1
+    "TS0": "#f7dc6f",  # Light yellow - uncertain covered, true=0
+    "TS1": "#f39c12",  # Yellow-orange - uncertain covered, true=1
     "Empty": "#7f7f7f",  # Gray - empty set
 }
 
