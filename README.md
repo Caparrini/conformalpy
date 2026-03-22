@@ -281,6 +281,25 @@ conformalpy achieves equivalent coverage to established libraries while being fa
 
 See `benchmarks/` for full comparison.
 
+## Documentation
+
+Full documentation: [caparrini.github.io/conformalpy](https://caparrini.github.io/conformalpy/)
+
+To build and preview the documentation locally:
+
+```bash
+# Install documentation dependencies
+uv sync --all-extras
+
+# Build the documentation
+cd docs && uv run quarto render
+
+# Preview the documentation (in another terminal)
+cd docs && uv run quarto preview
+```
+
+The documentation uses Quarto with quartodoc for API reference generation. See [docs/_quarto.yml](docs/_quarto.yml) for the full configuration.
+
 ## References
 
 **Conformal Prediction:**
@@ -315,7 +334,10 @@ uv sync --all-extras
 uv run pytest tests/
 
 # Build docs
-cd docs && uv run sphinx-build -b html source _build/html
+cd docs && uv run quarto render
+
+# Preview docs (in another terminal)
+cd docs && uv run quarto preview
 ```
 
 ## License
