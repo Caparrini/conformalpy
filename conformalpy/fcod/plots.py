@@ -96,7 +96,11 @@ def plot_fcod(
     density_alpha: float = 0.5,
     density_height: float = 0.15,
     n_density_bins: int = 30,
-) -> Union[plt.Axes, tuple[plt.Axes, plt.Axes]]:
+    fcod_by_class: Optional[dict[int, dict]] = None,
+    feature_values_by_class: Optional[dict[int, np.ndarray]] = None,
+    class_names: Optional[dict[int, str]] = None,
+    colors_by_class: Optional[dict[int, dict[str, str]]] = None,
+) -> Union[plt.Axes, tuple[plt.Axes, plt.Axes], plt.Figure]:
     """
     Plot Feature-Conditioned Outcome Distribution curves.
 
@@ -169,11 +173,28 @@ def plot_fcod(
     n_density_bins : int, default=30
         Number of bins for histogram. Only used when density_type="histogram".
 
+    fcod_by_class : dict[int, dict], optional
+        When provided, creates a side-by-side layout with one column per class.
+        Keys are class indices, values are FCOD result dicts.
+        Mutually exclusive with using ``fcod_result`` alone.
+
+    feature_values_by_class : dict[int, np.ndarray], optional
+        Per-class feature values for density visualization.
+        Required when ``show_density=True`` and ``fcod_by_class`` is used.
+
+    class_names : dict[int, str], optional
+        Display names per class for column titles.
+        Default: ``{cls: f"Class {cls}"}``.
+
+    colors_by_class : dict[int, dict[str, str]], optional
+        Color mapping per class. Default: ``OUTCOME_COLORS_BY_CLASS``.
+
     Returns
     -------
-    ax : matplotlib.axes.Axes or tuple of Axes
+    ax : matplotlib.axes.Axes or tuple of Axes or matplotlib.figure.Figure
         The axes with the plot. If show_density=True with histogram,
-        returns tuple (main_ax, density_ax).
+        returns tuple (main_ax, density_ax). If ``fcod_by_class`` is
+        provided, returns a Figure with one column per class.
 
     Examples
     --------
@@ -191,6 +212,82 @@ def plot_fcod(
     >>> ax = plot_fcod(fcod, show_density=True, feature_values=feature)
     >>> plt.show()
     """
+    # --- Class-split mode ---
+    if fcod_by_class is not None:
+        if show_density and feature_values_by_class is None:
+            raise ValueError(
+                "feature_values_by_class must be provided when show_density=True and fcod_by_class is used"
+            )
+
+        if colors_by_class is None:
+            colors_by_class = OUTCOME_COLORS_BY_CLASS
+
+        if class_names is None:
+            class_names = {cls: f"Class {cls}" for cls in fcod_by_class}
+
+        classes = list(fcod_by_class.keys())
+        n_cols = len(classes)
+        has_density_hist = show_density and density_type == "histogram"
+        n_rows = 2 if has_density_hist else 1
+        height_ratios = [1 - density_height, density_height] if has_density_hist else [1.0]
+
+        fig = plt.figure(figsize=figsize)
+        gs = fig.add_gridspec(n_rows, n_cols, height_ratios=height_ratios, hspace=0.05, wspace=0.15)
+
+        for col_idx, cls in enumerate(classes):
+            fcod_cls = fcod_by_class[cls]
+            cls_colors = colors_by_class.get(cls, OUTCOME_COLORS)
+            fv = feature_values_by_class[cls] if feature_values_by_class is not None else None
+
+            ax_main = fig.add_subplot(gs[0, col_idx])
+
+            plot_fcod(
+                fcod_cls,
+                outcomes=outcomes,
+                ax=ax_main,
+                show_ci=show_ci,
+                ci_alpha=ci_alpha,
+                colors=cls_colors,
+                labels=labels,
+                linewidth=linewidth,
+                xlabel=None if has_density_hist else xlabel,
+                ylabel=ylabel if col_idx == 0 else "",
+                title=class_names.get(cls, f"Class {cls}"),
+                legend_loc=legend_loc,
+                show_density=show_density and density_type == "rug",
+                density_type="rug",
+                feature_values=fv,
+                density_color=density_color,
+                density_alpha=density_alpha,
+                n_density_bins=n_density_bins,
+            )
+
+            if has_density_hist:
+                ax_main.set_xlabel("")
+                plt.setp(ax_main.get_xticklabels(), visible=False)
+                if fv is not None:
+                    ax_density = fig.add_subplot(gs[1, col_idx], sharex=ax_main)
+                    grid = fcod_cls["grid"]
+                    grid_min, grid_max = grid.min(), grid.max()
+                    ax_density.hist(
+                        np.asarray(fv),
+                        bins=n_density_bins,
+                        range=(grid_min, grid_max),
+                        color=density_color,
+                        alpha=density_alpha,
+                        edgecolor="white",
+                        linewidth=0.5,
+                    )
+                    ax_density.set_ylabel("Count", fontsize=9)
+                    ax_density.tick_params(axis="y", labelsize=8)
+                    _xlabel = xlabel if xlabel is not None else fcod_cls.get("feature_name", "Feature Value")
+                    ax_density.set_xlabel(_xlabel)
+
+        if title is not None:
+            fig.suptitle(title, y=1.01)
+
+        return fig
+
     # Validate density parameters
     if show_density and feature_values is None:
         raise ValueError("feature_values must be provided when show_density=True")
@@ -335,7 +432,14 @@ def plot_stacked_fcod(
     density_alpha: float = 0.5,
     density_height: float = 0.15,
     n_density_bins: int = 30,
-) -> Union[plt.Axes, tuple[plt.Axes, plt.Axes]]:
+    fcod_by_class: Optional[dict[int, dict]] = None,
+    feature_values_by_class: Optional[dict[int, np.ndarray]] = None,
+    class_names: Optional[dict[int, str]] = None,
+    colors_by_class: Optional[dict[int, dict[str, str]]] = None,
+    show_std: bool = False,
+    std_height: float = 0.15,
+    std_ylim: Optional[tuple[float, float]] = None,
+) -> Union[plt.Axes, tuple[plt.Axes, plt.Axes], plt.Figure]:
     """
     Plot stacked area chart of outcome FCODs.
 
@@ -345,13 +449,15 @@ def plot_stacked_fcod(
     Parameters
     ----------
     fcod_result : dict
-        Result from compute_fcod or similar.
+        Result from compute_fcod or similar. Ignored when ``fcod_by_class``
+        is provided.
 
     outcomes : list of str, optional
         Which outcomes to include. Default: ["SC", "SI", "TS0", "TS1"].
 
     ax : matplotlib.axes.Axes, optional
         Axes to plot on. If None, creates new figure.
+        Ignored when ``fcod_by_class`` is provided.
 
     colors : dict, optional
         Custom color mapping for outcomes.
@@ -385,7 +491,7 @@ def plot_stacked_fcod(
 
     feature_values : array-like, optional
         Original feature values for density visualization.
-        Required if show_density=True.
+        Required if show_density=True (single-class mode).
 
     density_color : str, default="#888888"
         Color for density visualization.
@@ -400,12 +506,143 @@ def plot_stacked_fcod(
     n_density_bins : int, default=30
         Number of bins for histogram. Only used when density_type="histogram".
 
+    fcod_by_class : dict[int, dict], optional
+        When provided, creates a side-by-side layout with one column per class.
+        Keys are class indices, values are FCOD result dicts.
+        When set, ``fcod_result`` is ignored.
+
+    feature_values_by_class : dict[int, np.ndarray], optional
+        Per-class feature values for density histogram.
+        Required when ``show_density=True`` and ``fcod_by_class`` is used.
+
+    class_names : dict[int, str], optional
+        Display names per class for column titles.
+        Default: ``{cls: f"Class {cls}"}``.
+
+    colors_by_class : dict[int, dict[str, str]], optional
+        Color mapping per class. Default: ``OUTCOME_COLORS_BY_CLASS``.
+
+    show_std : bool, default=False
+        Whether to show a std-deviation subplot per column (class-split mode only).
+        Requires ``{outcome}_std`` keys in the FCOD result dicts.
+
+    std_height : float, default=0.15
+        Relative height of the std subplot (class-split mode only).
+
+    std_ylim : tuple[float, float], optional
+        Fixed y-limits for all std axes (class-split mode only).
+
     Returns
     -------
-    ax : matplotlib.axes.Axes or tuple of Axes
+    ax : matplotlib.axes.Axes or tuple of Axes or matplotlib.figure.Figure
         The axes with the plot. If show_density=True with histogram,
-        returns tuple (main_ax, density_ax).
+        returns tuple (main_ax, density_ax). If ``fcod_by_class`` is
+        provided, returns a Figure with one column per class.
     """
+    # --- Class-split mode ---
+    if fcod_by_class is not None:
+        if show_density and feature_values_by_class is None:
+            raise ValueError(
+                "feature_values_by_class must be provided when show_density=True and fcod_by_class is used"
+            )
+
+        if colors_by_class is None:
+            colors_by_class = OUTCOME_COLORS_BY_CLASS
+
+        if class_names is None:
+            class_names = {cls: f"Class {cls}" for cls in fcod_by_class}
+
+        classes = list(fcod_by_class.keys())
+        first_fcod = next(iter(fcod_by_class.values()))
+        _outcomes = outcomes if outcomes is not None else _detect_outcome_keys(first_fcod)
+        if outcomes is None and "Empty" in first_fcod:
+            _outcomes = _outcomes + ["Empty"]
+
+        has_std = any(f"{o}_std" in first_fcod for o in _outcomes)
+        _show_std = show_std
+        if show_std and not has_std:
+            warnings.warn(
+                "show_std=True but no '_std' keys found in fcod_result. Skipping std panel.",
+                UserWarning,
+                stacklevel=2,
+            )
+            _show_std = False
+
+        height_ratios = [1.0]
+        if show_density and density_type == "histogram":
+            height_ratios.append(density_height)
+        if _show_std:
+            height_ratios.append(std_height)
+
+        n_subrows = len(height_ratios)
+        n_cols = len(classes)
+        fig = plt.figure(figsize=figsize)
+        gs = fig.add_gridspec(n_subrows, n_cols, height_ratios=height_ratios, hspace=0.08, wspace=0.15)
+
+        for col_idx, cls in enumerate(classes):
+            fcod_cls = fcod_by_class[cls]
+            cls_colors = colors_by_class.get(cls, OUTCOME_COLORS)
+            fv = feature_values_by_class[cls] if feature_values_by_class is not None else None
+
+            ax_main = fig.add_subplot(gs[0, col_idx])
+            row_offset = 1
+            ax_density = None
+            ax_std = None
+
+            if show_density and density_type == "histogram":
+                ax_density = fig.add_subplot(gs[row_offset, col_idx], sharex=ax_main)
+                row_offset += 1
+
+            if _show_std:
+                ax_std = fig.add_subplot(gs[row_offset, col_idx], sharex=ax_main)
+
+            _plot_fcod_class_column(
+                ax_main=ax_main,
+                ax_density=ax_density,
+                ax_std=ax_std,
+                fcod_result=fcod_cls,
+                feature_values=fv,
+                colors=cls_colors,
+                outcomes=_outcomes,
+                n_density_bins=n_density_bins,
+                std_ylim=std_ylim,
+                show_legend=(col_idx == 0),
+                column_title=class_names.get(cls, f"Class {cls}"),
+            )
+
+            # Handle rug density (not managed by _plot_fcod_class_column)
+            if show_density and density_type == "rug" and fv is not None:
+                fv_arr = np.asarray(fv)
+                grid = fcod_cls["grid"]
+                grid_min, grid_max = grid.min(), grid.max()
+                mask = (fv_arr >= grid_min) & (fv_arr <= grid_max)
+                rug_values = fv_arr[mask]
+                max_rug_points = 5000
+                if len(rug_values) > max_rug_points:
+                    rng = np.random.default_rng(42)
+                    rug_values = rng.choice(rug_values, max_rug_points, replace=False)
+                ax_main.plot(
+                    rug_values,
+                    np.zeros_like(rug_values),
+                    "|",
+                    color=density_color,
+                    alpha=density_alpha,
+                    markersize=8,
+                    markeredgewidth=0.5,
+                )
+
+        if title is not None:
+            fig.suptitle(title, y=1.01)
+
+        return fig
+
+    # --- Single-class (original) mode ---
+    if feature_values_by_class is not None:
+        raise ValueError(
+            "feature_values_by_class requires fcod_by_class. "
+            "Use feature_values for single-class density."
+        )
+
     # Validate density parameters
     if show_density and feature_values is None:
         raise ValueError("feature_values must be provided when show_density=True")
@@ -1077,6 +1314,11 @@ def plot_stacked_fcod_paired(
     ValueError
         If show_density=True and feature_values_by_class is None.
     """
+    warnings.warn(
+        "plot_stacked_fcod_paired is deprecated. Use plot_stacked_fcod(fcod_by_class=...) instead.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     if show_density and feature_values_by_class is None:
         raise ValueError("feature_values_by_class must be provided when show_density=True")
 
@@ -1205,6 +1447,12 @@ def plot_stacked_fcod_by_class(
     ValueError
         If ``show_density=True`` and ``feature_values_by_class`` is ``None``.
     """
+    warnings.warn(
+        "plot_stacked_fcod_by_class is deprecated. "
+        "Call plot_stacked_fcod(fcod_by_class=...) in a loop over features instead.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     if show_density and feature_values_by_class is None:
         raise ValueError("feature_values_by_class must be provided when show_density=True")
 

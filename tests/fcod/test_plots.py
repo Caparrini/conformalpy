@@ -462,3 +462,204 @@ class TestPlotStackedFcodByClass:
         """show_density=True without feature_values_by_class raises ValueError."""
         with pytest.raises(ValueError, match="feature_values_by_class must be provided"):
             plot_stacked_fcod_by_class(two_class_fcod_multi, show_density=True)
+
+
+# ---------------------------------------------------------------------------
+# TestPlotStackedFcodClassSplit
+# ---------------------------------------------------------------------------
+
+
+class TestPlotStackedFcodClassSplit:
+    """Tests for plot_stacked_fcod with fcod_by_class (class-split mode)."""
+
+    def test_basic_rendering(self, two_class_fcod, sample_fcod_result):
+        """fcod_by_class with 2 classes, no density/std → Figure with 2 axes."""
+        fig = plot_stacked_fcod(
+            sample_fcod_result,  # ignored when fcod_by_class provided
+            fcod_by_class=two_class_fcod,
+            show_density=False,
+            show_std=False,
+        )
+        assert isinstance(fig, plt.Figure)
+        assert len(fig.axes) == 2
+        plt.close("all")
+
+    def test_with_density(self, two_class_fcod, two_class_feature_values, sample_fcod_result):
+        """Density enabled → 4 axes (main + density per class)."""
+        fig = plot_stacked_fcod(
+            sample_fcod_result,
+            fcod_by_class=two_class_fcod,
+            feature_values_by_class=two_class_feature_values,
+            show_density=True,
+            show_std=False,
+        )
+        assert isinstance(fig, plt.Figure)
+        assert len(fig.axes) == 4
+        plt.close("all")
+
+    def test_with_std(self, two_class_fcod, sample_fcod_result):
+        """Std enabled → 4 axes (main + std per class)."""
+        fig = plot_stacked_fcod(
+            sample_fcod_result,
+            fcod_by_class=two_class_fcod,
+            show_density=False,
+            show_std=True,
+        )
+        assert isinstance(fig, plt.Figure)
+        assert len(fig.axes) == 4
+        plt.close("all")
+
+    def test_with_density_and_std(self, two_class_fcod, two_class_feature_values, sample_fcod_result):
+        """Both density and std → 6 axes."""
+        fig = plot_stacked_fcod(
+            sample_fcod_result,
+            fcod_by_class=two_class_fcod,
+            feature_values_by_class=two_class_feature_values,
+            show_density=True,
+            show_std=True,
+        )
+        assert isinstance(fig, plt.Figure)
+        assert len(fig.axes) == 6
+        plt.close("all")
+
+    def test_custom_class_names(self, two_class_fcod, sample_fcod_result):
+        """Custom class names appear in column titles."""
+        names = {0: "Rejected", 1: "Accepted"}
+        fig = plot_stacked_fcod(
+            sample_fcod_result,
+            fcod_by_class=two_class_fcod,
+            class_names=names,
+            show_density=False,
+            show_std=False,
+        )
+        titles = [ax.get_title() for ax in fig.axes]
+        assert "Rejected" in titles
+        assert "Accepted" in titles
+        plt.close("all")
+
+    def test_custom_colors_by_class(self, two_class_fcod, sample_fcod_result):
+        """Custom colors_by_class renders without error."""
+        from conformalpy.fcod.plots import OUTCOME_COLORS_BY_CLASS
+
+        fig = plot_stacked_fcod(
+            sample_fcod_result,
+            fcod_by_class=two_class_fcod,
+            colors_by_class=OUTCOME_COLORS_BY_CLASS,
+            show_density=False,
+            show_std=False,
+        )
+        assert fig is not None
+        plt.close("all")
+
+    def test_fcod_result_ignored_when_fcod_by_class_provided(self, two_class_fcod, sample_fcod_result):
+        """When fcod_by_class is provided, fcod_result is ignored and returns Figure."""
+        fig = plot_stacked_fcod(
+            sample_fcod_result,
+            fcod_by_class=two_class_fcod,
+            show_density=False,
+            show_std=False,
+        )
+        assert isinstance(fig, plt.Figure)
+        plt.close("all")
+
+    def test_error_feature_values_by_class_without_fcod_by_class(self, sample_fcod_result):
+        """feature_values_by_class without fcod_by_class raises ValueError."""
+        with pytest.raises(ValueError, match="feature_values_by_class requires fcod_by_class"):
+            plot_stacked_fcod(
+                sample_fcod_result,
+                feature_values_by_class={0: np.zeros(10)},
+            )
+        plt.close("all")
+
+    def test_density_requires_feature_values_by_class(self, two_class_fcod, sample_fcod_result):
+        """show_density=True with fcod_by_class but no feature_values_by_class raises ValueError."""
+        with pytest.raises(ValueError, match="feature_values_by_class must be provided"):
+            plot_stacked_fcod(
+                sample_fcod_result,
+                fcod_by_class=two_class_fcod,
+                show_density=True,
+            )
+        plt.close("all")
+
+
+# ---------------------------------------------------------------------------
+# TestPlotFcodClassSplit
+# ---------------------------------------------------------------------------
+
+
+class TestPlotFcodClassSplit:
+    """Tests for plot_fcod with fcod_by_class (class-split mode)."""
+
+    def test_basic_rendering(self, two_class_fcod, sample_fcod_result):
+        """fcod_by_class with 2 classes → Figure with 2 axes."""
+        fig = plot_fcod(
+            sample_fcod_result,  # ignored
+            fcod_by_class=two_class_fcod,
+        )
+        assert isinstance(fig, plt.Figure)
+        assert len(fig.axes) == 2
+        plt.close("all")
+
+    def test_with_density_histogram(self, two_class_fcod, two_class_feature_values, sample_fcod_result):
+        """Density histogram → 4 axes (main + density per class)."""
+        fig = plot_fcod(
+            sample_fcod_result,
+            fcod_by_class=two_class_fcod,
+            show_density=True,
+            density_type="histogram",
+            feature_values_by_class=two_class_feature_values,
+        )
+        assert isinstance(fig, plt.Figure)
+        assert len(fig.axes) == 4
+        plt.close("all")
+
+    def test_with_ci_bands(self, two_class_fcod, sample_fcod_result):
+        """CI bands per class: show_ci=True renders without error."""
+        # Add CI keys to two_class_fcod
+        fcod_with_ci = {}
+        for cls, fcod in two_class_fcod.items():
+            fcod_ci = dict(fcod)
+            for outcome in ["SC", "SI", "TS0", "TS1"]:
+                if outcome in fcod_ci:
+                    fcod_ci[f"{outcome}_lower"] = fcod_ci[outcome] * 0.9
+                    fcod_ci[f"{outcome}_upper"] = fcod_ci[outcome] * 1.1
+            fcod_with_ci[cls] = fcod_ci
+
+        fig = plot_fcod(
+            sample_fcod_result,
+            fcod_by_class=fcod_with_ci,
+            show_ci=True,
+        )
+        assert isinstance(fig, plt.Figure)
+        plt.close("all")
+
+    def test_density_requires_feature_values_by_class(self, two_class_fcod, sample_fcod_result):
+        """show_density=True with fcod_by_class but no feature_values_by_class raises ValueError."""
+        with pytest.raises(ValueError, match="feature_values_by_class must be provided"):
+            plot_fcod(
+                sample_fcod_result,
+                fcod_by_class=two_class_fcod,
+                show_density=True,
+            )
+        plt.close("all")
+
+
+# ---------------------------------------------------------------------------
+# TestDeprecationWarnings
+# ---------------------------------------------------------------------------
+
+
+class TestDeprecationWarnings:
+    """Tests that deprecated functions emit DeprecationWarning."""
+
+    def test_plot_stacked_fcod_paired_deprecation(self, two_class_fcod):
+        """plot_stacked_fcod_paired emits DeprecationWarning."""
+        with pytest.warns(DeprecationWarning, match="plot_stacked_fcod_paired is deprecated"):
+            plot_stacked_fcod_paired(two_class_fcod, show_density=False, show_std=False)
+        plt.close("all")
+
+    def test_plot_stacked_fcod_by_class_deprecation(self, two_class_fcod_multi):
+        """plot_stacked_fcod_by_class emits DeprecationWarning."""
+        with pytest.warns(DeprecationWarning, match="plot_stacked_fcod_by_class is deprecated"):
+            plot_stacked_fcod_by_class(two_class_fcod_multi, show_density=False, show_std=False)
+        plt.close("all")
