@@ -13,6 +13,8 @@ import pytest
 from conformalpy.fcod.plots import (
     plot_fcod,
     plot_stacked_fcod,
+    plot_stacked_fcod_by_class,
+    plot_stacked_fcod_paired,
 )
 
 
@@ -251,3 +253,212 @@ class TestDensityWithProvidedAxes:
         # (density histogram is skipped when ax is provided)
         assert result is ax
         plt.close("all")
+
+
+# ---------------------------------------------------------------------------
+# Fixtures for paired / by-class tests
+# ---------------------------------------------------------------------------
+
+
+def _make_fcod_with_std(grid: np.ndarray) -> dict:
+    """Build a minimal FCOD result dict that includes _std keys."""
+    sc = 0.5 + 0.2 * np.sin(grid / 2)
+    si = 0.1 + 0.05 * np.cos(grid / 3)
+    ts0 = 0.25 - 0.1 * np.sin(grid / 2)
+    ts1 = np.clip(1 - sc - si - ts0, 0, 1)
+    return {
+        "grid": grid,
+        "SC": sc,
+        "SI": si,
+        "TS0": ts0,
+        "TS1": ts1,
+        "SC_std": 0.02 * np.ones_like(grid),
+        "SI_std": 0.01 * np.ones_like(grid),
+        "TS0_std": 0.015 * np.ones_like(grid),
+        "TS1_std": 0.01 * np.ones_like(grid),
+        "feature_name": "test_feature",
+    }
+
+
+@pytest.fixture
+def two_class_fcod():
+    """FCOD results for two classes (single feature)."""
+    grid = np.linspace(0, 10, 50)
+    return {0: _make_fcod_with_std(grid), 1: _make_fcod_with_std(grid)}
+
+
+@pytest.fixture
+def two_class_feature_values():
+    """Feature values for two classes."""
+    rng = np.random.default_rng(0)
+    return {
+        0: np.clip(rng.normal(4, 2, 300), 0, 10),
+        1: np.clip(rng.normal(6, 2, 300), 0, 10),
+    }
+
+
+@pytest.fixture
+def two_class_fcod_multi(two_class_fcod):
+    """Multi-feature FCOD structure: {cls: {feature: fcod_result}}."""
+    return {cls: {"feat_a": fcod, "feat_b": fcod} for cls, fcod in two_class_fcod.items()}
+
+
+@pytest.fixture
+def two_class_feature_values_multi(two_class_feature_values):
+    """Multi-feature feature values structure."""
+    return {cls: {"feat_a": fv, "feat_b": fv} for cls, fv in two_class_feature_values.items()}
+
+
+# ---------------------------------------------------------------------------
+# TestPlotStackedFcodPaired
+# ---------------------------------------------------------------------------
+
+
+class TestPlotStackedFcodPaired:
+    """Tests for plot_stacked_fcod_paired."""
+
+    def test_basic_rendering(self, two_class_fcod):
+        """No density, no std → 2 axes (one main per class)."""
+        fig = plot_stacked_fcod_paired(
+            two_class_fcod,
+            show_density=False,
+            show_std=False,
+        )
+        assert len(fig.axes) == 2
+        plt.close("all")
+
+    def test_with_density(self, two_class_fcod, two_class_feature_values):
+        """Density enabled → 4 axes (main + density per class)."""
+        fig = plot_stacked_fcod_paired(
+            two_class_fcod,
+            feature_values_by_class=two_class_feature_values,
+            show_density=True,
+            show_std=False,
+        )
+        assert len(fig.axes) == 4
+        plt.close("all")
+
+    def test_with_std(self, two_class_fcod):
+        """Std enabled → 4 axes (main + std per class)."""
+        fig = plot_stacked_fcod_paired(
+            two_class_fcod,
+            show_density=False,
+            show_std=True,
+        )
+        assert len(fig.axes) == 4
+        plt.close("all")
+
+    def test_with_density_and_std(self, two_class_fcod, two_class_feature_values):
+        """Both density and std → 6 axes."""
+        fig = plot_stacked_fcod_paired(
+            two_class_fcod,
+            feature_values_by_class=two_class_feature_values,
+            show_density=True,
+            show_std=True,
+        )
+        assert len(fig.axes) == 6
+        plt.close("all")
+
+    def test_shared_std_ylim(self, two_class_fcod):
+        """std_ylim parameter is applied to all std axes."""
+        ylim = (0.0, 0.05)
+        fig = plot_stacked_fcod_paired(
+            two_class_fcod,
+            show_density=False,
+            show_std=True,
+            std_ylim=ylim,
+        )
+        # Axes order: [main_cls0, std_cls0, main_cls1, std_cls1]
+        # Std axes are at odd indices (1, 3)
+        std_axes = fig.axes[1::2]
+        for ax in std_axes:
+            assert ax.get_ylim() == pytest.approx(ylim)
+        plt.close("all")
+
+    def test_custom_class_names(self, two_class_fcod):
+        """Custom class names appear in column titles."""
+        names = {0: "Rejected", 1: "Accepted"}
+        fig = plot_stacked_fcod_paired(
+            two_class_fcod,
+            class_names=names,
+            show_density=False,
+            show_std=False,
+        )
+        titles = [ax.get_title() for ax in fig.axes]
+        assert "Rejected" in titles
+        assert "Accepted" in titles
+        plt.close("all")
+
+    def test_custom_colors_by_class(self, two_class_fcod):
+        """Custom colors_by_class renders without error."""
+        from conformalpy.fcod.plots import OUTCOME_COLORS_BY_CLASS
+
+        fig = plot_stacked_fcod_paired(
+            two_class_fcod,
+            show_density=False,
+            show_std=False,
+            colors_by_class=OUTCOME_COLORS_BY_CLASS,
+        )
+        assert fig is not None
+        plt.close("all")
+
+    def test_density_requires_feature_values(self, two_class_fcod):
+        """ValueError when show_density=True but feature_values_by_class is None."""
+        with pytest.raises(ValueError, match="feature_values_by_class must be provided"):
+            plot_stacked_fcod_paired(two_class_fcod, show_density=True)
+        plt.close("all")
+
+
+# ---------------------------------------------------------------------------
+# TestPlotStackedFcodByClass
+# ---------------------------------------------------------------------------
+
+
+class TestPlotStackedFcodByClass:
+    """Tests for plot_stacked_fcod_by_class."""
+
+    def test_multi_feature_rendering(self, two_class_fcod_multi, two_class_feature_values_multi):
+        """2 features × 2 classes, density + std → 2*3*2 = 12 axes."""
+        fig = plot_stacked_fcod_by_class(
+            two_class_fcod_multi,
+            feature_values_by_class=two_class_feature_values_multi,
+            show_density=True,
+            show_std=True,
+        )
+        # 2 features × (main + density + std) subrows × 2 classes = 12
+        assert len(fig.axes) == 12
+        plt.close("all")
+
+    def test_feature_names_displayed(self, two_class_fcod_multi):
+        """Feature names appear as y-axis labels on the left column."""
+        fig = plot_stacked_fcod_by_class(
+            two_class_fcod_multi,
+            show_density=False,
+            show_std=False,
+        )
+        # Left-column main axes should have feature names as ylabel
+        ylabels = [ax.get_ylabel() for ax in fig.axes]
+        assert "feat_a" in ylabels
+        assert "feat_b" in ylabels
+        plt.close("all")
+
+    def test_shared_std_ylim_across_features(self, two_class_fcod_multi):
+        """std_ylim is applied to all std axes across features."""
+        ylim = (0.0, 0.05)
+        fig = plot_stacked_fcod_by_class(
+            two_class_fcod_multi,
+            show_density=False,
+            show_std=True,
+            std_ylim=ylim,
+        )
+        # axes layout per feature: [main_cls0, std_cls0, main_cls1, std_cls1]
+        # Std axes are at odd indices across all 8 axes
+        std_axes = fig.axes[1::2]
+        for ax in std_axes:
+            assert ax.get_ylim() == pytest.approx(ylim)
+        plt.close("all")
+
+    def test_density_requires_feature_values(self, two_class_fcod_multi):
+        """show_density=True without feature_values_by_class raises ValueError."""
+        with pytest.raises(ValueError, match="feature_values_by_class must be provided"):
+            plot_stacked_fcod_by_class(two_class_fcod_multi, show_density=True)

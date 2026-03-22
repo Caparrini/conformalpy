@@ -61,6 +61,7 @@ from .fcod import (
 )
 from .plots import (
     OUTCOME_COLORS,
+    OUTCOME_COLORS_BY_CLASS,
     OUTCOME_LABELS,
     OUTCOME_LABELS_SHORT,
     plot_fcod,
@@ -68,6 +69,8 @@ from .plots import (
     plot_model_comparison_fcod,
     plot_multi_feature_fcod,
     plot_stacked_fcod,
+    plot_stacked_fcod_by_class,
+    plot_stacked_fcod_paired,
     plot_uncertainty_zones,
 )
 
@@ -85,12 +88,15 @@ __all__ = [
     # Visualization
     "plot_fcod",
     "plot_stacked_fcod",
+    "plot_stacked_fcod_paired",
+    "plot_stacked_fcod_by_class",
     "plot_model_comparison_fcod",
     "plot_multi_feature_fcod",
     "plot_interaction_fcod",
     "plot_uncertainty_zones",
     # Constants
     "OUTCOME_COLORS",
+    "OUTCOME_COLORS_BY_CLASS",
     "OUTCOME_LABELS",
     "OUTCOME_LABELS_SHORT",
 ]
