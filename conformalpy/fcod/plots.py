@@ -588,6 +588,13 @@ def plot_stacked_fcod(
         fig = plt.figure(figsize=figsize)
         gs = fig.add_gridspec(n_subrows, n_cols, height_ratios=height_ratios, hspace=0.08, wspace=0.15)
 
+        # Shared x-limits across all classes
+        _all_grids = [fcod_by_class[cls]["grid"] for cls in classes]
+        _shared_xlim = (
+            min(g.min() for g in _all_grids),
+            max(g.max() for g in _all_grids),
+        )
+
         for col_idx, cls in enumerate(classes):
             fcod_cls = fcod_by_class[cls]
             cls_colors = colors_by_class.get(cls, OUTCOME_COLORS)
@@ -617,6 +624,8 @@ def plot_stacked_fcod(
                 std_ylim=std_ylim,
                 show_legend=(col_idx == 0),
                 column_title=class_names.get(cls, f"Class {cls}"),
+                xlim=_shared_xlim,
+                show_ylabel=(col_idx == 0),
             )
 
             # Handle rug density (not managed by _plot_fcod_class_column)
@@ -639,6 +648,13 @@ def plot_stacked_fcod(
                     markersize=8,
                     markeredgewidth=0.5,
                 )
+
+        # Synchronize density y-limits across columns
+        if show_density and density_type == "histogram":
+            density_axes = [fig.axes[i * n_subrows + 1] for i in range(n_cols)]
+            max_density_y = max(ax.get_ylim()[1] for ax in density_axes)
+            for ax in density_axes:
+                ax.set_ylim(0, max_density_y)
 
         if title is not None:
             fig.suptitle(title, y=1.01)
@@ -1368,6 +1384,8 @@ def _plot_fcod_class_column(
     std_ylim: Optional[tuple[float, float]],
     show_legend: bool,
     column_title: Optional[str],
+    xlim: Optional[tuple[float, float]] = None,
+    show_ylabel: bool = True,
 ) -> None:
     """
     Render one column (one class, one feature) into pre-created axes.
@@ -1396,9 +1414,15 @@ def _plot_fcod_class_column(
         Whether to show a legend on ax_main.
     column_title : str or None
         Title to set on ax_main.
+    xlim : tuple or None
+        Shared x-limits to apply to all axes. If None, uses grid min/max.
+    show_ylabel : bool
+        Whether to show y-axis labels and ticks. Set False for non-first columns.
     """
     grid = fcod_result["grid"]
     present_outcomes = [o for o in outcomes if o in fcod_result]
+
+    _xlim = xlim if xlim is not None else (grid.min(), grid.max())
 
     y_stack = np.vstack([fcod_result[o] for o in present_outcomes])
     ax_main.stackplot(
@@ -1409,7 +1433,9 @@ def _plot_fcod_class_column(
         alpha=0.8,
     )
     ax_main.set_ylim(0, 1)
-    ax_main.set_xlim(grid.min(), grid.max())
+    ax_main.set_xlim(*_xlim)
+    if not show_ylabel:
+        ax_main.tick_params(axis="y", labelleft=False)
 
     if column_title is not None:
         ax_main.set_title(column_title)
@@ -1423,19 +1449,21 @@ def _plot_fcod_class_column(
 
     if ax_density is not None and feature_values is not None:
         feature_values = np.asarray(feature_values)
-        grid_min, grid_max = grid.min(), grid.max()
         ax_density.hist(
             feature_values,
             bins=n_density_bins,
-            range=(grid_min, grid_max),
+            range=_xlim,
             color="#888888",
             alpha=0.5,
             edgecolor="white",
             linewidth=0.5,
         )
-        ax_density.set_ylabel("Count", fontsize=8)
+        if show_ylabel:
+            ax_density.set_ylabel("Count", fontsize=8)
         ax_density.tick_params(axis="y", labelsize=7)
-        ax_density.set_xlim(grid_min, grid_max)
+        if not show_ylabel:
+            ax_density.tick_params(axis="y", labelleft=False)
+        ax_density.set_xlim(*_xlim)
         # Hide x-tick labels if std is below
         if ax_std is not None:
             plt.setp(ax_density.get_xticklabels(), visible=False)
@@ -1450,9 +1478,12 @@ def _plot_fcod_class_column(
                     color=colors.get(outcome, "#333333"),
                     label=OUTCOME_LABELS_SHORT.get(outcome, outcome),
                 )
-        ax_std.set_ylabel("Std (%)", fontsize=8)
+        if show_ylabel:
+            ax_std.set_ylabel("Std (%)", fontsize=8)
         ax_std.tick_params(axis="y", labelsize=7)
-        ax_std.set_xlim(grid.min(), grid.max())
+        if not show_ylabel:
+            ax_std.tick_params(axis="y", labelleft=False)
+        ax_std.set_xlim(*_xlim)
         if std_ylim is not None:
             ax_std.set_ylim(*std_ylim)
 
