@@ -17,6 +17,7 @@ empirical distribution of conformal outcomes at each feature value.
 - :func:`compute_fcod_smoothed`: Smoothed FCODs for publication
 - :func:`compute_multi_feature_fcod`: FCODs for multiple features
 - :func:`compute_interaction_fcod`: 2D interaction FCODs
+- :func:`merge_uncertain_outcomes`: Merge TS0+TS1 → TS (binary only)
 
 **Confidence Intervals:**
 - :func:`bootstrap_fcod_ci`: Bootstrap-based confidence intervals
@@ -27,6 +28,7 @@ empirical distribution of conformal outcomes at each feature value.
 **Visualization:**
 - :func:`plot_fcod`: Plot FCOD curves with CI bands (supports class-split via ``fcod_by_class``)
 - :func:`plot_stacked_fcod`: Stacked area chart (supports class-split via ``fcod_by_class``)
+- :func:`plot_stacked_bars_by_class`: Vertically-stacked bar rows, one per class, with shared histogram
 - :func:`plot_model_comparison_fcod`: Compare models
 - :func:`plot_multi_feature_fcod`: Grid of feature FCODs
 - :func:`plot_interaction_fcod`: 2D interaction heatmap
@@ -60,6 +62,7 @@ from .fcod import (
     compute_fcod_smoothed,
     compute_interaction_fcod,
     compute_multi_feature_fcod,
+    merge_uncertain_outcomes,
 )
 from .plots import (
     OUTCOME_COLORS,
@@ -70,6 +73,7 @@ from .plots import (
     plot_interaction_fcod,
     plot_model_comparison_fcod,
     plot_multi_feature_fcod,
+    plot_stacked_bars_by_class,
     plot_stacked_fcod,
     plot_stacked_fcod_by_class,
     plot_stacked_fcod_paired,
@@ -82,6 +86,7 @@ __all__ = [
     "compute_fcod_smoothed",
     "compute_multi_feature_fcod",
     "compute_interaction_fcod",
+    "merge_uncertain_outcomes",
     # Confidence intervals
     "bootstrap_fcod_ci",
     "pointwise_binomial_ci",
@@ -90,6 +95,7 @@ __all__ = [
     # Visualization
     "plot_fcod",
     "plot_stacked_fcod",
+    "plot_stacked_bars_by_class",
     "plot_stacked_fcod_paired",
     "plot_stacked_fcod_by_class",
     "plot_model_comparison_fcod",

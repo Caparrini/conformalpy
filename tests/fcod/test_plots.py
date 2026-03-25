@@ -10,8 +10,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
+from conformalpy.fcod import merge_uncertain_outcomes
 from conformalpy.fcod.plots import (
+    _detect_outcome_keys,
     plot_fcod,
+    plot_stacked_bars_by_class,
     plot_stacked_fcod,
     plot_stacked_fcod_by_class,
     plot_stacked_fcod_paired,
@@ -662,4 +665,104 @@ class TestDeprecationWarnings:
         """plot_stacked_fcod_by_class emits DeprecationWarning."""
         with pytest.warns(DeprecationWarning, match="plot_stacked_fcod_by_class is deprecated"):
             plot_stacked_fcod_by_class(two_class_fcod_multi, show_density=False, show_std=False)
+        plt.close("all")
+
+
+# ---------------------------------------------------------------------------
+# TestMergedOutcomePlots
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def merged_fcod_result():
+    """FCOD result with merged TS (no TS0/TS1)."""
+    grid = np.linspace(0, 10, 50)
+    return {
+        "grid": grid,
+        "SC": 0.5 + 0.2 * np.sin(grid / 2),
+        "SI": 0.1 + 0.05 * np.cos(grid / 3),
+        "TS": 0.4 - 0.25 * np.sin(grid / 2),
+        "Empty": np.zeros_like(grid),
+        "feature_name": "test_feature",
+    }
+
+
+class TestDetectOutcomeKeysMerged:
+    """Tests for _detect_outcome_keys with merged TS."""
+
+    def test_detect_outcome_keys_merged(self, merged_fcod_result):
+        """Returns ['SC', 'SI', 'TS'] for a merged binary dict."""
+        keys = _detect_outcome_keys(merged_fcod_result)
+        assert keys == ["SC", "SI", "TS"]
+
+    def test_detect_outcome_keys_original(self, sample_fcod_result):
+        """Returns ['SC', 'SI', 'TS0', 'TS1'] for original binary dict."""
+        keys = _detect_outcome_keys(sample_fcod_result)
+        assert keys == ["SC", "SI", "TS0", "TS1"]
+
+    def test_detect_outcome_keys_multiclass(self):
+        """Returns ['SC', 'SI', 'MC', 'MU'] for multiclass dict."""
+        fcod = {"grid": np.array([1.0]), "SC": np.array([0.5]), "SI": np.array([0.1]),
+                "MC": np.array([0.3]), "MU": np.array([0.1])}
+        keys = _detect_outcome_keys(fcod)
+        assert keys == ["SC", "SI", "MC", "MU"]
+
+
+class TestLegendExcludesZeroOutcomes:
+    """Tests that zero-contribution outcomes are excluded from legend/stacking."""
+
+    def test_stacked_fcod_excludes_empty_when_zero(self, sample_fcod_result):
+        """Empty should not appear in stacked plot when all zeros."""
+        # sample_fcod_result has Empty = zeros
+        ax = plot_stacked_fcod(sample_fcod_result)
+        legend_texts = [t.get_text() for t in ax.get_legend().get_texts()]
+        assert "Empty" not in legend_texts
+        plt.close("all")
+
+    def test_stacked_fcod_includes_empty_when_nonzero(self, sample_fcod_result):
+        """Empty should appear when it has nonzero values."""
+        fcod = dict(sample_fcod_result)
+        fcod["Empty"] = np.full(50, 0.05)
+        ax = plot_stacked_fcod(fcod)
+        legend_texts = [t.get_text() for t in ax.get_legend().get_texts()]
+        assert "Empty" in legend_texts
+        plt.close("all")
+
+
+class TestStackedWithMergedOutcomes:
+    """Tests that stacked plots work with merged TS."""
+
+    def test_stacked_fcod_with_merged_ts(self, merged_fcod_result):
+        """plot_stacked_fcod renders correctly with merged TS."""
+        ax = plot_stacked_fcod(merged_fcod_result)
+        assert isinstance(ax, plt.Axes)
+        legend_texts = [t.get_text() for t in ax.get_legend().get_texts()]
+        assert "TS" in legend_texts
+        assert "TS0" not in legend_texts
+        assert "TS1" not in legend_texts
+        plt.close("all")
+
+    def test_plot_fcod_with_merged_ts(self, merged_fcod_result):
+        """plot_fcod renders correctly with merged TS."""
+        ax = plot_fcod(merged_fcod_result)
+        assert isinstance(ax, plt.Axes)
+        legend_texts = [t.get_text() for t in ax.get_legend().get_texts()]
+        assert "Uncertain (TS)" in legend_texts
+        plt.close("all")
+
+    def test_stacked_bars_by_class_with_merged_ts(self, merged_fcod_result):
+        """plot_stacked_bars_by_class renders correctly with merged TS."""
+        fcod_by_class = {0: merged_fcod_result, 1: merged_fcod_result}
+        fig = plot_stacked_bars_by_class(fcod_by_class)
+        assert isinstance(fig, plt.Figure)
+        plt.close("all")
+
+    def test_merge_then_plot_pipeline(self, sample_fcod_result):
+        """merge_uncertain_outcomes → plot_stacked_fcod works end-to-end."""
+        merged = merge_uncertain_outcomes(sample_fcod_result)
+        ax = plot_stacked_fcod(merged)
+        assert isinstance(ax, plt.Axes)
+        legend_texts = [t.get_text() for t in ax.get_legend().get_texts()]
+        assert "TS" in legend_texts
+        assert "TS0" not in legend_texts
         plt.close("all")

@@ -8,6 +8,7 @@ from conformalpy.fcod import (
     compute_fcod_smoothed,
     compute_interaction_fcod,
     compute_multi_feature_fcod,
+    merge_uncertain_outcomes,
 )
 
 
@@ -444,3 +445,112 @@ class TestMulticlassFcod:
 
         assert result["outcome"] == "MC"
         assert result["values"].shape == (10, 10)
+
+
+class TestMergeUncertainOutcomes:
+    """Tests for merge_uncertain_outcomes function."""
+
+    @pytest.fixture
+    def binary_fcod(self):
+        """Simple binary FCOD result with TS0/TS1."""
+        grid = np.linspace(0, 1, 10)
+        return {
+            "grid": grid,
+            "SC": np.full(10, 0.5),
+            "SI": np.full(10, 0.1),
+            "TS0": np.full(10, 0.2),
+            "TS1": np.full(10, 0.2),
+            "Empty": np.zeros(10),
+            "n_samples": np.full(10, 100.0),
+            "feature_name": "test",
+            "method": "smoothed",
+        }
+
+    @pytest.fixture
+    def binary_fcod_with_ci(self, binary_fcod):
+        """Binary FCOD with CI bounds."""
+        fcod = dict(binary_fcod)
+        fcod["TS0_lower"] = np.full(10, 0.1)
+        fcod["TS0_upper"] = np.full(10, 0.3)
+        fcod["TS1_lower"] = np.full(10, 0.1)
+        fcod["TS1_upper"] = np.full(10, 0.3)
+        return fcod
+
+    @pytest.fixture
+    def multiclass_fcod(self):
+        """Multiclass FCOD result with MC/MU (no TS0/TS1)."""
+        grid = np.linspace(0, 1, 10)
+        return {
+            "grid": grid,
+            "SC": np.full(10, 0.4),
+            "SI": np.full(10, 0.1),
+            "MC": np.full(10, 0.3),
+            "MU": np.full(10, 0.2),
+            "Empty": np.zeros(10),
+            "n_samples": np.full(10, 100.0),
+            "feature_name": "test",
+            "method": "smoothed",
+        }
+
+    def test_merge_uncertain_basic(self, binary_fcod):
+        """TS = TS0 + TS1 and original keys are removed."""
+        result = merge_uncertain_outcomes(binary_fcod)
+
+        assert "TS" in result
+        assert "TS0" not in result
+        assert "TS1" not in result
+        np.testing.assert_array_almost_equal(
+            result["TS"], binary_fcod["TS0"] + binary_fcod["TS1"]
+        )
+
+    def test_merge_uncertain_preserves_other_keys(self, binary_fcod):
+        """Other keys like SC, SI, Empty, grid are unchanged."""
+        result = merge_uncertain_outcomes(binary_fcod)
+
+        for key in ["SC", "SI", "Empty", "grid", "n_samples", "feature_name", "method"]:
+            assert key in result
+            np.testing.assert_array_equal(result[key], binary_fcod[key])
+
+    def test_merge_uncertain_non_destructive(self, binary_fcod):
+        """Original dict is not modified."""
+        original_keys = set(binary_fcod.keys())
+        merge_uncertain_outcomes(binary_fcod)
+        assert set(binary_fcod.keys()) == original_keys
+
+    def test_merge_uncertain_with_ci(self, binary_fcod_with_ci):
+        """CI bounds TS0_lower+TS1_lower → TS_lower, etc."""
+        result = merge_uncertain_outcomes(binary_fcod_with_ci)
+
+        assert "TS_lower" in result
+        assert "TS_upper" in result
+        assert "TS0_lower" not in result
+        assert "TS0_upper" not in result
+        assert "TS1_lower" not in result
+        assert "TS1_upper" not in result
+
+        np.testing.assert_array_almost_equal(
+            result["TS_lower"],
+            binary_fcod_with_ci["TS0_lower"] + binary_fcod_with_ci["TS1_lower"],
+        )
+        np.testing.assert_array_almost_equal(
+            result["TS_upper"],
+            binary_fcod_with_ci["TS0_upper"] + binary_fcod_with_ci["TS1_upper"],
+        )
+
+    def test_merge_uncertain_multiclass_noop(self, multiclass_fcod):
+        """Multiclass result (MC/MU) is returned unchanged."""
+        result = merge_uncertain_outcomes(multiclass_fcod)
+
+        assert "MC" in result
+        assert "MU" in result
+        assert "TS" not in result
+        assert "TS0" not in result
+
+    def test_merge_uncertain_already_merged(self, binary_fcod):
+        """If TS0/TS1 not present, return copy unchanged (idempotent)."""
+        merged_once = merge_uncertain_outcomes(binary_fcod)
+        merged_twice = merge_uncertain_outcomes(merged_once)
+
+        assert "TS" in merged_twice
+        assert "TS0" not in merged_twice
+        np.testing.assert_array_equal(merged_once["TS"], merged_twice["TS"])

@@ -26,6 +26,7 @@ DEFAULT_OUTCOME_COLORS = {
     "SI": "#d62728",  # Red - wrong but confident
     "TS0": "#f7dc6f",  # Light yellow - uncertain covered, true=0
     "TS1": "#f39c12",  # Yellow-orange - uncertain covered, true=1
+    "TS": "#f1c40f",  # Bright yellow - merged uncertain (TS0+TS1)
     "Empty": "#7f7f7f",  # Gray - empty set
 }
 

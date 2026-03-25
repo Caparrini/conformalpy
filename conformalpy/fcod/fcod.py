@@ -24,6 +24,46 @@ from scipy.ndimage import gaussian_filter1d
 from ..outcomes import outcome_indicators
 
 
+def merge_uncertain_outcomes(fcod_result: dict) -> dict:
+    """Merge TS0 and TS1 into a single TS outcome.
+
+    At decision time the true class is unknown, so splitting by true label
+    (TS0 vs TS1) adds no operational value. This function collapses them
+    into a single ``TS`` entry.
+
+    Parameters
+    ----------
+    fcod_result : dict
+        FCOD result dict, e.g. from :func:`compute_fcod`.
+
+    Returns
+    -------
+    dict
+        New dict with ``TS = TS0 + TS1`` and ``TS0``/``TS1`` removed.
+        If ``TS0``/``TS1`` are not present (multiclass result or already
+        merged), returns a shallow copy unchanged.
+
+    Notes
+    -----
+    CI keys (``TS0_lower``, ``TS0_upper``, ``TS1_lower``, ``TS1_upper``)
+    are also merged when present.
+    """
+    if "TS0" not in fcod_result or "TS1" not in fcod_result:
+        return dict(fcod_result)
+
+    result = {k: v for k, v in fcod_result.items() if k not in {"TS0", "TS1"}}
+    result["TS"] = fcod_result["TS0"] + fcod_result["TS1"]
+
+    # Merge CI bounds if present
+    ci_pairs = [("TS0_lower", "TS1_lower", "TS_lower"), ("TS0_upper", "TS1_upper", "TS_upper")]
+    for k0, k1, merged_key in ci_pairs:
+        if k0 in fcod_result and k1 in fcod_result:
+            result[merged_key] = fcod_result[k0] + fcod_result[k1]
+            result = {k: v for k, v in result.items() if k not in {k0, k1}}
+
+    return result
+
+
 def compute_fcod(
     feature_values: np.ndarray,
     prediction_sets: list,

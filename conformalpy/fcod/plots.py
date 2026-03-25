@@ -17,6 +17,7 @@ OUTCOME_COLORS = {
     "SI": "#e74c3c",  # Red - incorrect and confident (failure)
     "TS0": "#f7dc6f",  # Light yellow - uncertain covered, true=0
     "TS1": "#f39c12",  # Yellow-orange - uncertain covered, true=1
+    "TS": "#f1c40f",   # Bright yellow - merged uncertain (TS0+TS1)
     "MC": "#f39c12",  # Yellow-orange - multi-set covered (multiclass)
     "MU": "#c0392b",  # Dark red - multi-set uncovered (multiclass)
     "Empty": "#95a5a6",  # Gray - empty sets
@@ -28,6 +29,7 @@ OUTCOME_COLORS_BY_CLASS = {
         "SI": "#f1948a",
         "TS0": "#fdebd0",
         "TS1": "#f8c471",
+        "TS": "#f9e154",   # Light yellow - merged uncertain
         "MC": "#f8c471",
         "MU": "#f1948a",
         "Empty": "#d5dbdb",
@@ -37,6 +39,7 @@ OUTCOME_COLORS_BY_CLASS = {
         "SI": "#c0392b",
         "TS0": "#f7dc6f",
         "TS1": "#e67e22",
+        "TS": "#d4ac0d",   # Dark yellow - merged uncertain
         "MC": "#e67e22",
         "MU": "#c0392b",
         "Empty": "#95a5a6",
@@ -48,6 +51,7 @@ OUTCOME_LABELS = {
     "SI": "Single Incorrect (SI)",
     "TS0": "Uncertain, true=0 (TS0)",
     "TS1": "Uncertain, true=1 (TS1)",
+    "TS": "Uncertain (TS)",
     "MC": "Multi-set Covered (MC)",
     "MU": "Multi-set Uncovered (MU)",
     "Empty": "Empty Set",
@@ -58,6 +62,7 @@ OUTCOME_LABELS_SHORT = {
     "SI": "SI",
     "TS0": "TS0",
     "TS1": "TS1",
+    "TS": "TS",
     "MC": "MC",
     "MU": "MU",
     "Empty": "Empty",
@@ -72,6 +77,8 @@ def _detect_outcome_keys(fcod_result: dict) -> list[str]:
     """Detect which outcome keys are present in an FCOD result dict."""
     if "MC" in fcod_result or "MU" in fcod_result:
         return ["SC", "SI", "MC", "MU"]
+    if "TS" in fcod_result:  # merged binary
+        return ["SC", "SI", "TS"]
     return ["SC", "SI", "TS0", "TS1"]
 
 
@@ -306,6 +313,8 @@ def plot_fcod(
 
     if outcomes is None:
         outcomes = _detect_outcome_keys(fcod_result)
+        # Filter outcomes with negligible contribution (avoids ghost legend entries)
+        outcomes = [o for o in outcomes if o in fcod_result and np.max(np.abs(fcod_result[o])) > 1e-6]
 
     if colors is None:
         colors = OUTCOME_COLORS
@@ -663,6 +672,8 @@ def plot_stacked_fcod(
         outcomes = _detect_outcome_keys(fcod_result)
         if "Empty" in fcod_result:
             outcomes = outcomes + ["Empty"]
+        # Filter outcomes with negligible contribution (avoids ghost legend entries)
+        outcomes = [o for o in outcomes if o in fcod_result and np.max(np.abs(fcod_result[o])) > 1e-6]
 
     if colors is None:
         colors = OUTCOME_COLORS
@@ -755,6 +766,190 @@ def plot_stacked_fcod(
         return ax, density_ax
 
     return ax
+
+
+def plot_stacked_bars_by_class(
+    fcod_by_class: dict[int, dict],
+    feature_values_by_class: Optional[dict[int, np.ndarray]] = None,
+    outcomes: Optional[list[str]] = None,
+    class_names: Optional[dict[int, str]] = None,
+    colors: Optional[dict[str, str]] = None,
+    xlabel: Optional[str] = None,
+    title: Optional[str] = None,
+    figsize: Optional[tuple[float, float]] = None,
+    n_density_bins: int = 30,
+    density_height: float = 0.12,
+    alpha: Optional[float] = None,
+) -> plt.Figure:
+    """
+    Stacked bar FCOD with one row per class and a shared histogram at the bottom.
+
+    Unlike ``plot_stacked_fcod(fcod_by_class=...)``, which places classes in
+    side-by-side columns (hard to read when narrow), this function stacks them
+    vertically — one full-width panel per class — so each panel can breathe.
+
+    Parameters
+    ----------
+    fcod_by_class : dict[int, dict]
+        Keys are class indices; values are **single-feature** FCOD result dicts
+        (i.e. ``fcod_by_class[cls]`` has keys ``"grid"``, ``"SC"``, ``"SI"``, …).
+        These come from ``compute_fcod_smoothed`` for a single feature, sliced
+        per class.
+
+    feature_values_by_class : dict[int, np.ndarray], optional
+        Per-class raw feature values for the bottom histogram panel.
+        When ``None`` the histogram panel is still drawn but empty.
+
+    outcomes : list of str, optional
+        Outcome keys to stack. Auto-detected from the first FCOD dict when
+        ``None``.
+
+    class_names : dict[int, str], optional
+        Display name per class label. Defaults to ``{cls: f"Class {cls}"}``.
+
+    colors : dict[str, str], optional
+        Outcome color mapping. Defaults to ``OUTCOME_COLORS``.
+
+    xlabel : str, optional
+        Shared x-axis label (applied to the bottom histogram panel).
+
+    title : str, optional
+        Figure-level suptitle.
+
+    figsize : tuple[float, float], optional
+        Figure size. Defaults to ``(12, 3.5 * n_classes + 1.5)``.
+
+    n_density_bins : int, default=30
+        Number of histogram bins in the bottom panel.
+
+    density_height : float, default=0.12
+        Height of the histogram row relative to a single class row.
+
+    alpha : float, optional
+        When provided, draws a horizontal dashed line at this level on each
+        class panel (useful for marking the conformal significance level).
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+    """
+    if not fcod_by_class:
+        raise ValueError("fcod_by_class must not be empty")
+
+    classes = list(fcod_by_class.keys())
+    n_classes = len(classes)
+
+    if class_names is None:
+        class_names = {cls: f"Class {cls}" for cls in classes}
+
+    if colors is None:
+        colors = OUTCOME_COLORS
+
+    first_fcod = fcod_by_class[classes[0]]
+    if outcomes is None:
+        outcomes = _detect_outcome_keys(first_fcod)
+
+    if figsize is None:
+        figsize = (12, 3.5 * n_classes + 1.5)
+
+    height_ratios = [1.0] * n_classes + [density_height]
+    fig = plt.figure(figsize=figsize)
+    gs = fig.add_gridspec(
+        n_classes + 1, 1,
+        height_ratios=height_ratios,
+        hspace=0.08,
+    )
+
+    # Class panels
+    ax_bottom_class: Optional[plt.Axes] = None
+    for row_idx, cls in enumerate(classes):
+        fcod_cls = fcod_by_class[cls]
+        grid = np.asarray(fcod_cls["grid"])
+        bar_width = float(np.mean(np.diff(grid))) if len(grid) > 1 else 1.0
+
+        # Share x-axis with first panel
+        if row_idx == 0:
+            ax = fig.add_subplot(gs[row_idx, 0])
+            ax_first = ax
+        else:
+            ax = fig.add_subplot(gs[row_idx, 0], sharex=ax_first)
+
+        ax_bottom_class = ax
+
+        # Stack bars (filter outcomes with negligible contribution)
+        present_outcomes = [
+            o for o in outcomes
+            if o in fcod_cls and np.max(np.abs(np.asarray(fcod_cls[o]))) > 1e-6
+        ]
+        bottom = np.zeros(len(grid))
+        for outcome in present_outcomes:
+            heights = np.asarray(fcod_cls[outcome])
+            label = OUTCOME_LABELS_SHORT.get(outcome, outcome) if row_idx == 0 else None
+            ax.bar(
+                grid,
+                heights,
+                width=bar_width,
+                bottom=bottom,
+                color=colors.get(outcome, "#333333"),
+                label=label,
+                edgecolor="none",
+                alpha=0.85,
+            )
+            bottom = bottom + heights
+
+        # Alpha reference line
+        if alpha is not None:
+            ax.axhline(alpha, color="#333333", linestyle="--", linewidth=0.8, alpha=0.6)
+
+        ax.set_ylabel("Proportion", fontsize=9)
+        ax.set_ylim(0, 1)
+        ax.set_xlim(grid.min(), grid.max())
+        ax.set_title(class_names.get(cls, f"Class {cls}"), fontsize=10, loc="left", pad=4)
+        ax.tick_params(axis="x", labelbottom=False)
+        ax.grid(True, axis="y", alpha=0.25)
+
+        if row_idx == 0:
+            ax.legend(loc="upper right", fontsize=8, ncol=len(present_outcomes))
+
+    # Bottom histogram panel
+    ax_hist = fig.add_subplot(gs[n_classes, 0], sharex=ax_first)
+
+    class_palette = plt.cm.tab10.colors
+    if feature_values_by_class is not None:
+        # Determine shared x range from grid
+        all_grids = [np.asarray(fcod_by_class[c]["grid"]) for c in classes]
+        x_min = min(g.min() for g in all_grids)
+        x_max = max(g.max() for g in all_grids)
+
+        for cls_idx, cls in enumerate(classes):
+            fv = np.asarray(feature_values_by_class[cls])
+            mask = (fv >= x_min) & (fv <= x_max)
+            ax_hist.hist(
+                fv[mask],
+                bins=n_density_bins,
+                range=(x_min, x_max),
+                color=class_palette[cls_idx % len(class_palette)],
+                alpha=0.5,
+                edgecolor="white",
+                linewidth=0.4,
+                label=class_names.get(cls, f"Class {cls}"),
+            )
+        ax_hist.legend(fontsize=7, ncol=n_classes)
+
+    ax_hist.set_ylabel("Count", fontsize=9)
+    ax_hist.tick_params(axis="y", labelsize=8)
+    if xlabel is not None:
+        ax_hist.set_xlabel(xlabel, fontsize=10)
+    ax_hist.grid(True, axis="y", alpha=0.25)
+
+    # Hide x-tick labels on class panels (shared axis)
+    if ax_bottom_class is not None:
+        plt.setp(ax_bottom_class.get_xticklabels(), visible=False)
+
+    if title is not None:
+        fig.suptitle(title, y=1.01, fontsize=12)
+
+    return fig
 
 
 def plot_model_comparison_fcod(
@@ -1106,8 +1301,12 @@ def plot_uncertainty_zones(
     sc = fcod_result["SC"]
     si = fcod_result["SI"]
 
-    # Compute uncertainty: TS0+TS1 for binary, MC+MU for multiclass
-    if "TS0" in fcod_result:
+    # Compute uncertainty: TS for merged binary, TS0+TS1 for original binary,
+    # MC+MU for multiclass
+    if "TS" in fcod_result:
+        ts = fcod_result["TS"]
+        ts_label = "TS"
+    elif "TS0" in fcod_result:
         ts = fcod_result["TS0"] + fcod_result["TS1"]
         ts_label = "TS (0+1)"
     else:
