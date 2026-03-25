@@ -18,6 +18,27 @@ FCODs use the outcome categories from [outcomes](outcomes.qmd):
 
 **Multiclass (K>2):** SC, SI, MC, MU
 
+### Merging Binary Uncertain Outcomes
+
+In binary classification, TS0 and TS1 split the two-set outcome by true label
+(TS0 = two-set where true label is 0, TS1 = where true label is 1). At
+**decision time** the true label is unknown, so this split has no operational
+value. Use `merge_uncertain_outcomes` to collapse them into a single **TS**
+before plotting:
+
+```python
+from conformalpy.fcod import merge_uncertain_outcomes
+
+# fcod has TS0 and TS1 keys
+fcod_merged = merge_uncertain_outcomes(fcod)
+# fcod_merged now has a single TS = TS0 + TS1
+```
+
+The function is non-destructive (returns a copy) and idempotent — safe to call
+on results that are already merged or on multiclass results (no-op in both
+cases). CI bounds (`TS0_lower`/`TS1_lower` → `TS_lower`, etc.) are merged
+automatically when present.
+
 ## Prerequisites
 
 All FCOD functions require the prediction sets and true labels from a
@@ -152,6 +173,35 @@ from conformalpy.fcod import plot_uncertainty_zones
 
 plot_uncertainty_zones(fcod, xlabel="income")
 ```
+
+### Per-class stacked bars
+
+When comparing outcome distributions **across classes**, `plot_stacked_bars_by_class`
+stacks one full-width panel per class vertically, with a shared feature histogram
+at the bottom. This is easier to read than the side-by-side column layout produced
+by `plot_stacked_fcod(fcod_by_class=...)` when the number of grid points is large.
+
+```python
+from conformalpy.fcod import merge_uncertain_outcomes, plot_stacked_bars_by_class
+
+# Build per-class FCOD dicts (one compute_fcod_smoothed call per class)
+fcod_by_class = {
+    0: merge_uncertain_outcomes(fcod_class0),
+    1: merge_uncertain_outcomes(fcod_class1),
+}
+
+fig = plot_stacked_bars_by_class(
+    fcod_by_class=fcod_by_class,
+    feature_values_by_class={0: X_test_c0[:, 0], 1: X_test_c1[:, 0]},
+    class_names={0: "Non-default", 1: "Default"},
+    xlabel="loan_amnt",
+    title="Outcome distribution by class",
+    alpha=0.10,  # draws a dashed reference line at the conformal alpha level
+)
+```
+
+Each class panel shares the x-axis with the others and shows its own legend
+only on the first row to avoid repetition.
 
 ## Practical Interpretation
 

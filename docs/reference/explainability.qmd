@@ -88,6 +88,8 @@ suitable for ``shap.KernelExplainer`` with a small number of features.
 | --- | --- |
 | [derive_confidence_shap](#conformalpy.explainability.derive_confidence_shap) | Derive SHAP values for confidence from per-class p-value SHAP values. |
 | [derive_margin_shap](#conformalpy.explainability.derive_margin_shap) | Derive SHAP values for margin of correctness from p-value SHAP values. |
+| [derive_margin_shap_multiclass](#conformalpy.explainability.derive_margin_shap_multiclass) | Derive SHAP values for margin in multiclass setting. |
+| [select_class_shap](#conformalpy.explainability.select_class_shap) | Select per-sample SHAP values for given class indices. |
 
 ### derive_confidence_shap { #conformalpy.explainability.derive_confidence_shap }
 
@@ -97,11 +99,18 @@ explainability.derive_confidence_shap(shap_p_values, p_values)
 
 Derive SHAP values for confidence from per-class p-value SHAP values.
 
-Confidence = 1 - second largest p-value. For binary classification,
-this is ``1 - min(p_0, p_1)``. By linearity:
-SHAP(confidence)_j = -SHAP(p_second)_j
+Confidence = 1 - p_second_largest, where ``p_second_largest`` is the
+p-value of the strongest competing class (second-highest p-value across
+all classes). By linearity of Shapley values:
 
-where ``p_second`` is the class with the smaller p-value for each sample.
+SHAP(confidence)_j = -SHAP(p_second_largest)_j
+
+Works for both binary and multiclass settings:
+
+- **Binary** (K=2): the second-largest p-value is the minimum, so this
+  reduces to ``confidence = 1 - min(p_0, p_1)``.
+- **Multiclass** (K>2): the second-largest p-value is the highest p-value
+  among all non-predicted classes; the formula is the same.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
@@ -127,15 +136,72 @@ Derive SHAP values for margin of correctness from p-value SHAP values.
 Margin = p_true - p_false. By linearity of Shapley values:
 SHAP(margin)_j = SHAP(p_true)_j - SHAP(p_false)_j
 
+Works for both binary and multiclass settings:
+
+- **Binary**: ``shap_p_false`` is the single competing class's SHAP values
+  (shape ``(n_samples, n_features)``).
+- **Multiclass**: ``shap_p_false`` should be the strongest competitor's SHAP
+  values, extracted per-sample from the 3-D array using :func:`select_class_shap`.
+
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name         | Type       | Description                                                                    | Default    |
-|--------------|------------|--------------------------------------------------------------------------------|------------|
-| shap_p_true  | np.ndarray | SHAP values for p-value of the true class, shape ``(n_samples, n_features)``.  | _required_ |
-| shap_p_false | np.ndarray | SHAP values for p-value of the false class, shape ``(n_samples, n_features)``. | _required_ |
+| Name         | Type       | Description                                                                                                                                                                                                                    | Default    |
+|--------------|------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| shap_p_true  | np.ndarray | SHAP values for p-value of the true class, shape ``(n_samples, n_features)``.                                                                                                                                                  | _required_ |
+| shap_p_false | np.ndarray | SHAP values for p-value of the competing class, shape ``(n_samples, n_features)``. For multiclass, use :func:`select_class_shap` to build this array by selecting the strongest competitor per sample from the 3-D SHAP array. | _required_ |
 
 #### Returns {.doc-section .doc-section-returns}
 
 | Name   | Type       | Description                                                |
 |--------|------------|------------------------------------------------------------|
 |        | np.ndarray | SHAP values for margin, shape ``(n_samples, n_features)``. |
+
+### derive_margin_shap_multiclass { #conformalpy.explainability.derive_margin_shap_multiclass }
+
+```python
+explainability.derive_margin_shap_multiclass(shap_per_class, p_values, y_true)
+```
+
+Derive SHAP values for margin in multiclass setting.
+
+Margin = p_true - p_best_false, where p_best_false is the highest
+p-value among non-true classes. By linearity of Shapley values:
+SHAP(margin)_j = SHAP(p_true)_j - SHAP(p_best_false)_j
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name           | Type               | Description                                                   | Default    |
+|----------------|--------------------|---------------------------------------------------------------|------------|
+| shap_per_class | list\[np.ndarray\] | SHAP values per class, each of shape (n_samples, n_features). | _required_ |
+| p_values       | np.ndarray         | Actual p-values, shape (n_samples, n_classes).                | _required_ |
+| y_true         | np.ndarray         | True class indices, shape (n_samples,).                       | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type       | Description                                            |
+|--------|------------|--------------------------------------------------------|
+|        | np.ndarray | SHAP values for margin, shape (n_samples, n_features). |
+
+### select_class_shap { #conformalpy.explainability.select_class_shap }
+
+```python
+explainability.select_class_shap(shap_values, class_indices)
+```
+
+Select per-sample SHAP values for given class indices.
+
+Converts a 3-D SHAP array to 2-D by picking, for each sample i,
+the slice ``shap_values[i, :, class_indices[i]]``.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name          | Type       | Description                                                | Default    |
+|---------------|------------|------------------------------------------------------------|------------|
+| shap_values   | np.ndarray | 3-D array of shape ``(n_samples, n_features, n_classes)``. | _required_ |
+| class_indices | np.ndarray | Class index for each sample, shape ``(n_samples,)``.       | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type       | Description                                     |
+|--------|------------|-------------------------------------------------|
+|        | np.ndarray | 2-D array of shape ``(n_samples, n_features)``. |

@@ -32,8 +32,10 @@ from conformalpy.fcod import (
     compute_fcod,
     compute_fcod_with_ci,
     compute_multi_feature_fcod,
+    merge_uncertain_outcomes,
     plot_fcod,
     plot_multi_feature_fcod,
+    plot_stacked_bars_by_class,
     plot_stacked_fcod,
 )
 from conformalpy.nonconformity.classification import lac_nonconformity
@@ -154,6 +156,43 @@ plt.suptitle("Outcome FCODs for All Features", y=1.02)
 plt.show()
 ```
 
+## Merging Binary Uncertain Outcomes
+
+In binary classification TS0 and TS1 split the two-set outcome by true label.
+At decision time the true label is unknown, so this split has no operational
+value. `merge_uncertain_outcomes` collapses them into a single **TS** key,
+simplifying downstream plots and analysis.
+
+```{python}
+from conformalpy.fcod import merge_uncertain_outcomes
+
+fcod_merged = merge_uncertain_outcomes(fcod_ci)
+
+print("Keys before merge:", [k for k in fcod_ci if k not in ("grid", "n_samples", "feature_name", "method")])
+print("Keys after merge: ", [k for k in fcod_merged if k not in ("grid", "n_samples", "feature_name", "method")])
+```
+
+The merged result works directly with all plot functions:
+
+```{python}
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+plot_fcod(
+    fcod_merged,
+    ax=axes[0],
+    xlabel=feature_names[feature_idx],
+    title="Line plot — merged TS",
+)
+plot_stacked_fcod(
+    fcod_merged,
+    ax=axes[1],
+    xlabel=feature_names[feature_idx],
+    title="Stacked area — merged TS",
+)
+plt.tight_layout()
+plt.show()
+```
+
 ## Comparing Outcomes
 
 Focus on SC (confident correct) vs TS (uncertain) to identify feature regions where the model is reliable vs uncertain.
@@ -171,13 +210,13 @@ ax1.set_title("Where is the model confident and correct?")
 ax1.legend()
 ax1.grid(True, alpha=0.3)
 
-# Plot TS (uncertainty)
+# Plot TS (uncertainty) — use merge_uncertain_outcomes to avoid summing manually
 ax2 = axes[1]
 for name, fcod in fcods.items():
-    ts = fcod["TS0"] + fcod["TS1"]
-    ax2.plot(fcod["grid"], ts, label=name, linewidth=2)
+    merged = merge_uncertain_outcomes(fcod)
+    ax2.plot(merged["grid"], merged["TS"], label=name, linewidth=2)
 ax2.set_xlabel("Feature Value (standardized)")
-ax2.set_ylabel("TS Proportion (TS0 + TS1)")
+ax2.set_ylabel("TS Proportion")
 ax2.set_title("Where is the model uncertain?")
 ax2.legend()
 ax2.grid(True, alpha=0.3)
@@ -193,9 +232,10 @@ Features with high FCOD variance are more influential on outcomes.
 ```{python}
 variances = {}
 for name, fcod in fcods.items():
+    merged = merge_uncertain_outcomes(fcod)
     variances[name] = {
-        "SC_var": np.var(fcod["SC"]),
-        "TS_var": np.var(fcod["TS0"] + fcod["TS1"]),
+        "SC_var": np.var(merged["SC"]),
+        "TS_var": np.var(merged["TS"]),
     }
 
 print("Feature Importance (FCOD Variance):")
@@ -350,6 +390,43 @@ plt.tight_layout()
 plt.show()
 
 print("Multiclass FCOD outcome keys:", [k for k in fcod_mc if k not in ("grid", "n_samples", "feature_name", "method")])
+```
+
+## Per-Class Stacked Bars
+
+`plot_stacked_bars_by_class` displays one full-width stacked-bar panel per
+class with a shared feature histogram at the bottom. This layout is cleaner
+than side-by-side columns when the feature grid has many points.
+
+```{python}
+from conformalpy.fcod import compute_fcod_smoothed, plot_stacked_bars_by_class
+
+# Compute one FCOD per class for Feature_A
+feature_idx = 0
+fcod_by_class = {}
+feature_values_by_class = {}
+
+for cls in [0, 1]:
+    mask = y_test == cls
+    fcod_by_class[cls] = merge_uncertain_outcomes(
+        compute_fcod_smoothed(
+            X_test[mask, feature_idx],
+            [prediction_sets[i] for i in np.where(mask)[0]],
+            y_test[mask],
+            n_grid=40,
+        )
+    )
+    feature_values_by_class[cls] = X_test[mask, feature_idx]
+
+fig = plot_stacked_bars_by_class(
+    fcod_by_class=fcod_by_class,
+    feature_values_by_class=feature_values_by_class,
+    class_names={0: "Class 0", 1: "Class 1"},
+    xlabel=feature_names[feature_idx],
+    title=f"Outcome distribution by class — {feature_names[feature_idx]}",
+    alpha=0.10,
+)
+plt.show()
 ```
 
 ## Interpretation
