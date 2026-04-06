@@ -446,18 +446,28 @@ class ConformalMLflowCallback:
     ...     clf.calibrate(X_calib, y_calib)
     ...     preds = clf.predict(X_test)
 
-    With custom prefix for multiple models:
+    With custom prefixes for multiple models:
 
     >>> with mlflow.start_run():
     ...     clf_90 = ConformalClassifier(
     ...         model,
     ...         alpha=0.1,
-    ...         callbacks=[ConformalMLflowCallback(prefix="alpha_90_")]
+    ...         callbacks=[
+    ...             ConformalMLflowCallback(
+    ...                 calibration_prefix="alpha_90_cal_",
+    ...                 prediction_prefix="alpha_90_test_",
+    ...             )
+    ...         ],
     ...     )
     ...     clf_95 = ConformalClassifier(
     ...         model,
     ...         alpha=0.05,
-    ...         callbacks=[ConformalMLflowCallback(prefix="alpha_95_")]
+    ...         callbacks=[
+    ...             ConformalMLflowCallback(
+    ...                 calibration_prefix="alpha_95_cal_",
+    ...                 prediction_prefix="alpha_95_test_",
+    ...             )
+    ...         ],
     ...     )
 
     See Also

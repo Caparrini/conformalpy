@@ -148,22 +148,29 @@ with mlflow.start_run():
 - `avg_set_size`, `singleton_rate`, `empty_rate`: Prediction statistics
 - `coverage`: Empirical coverage (if y_true provided)
 
-### Custom Prefix
+### Custom Prefixes
 
-Use prefix to track multiple models in the same run:
+Use the `calibration_prefix` and `prediction_prefix` arguments to track
+multiple models in the same run:
 
 ```python
 with mlflow.start_run():
     # Track two models with different alphas
-    cb_90 = ConformalMLflowCallback(prefix="alpha90_")
-    cb_95 = ConformalMLflowCallback(prefix="alpha95_")
+    cb_90 = ConformalMLflowCallback(
+        calibration_prefix="alpha90_cal_",
+        prediction_prefix="alpha90_test_",
+    )
+    cb_95 = ConformalMLflowCallback(
+        calibration_prefix="alpha95_cal_",
+        prediction_prefix="alpha95_test_",
+    )
 
     cc_90 = ConformalClassifier(model, alpha=0.10, callbacks=[cb_90], ...)
     cc_95 = ConformalClassifier(model, alpha=0.05, callbacks=[cb_95], ...)
 
     cc_90.calibrate(X_calib, y_calib)
     cc_95.calibrate(X_calib, y_calib)
-    # Logs: alpha90_qhat, alpha95_qhat, etc.
+    # Logs: alpha90_cal_qhat, alpha95_cal_qhat, etc.
 ```
 
 ### Manual Logging
