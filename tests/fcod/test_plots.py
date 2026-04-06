@@ -198,8 +198,7 @@ def multiclass_fcod_with_empty():
     si = 0.10 * np.ones(50)
     mu = 0.10 * np.ones(50)
     empty = 0.10 * np.ones(50)
-    return {"grid": grid, "SC": sc, "SI": si, "MC": mc, "MU": mu,
-            "Empty": empty, "feature_name": "test_feature"}
+    return {"grid": grid, "SC": sc, "SI": si, "MC": mc, "MU": mu, "Empty": empty, "feature_name": "test_feature"}
 
 
 class TestPlotStackedFcodEmpty:
@@ -208,18 +207,15 @@ class TestPlotStackedFcodEmpty:
     def test_empty_included_by_default_multiclass(self, multiclass_fcod_with_empty):
         """plot_stacked_fcod auto-detection includes Empty for multiclass."""
         ax = plot_stacked_fcod(multiclass_fcod_with_empty)
-        poly_collections = [c for c in ax.get_children()
-                            if c.__class__.__name__ == "FillBetweenPolyCollection"]
+        poly_collections = [c for c in ax.get_children() if c.__class__.__name__ == "FillBetweenPolyCollection"]
         assert len(poly_collections) == 5  # SC, SI, MC, MU, Empty
         plt.close("all")
 
     def test_empty_not_added_when_absent(self, sample_fcod_result):
         """If Empty key is missing, stacked plot uses only present keys."""
-        result_no_empty = {k: v for k, v in sample_fcod_result.items()
-                           if k != "Empty"}
+        result_no_empty = {k: v for k, v in sample_fcod_result.items() if k != "Empty"}
         ax = plot_stacked_fcod(result_no_empty)
-        poly_collections = [c for c in ax.get_children()
-                            if c.__class__.__name__ == "FillBetweenPolyCollection"]
+        poly_collections = [c for c in ax.get_children() if c.__class__.__name__ == "FillBetweenPolyCollection"]
         assert len(poly_collections) == 4  # SC, SI, TS0, TS1
         plt.close("all")
 
@@ -702,8 +698,13 @@ class TestDetectOutcomeKeysMerged:
 
     def test_detect_outcome_keys_multiclass(self):
         """Returns ['SC', 'SI', 'MC', 'MU'] for multiclass dict."""
-        fcod = {"grid": np.array([1.0]), "SC": np.array([0.5]), "SI": np.array([0.1]),
-                "MC": np.array([0.3]), "MU": np.array([0.1])}
+        fcod = {
+            "grid": np.array([1.0]),
+            "SC": np.array([0.5]),
+            "SI": np.array([0.1]),
+            "MC": np.array([0.3]),
+            "MU": np.array([0.1]),
+        }
         keys = _detect_outcome_keys(fcod)
         assert keys == ["SC", "SI", "MC", "MU"]
 

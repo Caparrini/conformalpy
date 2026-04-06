@@ -185,10 +185,7 @@ class TestConformalMLflowCallback:
             pytest.skip("MLflow not installed")
 
         callback = ConformalMLflowCallback(
-            log_params=False,
-            log_metrics=True,
-            calibration_prefix="cal_custom_",
-            prediction_prefix="pred_custom_"
+            log_params=False, log_metrics=True, calibration_prefix="cal_custom_", prediction_prefix="pred_custom_"
         )
         assert callback.log_params is False
         assert callback.log_metrics is True
@@ -680,10 +677,10 @@ class TestNewMetrics:
             # idx 3: pred={0}, true=1 -> class 1 NOT covered
             prediction_sets = np.array(
                 [
-                    [True, False],   # 0
-                    [False, True],   # 1
-                    [True, True],    # 0,1
-                    [True, False],   # 0
+                    [True, False],  # 0
+                    [False, True],  # 1
+                    [True, True],  # 0,1
+                    [True, False],  # 0
                 ]
             )
             y_true = np.array([0, 1, 0, 1])
@@ -707,5 +704,3 @@ class TestNewMetrics:
             assert call_args["test_coverage_class_0"] == 1.0
             # Coverage for class 1: samples at idx 1,3 -> idx 1 has class 1 (yes), idx 3 NO = 50%
             assert call_args["test_coverage_class_1"] == 0.5
-
-

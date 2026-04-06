@@ -421,8 +421,7 @@ class TestThresholdPValueEquivalence:
                 test_score = float(test_scores[i, y])
                 # Guard: no score should be at the boundary
                 assert not np.isclose(test_score, qhat), (
-                    f"Test score {test_score} is on qhat={qhat} for alpha={alpha}; "
-                    "choose different test probabilities"
+                    f"Test score {test_score} is on qhat={qhat} for alpha={alpha}; choose different test probabilities"
                 )
                 in_set = y in pred_set
                 high_pvalue = bool(p_values[i, y] > alpha)
@@ -485,8 +484,7 @@ class TestThresholdPValueEquivalence:
             for y in range(n_classes):
                 test_score = float(test_scores[i, y])
                 assert not np.isclose(test_score, qhat), (
-                    f"Test score {test_score} is on qhat={qhat} for alpha={alpha}; "
-                    "choose different test probabilities"
+                    f"Test score {test_score} is on qhat={qhat} for alpha={alpha}; choose different test probabilities"
                 )
                 in_set = y in pred_set
                 high_pvalue = bool(p_values[i, y] > alpha)
@@ -578,6 +576,4 @@ class TestThresholdPValueEquivalence:
         p_y0 = float(p_values[0, 0])
         # Both methods agree here because qhat is the maximum calibration score
         # and there is one calibration score (0.8) >= test_score (0.8)
-        assert p_y0 > alpha, (
-            "When qhat equals a calibration score, p-value still exceeds alpha at the boundary"
-        )
+        assert p_y0 > alpha, "When qhat equals a calibration score, p-value still exceeds alpha at the boundary"

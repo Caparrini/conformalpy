@@ -499,9 +499,7 @@ class TestMergeUncertainOutcomes:
         assert "TS" in result
         assert "TS0" not in result
         assert "TS1" not in result
-        np.testing.assert_array_almost_equal(
-            result["TS"], binary_fcod["TS0"] + binary_fcod["TS1"]
-        )
+        np.testing.assert_array_almost_equal(result["TS"], binary_fcod["TS0"] + binary_fcod["TS1"])
 
     def test_merge_uncertain_preserves_other_keys(self, binary_fcod):
         """Other keys like SC, SI, Empty, grid are unchanged."""
