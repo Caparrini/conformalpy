@@ -422,8 +422,12 @@ class ConformalMLflowCallback:
         Whether to log estimator parameters after calibration.
     log_metrics : bool, default=True
         Whether to log metrics after calibration and prediction.
-    prefix : str, default=""
-        Prefix for all logged metrics (e.g., "cv_fold_1_").
+    log_model : bool, default=True
+        Whether to log the model as an MLflow artifact.
+    calibration_prefix : str, default="cal_"
+        Prefix for calibration metric names (e.g., "cal_qhat").
+    prediction_prefix : str, default="test_"
+        Prefix for prediction metric names (e.g., "test_coverage").
 
     Attributes
     ----------
@@ -452,12 +456,12 @@ class ConformalMLflowCallback:
     ...     clf_90 = ConformalClassifier(
     ...         model,
     ...         alpha=0.1,
-    ...         callbacks=[ConformalMLflowCallback(prefix="alpha_90_")]
+    ...         callbacks=[ConformalMLflowCallback(calibration_prefix="alpha_90_cal_", prediction_prefix="alpha_90_")]
     ...     )
     ...     clf_95 = ConformalClassifier(
     ...         model,
     ...         alpha=0.05,
-    ...         callbacks=[ConformalMLflowCallback(prefix="alpha_95_")]
+    ...         callbacks=[ConformalMLflowCallback(calibration_prefix="alpha_95_cal_", prediction_prefix="alpha_95_")]
     ...     )
 
     See Also
