@@ -46,6 +46,11 @@ OUTCOME_COLORS_BY_CLASS = {
     },
 }
 
+CLASS_HATCH_PATTERNS: dict[int, str | None] = {
+    0: None,    # solid fill
+    1: "///",   # diagonal lines
+}
+
 OUTCOME_LABELS = {
     "SC": "Single Correct (SC)",
     "SI": "Single Incorrect (SI)",
@@ -556,7 +561,7 @@ def plot_stacked_fcod(
             )
 
         if colors_by_class is None:
-            colors_by_class = OUTCOME_COLORS_BY_CLASS
+            colors_by_class = {cls: OUTCOME_COLORS for cls in fcod_by_class}
 
         if class_names is None:
             class_names = {cls: f"Class {cls}" for cls in fcod_by_class}
@@ -622,10 +627,11 @@ def plot_stacked_fcod(
                 outcomes=_outcomes,
                 n_density_bins=n_density_bins,
                 std_ylim=std_ylim,
-                show_legend=(col_idx == 0),
+                show_legend=True,
                 column_title=class_names.get(cls, f"Class {cls}"),
                 xlim=_shared_xlim,
                 show_ylabel=(col_idx == 0),
+                hatch=CLASS_HATCH_PATTERNS.get(cls),
             )
 
             # Handle rug density (not managed by _plot_fcod_class_column)
@@ -898,9 +904,10 @@ def plot_stacked_bars_by_class(
             if o in fcod_cls and np.max(np.abs(np.asarray(fcod_cls[o]))) > 1e-6
         ]
         bottom = np.zeros(len(grid))
+        hatch = CLASS_HATCH_PATTERNS.get(cls)
         for outcome in present_outcomes:
             heights = np.asarray(fcod_cls[outcome])
-            label = OUTCOME_LABELS_SHORT.get(outcome, outcome) if row_idx == 0 else None
+            label = OUTCOME_LABELS_SHORT.get(outcome, outcome)
             ax.bar(
                 grid,
                 heights,
@@ -908,7 +915,8 @@ def plot_stacked_bars_by_class(
                 bottom=bottom,
                 color=colors.get(outcome, "#333333"),
                 label=label,
-                edgecolor="none",
+                hatch=hatch,
+                edgecolor="white" if hatch else "none",
                 alpha=0.85,
             )
             bottom = bottom + heights
@@ -924,8 +932,7 @@ def plot_stacked_bars_by_class(
         ax.tick_params(axis="x", labelbottom=False)
         ax.grid(True, axis="y", alpha=0.25)
 
-        if row_idx == 0:
-            ax.legend(loc="upper right", fontsize=8, ncol=len(present_outcomes))
+        ax.legend(loc="upper right", fontsize=8, ncol=len(present_outcomes))
 
     # Bottom histogram panel
     ax_hist = fig.add_subplot(gs[n_classes, 0], sharex=ax_first)
@@ -1386,6 +1393,7 @@ def _plot_fcod_class_column(
     column_title: Optional[str],
     xlim: Optional[tuple[float, float]] = None,
     show_ylabel: bool = True,
+    hatch: str | None = None,
 ) -> None:
     """
     Render one column (one class, one feature) into pre-created axes.
@@ -1418,6 +1426,9 @@ def _plot_fcod_class_column(
         Shared x-limits to apply to all axes. If None, uses grid min/max.
     show_ylabel : bool
         Whether to show y-axis labels and ticks. Set False for non-first columns.
+    hatch : str or None, optional
+        Hatch pattern applied to all stackplot poly collections (e.g. "///").
+        When None, solid fill is used.
     """
     grid = fcod_result["grid"]
     present_outcomes = [o for o in outcomes if o in fcod_result]
@@ -1425,13 +1436,17 @@ def _plot_fcod_class_column(
     _xlim = xlim if xlim is not None else (grid.min(), grid.max())
 
     y_stack = np.vstack([fcod_result[o] for o in present_outcomes])
-    ax_main.stackplot(
+    poly_collections = ax_main.stackplot(
         grid,
         y_stack,
         labels=[OUTCOME_LABELS_SHORT.get(o, o) for o in present_outcomes],
         colors=[colors.get(o, "#333333") for o in present_outcomes],
         alpha=0.8,
     )
+    if hatch is not None:
+        for pc in poly_collections:
+            pc.set_hatch(hatch)
+            pc.set_edgecolor("white")
     ax_main.set_ylim(0, 1)
     ax_main.set_xlim(*_xlim)
     if not show_ylabel:
@@ -1687,7 +1702,7 @@ def plot_stacked_fcod_by_class(
         raise ValueError("feature_values_by_class must be provided when show_density=True")
 
     if colors_by_class is None:
-        colors_by_class = OUTCOME_COLORS_BY_CLASS
+        colors_by_class = {cls: OUTCOME_COLORS for cls in fcod_by_class}
 
     if class_names is None:
         class_names = {cls: f"Class {cls}" for cls in fcod_by_class}
@@ -1768,8 +1783,9 @@ def plot_stacked_fcod_by_class(
                 outcomes=outcomes,
                 n_density_bins=n_density_bins,
                 std_ylim=std_ylim,
-                show_legend=(col_idx == 0 and feat_idx == 0),
+                show_legend=(feat_idx == 0),
                 column_title=col_title,
+                hatch=CLASS_HATCH_PATTERNS.get(cls),
             )
 
             # Feature name on the left column's main y-axis

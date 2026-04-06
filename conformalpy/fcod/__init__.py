@@ -65,6 +65,7 @@ from .fcod import (
     merge_uncertain_outcomes,
 )
 from .plots import (
+    CLASS_HATCH_PATTERNS,
     OUTCOME_COLORS,
     OUTCOME_COLORS_BY_CLASS,
     OUTCOME_LABELS,
@@ -103,6 +104,7 @@ __all__ = [
     "plot_interaction_fcod",
     "plot_uncertainty_zones",
     # Constants
+    "CLASS_HATCH_PATTERNS",
     "OUTCOME_COLORS",
     "OUTCOME_COLORS_BY_CLASS",
     "OUTCOME_LABELS",

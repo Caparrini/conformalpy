@@ -60,6 +60,7 @@ from . import (
     plots,
     regressor,
     risk_control,
+    shap,
     timeseries,
 )
 from .logging import VerboseMixin, get_logger
@@ -81,6 +82,7 @@ __all__ = [
     "plots",
     "regressor",
     "risk_control",
+    "shap",
     "timeseries",
     "VerboseMixin",
     "get_logger",
