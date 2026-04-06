@@ -8,7 +8,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.gridspec import GridSpec
 
-
 _DEFAULT_CLASS_COLORS: dict[int, str] = {0: "#2ecc71", 1: "#e74c3c"}
 
 
@@ -389,7 +388,6 @@ def plot_signed_importance_by_class(
     # Sort features by overall absolute importance (shared order across subplots)
     overall_importance = np.abs(shap_values).mean(axis=0)
     sorted_idx = np.argsort(-overall_importance)
-    sorted_features = [feature_names[i] for i in sorted_idx]
 
     # Determine number of columns (2 per row for readability, or 4 if classes <= 2)
     if n_classes <= 2:
@@ -415,17 +413,12 @@ def plot_signed_importance_by_class(
     else:
         axes = axes_arr
 
-    # Determine class colors and default labels
-    _default_cls_colors: dict[int, str] = {0: "#2ecc71", 1: "#e74c3c"}
+    # Determine default class labels
     if class_names is None and n_classes == 2:
-        class_colors = _default_cls_colors
         class_names = {0: "approved", 1: "default"}
     elif class_names is None:
-        class_colors = {cls: "steelblue" for cls in classes}
         class_names = {cls: f"Class {cls}" for cls in classes}
-    else:
-        # Use provided class_names
-        class_colors = {cls: "steelblue" for cls in classes}
+    # else: class_names provided as-is
 
     # Draw subplots only where we have data
     for row in range(nrows):
