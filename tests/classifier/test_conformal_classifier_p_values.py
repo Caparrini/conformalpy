@@ -559,7 +559,7 @@ class TestThresholdPValueEquivalence:
 
         X_dummy = np.zeros((1, 1))
         p_values = clf.predict_p_values(X_dummy)
-        prediction_sets = clf.predict(X_dummy, alpha=alpha)
+        clf.predict(X_dummy, alpha=alpha)
 
         qhat = float(np.quantile(cal_scores, 1.0))
         test_score_y0 = 1.0 - test_probas[0, 0]  # = 0.8
