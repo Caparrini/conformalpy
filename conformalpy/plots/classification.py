@@ -173,7 +173,9 @@ def plot_nonconformity_scores(
     df_plot = pd.concat([df_calib, df_test], ignore_index=True)
 
     fig, ax = plt.subplots(figsize=(12, 5))
-    sns.scatterplot(data=df_plot, x="Instance", y="Score", hue="Default", style="Set", alpha=0.3, palette=palette, ax=ax)
+    sns.scatterplot(
+        data=df_plot, x="Instance", y="Score", hue="Default", style="Set", alpha=0.3, palette=palette, ax=ax
+    )
     ax.axhline(y=qhat, color="cyan", linestyle="dashed", label="Umbral q̂")
     ax.set_ylim(0, 1)
     ax.set_title(title)
