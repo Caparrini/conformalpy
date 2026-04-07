@@ -294,3 +294,9 @@ audit/
 
 # Benchmark results (re-generated, machine-dependent)
 benchmarks/results/
+
+# MLflow artifacts produced when rendering the production tutorials
+mlflow.db
+mlruns/
+docs/examples/production/mlflow.db
+docs/examples/production/mlruns/
