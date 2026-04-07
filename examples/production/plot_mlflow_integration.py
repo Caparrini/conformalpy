@@ -100,7 +100,6 @@ if MLFLOW_AVAILABLE:
         callback = ConformalMLflowCallback(
             log_params=True,  # Log estimator parameters
             log_metrics=True,  # Log calibration and prediction metrics
-            prefix="",  # Prefix for metric names (useful for multiple models)
         )
 
         # Create conformal classifier with callback
@@ -137,9 +136,12 @@ if MLFLOW_AVAILABLE:
 
     with mlflow.start_run(run_name="multi_alpha_comparison"):
         for alpha in alphas:
-            # Use prefix to distinguish metrics
+            # Use prefixes to distinguish metrics across alphas
             prefix = f"alpha{int(alpha * 100):02d}_"
-            callback = ConformalMLflowCallback(prefix=prefix)
+            callback = ConformalMLflowCallback(
+                calibration_prefix=f"{prefix}cal_",
+                prediction_prefix=f"{prefix}test_",
+            )
 
             cc = ConformalClassifier(
                 model=model,

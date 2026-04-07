@@ -8,7 +8,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.gridspec import GridSpec
 
-
 _DEFAULT_CLASS_COLORS: dict[int, str] = {0: "#2ecc71", 1: "#e74c3c"}
 
 
@@ -82,8 +81,12 @@ def plot_shap_dependence_numeric(
         x_range = np.linspace(x_vals.min(), x_vals.max(), 200)
         coeffs = np.polyfit(x_vals, shap_vals, 1)
         ax.plot(
-            x_range, np.polyval(coeffs, x_range),
-            color="gray", lw=1, label="Global OLS", zorder=5,
+            x_range,
+            np.polyval(coeffs, x_range),
+            color="gray",
+            lw=1,
+            label="Global OLS",
+            zorder=5,
         )
 
     if show_class_ols:
@@ -95,8 +98,12 @@ def plot_shap_dependence_numeric(
                 cx_range = np.linspace(cx.min(), cx.max(), 200)
                 color = class_colors.get(int(cls), "steelblue")
                 ax.plot(
-                    cx_range, np.polyval(c_coeffs, cx_range),
-                    color=color, lw=1.2, linestyle="-", zorder=5,
+                    cx_range,
+                    np.polyval(c_coeffs, cx_range),
+                    color=color,
+                    lw=1.2,
+                    linestyle="-",
+                    zorder=5,
                 )
 
     ax.set_ylabel(f"SHAP({shap_label}) — {feature_name}")
@@ -181,7 +188,11 @@ def plot_shap_dependence_categorical(
     if proportion_ax is not None:
         if show_class_proportion:
             _draw_categorical_proportion_strip(
-                proportion_ax, int_codes, y_true, class_colors, unique_codes,
+                proportion_ax,
+                int_codes,
+                y_true,
+                class_colors,
+                unique_codes,
             )
             proportion_ax.set_xlabel(feature_name)
             _set_categorical_tick_labels(proportion_ax, unique_codes, category_labels)
@@ -233,7 +244,8 @@ def make_dependence_grid(
         row = i // ncols
         col = i % ncols
         inner_gs = outer_gs[row, col].subgridspec(
-            2, 1,
+            2,
+            1,
             height_ratios=[1 - proportion_height_ratio, proportion_height_ratio],
             hspace=0.04,
         )
@@ -389,7 +401,6 @@ def plot_signed_importance_by_class(
     # Sort features by overall absolute importance (shared order across subplots)
     overall_importance = np.abs(shap_values).mean(axis=0)
     sorted_idx = np.argsort(-overall_importance)
-    sorted_features = [feature_names[i] for i in sorted_idx]
 
     # Determine number of columns (2 per row for readability, or 4 if classes <= 2)
     if n_classes <= 2:
@@ -415,17 +426,12 @@ def plot_signed_importance_by_class(
     else:
         axes = axes_arr
 
-    # Determine class colors and default labels
-    _default_cls_colors: dict[int, str] = {0: "#2ecc71", 1: "#e74c3c"}
+    # Determine default class labels
     if class_names is None and n_classes == 2:
-        class_colors = _default_cls_colors
         class_names = {0: "approved", 1: "default"}
     elif class_names is None:
-        class_colors = {cls: "steelblue" for cls in classes}
         class_names = {cls: f"Class {cls}" for cls in classes}
-    else:
-        # Use provided class_names
-        class_colors = {cls: "steelblue" for cls in classes}
+    # else: class_names provided as-is
 
     # Draw subplots only where we have data
     for row in range(nrows):
@@ -509,9 +515,9 @@ def plot_signed_importance_heatmap(
         class_names = {int(cls): f"Class {cls}" for cls in classes}
 
     # Build matrix: rows = features, columns = classes
-    heatmap_matrix = np.column_stack([
-        np.abs(shap_values[y == cls]).mean(axis=0) for cls in classes
-    ])  # shape (n_features, n_classes)
+    heatmap_matrix = np.column_stack(
+        [np.abs(shap_values[y == cls]).mean(axis=0) for cls in classes]
+    )  # shape (n_features, n_classes)
 
     col_labels = [class_names.get(int(cls), f"Class {cls}") for cls in classes]
 

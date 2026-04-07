@@ -287,7 +287,7 @@ def log_prediction(
         # Per-class coverage (Mondrian CP)
         # This is crucial for understanding class-conditional coverage
         for class_idx in range(n_classes):
-            class_mask = (y_true == class_idx)
+            class_mask = y_true == class_idx
             if np.sum(class_mask) > 0:
                 if isinstance(prediction_sets, np.ndarray):
                     if prediction_sets.ndim == 2:
@@ -295,10 +295,7 @@ def log_prediction(
                     else:
                         class_covered = prediction_sets[class_mask, class_idx, 0]
                 else:
-                    class_covered = np.array([
-                        class_idx in prediction_sets[i]
-                        for i in np.where(class_mask)[0]
-                    ])
+                    class_covered = np.array([class_idx in prediction_sets[i] for i in np.where(class_mask)[0]])
                 metrics[f"{prefix}coverage_class_{class_idx}"] = float(np.mean(class_covered))
 
         # Outcome metrics (if y_true provided)
@@ -323,6 +320,7 @@ def log_prediction(
         if si_count > 0:
             # Get SI mask
             from conformalpy.outcomes import get_outcome_mask
+
             si_mask = get_outcome_mask(prediction_sets, y_true, "SI", n_classes=n_classes)
 
             # For each SI sample, get predicted class (the singleton)
@@ -448,18 +446,28 @@ class ConformalMLflowCallback:
     ...     clf.calibrate(X_calib, y_calib)
     ...     preds = clf.predict(X_test)
 
-    With custom prefix for multiple models:
+    With custom prefixes for multiple models:
 
     >>> with mlflow.start_run():
     ...     clf_90 = ConformalClassifier(
     ...         model,
     ...         alpha=0.1,
-    ...         callbacks=[ConformalMLflowCallback(prefix="alpha_90_")]
+    ...         callbacks=[
+    ...             ConformalMLflowCallback(
+    ...                 calibration_prefix="alpha_90_cal_",
+    ...                 prediction_prefix="alpha_90_test_",
+    ...             )
+    ...         ],
     ...     )
     ...     clf_95 = ConformalClassifier(
     ...         model,
     ...         alpha=0.05,
-    ...         callbacks=[ConformalMLflowCallback(prefix="alpha_95_")]
+    ...         callbacks=[
+    ...             ConformalMLflowCallback(
+    ...                 calibration_prefix="alpha_95_cal_",
+    ...                 prediction_prefix="alpha_95_test_",
+    ...             )
+    ...         ],
     ...     )
 
     See Also

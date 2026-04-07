@@ -110,6 +110,13 @@ ignore = [
 [tool.ruff.lint.isort]
 known-first-party = ["conformalpy"]
 
+[tool.ruff.lint.per-file-ignores]
+# Tutorial scripts use the sphinx-gallery / quarto "# %%" cell format,
+# which intentionally interleaves imports with prose cells and re-imports
+# modules close to where they're used. Standard import/style rules don't
+# apply.
+"examples/**" = ["E402", "I001", "B007", "E741", "SIM118"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]

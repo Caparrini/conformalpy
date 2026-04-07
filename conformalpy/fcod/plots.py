@@ -17,7 +17,7 @@ OUTCOME_COLORS = {
     "SI": "#e74c3c",  # Red - incorrect and confident (failure)
     "TS0": "#f7dc6f",  # Light yellow - uncertain covered, true=0
     "TS1": "#f39c12",  # Yellow-orange - uncertain covered, true=1
-    "TS": "#f1c40f",   # Bright yellow - merged uncertain (TS0+TS1)
+    "TS": "#f1c40f",  # Bright yellow - merged uncertain (TS0+TS1)
     "MC": "#f39c12",  # Yellow-orange - multi-set covered (multiclass)
     "MU": "#c0392b",  # Dark red - multi-set uncovered (multiclass)
     "Empty": "#95a5a6",  # Gray - empty sets
@@ -29,7 +29,7 @@ OUTCOME_COLORS_BY_CLASS = {
         "SI": "#f1948a",
         "TS0": "#fdebd0",
         "TS1": "#f8c471",
-        "TS": "#f9e154",   # Light yellow - merged uncertain
+        "TS": "#f9e154",  # Light yellow - merged uncertain
         "MC": "#f8c471",
         "MU": "#f1948a",
         "Empty": "#d5dbdb",
@@ -39,7 +39,7 @@ OUTCOME_COLORS_BY_CLASS = {
         "SI": "#c0392b",
         "TS0": "#f7dc6f",
         "TS1": "#e67e22",
-        "TS": "#d4ac0d",   # Dark yellow - merged uncertain
+        "TS": "#d4ac0d",  # Dark yellow - merged uncertain
         "MC": "#e67e22",
         "MU": "#c0392b",
         "Empty": "#95a5a6",
@@ -47,8 +47,8 @@ OUTCOME_COLORS_BY_CLASS = {
 }
 
 CLASS_HATCH_PATTERNS: dict[int, str | None] = {
-    0: None,    # solid fill
-    1: "///",   # diagonal lines
+    0: None,  # solid fill
+    1: "///",  # diagonal lines
 }
 
 OUTCOME_LABELS = {
@@ -669,10 +669,7 @@ def plot_stacked_fcod(
 
     # --- Single-class (original) mode ---
     if feature_values_by_class is not None:
-        raise ValueError(
-            "feature_values_by_class requires fcod_by_class. "
-            "Use feature_values for single-class density."
-        )
+        raise ValueError("feature_values_by_class requires fcod_by_class. Use feature_values for single-class density.")
 
     # Validate density parameters
     if show_density and feature_values is None:
@@ -877,7 +874,8 @@ def plot_stacked_bars_by_class(
     height_ratios = [1.0] * n_classes + [density_height]
     fig = plt.figure(figsize=figsize)
     gs = fig.add_gridspec(
-        n_classes + 1, 1,
+        n_classes + 1,
+        1,
         height_ratios=height_ratios,
         hspace=0.08,
     )
@@ -899,10 +897,7 @@ def plot_stacked_bars_by_class(
         ax_bottom_class = ax
 
         # Stack bars (filter outcomes with negligible contribution)
-        present_outcomes = [
-            o for o in outcomes
-            if o in fcod_cls and np.max(np.abs(np.asarray(fcod_cls[o]))) > 1e-6
-        ]
+        present_outcomes = [o for o in outcomes if o in fcod_cls and np.max(np.abs(np.asarray(fcod_cls[o]))) > 1e-6]
         bottom = np.zeros(len(grid))
         hatch = CLASS_HATCH_PATTERNS.get(cls)
         for outcome in present_outcomes:
