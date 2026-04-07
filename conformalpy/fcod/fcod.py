@@ -335,6 +335,17 @@ def compute_fcod_smoothed(
     After smoothing, the outcome proportions are renormalized to ensure
     they sum to 1.0 at every grid point. This is essential for stacked
     area plots to display correctly (reaching 1.0 at the top).
+
+    **Empty bins.** Grid points with no calibration mass after smoothing
+    (typically the extremes of the feature range when ``percentile_range``
+    is narrow) cannot have a meaningful outcome distribution. To keep
+    the result a valid probability vector at every grid point, such
+    bins are filled with the **uniform distribution** ``1 / k`` over the
+    ``k`` outcomes. This is a placeholder, *not* an estimate of the true
+    conditional outcome distribution at that location, and should be
+    interpreted with care: it usually indicates insufficient data
+    rather than a genuinely flat distribution. Inspect ``result["n_samples"]``
+    to identify regions with low support.
     """
     feature_values = np.asarray(feature_values)
 

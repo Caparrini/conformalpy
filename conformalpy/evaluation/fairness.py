@@ -325,8 +325,8 @@ def fairness_coverage_report(
 
     # Aggregates
     all_coverages = [group_cov[g] for g in unique_groups]
-    [group_size[g] for g in unique_groups]
-    [int(np.sum(groups == g)) for g in unique_groups]
+    all_set_sizes = [group_size[g] for g in unique_groups]
+    all_group_ns = [int(np.sum(groups == g)) for g in unique_groups]
     n_total = len(y_true)
 
     worst_cov = min(all_coverages) if all_coverages else np.nan
@@ -336,8 +336,16 @@ def fairness_coverage_report(
     covered = np.array([y_true[i] in prediction_sets[i] for i in range(n_total)])
     marginal_cov = float(np.mean(covered))
 
+    # Size-weighted mean set size across groups (matches overall mean
+    # set size when groups partition the test set).
+    if all_group_ns and sum(all_group_ns) > 0:
+        mean_set_size = float(np.average(all_set_sizes, weights=all_group_ns))
+    else:
+        mean_set_size = float("nan")
+
     results["overall"] = {
         "marginal_coverage": marginal_cov,
+        "mean_set_size": mean_set_size,
         "worst_group_coverage": worst_cov,
         "coverage_disparity": disparity,
         "equalized_coverage_score": 1.0 - disparity if not np.isnan(disparity) else np.nan,

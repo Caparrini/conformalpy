@@ -233,13 +233,15 @@ class MultiOutputConformalRegressor(BaseEstimator, RegressorMixin):
             return residuals
 
         else:  # max_residual
-            # Normalize residuals by MAD for scale-invariance
-            mad = np.median(residuals, axis=0)
-            # Prevent division by zero
-            mad = np.where(mad < 1e-10, 1.0, mad)
-            self.target_scales_ = mad
+            # Per-target scale: median of the absolute residuals.
+            # Note this is the median of absolute residuals (a valid robust
+            # scale), not the median absolute deviation about the median.
+            median_abs_residual = np.median(residuals, axis=0)
+            # Prevent division by zero on degenerate targets.
+            median_abs_residual = np.where(median_abs_residual < 1e-10, 1.0, median_abs_residual)
+            self.target_scales_ = median_abs_residual
 
-            normalized_residuals = residuals / mad  # (n_samples, n_targets)
+            normalized_residuals = residuals / median_abs_residual  # (n_samples, n_targets)
             # Joint score = max over targets
             joint_scores = np.max(normalized_residuals, axis=1)  # (n_samples,)
 

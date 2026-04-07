@@ -226,9 +226,18 @@ class ConformalPredictiveDistribution(BaseEstimator, RegressorMixin):
     Attributes
     ----------
     qhat_ : float
-        Calibrated quantile threshold (for default alpha).
+        Symmetric split-conformal threshold computed from
+        ``|calibration_residuals_|`` for the default ``alpha``. This is
+        the half-width of the symmetric interval
+        ``[ŷ − qhat_, ŷ + qhat_]``; it is provided as a convenience for
+        downstream code that expects the standard split-conformal API.
+        It is *not* used by ``predict_distribution()`` /
+        ``predict_interval()``, which build asymmetric intervals from
+        the full step-function CDF of the *signed* residuals.
     calibration_residuals_ : ndarray
-        Signed residuals from calibration: y_i - pred_i.
+        Signed residuals from calibration: ``r_i = y_i − ŷ(x_i)``.
+        Stored signed (not absolute) so that the predictive CDF can
+        capture asymmetric error distributions.
     n_calib_ : int
         Number of calibration samples.
 

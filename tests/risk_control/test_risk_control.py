@@ -503,13 +503,20 @@ class TestConformalRiskControlIntegration:
         assert coverage >= 1 - alpha - 0.1
 
     def test_fnr_control(self, binary_classification_data):
-        """Test that FNR is controlled."""
+        """CRC should control E[fnr_loss] ≤ alpha (in expectation).
+
+        Note: ``fnr_loss`` returns 0 for negative samples, so the
+        per-sample expected loss equals ``P(Y=1) · FNR_conditional``,
+        not the conditional FNR itself. We assert the per-sample mean
+        with finite-sample slack — that is exactly the quantity CRC
+        guarantees.
+        """
         X_train, X_calib, X_test, y_train, y_calib, y_test = binary_classification_data
 
         model = RandomForestClassifier(n_estimators=50, random_state=42)
         model.fit(X_train, y_train)
 
-        alpha = 0.15  # Allow 15% FNR
+        alpha = 0.15
         crc = ConformalRiskController(
             model=model,
             loss_function=fnr_loss,
@@ -519,12 +526,9 @@ class TestConformalRiskControlIntegration:
 
         pred_sets = crc.predict(X_test)
 
-        # Compute actual FNR
-        positive_mask = y_test == 1
-        if positive_mask.sum() > 0:
-            fnr = fnr_loss(y_test, pred_sets)[positive_mask].mean()
-            # FNR should be controlled (with some slack for finite sample)
-            assert fnr <= alpha + 0.15
+        per_sample_loss = float(fnr_loss(y_test, pred_sets).mean())
+        # Per-sample expected fnr_loss is the quantity CRC controls.
+        assert per_sample_loss <= alpha + 0.10
 
     def test_multiclass_works(self, multiclass_data, fitted_multiclass_model):
         """Test that risk control works with multiclass."""

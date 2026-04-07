@@ -46,9 +46,12 @@ class ConformalRiskController(BaseEstimator, ClassifierMixin):
     n_lambda : int, default=100
         Number of λ values to search over.
     lambda_min : float, default=0.0
-        Minimum λ value (corresponds to largest sets).
+        Minimum λ value. With the LAC parameterization used here
+        (``score = 1 - prob``, include class iff ``score ≤ λ``),
+        ``λ = lambda_min`` produces the *smallest* prediction sets.
     lambda_max : float, default=1.0
-        Maximum λ value (corresponds to smallest sets).
+        Maximum λ value. ``λ = lambda_max`` produces the *largest*
+        prediction sets (lowest miscoverage loss).
 
     Attributes
     ----------
@@ -88,16 +91,26 @@ class ConformalRiskController(BaseEstimator, ClassifierMixin):
 
     Notes
     -----
-    The monotonicity requirement means: as λ increases, prediction sets
-    should get smaller, and loss should increase. This is the opposite
-    of the paper's convention where λ controls set size directly.
+    Monotonicity convention. ``λ`` is a threshold on the LAC nonconformity
+    score ``s = 1 − P(y | x)``. A class is included iff ``s ≤ λ``, so:
 
-    For this implementation:
-    - λ is a threshold on nonconformity scores
-    - Smaller λ → more classes included → larger sets → lower loss
-    - Larger λ → fewer classes included → smaller sets → higher loss
+    - Smaller ``λ`` → fewer classes included → *smaller* sets → *higher* loss.
+    - Larger ``λ`` → more classes included → *larger* sets → *lower* loss.
 
-    The guarantee E[L_{n+1}(λ̂)] ≤ α holds for any exchangeable data.
+    The miscoverage loss is therefore non-increasing in ``λ``. Following
+    Angelopoulos et al. (CRC, 2024), the calibrated threshold is
+
+    .. math::
+
+        \\hat{\\lambda} = \\inf\\Bigl\\{\\lambda \\in \\Lambda :
+        \\tfrac{n}{n+1} \\hat R_n(\\lambda) + \\tfrac{B}{n+1} \\le \\alpha\\Bigr\\},
+
+    i.e., the *smallest* ``λ`` whose finite-sample-corrected empirical
+    risk does not exceed ``α``. With monotone non-increasing loss, this
+    is the smallest valid threshold (smallest sets that still satisfy
+    the constraint).
+
+    The guarantee ``E[L_{n+1}(λ̂)] ≤ α`` holds for any exchangeable data.
 
     See Also
     --------
@@ -236,23 +249,24 @@ class ConformalRiskController(BaseEstimator, ClassifierMixin):
             self.calibration_losses_[:, j] = losses
             self.risk_curve_[j] = losses.mean()
 
-        # Find lambda: smallest λ where risk ≤ α (with finite-sample correction)
-        # The correction is: (n/(n+1)) * R̂(λ) + B/(n+1) ≤ α
-        # Assuming loss is bounded in [0, 1], B = 1
-        # So we need: R̂(λ) ≤ (α * (n+1) - 1) / n = α + (α - 1) / n
+        # CRC finite-sample correction (Angelopoulos et al. 2024, eq. 6):
+        # (n/(n+1)) * R̂(λ) + B/(n+1) ≤ α   ⇔   R̂(λ) ≤ α + (α − B)/n
+        # Assuming loss is bounded in [0, 1], B = 1.
         corrected_alpha = self.alpha + (self.alpha - 1) / n
 
-        # Find smallest lambda where risk ≤ corrected_alpha
-        # Since larger λ → smaller sets → higher loss (for monotone losses),
-        # we want the largest λ where risk is still acceptable
+        # CRC selects λ̂ = inf{λ : R̂(λ) ≤ corrected_α}. With the LAC
+        # parameterization here, miscoverage loss is non-increasing in
+        # λ, so the valid set is an upper interval and its infimum is
+        # the *smallest* valid λ — i.e., the smallest set size that
+        # still satisfies the risk constraint.
         valid_lambdas = self.lambda_grid_[self.risk_curve_ <= corrected_alpha]
 
         if len(valid_lambdas) > 0:
-            # Take the largest valid λ (smallest sets that still satisfy constraint)
-            self.lambda_ = valid_lambdas[-1]
+            self.lambda_ = float(valid_lambdas[0])
         else:
-            # If no λ satisfies the constraint, use the smallest λ (largest sets)
-            self.lambda_ = self.lambda_min
+            # No grid point satisfies the constraint: fall back to the
+            # most conservative threshold (largest sets, lowest loss).
+            self.lambda_ = float(self.lambda_max)
 
         return self
 
@@ -290,15 +304,17 @@ class ConformalRiskController(BaseEstimator, ClassifierMixin):
 
         # Use specified alpha or calibrated lambda
         if alpha is not None:
-            # Recalculate lambda for this alpha
+            # Recalculate lambda for this alpha. Same CRC convention as
+            # calibrate(): the smallest valid λ on the grid (largest λ
+            # on the grid as fallback when none satisfies the constraint).
             n = self.n_calib_
             corrected_alpha = alpha + (alpha - 1) / n
             valid_lambdas = self.lambda_grid_[self.risk_curve_ <= corrected_alpha]
 
             if len(valid_lambdas) > 0:
-                lam = valid_lambdas[-1]
+                lam = float(valid_lambdas[0])
             else:
-                lam = self.lambda_min
+                lam = float(self.lambda_max)
         else:
             lam = self.lambda_
 
