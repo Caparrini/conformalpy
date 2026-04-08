@@ -75,7 +75,7 @@ summary = outcome_summary(prediction_sets, y_test)
 | `icp.calibrate(X_cal, y_cal)` | `cc.calibrate(X_cal, y_cal)` |
 | `icp.predict(X_test, significance=0.1)` | `cc.predict(X_test, alpha=0.1)` |
 | `InverseProbabilityErrFunc()` | `lac_nonconformity` |
-| `MarginErrFunc()` | `aps_nonconformity` |
+| `MarginErrFunc()` | (no direct equivalent — closest adaptive scores are `aps_nonconformity` / `raps_nonconformity`) |
 
 :::{.callout-note}
 nonconformist uses `significance` where conformalpy uses `alpha`.

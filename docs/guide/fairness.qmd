@@ -231,8 +231,9 @@ cost of larger prediction sets.
 
 **Reference:**
 
-> Romano, Y., Sesia, M., & Candes, E. J. (2020).
+> Romano, Y., Barber, R. F., Sabatti, C., & Candès, E. J. (2020).
 > "With Malice Toward None: Assessing Uncertainty via Equalized Coverage."
+> *Harvard Data Science Review.* [@romano2020malice]
 
 See the [fair conformal example](../examples/fairness/fair-conformal.qmd)
 for a complete fairness-aware workflow.
