@@ -83,8 +83,17 @@ def fnr_loss(
 
     Notes
     -----
-    To compute overall FNR from these losses:
-        fnr = losses[y_true == positive_class].mean()
+    Conformal Risk Control bounds the *marginal* mean of this loss:
+    ``E[L] = losses.mean() = P(Y == positive AND positive ∉ C(X))``,
+    which is a joint probability — *not* the conditional FNR
+    ``P(positive ∉ C | Y == positive)``. The two coincide only when
+    every sample is positive. To recover the conditional FNR after
+    calibration, divide by the positive prevalence::
+
+        conditional_fnr = losses[y_true == positive_class].mean()
+
+    which can exceed alpha when positives are rare even though CRC's
+    bound on ``losses.mean()`` holds.
 
     Examples
     --------
