@@ -65,9 +65,28 @@ a complete demonstration.
 
 ## CV+ (Cross-Validation+)
 
-CV+ uses cross-validation to compute nonconformity scores, allowing
-all data to be used for both training and calibration. This typically
-produces tighter prediction sets than split conformal.
+`CVPlusClassifier` implements Vovk's cross-conformal predictor
+[@vovk2015cross]. Like jackknife+ for regression, this is a true
+cross-conformal procedure, not split conformal with CV residuals:
+
+1. The data is partitioned into $K$ folds. For each fold $i$, a model
+   $\hat{f}_{-i}$ is trained on the other folds and out-of-fold
+   nonconformity scores $s_j = s(x_j, y_j; \hat{f}_{-i})$ are recorded
+   for every calibration sample $j$ in fold $i$.
+2. **At test time all $K$ per-fold models are kept and used.** For a
+   candidate label $y$ the test score is computed against each
+   $\hat{f}_{-i}$ (for samples in that fold) and the cross-conformal
+   p-value
+   $$
+     p(y) = \frac{1 + \#\{ j : s_j \geq s_j^*(y) \}}{n + 1}
+   $$
+   is built from the union of the $K$ comparisons. The prediction set
+   includes every label whose p-value exceeds $\alpha$.
+
+This means CV+ uses *all* data for both training and calibration
+without ever needing a held-out calibration split, and typically
+produces tighter prediction sets than split conformal at the same
+target coverage.
 
 ### Basic Usage
 

@@ -213,6 +213,11 @@ doc/_build/
 docs/_site/
 docs/.quarto/
 docs/objects.json
+# Quarto sometimes writes per-page HTML and asset directories next to the
+# .qmd source (instead of under _site/) when rendering individual files.
+docs/site_libs/
+docs/**/*.html
+docs/**/*_files/
 
 # Sphinx Gallery execution times (auto-generated)
 **/sg_execution_times.rst

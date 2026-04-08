@@ -89,7 +89,12 @@ from conformalpy.risk_control import ConformalRiskController, fnr_loss
 crc = ConformalRiskController(model=model, loss_function=fnr_loss, alpha=0.05)
 ```
 
-See [Risk control guide](../guide/risk-control.qmd).
+Note that CRC controls the **marginal** mean of the per-sample loss
+function, $\mathbb{E}[L(Y, C(X))] \leq \alpha$. With `fnr_loss`, that
+quantity is $P(Y = \text{positive} \;\text{and}\; \text{positive} \notin C(X))$,
+*not* the conditional FNR $P(\text{positive} \notin C \mid Y = \text{positive})$.
+The two coincide only when positives have prevalence $1$. See the
+[Risk control guide](../guide/risk-control.qmd) for the distinction.
 
 **What if my prediction sets are too large?**
 

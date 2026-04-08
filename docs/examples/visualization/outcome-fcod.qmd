@@ -8,7 +8,7 @@ This example demonstrates how to create Feature-Conditioned Outcome
 Distributions (FCODs) showing how outcome proportions vary across feature
 values.
 
-Unlike traditional Partial Dependence Plots (Friedman, 2001) that show
+Unlike traditional Partial Dependence Plots [@friedman2001greedy] that show
 expected predictions, FCODs show the conditional empirical distribution of
 each conformal outcome (SC, SI, TS0, TS1) as a function of feature values,
 with bootstrap confidence intervals.

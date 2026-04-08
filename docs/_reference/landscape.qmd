@@ -55,7 +55,7 @@ identifying research implementation opportunities.
 | CQR (quantile regression) | Yes | Yes | - | Yes | Yes | - |
 | Normalized Conformal | Yes | - | Yes | - | Yes | Yes |
 | Jackknife+ | Yes | Yes | - | - | - | - |
-| CV+ | - | Yes | - | - | Yes | - |
+| CV+ | Yes | Yes | - | - | Yes | - |
 | Jackknife+-after-Bootstrap | - | Yes | - | - | - | - |
 | Multi-output Regression | Yes | - | - | - | - | - |
 | Conformal Predictive Distributions | Yes | Yes | Yes | - | - | - |
