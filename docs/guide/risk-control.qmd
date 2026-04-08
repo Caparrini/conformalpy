@@ -2,17 +2,32 @@
 title: "Conformal Risk Control"
 ---
 
-Standard conformal prediction controls **coverage**: P(Y in C(X)) >= 1-alpha.
-Conformal Risk Control (CRC) extends this to control **expected loss**:
-E[L(Y, C(X))] <= alpha for any monotone loss function L.
+Standard conformal prediction controls **coverage**: $P(Y \in C(X)) \geq 1 - \alpha$.
+Conformal Risk Control (CRC) [@angelopoulos2022conformal] extends this
+to control the **expected per-sample loss** $\mathbb{E}[L(Y, C(X))] \leq \alpha$
+for any loss function $L$ that is monotone non-increasing in set size
+(larger sets ⇒ smaller loss) and bounded in $[0, B]$.
 
 ## The Risk Control Guarantee
 
-For any monotone loss function L (where larger sets reduce loss):
+Given a calibration set of size $n$ and a one-parameter family
+$\{ C_\lambda \}$ of nested prediction-set rules (larger $\lambda$ ⇒
+larger sets ⇒ smaller loss), CRC selects
 
-$$\mathbb{E}[L(Y_{n+1}, C(X_{n+1}))] \leq \alpha$$
+$$
+  \hat{\lambda} \;=\; \inf \Bigl\{ \lambda \;:\;
+    \frac{n \, \hat{R}(\lambda) + B}{n + 1} \;\leq\; \alpha \Bigr\},
+$$
 
-This holds with finite-sample correction for exchangeable data.
+where $\hat{R}(\lambda) = \frac{1}{n}\sum_{i=1}^n L(y_i, C_\lambda(x_i))$
+is the empirical risk on the calibration set. With this choice the
+test-time guarantee is
+
+$$\mathbb{E}\bigl[L(Y_{n+1}, C_{\hat{\lambda}}(X_{n+1}))\bigr] \;\leq\; \alpha,$$
+
+and holds in finite samples for exchangeable data. Picking the
+*smallest* valid $\lambda$ yields the *smallest* prediction sets that
+still meet the bound.
 
 ## Basic Usage
 
@@ -23,21 +38,30 @@ from conformalpy.risk_control import ConformalRiskController, fnr_loss
 # Train base model
 model = RandomForestClassifier().fit(X_train, y_train)
 
-# Control False Negative Rate at 5%
+# Control the marginal FNR-loss at 5%
 crc = ConformalRiskController(
     model=model,
     loss_function=fnr_loss,
-    alpha=0.05,  # Target: E[FNR] <= 5%
+    alpha=0.05,  # Target: E[fnr_loss] <= 5%
 )
 crc.calibrate(X_calib, y_calib)
 
-# Get prediction sets with controlled FNR
+# Get prediction sets with controlled FNR-loss
 pred_sets = crc.predict(X_test)
 
-# Verify: FNR should be <= 5%
+# CRC controls the *marginal* mean of the per-sample loss (not the
+# conditional FNR among positives). For `fnr_loss` this equals
+# P(Y = positive AND positive ∉ C(X)).
 losses = fnr_loss(y_test, pred_sets)
-fnr = losses[y_test == 1].mean()  # FNR only applies to positives
-print(f"FNR: {fnr:.1%}")
+marginal_fnr_loss = losses.mean()
+print(f"Marginal E[fnr_loss]: {marginal_fnr_loss:.1%}  (CRC bound: 5%)")
+
+# If you want the *conditional* FNR — P(positive ∉ C | Y = positive) —
+# divide by the positive prevalence; it can exceed alpha when positives
+# are rare.
+positives = y_test == 1
+conditional_fnr = losses[positives].mean()
+print(f"Conditional FNR | Y=1: {conditional_fnr:.1%}")
 ```
 
 ## Available Loss Functions

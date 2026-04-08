@@ -241,8 +241,23 @@ for a complete CPD workflow.
 
 ## Jackknife+ (LOO/CV+)
 
-Jackknife+ uses leave-one-out (LOO) cross-validation to compute residuals,
-allowing all data to be used for both training and calibration:
+Jackknife+ [@barber2021predictive] is a true cross-conformal procedure,
+not split conformal with cross-validated residuals. Concretely:
+
+1. The data is partitioned into $K$ folds (with $K = n$ for the
+   leave-one-out variant). For each fold $i$, a model
+   $\hat{\mu}_{-i}$ is trained on the other folds and the
+   out-of-fold residual
+   $R_i = \lvert y_i - \hat{\mu}_{-i}(x_i) \rvert$ is recorded.
+2. **At test time the per-fold predictors are kept and used.** For
+   a new $x_{n+1}$ the prediction interval is built from the
+   $\lceil \alpha (n+1) \rceil$-th and
+   $\lceil (1 - \alpha) (n+1) \rceil$-th order statistics of
+   $\{ \hat{\mu}_{-i}(x_{n+1}) \pm R_i : i = 1, \dots, n \}$,
+   not from a single quantile applied to a refit full-data model.
+
+This is what gives jackknife+ its $1 - 2\alpha$ coverage guarantee
+without ever holding out a calibration set:
 
 ```python
 from sklearn.ensemble import RandomForestRegressor
@@ -352,9 +367,11 @@ marginal_covs = cr.marginal_coverage(X_test, y_test)
 | `bonferroni` | Joint (conservative) | Medium | Few targets, simple |
 | `max_residual` | Joint (exact) | Tightest joint | Different scales |
 
-The `max_residual` strategy normalizes residuals by each target's MAD
-(Median Absolute Deviation), making it scale-invariant and suitable for
-targets with very different magnitudes.
+The `max_residual` strategy normalizes each target's residuals by the
+median of its absolute residuals (a robust scale estimator —
+*not* the median absolute deviation about the median), making the joint
+score scale-invariant and suitable for targets with very different
+magnitudes.
 
 See [multi-output regression example](../examples/regression/multi-output.qmd) for a
 complete multi-output regression example.
