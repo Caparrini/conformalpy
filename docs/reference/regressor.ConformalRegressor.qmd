@@ -1,0 +1,216 @@
+# regressor.ConformalRegressor { #conformalpy.regressor.ConformalRegressor }
+
+```python
+regressor.ConformalRegressor(model, alpha=0.1, verbose=0, callbacks=None)
+```
+
+Conformal regressor using split (inductive) conformal prediction.
+
+Wraps a fitted regression model and provides prediction intervals
+with finite-sample coverage guarantees.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type   | Description                                                                                                                     | Default    |
+|--------|--------|---------------------------------------------------------------------------------------------------------------------------------|------------|
+| model  | object | A fitted regression model with a `predict` method.                                                                              | _required_ |
+| alpha  | float  | Miscoverage level. The prediction intervals will contain the true value with probability at least 1 - alpha. Must be in (0, 1). | `0.1`      |
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name                | Type       | Description                                                                                   |
+|---------------------|------------|-----------------------------------------------------------------------------------------------|
+| qhat_               | float      | The calibrated quantile threshold for interval construction. Set after calling `calibrate()`. |
+| calibration_scores_ | np.ndarray | The nonconformity scores from calibration data. Set after calling `calibrate()`.              |
+| n_calib_            | int        | Number of calibration samples used. Set after calling `calibrate()`.                          |
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from sklearn.ensemble import RandomForestRegressor
+>>> from conformalpy.regressor import ConformalRegressor
+>>>
+>>> # Train base model
+>>> model = RandomForestRegressor().fit(X_train, y_train)
+>>>
+>>> # Create and calibrate conformal regressor
+>>> cr = ConformalRegressor(model=model, alpha=0.1)
+>>> cr.calibrate(X_calib, y_calib)
+>>>
+>>> # Get prediction intervals
+>>> intervals = cr.predict_interval(X_test)
+>>> # intervals[:, 0] = lower bounds
+>>> # intervals[:, 1] = upper bounds
+```
+
+## Notes {.doc-section .doc-section-notes}
+
+The split conformal method uses absolute residuals as nonconformity scores:
+
+.. math::
+
+    s_i = |y_i - \hat{y}_i|
+
+The quantile threshold is computed as:
+
+.. math::
+
+    \hat{q} = \text{Quantile}\left(s_1, ..., s_n; \frac{\lceil (n+1)(1-\alpha) \rceil}{n}\right)
+
+Prediction intervals are then:
+
+.. math::
+
+    C(x) = [\hat{y}(x) - \hat{q}, \hat{y}(x) + \hat{q}]
+
+## References {.doc-section .doc-section-references}
+
+.. [1] Vovk, V., Gammerman, A., & Shafer, G. (2005).
+       Algorithmic Learning in a Random World. Springer.
+.. [2] Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L. (2018).
+       Distribution-free predictive inference for regression.
+       Journal of the American Statistical Association, 113(523), 1094-1111.
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [calibrate](#conformalpy.regressor.ConformalRegressor.calibrate) | Calibrate the conformal regressor on held-out data. |
+| [fit](#conformalpy.regressor.ConformalRegressor.fit) | Alias for calibrate() for sklearn API compatibility. |
+| [get_qhat](#conformalpy.regressor.ConformalRegressor.get_qhat) | Get the calibrated quantile threshold. |
+| [predict](#conformalpy.regressor.ConformalRegressor.predict) | Return point predictions from the base model. |
+| [predict_interval](#conformalpy.regressor.ConformalRegressor.predict_interval) | Predict intervals for new samples. |
+| [score](#conformalpy.regressor.ConformalRegressor.score) | Compute coverage score on test data. |
+
+### calibrate { #conformalpy.regressor.ConformalRegressor.calibrate }
+
+```python
+regressor.ConformalRegressor.calibrate(X, y)
+```
+
+Calibrate the conformal regressor on held-out data.
+
+Computes nonconformity scores (absolute residuals) and the
+quantile threshold for constructing prediction intervals.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                         | Default    |
+|--------|---------------------------------------------|-------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Calibration features.               | _required_ |
+| y      | array-like of shape (n_samples,)            | True target values for calibration. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                             | Description                                                            |
+|--------|----------------------------------|------------------------------------------------------------------------|
+| scores | np.ndarray of shape (n_samples,) | Nonconformity scores (absolute residuals) for each calibration sample. |
+
+### fit { #conformalpy.regressor.ConformalRegressor.fit }
+
+```python
+regressor.ConformalRegressor.fit(X, y)
+```
+
+Alias for calibrate() for sklearn API compatibility.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                         | Default    |
+|--------|---------------------------------------------|-------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Calibration features.               | _required_ |
+| y      | array-like of shape (n_samples,)            | True target values for calibration. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type               | Description                       |
+|--------|--------------------|-----------------------------------|
+| self   | ConformalRegressor | Returns self for method chaining. |
+
+### get_qhat { #conformalpy.regressor.ConformalRegressor.get_qhat }
+
+```python
+regressor.ConformalRegressor.get_qhat()
+```
+
+Get the calibrated quantile threshold.
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description                                         |
+|--------|--------|-----------------------------------------------------|
+| qhat   | float  | The calibrated threshold for interval construction. |
+
+#### Raises {.doc-section .doc-section-raises}
+
+| Name   | Type       | Description                   |
+|--------|------------|-------------------------------|
+|        | ValueError | If called before calibration. |
+
+### predict { #conformalpy.regressor.ConformalRegressor.predict }
+
+```python
+regressor.ConformalRegressor.predict(X)
+```
+
+Return point predictions from the base model.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                     | Default    |
+|--------|---------------------------------------------|---------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Features of samples to predict. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name        | Type                             | Description                            |
+|-------------|----------------------------------|----------------------------------------|
+| predictions | np.ndarray of shape (n_samples,) | Point predictions from the base model. |
+
+### predict_interval { #conformalpy.regressor.ConformalRegressor.predict_interval }
+
+```python
+regressor.ConformalRegressor.predict_interval(X, *, alpha=None)
+```
+
+Predict intervals for new samples.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                                                                                                                                   | Default    |
+|--------|---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Features of samples to predict.                                                                                                                               | _required_ |
+| alpha  | float, list of float, or None               | Significance level(s) for prediction. If None, uses self.alpha from init. If scalar, returns (n_samples, 2). If array-like, returns (n_samples, 2, n_alphas). | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name      | Type       | Description                                                                                                                                            |
+|-----------|------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| intervals | np.ndarray | If alpha is None or scalar: shape (n_samples, 2). If alpha is array: shape (n_samples, 2, n_alphas). Column 0 is lower bound, column 1 is upper bound. |
+
+#### Raises {.doc-section .doc-section-raises}
+
+| Name   | Type       | Description                   |
+|--------|------------|-------------------------------|
+|        | ValueError | If called before calibration. |
+
+### score { #conformalpy.regressor.ConformalRegressor.score }
+
+```python
+regressor.ConformalRegressor.score(X, y)
+```
+
+Compute coverage score on test data.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description         | Default    |
+|--------|---------------------------------------------|---------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features.      | _required_ |
+| y      | array-like of shape (n_samples,)            | True target values. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name     | Type   | Description                                                                  |
+|----------|--------|------------------------------------------------------------------------------|
+| coverage | float  | Proportion of samples where true value falls within the prediction interval. |

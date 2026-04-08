@@ -1,0 +1,279 @@
+# regressor.MultiOutputConformalRegressor { #conformalpy.regressor.MultiOutputConformalRegressor }
+
+```python
+regressor.MultiOutputConformalRegressor(model, alpha=0.1, strategy='bonferroni')
+```
+
+Conformal regressor for multi-output (multi-target) regression.
+
+Produces prediction intervals for multiple targets simultaneously,
+with either marginal (per-target) or joint coverage guarantees.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name     | Type                                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Default      |
+|----------|--------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| model    | object                               | A fitted multi-output regression model with a `predict` method that returns shape ``(n_samples, n_targets)``.                                                                                                                                                                                                                                                                                                                                                                  | _required_   |
+| alpha    | float                                | Miscoverage level. The prediction intervals will contain the true values with probability at least ``1 - alpha``. Must be in ``(0, 1)``.                                                                                                                                                                                                                                                                                                                                       | `0.1`        |
+| strategy | (marginal, bonferroni, max_residual) | Coverage strategy:  - ``'marginal'``: Each target gets its own interval at level   ``1 - alpha``. No joint coverage guarantee. - ``'bonferroni'``: Each target uses ``alpha / n_targets``,   giving joint coverage at least ``1 - alpha`` via Bonferroni   correction. Conservative but simple. - ``'max_residual'``: Uses ``max_j \|y_j - hat{y}_j\| / sigma_j``   as a single joint nonconformity score. Provides exact joint   coverage for rectangular prediction regions. | `'marginal'` |
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name                | Type                             | Description                                                                                                                                                                 |
+|---------------------|----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| qhat_               | np.ndarray or float              | Calibrated quantile threshold(s). For ``'marginal'`` and ``'bonferroni'``, shape ``(n_targets,)``. For ``'max_residual'``, a scalar.                                        |
+| calibration_scores_ | np.ndarray                       | Nonconformity scores from calibration data. For ``'marginal'``/``'bonferroni'``: shape ``(n_calib, n_targets)``. For ``'max_residual'``: shape ``(n_calib,)``.              |
+| n_calib_            | int                              | Number of calibration samples used.                                                                                                                                         |
+| n_targets_          | int                              | Number of output targets.                                                                                                                                                   |
+| target_scales_      | np.ndarray of shape (n_targets,) | Per-target MAD (Median Absolute Deviation) used for normalization in the ``'max_residual'`` strategy. For ``'marginal'`` and ``'bonferroni'``, all ones (no normalization). |
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from sklearn.multioutput import MultiOutputRegressor
+>>> from sklearn.ensemble import RandomForestRegressor
+>>> from conformalpy.regressor import MultiOutputConformalRegressor
+>>>
+>>> # Train a multi-output model
+>>> model = MultiOutputRegressor(RandomForestRegressor())
+>>> model.fit(X_train, y_train)  # y_train shape: (n_samples, n_targets)
+>>>
+>>> # Create conformal regressor
+>>> cr = MultiOutputConformalRegressor(model=model, alpha=0.1)
+>>> cr.calibrate(X_calib, y_calib)
+>>>
+>>> # Get prediction intervals for all targets
+>>> intervals = cr.predict_interval(X_test)
+>>> # intervals shape: (n_samples, 2, n_targets)
+>>> # intervals[:, 0, :] = lower bounds
+>>> # intervals[:, 1, :] = upper bounds
+```
+
+## Notes {.doc-section .doc-section-notes}
+
+**Coverage Guarantees:**
+
+- **Marginal**: Each target individually satisfies
+  ``P(Y_j in C_j(X)) >= 1 - alpha`` but the joint probability
+  may be lower.
+- **Bonferroni**: Joint coverage ``P(Y in C(X)) >= 1 - alpha``
+  via the union bound. Conservative: the actual joint coverage
+  is typically higher than ``1 - alpha``.
+- **Max residual**: Exact joint coverage for rectangular prediction
+  regions using ``max_j |r_j| / sigma_j`` as the nonconformity score.
+
+**When to use which strategy:**
+
+- ``'marginal'``: When per-target coverage is sufficient, or targets
+  are nearly independent.
+- ``'bonferroni'``: When joint coverage is needed and you want a
+  simple, guaranteed approach. Best for small ``n_targets``.
+- ``'max_residual'``: When you want tight joint rectangular regions.
+  Best when targets have similar scales or are correlated.
+
+## References {.doc-section .doc-section-references}
+
+.. [1] Lei, J. & Wasserman, L. (2014).
+       "Distribution-free prediction bands for non-parametric regression."
+       Journal of the Royal Statistical Society: Series B, 76(1), 71-96.
+.. [2] Messoudi, S., Destercke, S., & Rousseau, S. (2021).
+       "Copula-based conformal prediction for multi-target regression."
+       Pattern Recognition, 120, 108101.
+
+## See Also {.doc-section .doc-section-see-also}
+
+ConformalRegressor : Single-output conformal regressor.
+CQR : Conformalized Quantile Regression (single-output).
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [average_interval_width](#conformalpy.regressor.MultiOutputConformalRegressor.average_interval_width) | Compute average interval width for each target. |
+| [calibrate](#conformalpy.regressor.MultiOutputConformalRegressor.calibrate) | Calibrate the conformal regressor on held-out data. |
+| [fit](#conformalpy.regressor.MultiOutputConformalRegressor.fit) | Alias for calibrate() for sklearn API compatibility. |
+| [get_qhat](#conformalpy.regressor.MultiOutputConformalRegressor.get_qhat) | Get the calibrated quantile threshold(s). |
+| [marginal_coverage](#conformalpy.regressor.MultiOutputConformalRegressor.marginal_coverage) | Compute per-target marginal coverage. |
+| [predict](#conformalpy.regressor.MultiOutputConformalRegressor.predict) | Return point predictions from the base model. |
+| [predict_interval](#conformalpy.regressor.MultiOutputConformalRegressor.predict_interval) | Predict intervals for new multi-output samples. |
+| [score](#conformalpy.regressor.MultiOutputConformalRegressor.score) | Compute joint coverage score on test data. |
+
+### average_interval_width { #conformalpy.regressor.MultiOutputConformalRegressor.average_interval_width }
+
+```python
+regressor.MultiOutputConformalRegressor.average_interval_width(X)
+```
+
+Compute average interval width for each target.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description          | Default    |
+|--------|---------------------------------------------|----------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Features of samples. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                             | Description                             |
+|--------|----------------------------------|-----------------------------------------|
+| widths | np.ndarray of shape (n_targets,) | Average interval width for each target. |
+
+### calibrate { #conformalpy.regressor.MultiOutputConformalRegressor.calibrate }
+
+```python
+regressor.MultiOutputConformalRegressor.calibrate(X, y)
+```
+
+Calibrate the conformal regressor on held-out data.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                     | Default    |
+|--------|---------------------------------------------|-------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Calibration features.                           | _required_ |
+| y      | array-like of shape (n_samples, n_targets)  | True target values for calibration. Must be 2D. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type       | Description                                                                  |
+|--------|------------|------------------------------------------------------------------------------|
+| scores | np.ndarray | Nonconformity scores for each calibration sample. Shape depends on strategy. |
+
+#### Raises {.doc-section .doc-section-raises}
+
+| Name   | Type       | Description                                     |
+|--------|------------|-------------------------------------------------|
+|        | ValueError | If ``y`` is not 2D or has fewer than 2 targets. |
+
+### fit { #conformalpy.regressor.MultiOutputConformalRegressor.fit }
+
+```python
+regressor.MultiOutputConformalRegressor.fit(X, y)
+```
+
+Alias for calibrate() for sklearn API compatibility.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                         | Default    |
+|--------|---------------------------------------------|-------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Calibration features.               | _required_ |
+| y      | array-like of shape (n_samples, n_targets)  | True target values for calibration. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                          | Description                       |
+|--------|-------------------------------|-----------------------------------|
+| self   | MultiOutputConformalRegressor | Returns self for method chaining. |
+
+### get_qhat { #conformalpy.regressor.MultiOutputConformalRegressor.get_qhat }
+
+```python
+regressor.MultiOutputConformalRegressor.get_qhat()
+```
+
+Get the calibrated quantile threshold(s).
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                | Description                                                                                               |
+|--------|---------------------|-----------------------------------------------------------------------------------------------------------|
+| qhat   | np.ndarray or float | For ``'marginal'`` and ``'bonferroni'``: array of shape ``(n_targets,)``. For ``'max_residual'``: scalar. |
+
+#### Raises {.doc-section .doc-section-raises}
+
+| Name   | Type       | Description                   |
+|--------|------------|-------------------------------|
+|        | ValueError | If called before calibration. |
+
+### marginal_coverage { #conformalpy.regressor.MultiOutputConformalRegressor.marginal_coverage }
+
+```python
+regressor.MultiOutputConformalRegressor.marginal_coverage(X, y)
+```
+
+Compute per-target marginal coverage.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description         | Default    |
+|--------|---------------------------------------------|---------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features.      | _required_ |
+| y      | array-like of shape (n_samples, n_targets)  | True target values. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name      | Type                             | Description                            |
+|-----------|----------------------------------|----------------------------------------|
+| coverages | np.ndarray of shape (n_targets,) | Coverage for each target individually. |
+
+### predict { #conformalpy.regressor.MultiOutputConformalRegressor.predict }
+
+```python
+regressor.MultiOutputConformalRegressor.predict(X)
+```
+
+Return point predictions from the base model.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                     | Default    |
+|--------|---------------------------------------------|---------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Features of samples to predict. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name        | Type                                       | Description                            |
+|-------------|--------------------------------------------|----------------------------------------|
+| predictions | np.ndarray of shape (n_samples, n_targets) | Point predictions from the base model. |
+
+### predict_interval { #conformalpy.regressor.MultiOutputConformalRegressor.predict_interval }
+
+```python
+regressor.MultiOutputConformalRegressor.predict_interval(X, *, alpha=None)
+```
+
+Predict intervals for new multi-output samples.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                                                                                                                                                                         | Default    |
+|--------|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Features of samples to predict.                                                                                                                                                                     | _required_ |
+| alpha  | float, list of float, or None               | Significance level(s) for prediction. If ``None``, uses ``self.alpha`` from init. If scalar, returns ``(n_samples, 2, n_targets)``. If array-like, returns ``(n_samples, 2, n_targets, n_alphas)``. | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name      | Type       | Description                                                                                                                                                                       |
+|-----------|------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| intervals | np.ndarray | If alpha is None or scalar:     shape ``(n_samples, 2, n_targets)`` If alpha is array:     shape ``(n_samples, 2, n_targets, n_alphas)``  Dimension 1: ``[lower, upper]`` bounds. |
+
+#### Raises {.doc-section .doc-section-raises}
+
+| Name   | Type       | Description                   |
+|--------|------------|-------------------------------|
+|        | ValueError | If called before calibration. |
+
+### score { #conformalpy.regressor.MultiOutputConformalRegressor.score }
+
+```python
+regressor.MultiOutputConformalRegressor.score(X, y)
+```
+
+Compute joint coverage score on test data.
+
+For all strategies, this returns the proportion of samples where
+**all** targets fall within their respective intervals.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description         | Default    |
+|--------|---------------------------------------------|---------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features.      | _required_ |
+| y      | array-like of shape (n_samples, n_targets)  | True target values. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name           | Type   | Description                                          |
+|----------------|--------|------------------------------------------------------|
+| joint_coverage | float  | Proportion of samples where all targets are covered. |

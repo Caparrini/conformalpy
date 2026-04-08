@@ -1,0 +1,24 @@
+# plots.plot_coverage_vs_confidence { #conformalpy.plots.plot_coverage_vs_confidence }
+
+```python
+plots.plot_coverage_vs_confidence(
+    summary_df,
+    title='Coverage and Prediction Set Composition',
+)
+```
+
+Plot empirical coverage and prediction set type proportions against confidence level.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name       | Type         | Description                                                                                                               | Default                                     |
+|------------|--------------|---------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
+| summary_df | pd.DataFrame | Must contain columns: ['Confidence', 'Coverage', 'One_Class_Correct', 'One_Class_Incorrect', 'Two_Class_Sets', 'No_Sets'] | _required_                                  |
+| title      | str          | Title of the plot.                                                                                                        | `'Coverage and Prediction Set Composition'` |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                     | Description        |
+|--------|--------------------------|--------------------|
+| fig    | matplotlib.figure.Figure | The figure object. |
+| ax     | matplotlib.axes.Axes     | The axes object.   |

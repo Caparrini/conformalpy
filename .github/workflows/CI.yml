@@ -82,6 +82,10 @@ jobs:
         working-directory: docs
         run: uv run quartodoc build
 
+      - name: Ensure API reference files are up to date
+        working-directory: docs
+        run: git diff --exit-code -- reference
+
       - name: Render documentation
         working-directory: docs
         run: uv run quarto render

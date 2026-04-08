@@ -1,0 +1,60 @@
+# plots.plot_singleton_confusion_matrix { #conformalpy.plots.plot_singleton_confusion_matrix }
+
+```python
+plots.plot_singleton_confusion_matrix(
+    prediction_sets,
+    y_true,
+    *,
+    class_names=None,
+    ax=None,
+    cmap='Blues',
+    show_percentages=True,
+    show_composition=True,
+    figsize=(12, 5),
+    title=None,
+)
+```
+
+Plot visualization of singleton prediction confusion matrix.
+
+Creates a two-panel visualization:
+1. Heatmap of the confusion matrix for singleton predictions
+2. Stacked bar chart showing SC/SI composition
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name             | Type                             | Description                                                                                                                            | Default    |
+|------------------|----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|------------|
+| prediction_sets  | list of sets or lists            | Conformal prediction sets, one per sample.                                                                                             | _required_ |
+| y_true           | array-like of shape (n_samples,) | True binary labels (0 or 1).                                                                                                           | _required_ |
+| class_names      | dict                             | Mapping from class labels to names for display. E.g., ``{0: "approve", 1: "reject"}``. If None, uses ``{0: "class_0", 1: "class_1"}``. | `None`     |
+| ax               | array of matplotlib.axes.Axes    | If provided, must be an array of 2 axes to plot on. If None, creates a new figure with 2 subplots.                                     | `None`     |
+| cmap             | str                              | Colormap for the heatmap.                                                                                                              | `"Blues"`  |
+| show_percentages | bool                             | If True, show percentages alongside counts in heatmap cells.                                                                           | `True`     |
+| show_composition | bool                             | If True, include the second subplot showing SC/SI composition. If False, only plot the confusion matrix.                               | `True`     |
+| figsize          | tuple                            | Figure size if creating new figure.                                                                                                    | `(12, 5)`  |
+| title            | str                              | Main title for the figure.                                                                                                             | `None`     |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                          | Description        |
+|--------|-------------------------------|--------------------|
+| fig    | matplotlib.figure.Figure      | The figure object. |
+| axes   | array of matplotlib.axes.Axes | The axes objects.  |
+
+## See Also {.doc-section .doc-section-see-also}
+
+conformalpy.outcomes.singleton_confusion_matrix : Compute the confusion matrix.
+conformalpy.outcomes.singleton_confusion_report : Text report.
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from conformalpy.plots import plot_singleton_confusion_matrix
+>>> prediction_sets = [{0}, {1}, {0}, {1}, {0, 1}]
+>>> y_true = [0, 0, 1, 1, 0]
+>>> fig, axes = plot_singleton_confusion_matrix(
+...     prediction_sets, y_true,
+...     class_names={0: "approve", 1: "reject"}
+... )
+```

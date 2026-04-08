@@ -1,0 +1,142 @@
+# regressor.PredictiveDistribution { #conformalpy.regressor.PredictiveDistribution }
+
+```python
+regressor.PredictiveDistribution(point_prediction, calibration_residuals, n_cal)
+```
+
+A conformal predictive distribution for a single test point.
+
+This represents a step-function CDF that can be evaluated at any y value.
+The CDF is computed from calibration residuals and the test point prediction.
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name                  | Type    | Description                                            |
+|-----------------------|---------|--------------------------------------------------------|
+| point_prediction      | float   | The base model's point prediction for this test point. |
+| calibration_residuals | ndarray | Sorted residuals from calibration data.                |
+| n_cal                 | int     | Number of calibration points.                          |
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [cdf](#conformalpy.regressor.PredictiveDistribution.cdf) | Evaluate the CDF at y: P(Y <= y). |
+| [interval](#conformalpy.regressor.PredictiveDistribution.interval) | Compute (1-alpha) prediction interval. |
+| [mean](#conformalpy.regressor.PredictiveDistribution.mean) | Compute the mean of the predictive distribution. |
+| [pdf_approx](#conformalpy.regressor.PredictiveDistribution.pdf_approx) | Approximate PDF using kernel density smoothing. |
+| [quantile](#conformalpy.regressor.PredictiveDistribution.quantile) | Compute the tau-th quantile of the predictive distribution. |
+| [std](#conformalpy.regressor.PredictiveDistribution.std) | Compute the standard deviation of the predictive distribution. |
+
+### cdf { #conformalpy.regressor.PredictiveDistribution.cdf }
+
+```python
+regressor.PredictiveDistribution.cdf(y)
+```
+
+Evaluate the CDF at y: P(Y <= y).
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type             | Description                            | Default    |
+|--------|------------------|----------------------------------------|------------|
+| y      | float or ndarray | Value(s) at which to evaluate the CDF. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type             | Description             |
+|--------|------------------|-------------------------|
+|        | float or ndarray | CDF value(s) in [0, 1]. |
+
+### interval { #conformalpy.regressor.PredictiveDistribution.interval }
+
+```python
+regressor.PredictiveDistribution.interval(alpha=0.1)
+```
+
+Compute (1-alpha) prediction interval.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type   | Description        | Default   |
+|--------|--------|--------------------|-----------|
+| alpha  | float  | Miscoverage level. | `0.1`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                  | Description                            |
+|--------|-----------------------|----------------------------------------|
+|        | tuple\[float, float\] | (lower, upper) bounds of the interval. |
+
+### mean { #conformalpy.regressor.PredictiveDistribution.mean }
+
+```python
+regressor.PredictiveDistribution.mean()
+```
+
+Compute the mean of the predictive distribution.
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description                                                     |
+|--------|--------|-----------------------------------------------------------------|
+|        | float  | Mean value (equal to point prediction for symmetric residuals). |
+
+### pdf_approx { #conformalpy.regressor.PredictiveDistribution.pdf_approx }
+
+```python
+regressor.PredictiveDistribution.pdf_approx(y, bandwidth=None)
+```
+
+Approximate PDF using kernel density smoothing.
+
+The conformal predictive distribution is a step function, so the
+true PDF is a sum of delta functions. This method provides a
+smoothed approximation using kernel density estimation.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name      | Type    | Description                                      | Default    |
+|-----------|---------|--------------------------------------------------|------------|
+| y         | ndarray | Values at which to evaluate the approximate PDF. | _required_ |
+| bandwidth | float   | Kernel bandwidth. If None, uses Scott's rule.    | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type    | Description             |
+|--------|---------|-------------------------|
+|        | ndarray | Approximate PDF values. |
+
+### quantile { #conformalpy.regressor.PredictiveDistribution.quantile }
+
+```python
+regressor.PredictiveDistribution.quantile(tau)
+```
+
+Compute the tau-th quantile of the predictive distribution.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type             | Description                  | Default    |
+|--------|------------------|------------------------------|------------|
+| tau    | float or ndarray | Quantile level(s) in [0, 1]. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type             | Description        |
+|--------|------------------|--------------------|
+|        | float or ndarray | Quantile value(s). |
+
+### std { #conformalpy.regressor.PredictiveDistribution.std }
+
+```python
+regressor.PredictiveDistribution.std()
+```
+
+Compute the standard deviation of the predictive distribution.
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description         |
+|--------|--------|---------------------|
+|        | float  | Standard deviation. |

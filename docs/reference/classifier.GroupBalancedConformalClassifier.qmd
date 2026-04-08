@@ -1,0 +1,184 @@
+# classifier.GroupBalancedConformalClassifier { #conformalpy.classifier.GroupBalancedConformalClassifier }
+
+```python
+classifier.GroupBalancedConformalClassifier(
+    model=None,
+    alpha=0.1,
+    nonconformity_function=None,
+)
+```
+
+Group-balanced conformal prediction with fairness guarantees.
+
+Calibrates separate quantile thresholds per group. At prediction time:
+
+- **With group labels**: uses per-group thresholds (exact group-conditional
+  coverage).
+- **Without group labels**: uses the most conservative threshold across all
+  groups (guarantees coverage for every group simultaneously).
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name                   | Type      | Description                                                                                                                                   | Default   |
+|------------------------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------|-----------|
+| model                  | estimator | Fitted classifier with ``predict_proba()`` method.                                                                                            | `None`    |
+| alpha                  | float     | Significance level. Target coverage is ``1 - alpha``.                                                                                         | `0.1`     |
+| nonconformity_function | callable  | Function to compute nonconformity scores with signature ``func(y_true, y_prob) -> scores``. If None, uses ``1 - P(y_true \| x)`` (LAC score). | `None`    |
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name            | Type    | Description                                                  |
+|-----------------|---------|--------------------------------------------------------------|
+| qhat_per_group_ | dict    | Calibrated quantile threshold per group.                     |
+| qhat_global_    | float   | Conservative global threshold (max of per-group thresholds). |
+| groups_         | ndarray | Unique group labels from calibration.                        |
+| n_groups_       | int     | Number of groups.                                            |
+| group_sizes_    | dict    | Number of calibration samples per group.                     |
+| classes_        | ndarray | Unique class labels.                                         |
+| n_classes_      | int     | Number of classes.                                           |
+
+## References {.doc-section .doc-section-references}
+
+.. [1] Romano, Y., Sesia, M., & Candès, E. J. (2020).
+       "With Malice Toward None: Assessing Uncertainty via Equalized Coverage."
+.. [2] Vovk, V. (2005). "Algorithmic Learning in a Random World."
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from sklearn.ensemble import RandomForestClassifier
+>>> from conformalpy.classifier import GroupBalancedConformalClassifier
+>>>
+>>> model = RandomForestClassifier().fit(X_train, y_train)
+>>> gbcc = GroupBalancedConformalClassifier(model=model, alpha=0.1)
+>>> gbcc.calibrate(X_calib, y_calib, groups=groups_calib)
+>>>
+>>> # With group labels: per-group coverage
+>>> pred_sets = gbcc.predict(X_test, groups=groups_test)
+>>>
+>>> # Without group labels: conservative (covers all groups)
+>>> pred_sets = gbcc.predict(X_test)
+```
+
+## See Also {.doc-section .doc-section-see-also}
+
+ConformalClassifier : Standard conformal prediction with optional Mondrian.
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [calibrate](#conformalpy.classifier.GroupBalancedConformalClassifier.calibrate) | Calibrate per-group quantiles. |
+| [fit](#conformalpy.classifier.GroupBalancedConformalClassifier.fit) | Fit (calibrate) the classifier. Alias for ``calibrate()``. |
+| [predict](#conformalpy.classifier.GroupBalancedConformalClassifier.predict) | Generate prediction sets. |
+| [score](#conformalpy.classifier.GroupBalancedConformalClassifier.score) | Compute empirical coverage on test data. |
+
+### calibrate { #conformalpy.classifier.GroupBalancedConformalClassifier.calibrate }
+
+```python
+classifier.GroupBalancedConformalClassifier.calibrate(
+    X_calib,
+    y_calib,
+    *,
+    groups,
+)
+```
+
+Calibrate per-group quantiles.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name    | Type                                        | Description                                         | Default    |
+|---------|---------------------------------------------|-----------------------------------------------------|------------|
+| X_calib | array-like of shape (n_samples, n_features) | Calibration features.                               | _required_ |
+| y_calib | array-like of shape (n_samples,)            | Calibration labels.                                 | _required_ |
+| groups  | array-like of shape (n_samples,)            | Group labels for each calibration sample. Required. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                             | Description                       |
+|--------|----------------------------------|-----------------------------------|
+| self   | GroupBalancedConformalClassifier | Returns self for method chaining. |
+
+#### Raises {.doc-section .doc-section-raises}
+
+| Name   | Type       | Description                            |
+|--------|------------|----------------------------------------|
+|        | ValueError | If any group has fewer than 2 samples. |
+
+### fit { #conformalpy.classifier.GroupBalancedConformalClassifier.fit }
+
+```python
+classifier.GroupBalancedConformalClassifier.fit(X_calib, y_calib, *, groups)
+```
+
+Fit (calibrate) the classifier. Alias for ``calibrate()``.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name    | Type                                        | Description           | Default    |
+|---------|---------------------------------------------|-----------------------|------------|
+| X_calib | array-like of shape (n_samples, n_features) | Calibration features. | _required_ |
+| y_calib | array-like of shape (n_samples,)            | Calibration labels.   | _required_ |
+| groups  | array-like of shape (n_samples,)            | Group labels.         | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                             | Description   |
+|--------|----------------------------------|---------------|
+| self   | GroupBalancedConformalClassifier |               |
+
+### predict { #conformalpy.classifier.GroupBalancedConformalClassifier.predict }
+
+```python
+classifier.GroupBalancedConformalClassifier.predict(
+    X,
+    *,
+    alpha=None,
+    groups=None,
+)
+```
+
+Generate prediction sets.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                                                                                                                                             | Default    |
+|--------|---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Input features.                                                                                                                                                         | _required_ |
+| alpha  | float, list of float, or None               | Significance level(s). If None, uses ``self.alpha``. If scalar, returns ``list[list[int]]``. If array-like, returns ``(n_samples, n_classes, n_alphas)`` boolean array. | `None`     |
+| groups | array-like of shape (n_samples,)            | Group labels for each test sample. If None, uses the conservative global threshold. If provided, uses per-group thresholds.                                             | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                           | Description      |
+|--------|--------------------------------|------------------|
+|        | list of list of int or ndarray | Prediction sets. |
+
+#### Raises {.doc-section .doc-section-raises}
+
+| Name   | Type       | Description                                               |
+|--------|------------|-----------------------------------------------------------|
+|        | ValueError | If a group in ``groups`` was not seen during calibration. |
+
+### score { #conformalpy.classifier.GroupBalancedConformalClassifier.score }
+
+```python
+classifier.GroupBalancedConformalClassifier.score(X, y, *, groups=None)
+```
+
+Compute empirical coverage on test data.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                            | Default    |
+|--------|---------------------------------------------|----------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features.                         | _required_ |
+| y      | array-like of shape (n_samples,)            | True labels.                           | _required_ |
+| groups | array-like of shape (n_samples,)            | Group labels for per-group prediction. | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description         |
+|--------|--------|---------------------|
+|        | float  | Empirical coverage. |

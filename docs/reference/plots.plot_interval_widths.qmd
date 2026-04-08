@@ -1,0 +1,33 @@
+# plots.plot_interval_widths { #conformalpy.plots.plot_interval_widths }
+
+```python
+plots.plot_interval_widths(
+    intervals,
+    *,
+    ax=None,
+    bins=30,
+    title=None,
+    show_stats=True,
+    figsize=(8, 5),
+)
+```
+
+Plot histogram of interval widths.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name       | Type                               | Description                                   | Default    |
+|------------|------------------------------------|-----------------------------------------------|------------|
+| intervals  | array-like of shape (n_samples, 2) | Prediction intervals [lower, upper].          | _required_ |
+| ax         | matplotlib.axes.Axes               | Axes to plot on. If None, creates new figure. | `None`     |
+| bins       | int                                | Number of histogram bins.                     | `30`       |
+| title      | str                                | Plot title.                                   | `None`     |
+| show_stats | bool                               | Whether to show mean/median statistics.       | `True`     |
+| figsize    | tuple                              | Figure size if creating new figure.           | `(8, 5)`   |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                     | Description        |
+|--------|--------------------------|--------------------|
+| fig    | matplotlib.figure.Figure | The figure object. |
+| ax     | matplotlib.axes.Axes     | The axes object.   |

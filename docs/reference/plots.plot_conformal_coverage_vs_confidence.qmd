@@ -1,0 +1,28 @@
+# plots.plot_conformal_coverage_vs_confidence { #conformalpy.plots.plot_conformal_coverage_vs_confidence }
+
+```python
+plots.plot_conformal_coverage_vs_confidence(
+    calibration_scores,
+    probs_test,
+    y_test,
+    alphas=None,
+)
+```
+
+Plot coverage and uncertainty metrics for conformal prediction using a stacked area chart.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name               | Type                                       | Description                                                                | Default    |
+|--------------------|--------------------------------------------|----------------------------------------------------------------------------|------------|
+| calibration_scores | array-like of shape (n_samples,)           | Nonconformity scores from the calibration set.                             | _required_ |
+| probs_test         | array-like of shape (n_samples, n_classes) | Predicted probabilities for the test set.                                  | _required_ |
+| y_test             | array-like of shape (n_samples,)           | True labels for the test set.                                              | _required_ |
+| alphas             | array - like                               | List of alpha values to evaluate. Defaults to np.arange(0.01, 0.61, 0.01). | `None`     |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                     | Description        |
+|--------|--------------------------|--------------------|
+| fig    | matplotlib.figure.Figure | The figure object. |
+| ax     | matplotlib.axes.Axes     | The axes object.   |

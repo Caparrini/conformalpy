@@ -333,7 +333,10 @@ uv sync --all-extras
 # Run tests
 uv run pytest tests/
 
-# Build docs
+# Build API reference from Python docstrings
+cd docs && uv run quartodoc build
+
+# Render docs website
 cd docs && uv run quarto render
 
 # Preview docs (in another terminal)

@@ -6,7 +6,14 @@ Conformal classifiers and prediction sets
 
 | | |
 | --- | --- |
-| [classifier](classifier.qmd#conformalpy.classifier) |  |
+| [classifier](classifier.qmd#conformalpy.classifier) | Conformal classification algorithms. |
+| [classifier.ConformalClassifier](classifier.ConformalClassifier.qmd#conformalpy.classifier.ConformalClassifier) | Split (Inductive) Conformal Classifier. |
+| [classifier.CVPlusClassifier](classifier.CVPlusClassifier.qmd#conformalpy.classifier.CVPlusClassifier) | CV+ (cross-conformal) conformal classifier. |
+| [classifier.JackknifePlusClassifier](classifier.JackknifePlusClassifier.qmd#conformalpy.classifier.JackknifePlusClassifier) | Cross-conformal classifier (jackknife+ / CV+ for classification). |
+| [classifier.ClusteredConformalClassifier](classifier.ClusteredConformalClassifier.qmd#conformalpy.classifier.ClusteredConformalClassifier) | Clustered Conformal Prediction classifier. |
+| [classifier.WeightedConformalClassifier](classifier.WeightedConformalClassifier.qmd#conformalpy.classifier.WeightedConformalClassifier) | Weighted Conformal Classifier for handling covariate shift. |
+| [classifier.GroupBalancedConformalClassifier](classifier.GroupBalancedConformalClassifier.qmd#conformalpy.classifier.GroupBalancedConformalClassifier) | Group-balanced conformal prediction with fairness guarantees. |
+| [classifier.SplitConformalClassifier](classifier.SplitConformalClassifier.qmd#conformalpy.classifier.SplitConformalClassifier) | Split conformal classifier with automatic data splitting. |
 
 ## Regression
 
@@ -15,6 +22,14 @@ Conformal regressors and prediction intervals
 | | |
 | --- | --- |
 | [regressor](regressor.qmd#conformalpy.regressor) | Conformal Regressor module. |
+| [regressor.ConformalRegressor](regressor.ConformalRegressor.qmd#conformalpy.regressor.ConformalRegressor) | Conformal regressor using split (inductive) conformal prediction. |
+| [regressor.CQR](regressor.CQR.qmd#conformalpy.regressor.CQR) | Conformalized Quantile Regression. |
+| [regressor.JackknifePlusRegressor](regressor.JackknifePlusRegressor.qmd#conformalpy.regressor.JackknifePlusRegressor) | Jackknife+ / CV+ conformal regressor. |
+| [regressor.NormalizedConformalRegressor](regressor.NormalizedConformalRegressor.qmd#conformalpy.regressor.NormalizedConformalRegressor) | Normalized Conformal Regressor with adaptive intervals. |
+| [regressor.ConformalPredictiveDistribution](regressor.ConformalPredictiveDistribution.qmd#conformalpy.regressor.ConformalPredictiveDistribution) | Conformal Predictive Distribution for regression. |
+| [regressor.PredictiveDistribution](regressor.PredictiveDistribution.qmd#conformalpy.regressor.PredictiveDistribution) | A conformal predictive distribution for a single test point. |
+| [regressor.MultiOutputConformalRegressor](regressor.MultiOutputConformalRegressor.qmd#conformalpy.regressor.MultiOutputConformalRegressor) | Conformal regressor for multi-output (multi-target) regression. |
+| [regressor.SplitConformalRegressor](regressor.SplitConformalRegressor.qmd#conformalpy.regressor.SplitConformalRegressor) | Split conformal regressor with automatic data splitting. |
 
 ## Time Series
 
@@ -102,7 +117,26 @@ Visualization utilities
 
 | | |
 | --- | --- |
-| [plots](plots.qmd#conformalpy.plots) |  |
+| [plots](plots.qmd#conformalpy.plots) | Visualization utilities for conformal prediction analysis. |
+| [plots.plot_coverage_vs_confidence](plots.plot_coverage_vs_confidence.qmd#conformalpy.plots.plot_coverage_vs_confidence) | Plot empirical coverage and prediction set type proportions against confidence level. |
+| [plots.plot_prediction_set_size_distribution](plots.plot_prediction_set_size_distribution.qmd#conformalpy.plots.plot_prediction_set_size_distribution) | Plot the distribution of prediction set sizes. |
+| [plots.plot_set_size_vs_true_label](plots.plot_set_size_vs_true_label.qmd#conformalpy.plots.plot_set_size_vs_true_label) | Plot a stacked bar chart showing the distribution of true labels for each prediction set size. |
+| [plots.plot_nonconformity_scores](plots.plot_nonconformity_scores.qmd#conformalpy.plots.plot_nonconformity_scores) | Plot nonconformity scores for calibration and test sets, highlighting class and q̂ threshold. |
+| [plots.plot_conformal_coverage_vs_confidence](plots.plot_conformal_coverage_vs_confidence.qmd#conformalpy.plots.plot_conformal_coverage_vs_confidence) | Plot coverage and uncertainty metrics for conformal prediction using a stacked area chart. |
+| [plots.plot_conformal_coverage_by_class](plots.plot_conformal_coverage_by_class.qmd#conformalpy.plots.plot_conformal_coverage_by_class) | Plot coverage and prediction set types broken down by true class. |
+| [plots.plot_balanced_conformal_coverage](plots.plot_balanced_conformal_coverage.qmd#conformalpy.plots.plot_balanced_conformal_coverage) | Plot class-balanced coverage and prediction set types. |
+| [plots.plot_conformal_by_true_class](plots.plot_conformal_by_true_class.qmd#conformalpy.plots.plot_conformal_by_true_class) | Plot conformal prediction outcomes as small multiples, one panel per true class. |
+| [plots.plot_prediction_set_profiles_by_feature](plots.plot_prediction_set_profiles_by_feature.qmd#conformalpy.plots.plot_prediction_set_profiles_by_feature) | Plot the percentage of prediction set types by binned values of a feature. |
+| [plots.plot_prediction_set_profiles_by_category](plots.plot_prediction_set_profiles_by_category.qmd#conformalpy.plots.plot_prediction_set_profiles_by_category) | Plot distribution of prediction set types per category. |
+| [plots.plot_prediction_set_profiles_split_by_true](plots.plot_prediction_set_profiles_split_by_true.qmd#conformalpy.plots.plot_prediction_set_profiles_split_by_true) | Plot prediction set profiles by category, with separate subplots for each true label. |
+| [plots.plot_prediction_profiles_by_feature_class](plots.plot_prediction_profiles_by_feature_class.qmd#conformalpy.plots.plot_prediction_profiles_by_feature_class) | Plot prediction set profiles by feature bins, split by predicted or true class. |
+| [plots.plot_singleton_confusion_matrix](plots.plot_singleton_confusion_matrix.qmd#conformalpy.plots.plot_singleton_confusion_matrix) | Plot visualization of singleton prediction confusion matrix. |
+| [plots.plot_outcome_distribution_by_bins](plots.plot_outcome_distribution_by_bins.qmd#conformalpy.plots.plot_outcome_distribution_by_bins) | Plot stacked bar chart showing outcome distribution by feature bins. |
+| [plots.plot_outcome_distribution_by_category](plots.plot_outcome_distribution_by_category.qmd#conformalpy.plots.plot_outcome_distribution_by_category) | Plot stacked bar chart showing outcome distribution by categorical variable. |
+| [plots.plot_prediction_intervals](plots.plot_prediction_intervals.qmd#conformalpy.plots.plot_prediction_intervals) | Plot prediction intervals with true values. |
+| [plots.plot_interval_widths](plots.plot_interval_widths.qmd#conformalpy.plots.plot_interval_widths) | Plot histogram of interval widths. |
+| [plots.plot_coverage_by_alpha](plots.plot_coverage_by_alpha.qmd#conformalpy.plots.plot_coverage_by_alpha) | Plot coverage vs alpha with optional interval widths. |
+| [plots.plot_residuals_vs_intervals](plots.plot_residuals_vs_intervals.qmd#conformalpy.plots.plot_residuals_vs_intervals) | Plot residuals compared to interval bounds. |
 
 ## Backends & Integrations
 

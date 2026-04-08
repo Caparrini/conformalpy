@@ -1,0 +1,161 @@
+# regressor.JackknifePlusRegressor { #conformalpy.regressor.JackknifePlusRegressor }
+
+```python
+regressor.JackknifePlusRegressor(
+    base_estimator=None,
+    alpha=0.1,
+    cv=None,
+    random_state=None,
+)
+```
+
+Jackknife+ / CV+ conformal regressor.
+
+Implements the proper jackknife+ procedure of Barber et al. (2021).
+Per-fold estimators are retained and used at prediction time to
+build intervals from ``{μ̂_{-i}(X_test) ± R_i}``.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name           | Type        | Description                                                                                                                                                               | Default   |
+|----------------|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
+| base_estimator | estimator   | Base regressor implementing ``fit()`` and ``predict()``. Cloned for each LOO/CV iteration.                                                                                | `None`    |
+| alpha          | float       | Significance level. The jackknife+ theorem (Barber et al. 2021, Theorem 1) guarantees ``P(Y ∈ C(X)) ≥ 1 − 2α``. Empirical coverage is typically much closer to ``1 − α``. | `0.1`     |
+| cv             | int or None | Cross-validation strategy: - ``None``: Leave-one-out (true jackknife+; ``n`` model fits). - ``int``: K-fold CV (CV+ for regression; ``cv`` model fits).                   | `None`    |
+| random_state   | int         | Random seed for K-fold shuffling. Ignored when ``cv is None``.                                                                                                            | `None`    |
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name             | Type                          | Description                                                                                                                                                                                                                    |
+|------------------|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| estimators_      | list of estimators            | Per-fold fitted models. Length is ``n`` for LOO mode, or ``cv`` for K-fold mode.                                                                                                                                               |
+| fold_assignment_ | ndarray of shape (n_samples,) | Index into ``estimators_`` of the held-out estimator for each training sample.                                                                                                                                                 |
+| residuals_       | ndarray of shape (n_samples,) | Absolute held-out residuals ``R_i = \|y_i − μ̂_{-i}(x_i)\|``.                                                                                                                                                                   |
+| model_           | estimator                     | Base estimator refit on the full training data. Used by ``predict()`` for point predictions; not used to build intervals.                                                                                                      |
+| qhat_            | float                         | Backwards-compatible scalar threshold computed from ``residuals_`` using the split-conformal formula ``⌈(n+1)(1−α)⌉/n`` quantile (with ``method='higher'``). Reported for inspection only; not used by ``predict_interval()``. |
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from sklearn.ensemble import RandomForestRegressor
+>>> from conformalpy.regressor import JackknifePlusRegressor
+>>>
+>>> jp = JackknifePlusRegressor(
+...     base_estimator=RandomForestRegressor(n_estimators=100),
+...     alpha=0.1,
+...     cv=10,
+... )
+>>> jp.fit(X_train, y_train)
+>>> intervals = jp.predict_interval(X_test)
+```
+
+## Notes {.doc-section .doc-section-notes}
+
+Computational complexity:
+- LOO (``cv=None``): ``O(n)`` model fits during ``fit()``;
+  ``O(n)`` calls to ``base_estimator.predict`` per test batch.
+- K-fold: ``O(K)`` model fits and predictions.
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [fit](#conformalpy.regressor.JackknifePlusRegressor.fit) | Fit the jackknife+ regressor using LOO or K-fold CV. |
+| [predict](#conformalpy.regressor.JackknifePlusRegressor.predict) | Point predictions from the model refit on the full training set. |
+| [predict_interval](#conformalpy.regressor.JackknifePlusRegressor.predict_interval) | Predict jackknife+ intervals. |
+| [score](#conformalpy.regressor.JackknifePlusRegressor.score) | Empirical coverage on test data. |
+
+### fit { #conformalpy.regressor.JackknifePlusRegressor.fit }
+
+```python
+regressor.JackknifePlusRegressor.fit(X, y)
+```
+
+Fit the jackknife+ regressor using LOO or K-fold CV.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description        | Default    |
+|--------|---------------------------------------------|--------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Training features. | _required_ |
+| y      | array-like of shape (n_samples,)            | Training targets.  | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                   | Description   |
+|--------|------------------------|---------------|
+| self   | JackknifePlusRegressor |               |
+
+### predict { #conformalpy.regressor.JackknifePlusRegressor.predict }
+
+```python
+regressor.JackknifePlusRegressor.predict(X)
+```
+
+Point predictions from the model refit on the full training set.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description   | Default    |
+|--------|---------------------------------------------|---------------|------------|
+| X      | array-like of shape (n_samples, n_features) |               | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name        | Type                          | Description   |
+|-------------|-------------------------------|---------------|
+| predictions | ndarray of shape (n_samples,) |               |
+
+### predict_interval { #conformalpy.regressor.JackknifePlusRegressor.predict_interval }
+
+```python
+regressor.JackknifePlusRegressor.predict_interval(X, alpha=None)
+```
+
+Predict jackknife+ intervals.
+
+For each test point ``x``, the interval is
+
+.. math::
+
+    \left[
+        q^{-}_{\alpha,n}\!\left(\{\hat{\mu}_{-i}(x) - R_i\}\right),\
+        q^{+}_{\alpha,n}\!\left(\{\hat{\mu}_{-i}(x) + R_i\}\right)
+    \right]
+
+where ``q^{-}`` is the ``⌊α(n+1)⌋``-th smallest value and ``q^{+}``
+is the ``⌈(1−α)(n+1)⌉``-th smallest value.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                           | Default    |
+|--------|---------------------------------------------|-------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features.                                        | _required_ |
+| alpha  | float                                       | Significance level. If ``None``, uses ``self.alpha``. | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name      | Type                            | Description                         |
+|-----------|---------------------------------|-------------------------------------|
+| intervals | ndarray of shape (n_samples, 2) | ``[lower, upper]`` per test sample. |
+
+### score { #conformalpy.regressor.JackknifePlusRegressor.score }
+
+```python
+regressor.JackknifePlusRegressor.score(X, y)
+```
+
+Empirical coverage on test data.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description   | Default    |
+|--------|---------------------------------------------|---------------|------------|
+| X      | array-like of shape (n_samples, n_features) |               | _required_ |
+| y      | array-like of shape (n_samples,)            |               | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description                                                |
+|--------|--------|------------------------------------------------------------|
+|        | float  | Proportion of test targets within the predicted intervals. |

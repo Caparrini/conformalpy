@@ -1,0 +1,231 @@
+# regressor.NormalizedConformalRegressor { #conformalpy.regressor.NormalizedConformalRegressor }
+
+```python
+regressor.NormalizedConformalRegressor(
+    model,
+    sigma_model,
+    alpha=0.1,
+    sigma_min=1e-06,
+)
+```
+
+Normalized Conformal Regressor with adaptive intervals.
+
+Scales residuals by a local uncertainty estimate (sigma) to produce
+adaptive prediction intervals that are narrower where the model is
+confident and wider where it is uncertain.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name        | Type   | Description                                                                                                                                                           | Default    |
+|-------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| model       | object | A fitted regression model for point predictions. Must have a `predict` method.                                                                                        | _required_ |
+| sigma_model | object | A fitted model that predicts local scale/uncertainty. Must have a `predict` method returning positive values. Typically trained to predict absolute residuals or MAD. | _required_ |
+| alpha       | float  | Miscoverage level. The prediction intervals will contain the true value with probability at least 1 - alpha. Must be in (0, 1).                                       | `0.1`      |
+| sigma_min   | float  | Minimum value for sigma to avoid division by zero.                                                                                                                    | `1e-6`     |
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name                | Type       | Description                                                                                 |
+|---------------------|------------|---------------------------------------------------------------------------------------------|
+| qhat_               | float      | The calibrated quantile threshold for normalized scores. Set after calling `calibrate()`.   |
+| calibration_scores_ | np.ndarray | The normalized nonconformity scores from calibration data. Set after calling `calibrate()`. |
+| n_calib_            | int        | Number of calibration samples used. Set after calling `calibrate()`.                        |
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from sklearn.ensemble import RandomForestRegressor
+>>> from conformalpy.regressor import NormalizedConformalRegressor
+>>>
+>>> # Train main model
+>>> model = RandomForestRegressor().fit(X_train, y_train)
+>>>
+>>> # Train sigma model on absolute residuals
+>>> train_preds = model.predict(X_train)
+>>> abs_residuals = np.abs(y_train - train_preds)
+>>> sigma_model = RandomForestRegressor().fit(X_train, abs_residuals)
+>>>
+>>> # Create and calibrate
+>>> ncr = NormalizedConformalRegressor(
+...     model=model, sigma_model=sigma_model, alpha=0.1
+... )
+>>> ncr.calibrate(X_calib, y_calib)
+>>>
+>>> # Get adaptive intervals
+>>> intervals = ncr.predict_interval(X_test)
+```
+
+## Notes {.doc-section .doc-section-notes}
+
+The normalized nonconformity score is:
+
+.. math::
+
+    R_i = \frac{|Y_i - \hat{\mu}(X_i)|}{\hat{\sigma}(X_i)}
+
+The calibrated quantile is:
+
+.. math::
+
+    \hat{q} = \text{Quantile}(R_1, ..., R_n; \frac{\lceil (n+1)(1-\alpha) \rceil}{n})
+
+Prediction intervals are:
+
+.. math::
+
+    C(X) = [\hat{\mu}(X) - \hat{q} \cdot \hat{\sigma}(X),
+            \hat{\mu}(X) + \hat{q} \cdot \hat{\sigma}(X)]
+
+## References {.doc-section .doc-section-references}
+
+.. [1] Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L. (2018).
+       Distribution-free predictive inference for regression.
+       Journal of the American Statistical Association, 113(523), 1094--1111.
+
+.. [2] Papadopoulos, H. & Haralambous, H. (2011).
+       Reliable prediction intervals with regression neural networks.
+       Neural Networks, 24(8), 842--851.
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [calibrate](#conformalpy.regressor.NormalizedConformalRegressor.calibrate) | Calibrate on held-out data. |
+| [fit](#conformalpy.regressor.NormalizedConformalRegressor.fit) | Alias for calibrate() for sklearn API compatibility. |
+| [get_qhat](#conformalpy.regressor.NormalizedConformalRegressor.get_qhat) | Get the calibrated quantile threshold. |
+| [predict](#conformalpy.regressor.NormalizedConformalRegressor.predict) | Return point predictions from the base model. |
+| [predict_interval](#conformalpy.regressor.NormalizedConformalRegressor.predict_interval) | Predict adaptive intervals for new samples. |
+| [score](#conformalpy.regressor.NormalizedConformalRegressor.score) | Compute coverage score on test data. |
+
+### calibrate { #conformalpy.regressor.NormalizedConformalRegressor.calibrate }
+
+```python
+regressor.NormalizedConformalRegressor.calibrate(X, y)
+```
+
+Calibrate on held-out data.
+
+Computes normalized nonconformity scores and the quantile threshold.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                         | Default    |
+|--------|---------------------------------------------|-------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Calibration features.               | _required_ |
+| y      | array-like of shape (n_samples,)            | True target values for calibration. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                             | Description                                                  |
+|--------|----------------------------------|--------------------------------------------------------------|
+| scores | np.ndarray of shape (n_samples,) | Normalized nonconformity scores for each calibration sample. |
+
+### fit { #conformalpy.regressor.NormalizedConformalRegressor.fit }
+
+```python
+regressor.NormalizedConformalRegressor.fit(X, y)
+```
+
+Alias for calibrate() for sklearn API compatibility.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                         | Default    |
+|--------|---------------------------------------------|-------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Calibration features.               | _required_ |
+| y      | array-like of shape (n_samples,)            | True target values for calibration. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                         | Description                       |
+|--------|------------------------------|-----------------------------------|
+| self   | NormalizedConformalRegressor | Returns self for method chaining. |
+
+### get_qhat { #conformalpy.regressor.NormalizedConformalRegressor.get_qhat }
+
+```python
+regressor.NormalizedConformalRegressor.get_qhat()
+```
+
+Get the calibrated quantile threshold.
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description                                     |
+|--------|--------|-------------------------------------------------|
+| qhat   | float  | The calibrated threshold for normalized scores. |
+
+#### Raises {.doc-section .doc-section-raises}
+
+| Name   | Type       | Description                   |
+|--------|------------|-------------------------------|
+|        | ValueError | If called before calibration. |
+
+### predict { #conformalpy.regressor.NormalizedConformalRegressor.predict }
+
+```python
+regressor.NormalizedConformalRegressor.predict(X)
+```
+
+Return point predictions from the base model.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                     | Default    |
+|--------|---------------------------------------------|---------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Features of samples to predict. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name        | Type                             | Description                            |
+|-------------|----------------------------------|----------------------------------------|
+| predictions | np.ndarray of shape (n_samples,) | Point predictions from the base model. |
+
+### predict_interval { #conformalpy.regressor.NormalizedConformalRegressor.predict_interval }
+
+```python
+regressor.NormalizedConformalRegressor.predict_interval(X, *, alpha=None)
+```
+
+Predict adaptive intervals for new samples.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                                                                                                                                   | Default    |
+|--------|---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Features of samples to predict.                                                                                                                               | _required_ |
+| alpha  | float, list of float, or None               | Significance level(s) for prediction. If None, uses self.alpha from init. If scalar, returns (n_samples, 2). If array-like, returns (n_samples, 2, n_alphas). | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name      | Type       | Description                                                                                                                                            |
+|-----------|------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| intervals | np.ndarray | If alpha is None or scalar: shape (n_samples, 2). If alpha is array: shape (n_samples, 2, n_alphas). Column 0 is lower bound, column 1 is upper bound. |
+
+#### Raises {.doc-section .doc-section-raises}
+
+| Name   | Type       | Description                   |
+|--------|------------|-------------------------------|
+|        | ValueError | If called before calibration. |
+
+### score { #conformalpy.regressor.NormalizedConformalRegressor.score }
+
+```python
+regressor.NormalizedConformalRegressor.score(X, y)
+```
+
+Compute coverage score on test data.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description         | Default    |
+|--------|---------------------------------------------|---------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features.      | _required_ |
+| y      | array-like of shape (n_samples,)            | True target values. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name     | Type   | Description                                                                  |
+|----------|--------|------------------------------------------------------------------------------|
+| coverage | float  | Proportion of samples where true value falls within the prediction interval. |

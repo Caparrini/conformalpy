@@ -1,0 +1,233 @@
+# classifier.ClusteredConformalClassifier { #conformalpy.classifier.ClusteredConformalClassifier }
+
+```python
+classifier.ClusteredConformalClassifier(
+    model=None,
+    alpha=0.1,
+    nonconformity_function=None,
+    gamma='auto',
+    n_clusters='auto',
+    min_samples_per_class=5,
+    quantile_levels=(0.5, 0.6, 0.7, 0.8, 0.9),
+    random_state=None,
+)
+```
+
+Clustered Conformal Prediction classifier.
+
+Uses clustering of classes based on quantile embeddings to achieve
+class-conditional coverage guarantees with limited calibration samples
+per class. This is particularly useful for multi-class problems with
+many classes (K > 20) where standard Mondrian CP would require too
+many calibration samples per class.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name                   | Type           | Description                                                                                                                                                                             | Default                     |
+|------------------------|----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|
+| model                  | estimator      | Fitted classifier that implements `predict_proba()`.                                                                                                                                    | `None`                      |
+| alpha                  | float          | Significance level. Target coverage is 1 - alpha.                                                                                                                                       | `0.1`                       |
+| nonconformity_function | callable       | Function to compute nonconformity scores. Signature: func(y_true, y_prob) -> scores. If None, uses 1 - P(y\|x) (LAC score).                                                             | `None`                      |
+| gamma                  | float or auto  | Proportion of calibration data used for clustering (D1). If "auto", uses K / (K + 75) where K is the number of classes. The remaining (1 - gamma) is used for quantile estimation (D2). | `"auto"`                    |
+| n_clusters             | int or auto    | Number of clusters for k-means. If "auto", uses min(K // 2, 10) where K is the number of classes.                                                                                       | `"auto"`                    |
+| min_samples_per_class  | int            | Minimum samples required per class for embedding computation. Classes with fewer samples are assigned to the null cluster.                                                              | `5`                         |
+| quantile_levels        | tuple of float | Quantile levels used to compute class embeddings. These are always combined with 1 - alpha to form the full embedding.                                                                  | `(0.5, 0.6, 0.7, 0.8, 0.9)` |
+| random_state           | int            | Random seed for reproducibility (affects split and k-means).                                                                                                                            | `None`                      |
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name                  | Type    | Description                                                            |
+|-----------------------|---------|------------------------------------------------------------------------|
+| classes_              | ndarray | Unique class labels from calibration data.                             |
+| n_classes_            | int     | Number of classes.                                                     |
+| cluster_assignments_  | dict    | Mapping from class label to cluster ID. Null cluster has ID -1.        |
+| qhat_per_cluster_     | dict    | Mapping from cluster ID to calibrated quantile threshold.              |
+| null_cluster_classes_ | list    | List of classes assigned to the null cluster due to insufficient data. |
+| class_embeddings_     | dict    | Mapping from class to its quantile embedding vector.                   |
+| n_clusters_           | int     | Actual number of clusters used (excluding null cluster).               |
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from sklearn.ensemble import RandomForestClassifier
+>>> from conformalpy.classifier import ClusteredConformalClassifier
+>>> from conformalpy.nonconformity.classification import lac_nonconformity
+>>>
+>>> # Train base model
+>>> base_model = RandomForestClassifier(n_estimators=100)
+>>> base_model.fit(X_train, y_train)
+>>>
+>>> # Create and calibrate clustered conformal classifier
+>>> ccc = ClusteredConformalClassifier(
+...     model=base_model,
+...     alpha=0.1,
+...     nonconformity_function=lac_nonconformity,
+... )
+>>> ccc.calibrate(X_calib, y_calib)
+>>> pred_sets = ccc.predict(X_test)
+>>>
+>>> # Check cluster assignments
+>>> print(f"Number of clusters: {ccc.n_clusters_}")
+>>> print(f"Null cluster classes: {ccc.null_cluster_classes_}")
+```
+
+## Notes {.doc-section .doc-section-notes}
+
+The algorithm proceeds in four main steps:
+
+1. **Split calibration data**: D1 (gamma fraction for clustering) and
+   D2 (1-gamma fraction for quantile computation).
+
+2. **Compute quantile embeddings**: For each class with sufficient samples
+   in D1, compute a vector of quantiles at specified levels.
+
+3. **Cluster classes**: Apply weighted k-means to embeddings, where
+   weights are proportional to sqrt(sample_count).
+
+4. **Compute cluster quantiles**: For each cluster, pool D2 samples
+   and compute the (1-alpha) quantile with finite-sample correction.
+
+Classes with insufficient samples in D1 are assigned to a special
+"null cluster" (ID = -1) which uses a conservative global quantile.
+
+## References {.doc-section .doc-section-references}
+
+.. [Ding2023] Ding, T., Angelopoulos, A. N., Bates, S., Jordan, M. I.,
+       & Tibshirani, R. J. (2023). "Class-Conditional Conformal
+       Prediction with Many Classes." NeurIPS.
+
+## See Also {.doc-section .doc-section-see-also}
+
+ConformalClassifier : Standard ICP with optional Mondrian mode.
+CVPlusClassifier : Cross-validation based conformal prediction.
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [calibrate](#conformalpy.classifier.ClusteredConformalClassifier.calibrate) | Calibrate the clustered conformal classifier. |
+| [fit](#conformalpy.classifier.ClusteredConformalClassifier.fit) | Fit (calibrate) the clustered conformal classifier. |
+| [get_cluster_info](#conformalpy.classifier.ClusteredConformalClassifier.get_cluster_info) | Get information about the clustering. |
+| [predict](#conformalpy.classifier.ClusteredConformalClassifier.predict) | Predict conformal prediction sets. |
+| [predict_proba](#conformalpy.classifier.ClusteredConformalClassifier.predict_proba) | Get class probabilities from base model. |
+| [score](#conformalpy.classifier.ClusteredConformalClassifier.score) | Compute empirical coverage on test data. |
+
+### calibrate { #conformalpy.classifier.ClusteredConformalClassifier.calibrate }
+
+```python
+classifier.ClusteredConformalClassifier.calibrate(X_calib, y_calib)
+```
+
+Calibrate the clustered conformal classifier.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name    | Type                                        | Description           | Default    |
+|---------|---------------------------------------------|-----------------------|------------|
+| X_calib | array-like of shape (n_samples, n_features) | Calibration features. | _required_ |
+| y_calib | array-like of shape (n_samples,)            | Calibration labels.   | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type       | Description                                        |
+|--------|------------|----------------------------------------------------|
+|        | np.ndarray | Nonconformity scores for the full calibration set. |
+
+### fit { #conformalpy.classifier.ClusteredConformalClassifier.fit }
+
+```python
+classifier.ClusteredConformalClassifier.fit(X_calib, y_calib)
+```
+
+Fit (calibrate) the clustered conformal classifier.
+
+This is an alias for `calibrate()` to follow scikit-learn conventions.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name    | Type                                        | Description           | Default    |
+|---------|---------------------------------------------|-----------------------|------------|
+| X_calib | array-like of shape (n_samples, n_features) | Calibration features. | _required_ |
+| y_calib | array-like of shape (n_samples,)            | Calibration labels.   | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                         | Description                       |
+|--------|------------------------------|-----------------------------------|
+| self   | ClusteredConformalClassifier | Returns self for method chaining. |
+
+### get_cluster_info { #conformalpy.classifier.ClusteredConformalClassifier.get_cluster_info }
+
+```python
+classifier.ClusteredConformalClassifier.get_cluster_info()
+```
+
+Get information about the clustering.
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description                                                                                                                                                                                                                                                                                                    |
+|--------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+|        | dict   | Dictionary containing: - 'n_clusters': Number of clusters (excluding null cluster) - 'cluster_assignments': Mapping from class to cluster - 'null_cluster_classes': Classes in the null cluster - 'qhat_per_cluster': Quantile thresholds per cluster - 'classes_per_cluster': List of classes in each cluster |
+
+### predict { #conformalpy.classifier.ClusteredConformalClassifier.predict }
+
+```python
+classifier.ClusteredConformalClassifier.predict(X, *, alpha=None)
+```
+
+Predict conformal prediction sets.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                                                                                                                                        | Default    |
+|--------|---------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features.                                                                                                                                                     | _required_ |
+| alpha  | float, list of float, or None               | Significance level(s). If None, uses self.alpha from init. If scalar, returns list[list[int]]. If array-like, returns (n_samples, n_classes, n_alphas) bool array. | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                              | Description                                                                                                                        |
+|--------|-----------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
+|        | list of list of int or np.ndarray | If alpha is None or scalar: list of prediction sets per sample. If alpha is array: boolean array (n_samples, n_classes, n_alphas). |
+
+### predict_proba { #conformalpy.classifier.ClusteredConformalClassifier.predict_proba }
+
+```python
+classifier.ClusteredConformalClassifier.predict_proba(X)
+```
+
+Get class probabilities from base model.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description    | Default    |
+|--------|---------------------------------------------|----------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                                    | Description          |
+|--------|-----------------------------------------|----------------------|
+|        | ndarray of shape (n_samples, n_classes) | Class probabilities. |
+
+### score { #conformalpy.classifier.ClusteredConformalClassifier.score }
+
+```python
+classifier.ClusteredConformalClassifier.score(X, y)
+```
+
+Compute empirical coverage on test data.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description    | Default    |
+|--------|---------------------------------------------|----------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
+| y      | array-like of shape (n_samples,)            | True labels.   | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description                                                        |
+|--------|--------|--------------------------------------------------------------------|
+|        | float  | Empirical coverage (proportion of true labels in prediction sets). |

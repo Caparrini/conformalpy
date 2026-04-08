@@ -1,0 +1,247 @@
+# classifier.ConformalClassifier { #conformalpy.classifier.ConformalClassifier }
+
+```python
+classifier.ConformalClassifier(
+    model=None,
+    alpha=0.1,
+    nonconformity_function=None,
+    mondrian=False,
+    verbose=0,
+    callbacks=None,
+)
+```
+
+Split (Inductive) Conformal Classifier.
+
+Wraps a fitted classifier and uses a held-out calibration set to compute
+nonconformity score thresholds that guarantee finite-sample coverage.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name                   | Type     | Description                                                                                                                                                                                                                                        | Default   |
+|------------------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
+| model                  | Any      | The classification model to use for predictions. Must implement `predict_proba()` and be already fitted.                                                                                                                                           | `None`    |
+| alpha                  | float    | Significance level for the conformal prediction. Must be in (0, 1). The target coverage is 1 - alpha.                                                                                                                                              | `0.1`     |
+| nonconformity_function | Callable | Function to compute nonconformity scores. Should have signature `func(y_true, y_prob) -> scores`. If None, must be set before calling `calibrate()` or `fit()`.                                                                                    | `None`    |
+| mondrian               | bool     | Whether to use Mondrian (class-conditional) conformal prediction. If True, separate quantiles are computed for each class, providing class-conditional coverage guarantees as introduced by Vovk et al. :cite:`vovk2005algorithmic` (Section 4.1). | `False`   |
+| verbose                | int      | Verbosity level: - 0: Silent (default) - 1: Key events (calibration start/end, prediction start/end) - 2: Statistics (qhat, score distributions, set sizes) - 3+: Debug (per-class breakdowns, timing)                                             | `0`       |
+| callbacks              | list     | List of callback objects for experiment tracking integration. Callbacks can implement `on_calibrate_end(estimator, scores)` and `on_predict_end(prediction_sets, y_true)` methods. See `conformalpy.integrations.mlflow.ConformalMLflowCallback`.  | `None`    |
+
+## Notes {.doc-section .doc-section-notes}
+
+The calibration step computes a quantile threshold with finite-sample
+correction:
+
+.. math::
+
+    \hat{q} = \text{Quantile}\left(s_1, \dots, s_n;
+    \frac{\lceil (n+1)(1-\alpha) \rceil}{n}\right)
+
+This ensures coverage :math:`P(Y_{n+1} \in C(X_{n+1})) \geq 1-\alpha`
+for exchangeable data (Proposition 2.2 in
+:cite:`vovk2005algorithmic`).
+
+## References {.doc-section .doc-section-references}
+
+.. [1] Vovk, V., Gammerman, A., & Shafer, G. (2005).
+       *Algorithmic Learning in a Random World.* Springer.
+
+.. [2] Papadopoulos, H., Proedrou, K., Vovk, V., & Gammerman, A. (2002).
+       Inductive Confidence Machines for Regression.
+       *Machine Learning and Applications*, 345--356.
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [calibrate](#conformalpy.classifier.ConformalClassifier.calibrate) | Calibrate the conformal classifier using a calibration set. |
+| [fit](#conformalpy.classifier.ConformalClassifier.fit) | Fit (calibrate) the conformal classifier using a calibration set. |
+| [get_qhat](#conformalpy.classifier.ConformalClassifier.get_qhat) | Get the quantile threshold for the nonconformity scores. |
+| [predict](#conformalpy.classifier.ConformalClassifier.predict) | Predict conformal prediction sets for the given input data. |
+| [predict_p_values](#conformalpy.classifier.ConformalClassifier.predict_p_values) | Compute conformal p-values for each class for the given input data. |
+| [predict_top_k](#conformalpy.classifier.ConformalClassifier.predict_top_k) | Predict top-K prediction sets for the given input data. |
+| [score](#conformalpy.classifier.ConformalClassifier.score) | Compute empirical coverage on test data. |
+
+### calibrate { #conformalpy.classifier.ConformalClassifier.calibrate }
+
+```python
+classifier.ConformalClassifier.calibrate(X_calib, y_calib, *, groups=None)
+```
+
+Calibrate the conformal classifier using a calibration set.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name    | Type                                        | Description                                                                                                                                              | Default    |
+|---------|---------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X_calib | array-like of shape (n_samples, n_features) | Calibration features.                                                                                                                                    | _required_ |
+| y_calib | array-like of shape (n_samples,)            | Calibration labels.                                                                                                                                      | _required_ |
+| groups  | array-like of shape (n_samples,)            | Group labels for Flexible Mondrian calibration. If provided, separate quantiles are computed for each group. This enables per-group coverage guarantees. | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type       | Description                                   |
+|--------|------------|-----------------------------------------------|
+|        | np.ndarray | Nonconformity scores for the calibration set. |
+
+#### Notes {.doc-section .doc-section-notes}
+
+After calibration, the following attributes are set:
+
+- ``classes_`` : ndarray of unique class labels
+- ``n_classes_`` : int, number of classes
+- ``qhat_`` : float or dict, calibrated quantile threshold(s)
+- ``qhat_per_group_`` : dict (if groups provided), quantile per group
+- ``groups_`` : ndarray (if groups provided), unique group labels
+
+### fit { #conformalpy.classifier.ConformalClassifier.fit }
+
+```python
+classifier.ConformalClassifier.fit(X_calib, y_calib)
+```
+
+Fit (calibrate) the conformal classifier using a calibration set.
+
+This is an alias for `calibrate()` to follow scikit-learn conventions.
+Enables use with sklearn pipelines, cross-validation, and grid search.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name    | Type                                        | Description           | Default    |
+|---------|---------------------------------------------|-----------------------|------------|
+| X_calib | array-like of shape (n_samples, n_features) | Calibration features. | _required_ |
+| y_calib | array-like of shape (n_samples,)            | Calibration labels.   | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                | Description                       |
+|--------|---------------------|-----------------------------------|
+| self   | ConformalClassifier | Returns self for method chaining. |
+
+### get_qhat { #conformalpy.classifier.ConformalClassifier.get_qhat }
+
+```python
+classifier.ConformalClassifier.get_qhat()
+```
+
+Get the quantile threshold for the nonconformity scores.
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type          | Description                                                                                            |
+|--------|---------------|--------------------------------------------------------------------------------------------------------|
+|        | float or dict | The quantile threshold. In Mondrian mode, returns a dict mapping class labels to per-class thresholds. |
+
+### predict { #conformalpy.classifier.ConformalClassifier.predict }
+
+```python
+classifier.ConformalClassifier.predict(X, *, alpha=None, groups=None)
+```
+
+Predict conformal prediction sets for the given input data.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                                                                                                                                                                                                                                                                   | Default    |
+|--------|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Input features.                                                                                                                                                                                                                                                                               | _required_ |
+| alpha  | float, list of float, or None               | Significance level(s) for prediction. If None, uses self.alpha from init. If scalar, returns list[list[int]] as before. If array-like, returns (n_samples, n_classes, n_alphas) bool array where result[i, k, a] = True means class k is in the prediction set for sample i at alpha level a. | `None`     |
+| groups | array-like of shape (n_samples,)            | Group labels for Flexible Mondrian prediction. If provided, uses group-specific qhat values. For unseen groups, falls back to global qhat.                                                                                                                                                    | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                              | Description                                                                                                                                 |
+|--------|-----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+|        | list of list of int or np.ndarray | If alpha is None or scalar: list of prediction sets per sample. If alpha is array: boolean array of shape (n_samples, n_classes, n_alphas). |
+
+### predict_p_values { #conformalpy.classifier.ConformalClassifier.predict_p_values }
+
+```python
+classifier.ConformalClassifier.predict_p_values(X)
+```
+
+Compute conformal p-values for each class for the given input data.
+
+P-values indicate how conforming each class label is for each sample.
+Higher p-values mean the class is more plausible given the calibration data.
+
+The p-value for class y is computed as:
+    p_y(x) = (#{i : s_i >= s(x,y)} + 1) / (n_cal + 1)
+
+where s_i are the calibration nonconformity scores and s(x,y) is the
+nonconformity score for the test point assuming class y.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type       | Description                                     | Default    |
+|--------|------------|-------------------------------------------------|------------|
+| X      | np.ndarray | Input features of shape (n_samples, n_features) | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type       | Description                                                                                            |
+|--------|------------|--------------------------------------------------------------------------------------------------------|
+|        | np.ndarray | P-values of shape (n_samples, n_classes). Each row contains the p-value for each possible class label. |
+
+### predict_top_k { #conformalpy.classifier.ConformalClassifier.predict_top_k }
+
+```python
+classifier.ConformalClassifier.predict_top_k(X, k)
+```
+
+Predict top-K prediction sets for the given input data.
+
+Unlike threshold-based conformal prediction, this returns exactly K classes
+for each sample (the K classes with highest probability / lowest nonconformity
+score). This is useful when you need fixed-size prediction sets.
+
+Note: Top-K sets do not provide the same coverage guarantees as standard
+conformal prediction. Use this when fixed set size is more important than
+coverage guarantees.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                                                                | Default    |
+|--------|---------------------------------------------|--------------------------------------------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Input features.                                                                            | _required_ |
+| k      | int                                         | Number of classes to include in each prediction set. Must be between 1 and ``n_classes_``. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                | Description                                                                                                                  |
+|--------|---------------------|------------------------------------------------------------------------------------------------------------------------------|
+|        | list of list of int | List of prediction sets, each containing exactly k class labels sorted by decreasing probability (increasing nonconformity). |
+
+#### Examples {.doc-section .doc-section-examples}
+
+```python
+>>> # Get top-3 classes for each sample
+>>> top3_sets = conf_clf.predict_top_k(X_test, k=3)
+>>> print(top3_sets[0])  # e.g., [2, 1, 0] - class 2 most likely
+```
+
+#### See Also {.doc-section .doc-section-see-also}
+
+predict : Threshold-based prediction sets with coverage guarantees.
+predict_p_values : Get p-values for all classes.
+
+### score { #conformalpy.classifier.ConformalClassifier.score }
+
+```python
+classifier.ConformalClassifier.score(X, y)
+```
+
+Compute empirical coverage on test data.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description    | Default    |
+|--------|---------------------------------------------|----------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
+| y      | array-like of shape (n_samples,)            | True labels.   | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description                                                               |
+|--------|--------|---------------------------------------------------------------------------|
+|        | float  | Empirical coverage (proportion of prediction sets containing true label). |

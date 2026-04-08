@@ -1,3 +1,15 @@
+"""Visualization utilities for conformal prediction analysis.
+
+This package groups plotting helpers for:
+
+- Classification coverage and prediction-set behavior.
+- Outcome-distribution and profile diagnostics.
+- Regression interval quality and calibration checks.
+
+All public plotting functions are re-exported through this module for a
+single import surface in the API reference.
+"""
+
 from .classification import (
     plot_balanced_conformal_coverage,
     plot_conformal_by_true_class,

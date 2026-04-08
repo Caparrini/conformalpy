@@ -1,0 +1,65 @@
+# plots.plot_prediction_profiles_by_feature_class { #conformalpy.plots.plot_prediction_profiles_by_feature_class }
+
+```python
+plots.plot_prediction_profiles_by_feature_class(
+    feature_values,
+    prediction_sets,
+    y_true,
+    bins=10,
+    split_by='true',
+    title=None,
+    figsize=(14, 5),
+    show_histogram=True,
+    ax=None,
+)
+```
+
+Plot prediction set profiles by feature bins, split by predicted or true class.
+
+This visualization shows how the distribution of prediction set types
+(correct, incorrect, two-class, empty) varies across different values
+of a numeric feature, with separate subplots for each class.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name            | Type                             | Description                                                                                                                                                           | Default    |
+|-----------------|----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| feature_values  | array-like of shape (n_samples,) | Numeric feature values used to bin the data.                                                                                                                          | _required_ |
+| prediction_sets | list of sets or lists            | Prediction sets for each instance.                                                                                                                                    | _required_ |
+| y_true          | array-like of shape (n_samples,) | True class labels (binary: 0 or 1).                                                                                                                                   | _required_ |
+| bins            | int                              | Number of bins for the feature.                                                                                                                                       | `10`       |
+| split_by        | (true, predicted)                | How to split the subplots:  - "true": Split by true class (y=0 vs y=1) - "predicted": Split by predicted class (pred=0 vs pred=1,   including two-class sets in both) | `"true"`   |
+| title           | str                              | Main title. If None, uses a default based on `split_by`.                                                                                                              | `None`     |
+| figsize         | tuple                            | Figure size.                                                                                                                                                          | `(14, 5)`  |
+| show_histogram  | bool                             | If True, show a background histogram of sample counts per bin.                                                                                                        | `True`     |
+| ax              | array of matplotlib.axes.Axes    | If provided, must be an array of 2 axes to plot on.                                                                                                                   | `None`     |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                          | Description        |
+|--------|-------------------------------|--------------------|
+| fig    | matplotlib.figure.Figure      | The figure object. |
+| axes   | array of matplotlib.axes.Axes | The axes objects.  |
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> fig, axes = plot_prediction_profiles_by_feature_class(
+...     X_test["income"],
+...     prediction_sets,
+...     y_test,
+...     split_by="true",
+... )
+```
+
+## Notes {.doc-section .doc-section-notes}
+
+The plot shows six categories with distinct styles:
+
+- **One Correct** (solid green): Singleton sets with correct prediction
+- **One Incorrect** (solid red): Singleton sets with wrong prediction
+- **Two-Class (aligned)** (dashed green): Two-class sets shown in the
+  subplot matching the true label
+- **Two-Class (other)** (dashed red): Two-class sets shown in the other
+  subplot
+- **Empty (class 0/1)** (dotted gray): Empty sets by true class

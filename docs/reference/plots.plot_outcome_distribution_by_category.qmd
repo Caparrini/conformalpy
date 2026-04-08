@@ -1,0 +1,103 @@
+# plots.plot_outcome_distribution_by_category { #conformalpy.plots.plot_outcome_distribution_by_category }
+
+```python
+plots.plot_outcome_distribution_by_category(
+    categories,
+    prediction_sets,
+    y_true,
+    *,
+    top_n=None,
+    min_count=None,
+    other_label='Other',
+    sort_by='count',
+    ascending=False,
+    normalize=True,
+    show_counts=True,
+    title=None,
+    category_name='Category',
+    figsize=(12, 6),
+    colors=None,
+    rotate_xticks=45,
+    ax=None,
+)
+```
+
+Plot stacked bar chart showing outcome distribution by categorical variable.
+
+This visualization shows how conformal prediction outcomes (SC, SI, TS0, TS1)
+are distributed across different categories. Each bar represents a category,
+with colors indicating the proportion of each outcome.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name            | Type                             | Description                                                                                                                                                                  | Default      |
+|-----------------|----------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| categories      | array-like of shape (n_samples,) | Categorical variable values.                                                                                                                                                 | _required_   |
+| prediction_sets | list of sets or lists            | Conformal prediction sets, one per sample.                                                                                                                                   | _required_   |
+| y_true          | array-like of shape (n_samples,) | True binary labels (0 or 1).                                                                                                                                                 | _required_   |
+| top_n           | int                              | Only show top N categories by count. Other categories are collapsed into a single "Other" category.                                                                          | `None`       |
+| min_count       | int                              | Only show categories with at least this many samples. Others are collapsed into "Other".                                                                                     | `None`       |
+| other_label     | str                              | Label for collapsed categories. Set to None to exclude them entirely.                                                                                                        | `"Other"`    |
+| sort_by         | (count, sc_rate, si_rate, alpha) | How to sort categories:  - "count": By sample count - "sc_rate": By SC proportion (highest first if ascending=False) - "si_rate": By SI proportion - "alpha": Alphabetically | `"count"`    |
+| ascending       | bool                             | Sort order. False means descending (highest first).                                                                                                                          | `False`      |
+| normalize       | bool                             | If True, bars sum to 1 within each category (proportions). If False, show raw counts.                                                                                        | `True`       |
+| show_counts     | bool                             | If True, annotate bars with sample count per category.                                                                                                                       | `True`       |
+| title           | str                              | Plot title. If None, uses a default based on category_name.                                                                                                                  | `None`       |
+| category_name   | str                              | Name of the categorical variable for axis labels.                                                                                                                            | `"Category"` |
+| figsize         | tuple                            | Figure size.                                                                                                                                                                 | `(12, 6)`    |
+| colors          | dict                             | Custom colors for outcomes.                                                                                                                                                  | `None`       |
+| rotate_xticks   | int                              | Rotation angle for x-axis labels.                                                                                                                                            | `45`         |
+| ax              | matplotlib.axes.Axes             | Axes to plot on. If None, creates a new figure.                                                                                                                              | `None`       |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name           | Type                     | Description                                             |
+|----------------|--------------------------|---------------------------------------------------------|
+| fig            | matplotlib.figure.Figure | The figure object.                                      |
+| ax             | matplotlib.axes.Axes     | The axes object.                                        |
+| category_stats | pandas.DataFrame         | DataFrame with outcome counts/proportions per category. |
+
+## See Also {.doc-section .doc-section-see-also}
+
+plot_outcome_distribution_by_bins : For numeric features.
+conformalpy.outcomes.categorize_outcomes : Compute outcomes from prediction sets.
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from conformalpy.plots import plot_outcome_distribution_by_category
+>>> fig, ax, stats = plot_outcome_distribution_by_category(
+...     X_test["home_ownership"].values,
+...     prediction_sets,
+...     y_test,
+...     category_name="Home Ownership",
+...     top_n=5
+... )
+```
+
+```python
+>>> # Sort by SC rate to find best-performing categories
+>>> fig, ax, stats = plot_outcome_distribution_by_category(
+...     X_test["purpose"].values,
+...     prediction_sets,
+...     y_test,
+...     sort_by="sc_rate",
+...     ascending=False,
+...     top_n=10
+... )
+```
+
+## Notes {.doc-section .doc-section-notes}
+
+**Interpreting the plot:**
+
+Categories with high SC rates indicate segments where the model performs
+well and predictions can be trusted. Categories with high SI rates may
+need additional features or specialized models.
+
+For P2P lending categorical variables:
+
+- **Home ownership**: Own/mortgage often has higher SC (more financial stability)
+- **Loan purpose**: Debt consolidation may show different patterns than
+  small business loans
+- **Employment length**: Longer employment often correlates with higher SC

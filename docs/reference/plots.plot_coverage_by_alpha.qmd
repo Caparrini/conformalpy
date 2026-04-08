@@ -1,0 +1,35 @@
+# plots.plot_coverage_by_alpha { #conformalpy.plots.plot_coverage_by_alpha }
+
+```python
+plots.plot_coverage_by_alpha(
+    alphas,
+    coverages,
+    *,
+    widths=None,
+    ax=None,
+    show_target=True,
+    title=None,
+    figsize=(8, 5),
+)
+```
+
+Plot coverage vs alpha with optional interval widths.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name        | Type                 | Description                                   | Default    |
+|-------------|----------------------|-----------------------------------------------|------------|
+| alphas      | list of float        | Miscoverage levels tested.                    | _required_ |
+| coverages   | list of float        | Empirical coverage for each alpha.            | _required_ |
+| widths      | list of float        | Average interval widths for each alpha.       | `None`     |
+| ax          | matplotlib.axes.Axes | Axes to plot on. If None, creates new figure. | `None`     |
+| show_target | bool                 | Whether to show 1-alpha target line.          | `True`     |
+| title       | str                  | Plot title.                                   | `None`     |
+| figsize     | tuple                | Figure size if creating new figure.           | `(8, 5)`   |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                     | Description        |
+|--------|--------------------------|--------------------|
+| fig    | matplotlib.figure.Figure | The figure object. |
+| ax     | matplotlib.axes.Axes     | The axes object.   |

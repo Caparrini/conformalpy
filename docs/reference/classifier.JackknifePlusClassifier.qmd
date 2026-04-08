@@ -1,0 +1,127 @@
+# classifier.JackknifePlusClassifier { #conformalpy.classifier.JackknifePlusClassifier }
+
+```python
+classifier.JackknifePlusClassifier(
+    base_estimator=None,
+    alpha=0.1,
+    nonconformity_function=None,
+    cv=None,
+    random_state=None,
+)
+```
+
+Cross-conformal classifier (jackknife+ / CV+ for classification).
+
+Uses leave-one-out (``cv=None``) or K-fold cross-validation to compute
+held-out nonconformity scores, retains the per-fold estimators, and
+builds prediction sets at test time using Vovk's cross-conformal
+p-values.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name                   | Type        | Description                                                                                                        | Default   |
+|------------------------|-------------|--------------------------------------------------------------------------------------------------------------------|-----------|
+| base_estimator         | estimator   | Base classifier implementing ``fit()`` and ``predict_proba()``.                                                    | `None`    |
+| alpha                  | float       | Significance level. Labels with p-value strictly greater than ``alpha`` are included in the prediction set.        | `0.1`     |
+| nonconformity_function | callable    | Function with signature ``(y_true, y_prob) -> scores``.                                                            | `None`    |
+| cv                     | int or None | Cross-validation strategy: - ``None``: Leave-one-out (``n`` model fits). - ``int``: K-fold CV (``cv`` model fits). | `None`    |
+| random_state           | int         | Random seed for K-fold shuffling. Ignored when ``cv is None``.                                                     | `None`    |
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name                | Type                          | Description                                                                                                                                                                                                                    |
+|---------------------|-------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| estimators_         | list of estimators            | Per-fold fitted models.                                                                                                                                                                                                        |
+| fold_assignment_    | ndarray of shape (n_samples,) | Index into ``estimators_`` of the held-out estimator for each training sample.                                                                                                                                                 |
+| calibration_scores_ | ndarray of shape (n_samples,) | Nonconformity scores from held-out predictions.                                                                                                                                                                                |
+| classes_            | ndarray                       | Unique class labels (sorted).                                                                                                                                                                                                  |
+| n_classes_          | int                           | Number of classes.                                                                                                                                                                                                             |
+| model_              | estimator                     | Base estimator refit on the full training data. Used by ``predict_proba()`` and ``predict_top_k()``; not used to build prediction sets.                                                                                        |
+| qhat_               | float                         | Backwards-compatible scalar threshold computed from ``calibration_scores_`` using the split-conformal formula ``⌈(n+1)(1−α)⌉/n`` quantile (with ``method='higher'``). Reported for inspection only; not used by ``predict()``. |
+
+## See Also {.doc-section .doc-section-see-also}
+
+ConformalClassifier : Split conformal classifier (requires calibration set).
+CVPlusClassifier : Same algorithm; alternate name kept for parity with
+    the regression API.
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [fit](#conformalpy.classifier.JackknifePlusClassifier.fit) | Fit the cross-conformal classifier. |
+| [predict](#conformalpy.classifier.JackknifePlusClassifier.predict) | Cross-conformal prediction sets. |
+| [predict_proba](#conformalpy.classifier.JackknifePlusClassifier.predict_proba) | Class probabilities from the model refit on the full training set. |
+| [predict_top_k](#conformalpy.classifier.JackknifePlusClassifier.predict_top_k) | Top-K prediction sets (no coverage guarantee). |
+| [score](#conformalpy.classifier.JackknifePlusClassifier.score) | Empirical coverage on test data. |
+
+### fit { #conformalpy.classifier.JackknifePlusClassifier.fit }
+
+```python
+classifier.JackknifePlusClassifier.fit(X, y)
+```
+
+Fit the cross-conformal classifier.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description   | Default    |
+|--------|---------------------------------------------|---------------|------------|
+| X      | array-like of shape (n_samples, n_features) |               | _required_ |
+| y      | array-like of shape (n_samples,)            |               | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                    | Description   |
+|--------|-------------------------|---------------|
+| self   | JackknifePlusClassifier |               |
+
+### predict { #conformalpy.classifier.JackknifePlusClassifier.predict }
+
+```python
+classifier.JackknifePlusClassifier.predict(X, *, alpha=None)
+```
+
+Cross-conformal prediction sets.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                                                                                                                                                              | Default    |
+|--------|---------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) |                                                                                                                                                                                          | _required_ |
+| alpha  | float, list of float, or None               | Significance level(s). If ``None``, uses ``self.alpha``. If a scalar, returns ``list[list[int]]``. If array-like, returns a boolean array of shape ``(n_samples, n_classes, n_alphas)``. | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                           | Description   |
+|--------|--------------------------------|---------------|
+|        | list of list of int or ndarray |               |
+
+### predict_proba { #conformalpy.classifier.JackknifePlusClassifier.predict_proba }
+
+```python
+classifier.JackknifePlusClassifier.predict_proba(X)
+```
+
+Class probabilities from the model refit on the full training set.
+
+### predict_top_k { #conformalpy.classifier.JackknifePlusClassifier.predict_top_k }
+
+```python
+classifier.JackknifePlusClassifier.predict_top_k(X, k)
+```
+
+Top-K prediction sets (no coverage guarantee).
+
+Returns the ``k`` most likely classes per sample, ordered by
+decreasing probability under the model refit on the full training
+data. This bypasses the cross-conformal machinery; coverage
+guarantees do not apply.
+
+### score { #conformalpy.classifier.JackknifePlusClassifier.score }
+
+```python
+classifier.JackknifePlusClassifier.score(X, y)
+```
+
+Empirical coverage on test data.

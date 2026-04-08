@@ -1,0 +1,37 @@
+# plots.plot_prediction_intervals { #conformalpy.plots.plot_prediction_intervals }
+
+```python
+plots.plot_prediction_intervals(
+    y_true,
+    intervals,
+    *,
+    y_pred=None,
+    ax=None,
+    sort_by='y_true',
+    max_samples=100,
+    title=None,
+    figsize=(12, 6),
+)
+```
+
+Plot prediction intervals with true values.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name        | Type                               | Description                                          | Default    |
+|-------------|------------------------------------|------------------------------------------------------|------------|
+| y_true      | array-like of shape (n_samples,)   | True target values.                                  | _required_ |
+| intervals   | array-like of shape (n_samples, 2) | Prediction intervals [lower, upper].                 | _required_ |
+| y_pred      | array-like of shape (n_samples,)   | Point predictions. If None, uses interval midpoints. | `None`     |
+| ax          | matplotlib.axes.Axes               | Axes to plot on. If None, creates new figure.        | `None`     |
+| sort_by     | (y_true, y_pred, width, none)      | How to sort samples for display.                     | `'y_true'` |
+| max_samples | int                                | Maximum samples to display. If None, shows all.      | `100`      |
+| title       | str                                | Plot title. If None, auto-generates with coverage.   | `None`     |
+| figsize     | tuple                              | Figure size if creating new figure.                  | `(12, 6)`  |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                     | Description        |
+|--------|--------------------------|--------------------|
+| fig    | matplotlib.figure.Figure | The figure object. |
+| ax     | matplotlib.axes.Axes     | The axes object.   |

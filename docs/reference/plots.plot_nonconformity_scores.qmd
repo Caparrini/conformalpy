@@ -1,0 +1,34 @@
+# plots.plot_nonconformity_scores { #conformalpy.plots.plot_nonconformity_scores }
+
+```python
+plots.plot_nonconformity_scores(
+    y_calib,
+    scores_calib,
+    y_test,
+    scores_test,
+    qhat,
+    title='Nonconformity Scores',
+    palette=None,
+)
+```
+
+Plot nonconformity scores for calibration and test sets, highlighting class and q̂ threshold.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name         | Type         | Description                                                        | Default                  |
+|--------------|--------------|--------------------------------------------------------------------|--------------------------|
+| y_calib      | array - like | True labels of the calibration set.                                | _required_               |
+| scores_calib | array - like | Nonconformity scores of the calibration set.                       | _required_               |
+| y_test       | array - like | True labels of the test set.                                       | _required_               |
+| scores_test  | array - like | Nonconformity scores of the test set.                              | _required_               |
+| qhat         | float        | Quantile threshold (1 - alpha).                                    | _required_               |
+| title        | str          | Title of the plot.                                                 | `'Nonconformity Scores'` |
+| palette      | dict         | Color mapping for class labels. Defaults to {0: "red", 1: "cyan"}. | `None`                   |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                     | Description        |
+|--------|--------------------------|--------------------|
+| fig    | matplotlib.figure.Figure | The figure object. |
+| ax     | matplotlib.axes.Axes     | The axes object.   |

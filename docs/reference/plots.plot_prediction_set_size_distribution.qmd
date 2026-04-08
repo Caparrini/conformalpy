@@ -1,0 +1,24 @@
+# plots.plot_prediction_set_size_distribution { #conformalpy.plots.plot_prediction_set_size_distribution }
+
+```python
+plots.plot_prediction_set_size_distribution(
+    prediction_sets,
+    title='Prediction Set Size Distribution',
+)
+```
+
+Plot the distribution of prediction set sizes.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name            | Type          | Description                                           | Default                              |
+|-----------------|---------------|-------------------------------------------------------|--------------------------------------|
+| prediction_sets | list of lists | Each inner list is the prediction set for one sample. | _required_                           |
+| title           | str           | Title of the plot.                                    | `'Prediction Set Size Distribution'` |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                     | Description        |
+|--------|--------------------------|--------------------|
+| fig    | matplotlib.figure.Figure | The figure object. |
+| ax     | matplotlib.axes.Axes     | The axes object.   |

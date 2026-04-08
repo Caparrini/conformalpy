@@ -1,0 +1,43 @@
+# plots.plot_prediction_set_profiles_by_feature { #conformalpy.plots.plot_prediction_set_profiles_by_feature }
+
+```python
+plots.plot_prediction_set_profiles_by_feature(
+    feature_values,
+    prediction_sets,
+    y_true,
+    bins=10,
+    title='Prediction Set Profiles vs Feature Value',
+    figsize=(12, 6),
+)
+```
+
+Plot the percentage of prediction set types by binned values of a feature.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name            | Type                             | Description                          | Default                                      |
+|-----------------|----------------------------------|--------------------------------------|----------------------------------------------|
+| feature_values  | array-like of shape (n_samples,) | Feature values used to bin the data. | _required_                                   |
+| prediction_sets | list of list or set              | Prediction sets for each instance.   | _required_                                   |
+| y_true          | array-like of shape (n_samples,) | True class labels.                   | _required_                                   |
+| bins            | int or array - like              | Number of bins or custom bin edges.  | `10`                                         |
+| title           | str                              | Plot title.                          | `"Prediction Set Profiles vs Feature Value"` |
+| figsize         | tuple                            | Figure size.                         | `(12, 6)`                                    |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                     | Description                               |
+|--------|--------------------------|-------------------------------------------|
+| fig    | matplotlib.figure.Figure | The figure object.                        |
+| ax1    | matplotlib.axes.Axes     | Primary axes object.                      |
+| ax2    | matplotlib.axes.Axes     | Secondary axes object (for sample count). |
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> fig, ax1, ax2 = plot_prediction_set_profiles_by_feature(
+...     X_test["age"].values,
+...     prediction_sets,
+...     y_test
+... )
+```

@@ -1,0 +1,114 @@
+# classifier.CVPlusClassifier { #conformalpy.classifier.CVPlusClassifier }
+
+```python
+classifier.CVPlusClassifier(
+    base_estimator=None,
+    alpha=0.1,
+    n_splits=5,
+    nonconformity_function=None,
+    random_state=None,
+    verbose=0,
+)
+```
+
+CV+ (cross-conformal) conformal classifier.
+
+Wraps :class:`JackknifePlusClassifier` with K-fold cross-validation.
+Per-fold estimators are retained, and prediction sets are built at
+test time from cross-conformal p-values rather than from a single
+quantile threshold applied to a refit-on-full-data model.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name                   | Type      | Description                                                                                                 | Default   |
+|------------------------|-----------|-------------------------------------------------------------------------------------------------------------|-----------|
+| base_estimator         | estimator | Base classifier implementing ``fit()`` and ``predict_proba()``.                                             | `None`    |
+| alpha                  | float     | Significance level. Labels with p-value strictly greater than ``alpha`` are included in the prediction set. | `0.1`     |
+| n_splits               | int       | Number of cross-validation folds. Must be ``>= 2``.                                                         | `5`       |
+| nonconformity_function | callable  | Function with signature ``(y_true, y_prob) -> scores``.                                                     | `None`    |
+| random_state           | int       | Random seed for K-fold shuffling.                                                                           | `None`    |
+| verbose                | int       | Verbosity level.                                                                                            | `0`       |
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name                | Type                          | Description                                                                    |
+|---------------------|-------------------------------|--------------------------------------------------------------------------------|
+| estimators_         | list of estimators            | Per-fold fitted models.                                                        |
+| fold_assignment_    | ndarray of shape (n_samples,) | Index into ``estimators_`` of the held-out estimator for each training sample. |
+| calibration_scores_ | ndarray of shape (n_samples,) | Nonconformity scores from held-out predictions.                                |
+| classes_            | ndarray                       | Unique class labels (sorted).                                                  |
+| n_classes_          | int                           | Number of classes.                                                             |
+| model_              | estimator                     | Base estimator refit on the full training data.                                |
+| qhat_               | float                         | Backwards-compatible scalar threshold (not used by ``predict()``).             |
+
+## Notes {.doc-section .doc-section-notes}
+
+The cross-conformal coverage guarantee for classification is
+``P(Y ∈ C(X)) ≥ 1 − 2α`` (Vovk 2015, analogous to Barber et al. 2021
+for the regression jackknife+). Empirical coverage is typically much
+closer to ``1 − α``.
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [fit](#conformalpy.classifier.CVPlusClassifier.fit) | Fit the CV+ classifier. |
+| [predict](#conformalpy.classifier.CVPlusClassifier.predict) | Cross-conformal prediction sets. See |
+| [predict_proba](#conformalpy.classifier.CVPlusClassifier.predict_proba) | Class probabilities from the model refit on the full training set. |
+| [predict_top_k](#conformalpy.classifier.CVPlusClassifier.predict_top_k) | Top-K prediction sets (no coverage guarantee). See |
+| [score](#conformalpy.classifier.CVPlusClassifier.score) | Empirical coverage on test data. |
+
+### fit { #conformalpy.classifier.CVPlusClassifier.fit }
+
+```python
+classifier.CVPlusClassifier.fit(X, y)
+```
+
+Fit the CV+ classifier.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description   | Default    |
+|--------|---------------------------------------------|---------------|------------|
+| X      | array-like of shape (n_samples, n_features) |               | _required_ |
+| y      | array-like of shape (n_samples,)            |               | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type             | Description   |
+|--------|------------------|---------------|
+| self   | CVPlusClassifier |               |
+
+### predict { #conformalpy.classifier.CVPlusClassifier.predict }
+
+```python
+classifier.CVPlusClassifier.predict(X, *, alpha=None)
+```
+
+Cross-conformal prediction sets. See
+:meth:`JackknifePlusClassifier.predict`.
+
+### predict_proba { #conformalpy.classifier.CVPlusClassifier.predict_proba }
+
+```python
+classifier.CVPlusClassifier.predict_proba(X)
+```
+
+Class probabilities from the model refit on the full training set.
+
+### predict_top_k { #conformalpy.classifier.CVPlusClassifier.predict_top_k }
+
+```python
+classifier.CVPlusClassifier.predict_top_k(X, k)
+```
+
+Top-K prediction sets (no coverage guarantee). See
+:meth:`JackknifePlusClassifier.predict_top_k`.
+
+### score { #conformalpy.classifier.CVPlusClassifier.score }
+
+```python
+classifier.CVPlusClassifier.score(X, y)
+```
+
+Empirical coverage on test data.

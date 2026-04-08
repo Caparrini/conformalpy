@@ -1,0 +1,101 @@
+# plots.plot_outcome_distribution_by_bins { #conformalpy.plots.plot_outcome_distribution_by_bins }
+
+```python
+plots.plot_outcome_distribution_by_bins(
+    feature_values,
+    prediction_sets,
+    y_true,
+    *,
+    n_bins=10,
+    bin_method='quantile',
+    bin_edges=None,
+    show_counts=True,
+    normalize=True,
+    title=None,
+    feature_name='Feature',
+    figsize=(12, 6),
+    colors=None,
+    ax=None,
+)
+```
+
+Plot stacked bar chart showing outcome distribution by feature bins.
+
+This visualization shows how conformal prediction outcomes (SC, SI, TS0, TS1)
+are distributed across different values of a numeric feature. Each bar represents
+a bin of feature values, with colors indicating the proportion of each outcome.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name            | Type                             | Description                                                                                                                          | Default      |
+|-----------------|----------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| feature_values  | array-like of shape (n_samples,) | Numeric feature values used to create bins.                                                                                          | _required_   |
+| prediction_sets | list of sets or lists            | Conformal prediction sets, one per sample.                                                                                           | _required_   |
+| y_true          | array-like of shape (n_samples,) | True binary labels (0 or 1).                                                                                                         | _required_   |
+| n_bins          | int                              | Number of bins to create. Ignored if bin_edges is provided.                                                                          | `10`         |
+| bin_method      | (quantile, uniform)              | Method for creating bins:  - "quantile": Create bins with approximately equal sample sizes - "uniform": Create bins with equal width | `"quantile"` |
+| bin_edges       | array - like                     | Custom bin edges. If provided, n_bins and bin_method are ignored. Must have length n_bins + 1.                                       | `None`       |
+| show_counts     | bool                             | If True, annotate bars with sample count per bin.                                                                                    | `True`       |
+| normalize       | bool                             | If True, bars sum to 1 within each bin (proportions). If False, show raw counts.                                                     | `True`       |
+| title           | str                              | Plot title. If None, uses a default based on feature_name.                                                                           | `None`       |
+| feature_name    | str                              | Name of the feature for axis labels.                                                                                                 | `"Feature"`  |
+| figsize         | tuple                            | Figure size.                                                                                                                         | `(12, 6)`    |
+| colors          | dict                             | Custom colors for outcomes. Keys are outcome names ("SC", "SI", "TS0", "TS1", "Empty"), values are color strings.                    | `None`       |
+| ax              | matplotlib.axes.Axes             | Axes to plot on. If None, creates a new figure.                                                                                      | `None`       |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name      | Type                     | Description                                        |
+|-----------|--------------------------|----------------------------------------------------|
+| fig       | matplotlib.figure.Figure | The figure object.                                 |
+| ax        | matplotlib.axes.Axes     | The axes object.                                   |
+| bin_stats | pandas.DataFrame         | DataFrame with outcome counts/proportions per bin. |
+
+## See Also {.doc-section .doc-section-see-also}
+
+plot_outcome_distribution_by_category : For categorical features.
+conformalpy.outcomes.categorize_outcomes : Compute outcomes from prediction sets.
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from conformalpy.plots import plot_outcome_distribution_by_bins
+>>> # Using quantile-based bins (default)
+>>> fig, ax, stats = plot_outcome_distribution_by_bins(
+...     X_test["fico_score"].values,
+...     prediction_sets,
+...     y_test,
+...     feature_name="FICO Score",
+...     n_bins=8
+... )
+```
+
+```python
+>>> # Using custom bin edges (e.g., industry-standard credit tiers)
+>>> credit_tiers = [300, 580, 670, 740, 800, 850]
+>>> fig, ax, stats = plot_outcome_distribution_by_bins(
+...     X_test["fico_score"].values,
+...     prediction_sets,
+...     y_test,
+...     bin_edges=credit_tiers,
+...     feature_name="FICO Score"
+... )
+```
+
+## Notes {.doc-section .doc-section-notes}
+
+**Interpreting the plot:**
+
+- **High SC (green)** regions indicate where the model is both confident
+  and correct - good candidates for automation.
+- **High SI (red)** regions indicate problematic areas where the model
+  is overconfident - may need recalibration or additional features.
+- **High TS (blue/purple)** regions indicate uncertainty - good candidates
+  for manual review or additional data collection.
+- The balance between TS0 and TS1 shows class distribution within uncertain
+  predictions.
+
+For FICO scores in credit scoring:
+- Expect higher SC at score extremes (very high/low scores are predictable)
+- Expect higher TS in mid-range scores (borderline cases)
+- SI should ideally be low across all bins

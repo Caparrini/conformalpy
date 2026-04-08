@@ -1,0 +1,200 @@
+# regressor.SplitConformalRegressor { #conformalpy.regressor.SplitConformalRegressor }
+
+```python
+regressor.SplitConformalRegressor(
+    base_estimator=None,
+    alpha=0.1,
+    calibration_size=0.2,
+    random_state=None,
+    verbose=0,
+)
+```
+
+Split conformal regressor with automatic data splitting.
+
+A meta-estimator that accepts an unfitted base estimator, automatically
+splits the data into training and calibration sets, fits the base
+estimator on the training set, and calibrates using split conformal
+prediction on the calibration set.
+
+This is a convenience wrapper around ``ConformalRegressor`` that handles
+the complete workflow when you have a single dataset and want to perform
+split conformal prediction.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name             | Type      | Description                                                                                                                                                                         | Default   |
+|------------------|-----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
+| base_estimator   | estimator | Base regressor that implements ``fit()`` and ``predict()``. Can be a simple estimator or a sklearn Pipeline. Will be cloned before fitting.                                         | `None`    |
+| alpha            | float     | Miscoverage level. Prediction intervals will contain the true value with probability at least 1 - alpha. Must be in (0, 1).                                                         | `0.1`     |
+| calibration_size | float     | Proportion of data to use for calibration. Must be in (0, 1).                                                                                                                       | `0.2`     |
+| random_state     | int       | Random seed for data splitting.                                                                                                                                                     | `None`    |
+| verbose          | int       | Verbosity level: - 0: Silent (default) - 1: Key events (fit start/end, split sizes) - 2: Statistics (qhat, score distributions, interval widths) - 3+: Debug (detailed information) | `0`       |
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name       | Type               | Description                                          |
+|------------|--------------------|------------------------------------------------------|
+| model_     | estimator          | The fitted base estimator.                           |
+| conformal_ | ConformalRegressor | The calibrated conformal regressor wrapper.          |
+| qhat_      | float              | Calibrated quantile threshold (interval half-width). |
+| n_train_   | int                | Number of training samples used.                     |
+| n_calib_   | int                | Number of calibration samples used.                  |
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from sklearn.ensemble import RandomForestRegressor
+>>> from conformalpy.regressor import SplitConformalRegressor
+>>>
+>>> # Basic usage with simple estimator
+>>> scr = SplitConformalRegressor(
+...     base_estimator=RandomForestRegressor(n_estimators=100),
+...     alpha=0.1,
+...     calibration_size=0.2,
+... )
+>>> scr.fit(X, y)
+>>> intervals = scr.predict_interval(X_test)
+>>> # intervals[:, 0] = lower bounds
+>>> # intervals[:, 1] = upper bounds
+>>>
+>>> # Works with sklearn Pipeline
+>>> from sklearn.pipeline import Pipeline
+>>> from sklearn.preprocessing import StandardScaler
+>>> pipe = Pipeline([
+...     ('scaler', StandardScaler()),
+...     ('reg', RandomForestRegressor()),
+... ])
+>>> scr = SplitConformalRegressor(base_estimator=pipe, alpha=0.1)
+>>> scr.fit(X, y)
+```
+
+## See Also {.doc-section .doc-section-see-also}
+
+ConformalRegressor : Conformal regressor for pre-fitted models.
+CQR : Conformalized Quantile Regression with adaptive intervals.
+JackknifePlusRegressor : Jackknife+ conformal prediction.
+
+## Notes {.doc-section .doc-section-notes}
+
+Use ``SplitConformalRegressor`` when:
+
+- You have a single dataset and want end-to-end conformal prediction
+- You want automatic train/calibration splitting
+- You're building a sklearn Pipeline
+
+Use ``ConformalRegressor`` when:
+
+- You have already fitted your model
+- You want explicit control over train/calibration splits
+- You're integrating with an existing training workflow
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [fit](#conformalpy.regressor.SplitConformalRegressor.fit) | Fit the split conformal regressor. |
+| [get_qhat](#conformalpy.regressor.SplitConformalRegressor.get_qhat) | Get the calibrated quantile threshold. |
+| [predict](#conformalpy.regressor.SplitConformalRegressor.predict) | Return point predictions from the base model. |
+| [predict_interval](#conformalpy.regressor.SplitConformalRegressor.predict_interval) | Predict intervals for new samples. |
+| [score](#conformalpy.regressor.SplitConformalRegressor.score) | Compute coverage score on test data. |
+
+### fit { #conformalpy.regressor.SplitConformalRegressor.fit }
+
+```python
+regressor.SplitConformalRegressor.fit(X, y)
+```
+
+Fit the split conformal regressor.
+
+Splits the data, fits the base estimator on the training set,
+and calibrates on the calibration set.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description             | Default    |
+|--------|---------------------------------------------|-------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Training features.      | _required_ |
+| y      | array-like of shape (n_samples,)            | Training target values. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                    | Description                       |
+|--------|-------------------------|-----------------------------------|
+| self   | SplitConformalRegressor | Returns self for method chaining. |
+
+### get_qhat { #conformalpy.regressor.SplitConformalRegressor.get_qhat }
+
+```python
+regressor.SplitConformalRegressor.get_qhat()
+```
+
+Get the calibrated quantile threshold.
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description                                         |
+|--------|--------|-----------------------------------------------------|
+| qhat   | float  | The calibrated threshold for interval construction. |
+
+### predict { #conformalpy.regressor.SplitConformalRegressor.predict }
+
+```python
+regressor.SplitConformalRegressor.predict(X)
+```
+
+Return point predictions from the base model.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                     | Default    |
+|--------|---------------------------------------------|---------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Features of samples to predict. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name        | Type                          | Description                            |
+|-------------|-------------------------------|----------------------------------------|
+| predictions | ndarray of shape (n_samples,) | Point predictions from the base model. |
+
+### predict_interval { #conformalpy.regressor.SplitConformalRegressor.predict_interval }
+
+```python
+regressor.SplitConformalRegressor.predict_interval(X, *, alpha=None)
+```
+
+Predict intervals for new samples.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                                                                                                                         | Default    |
+|--------|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Features of samples to predict.                                                                                                                     | _required_ |
+| alpha  | float, list of float, or None               | Significance level(s) for prediction. If None, uses self.alpha. If scalar, returns (n_samples, 2). If array-like, returns (n_samples, 2, n_alphas). | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name      | Type    | Description                                                                                                                                            |
+|-----------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| intervals | ndarray | If alpha is None or scalar: shape (n_samples, 2). If alpha is array: shape (n_samples, 2, n_alphas). Column 0 is lower bound, column 1 is upper bound. |
+
+### score { #conformalpy.regressor.SplitConformalRegressor.score }
+
+```python
+regressor.SplitConformalRegressor.score(X, y)
+```
+
+Compute coverage score on test data.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description         | Default    |
+|--------|---------------------------------------------|---------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features.      | _required_ |
+| y      | array-like of shape (n_samples,)            | True target values. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name     | Type   | Description                                                                  |
+|----------|--------|------------------------------------------------------------------------------|
+| coverage | float  | Proportion of samples where true value falls within the prediction interval. |

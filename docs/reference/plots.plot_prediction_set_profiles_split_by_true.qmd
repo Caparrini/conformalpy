@@ -1,0 +1,68 @@
+# plots.plot_prediction_set_profiles_split_by_true { #conformalpy.plots.plot_prediction_set_profiles_split_by_true }
+
+```python
+plots.plot_prediction_set_profiles_split_by_true(
+    cat_values,
+    prediction_sets,
+    y_true,
+    *,
+    category_order='freq',
+    include_types=('one_correct', 'one_incorrect', 'two_class', 'no_set'),
+    top_n=None,
+    min_count=None,
+    other_label='Other',
+    style='grouped',
+    figsize_per_col=(7, 6),
+    scale=1.2,
+    ncols=3,
+    sharey=True,
+    colors=None,
+    rotate_xticks=45,
+    label_order=None,
+    label_names=None,
+    title='Prediction Set Profiles — split by true label',
+)
+```
+
+Plot prediction set profiles by category, with separate subplots for each true label.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name            | Type                             | Description                                           | Default                                                   |
+|-----------------|----------------------------------|-------------------------------------------------------|-----------------------------------------------------------|
+| cat_values      | array-like of shape (n_samples,) | Category label per sample.                            | _required_                                                |
+| prediction_sets | list of list or set              | Prediction sets for each instance.                    | _required_                                                |
+| y_true          | array-like of shape (n_samples,) | True class labels.                                    | _required_                                                |
+| category_order  | str or list                      | How to order categories within each subplot.          | `"freq"`                                                  |
+| include_types   | tuple                            | Which prediction set types to include.                | `("one_correct", "one_incorrect", "two_class", "no_set")` |
+| top_n           | int                              | Keep only top-N categories.                           | `None`                                                    |
+| min_count       | int                              | Keep only categories with at least this many samples. | `None`                                                    |
+| other_label     | str                              | Label for collapsed categories.                       | `"Other"`                                                 |
+| style           | str                              | "grouped" or "stacked".                               | `"grouped"`                                               |
+| figsize_per_col | tuple                            | Size per subplot column.                              | `(7, 6)`                                                  |
+| scale           | float                            | Global scaling factor.                                | `1.2`                                                     |
+| ncols           | int                              | Number of columns in subplot grid.                    | `3`                                                       |
+| sharey          | bool                             | Share y-axis across subplots.                         | `True`                                                    |
+| colors          | dict                             | Override colors.                                      | `None`                                                    |
+| rotate_xticks   | int                              | X-tick rotation.                                      | `45`                                                      |
+| label_order     | list                             | Order of true labels for subplots.                    | `None`                                                    |
+| label_names     | dict                             | Mapping from label values to display names.           | `None`                                                    |
+| title           | str                              | Overall figure title.                                 | `"Prediction Set Profiles — split by true label"`         |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                                  | Description            |
+|--------|---------------------------------------|------------------------|
+| fig    | matplotlib.figure.Figure              | The figure object.     |
+| axes   | numpy.ndarray of matplotlib.axes.Axes | Array of axes objects. |
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> fig, axes = plot_prediction_set_profiles_split_by_true(
+...     X_test["purpose"].values,
+...     prediction_sets,
+...     y_test,
+...     label_names={0: "No Default", 1: "Default"}
+... )
+```

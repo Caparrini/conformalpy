@@ -1,0 +1,38 @@
+# plots.plot_residuals_vs_intervals { #conformalpy.plots.plot_residuals_vs_intervals }
+
+```python
+plots.plot_residuals_vs_intervals(
+    y_true,
+    y_pred,
+    intervals,
+    *,
+    ax=None,
+    highlight_uncovered=True,
+    title=None,
+    figsize=(8, 6),
+)
+```
+
+Plot residuals compared to interval bounds.
+
+Shows how residuals compare to the interval half-widths,
+highlighting points that fall outside their intervals.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name                | Type                               | Description                                    | Default    |
+|---------------------|------------------------------------|------------------------------------------------|------------|
+| y_true              | array-like of shape (n_samples,)   | True target values.                            | _required_ |
+| y_pred              | array-like of shape (n_samples,)   | Point predictions.                             | _required_ |
+| intervals           | array-like of shape (n_samples, 2) | Prediction intervals [lower, upper].           | _required_ |
+| ax                  | matplotlib.axes.Axes               | Axes to plot on. If None, creates new figure.  | `None`     |
+| highlight_uncovered | bool                               | Whether to highlight points outside intervals. | `True`     |
+| title               | str                                | Plot title.                                    | `None`     |
+| figsize             | tuple                              | Figure size if creating new figure.            | `(8, 6)`   |
+
+## Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                     | Description        |
+|--------|--------------------------|--------------------|
+| fig    | matplotlib.figure.Figure | The figure object. |
+| ax     | matplotlib.axes.Axes     | The axes object.   |

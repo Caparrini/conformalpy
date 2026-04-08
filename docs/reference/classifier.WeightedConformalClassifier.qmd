@@ -1,0 +1,233 @@
+# classifier.WeightedConformalClassifier { #conformalpy.classifier.WeightedConformalClassifier }
+
+```python
+classifier.WeightedConformalClassifier(
+    model=None,
+    alpha=0.1,
+    nonconformity_function=None,
+    random_state=None,
+)
+```
+
+Weighted Conformal Classifier for handling covariate shift.
+
+This classifier provides valid coverage guarantees when the test
+distribution P_test differs from the calibration distribution P_cal.
+It uses importance weights w_i = P_test(x_i) / P_cal(x_i) to reweight
+the calibration scores.
+
+This is particularly useful when:
+- Deploying to a different population than the training data
+- Adapting to temporal distribution shifts
+- Handling domain adaptation scenarios
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name                   | Type     | Description                                                                                                             | Default   |
+|------------------------|----------|-------------------------------------------------------------------------------------------------------------------------|-----------|
+| model                  | Any      | A fitted classification model with a `predict_proba` method.                                                            | `None`    |
+| alpha                  | float    | Significance level. Target coverage is 1 - alpha.                                                                       | `0.1`     |
+| nonconformity_function | Callable | Function to compute nonconformity scores. Signature: func(y_true, y_prob) -> scores. If None, uses LAC (1 - P(y_true)). | `None`    |
+| random_state           | int      | Random state for reproducibility.                                                                                       | `None`    |
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name                 | Type    | Description                                  |
+|----------------------|---------|----------------------------------------------|
+| classes_             | ndarray | Unique class labels.                         |
+| n_classes_           | int     | Number of classes.                           |
+| qhat_                | float   | The weighted calibration quantile threshold. |
+| calibration_scores_  | ndarray | Nonconformity scores from calibration.       |
+| calibration_weights_ | ndarray | Normalized weights used during calibration.  |
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from sklearn.ensemble import RandomForestClassifier
+>>> from conformalpy.classifier import WeightedConformalClassifier
+>>> from conformalpy.nonconformity import lac_nonconformity
+>>>
+>>> # Train a classifier
+>>> rf = RandomForestClassifier(n_estimators=100, random_state=42)
+>>> rf.fit(X_train, y_train)
+>>>
+>>> # Create weighted conformal classifier
+>>> wcc = WeightedConformalClassifier(
+...     model=rf,
+...     alpha=0.1,
+...     nonconformity_function=lac_nonconformity,
+... )
+>>>
+>>> # Estimate importance weights (e.g., using density ratio estimation)
+>>> # weights[i] = P_test(x_i) / P_cal(x_i)
+>>> weights = estimate_importance_weights(X_calib, X_test)
+>>>
+>>> # Calibrate with weights
+>>> wcc.calibrate(X_calib, y_calib, weights=weights)
+>>>
+>>> # Predict
+>>> pred_sets = wcc.predict(X_test)
+```
+
+## References {.doc-section .doc-section-references}
+
+Tibshirani et al. (2019). "Conformal Prediction Under Covariate Shift."
+NeurIPS.
+
+## See Also {.doc-section .doc-section-see-also}
+
+ConformalClassifier : Standard conformal classifier without weighting.
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [calibrate](#conformalpy.classifier.WeightedConformalClassifier.calibrate) | Calibrate the weighted conformal classifier. |
+| [fit](#conformalpy.classifier.WeightedConformalClassifier.fit) | Fit (calibrate) the weighted conformal classifier. |
+| [get_params](#conformalpy.classifier.WeightedConformalClassifier.get_params) | Get parameters for this estimator. |
+| [predict](#conformalpy.classifier.WeightedConformalClassifier.predict) | Predict conformal prediction sets. |
+| [predict_top_k](#conformalpy.classifier.WeightedConformalClassifier.predict_top_k) | Predict top-K prediction sets. |
+| [score](#conformalpy.classifier.WeightedConformalClassifier.score) | Compute empirical coverage on test data. |
+| [set_params](#conformalpy.classifier.WeightedConformalClassifier.set_params) | Set parameters for this estimator. |
+
+### calibrate { #conformalpy.classifier.WeightedConformalClassifier.calibrate }
+
+```python
+classifier.WeightedConformalClassifier.calibrate(
+    X_calib,
+    y_calib,
+    *,
+    weights=None,
+)
+```
+
+Calibrate the weighted conformal classifier.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name    | Type                                        | Description                                                                                                                                                                   | Default    |
+|---------|---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X_calib | array-like of shape (n_samples, n_features) | Calibration features.                                                                                                                                                         | _required_ |
+| y_calib | array-like of shape (n_samples,)            | Calibration labels.                                                                                                                                                           | _required_ |
+| weights | array-like of shape (n_samples,)            | Importance weights w_i = P_test(x_i) / P_cal(x_i). Should estimate the density ratio between test and calibration distributions. If None, uses uniform weights (standard CP). | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type    | Description                               |
+|--------|---------|-------------------------------------------|
+|        | ndarray | Nonconformity scores for calibration set. |
+
+#### Notes {.doc-section .doc-section-notes}
+
+The weights should satisfy:
+- Non-negative: w_i >= 0
+- Ideally sum close to n (but will be normalized)
+- Represent P_test(x) / P_cal(x) for covariate shift handling
+
+Methods for estimating weights include:
+- Kernel density estimation
+- Logistic regression (classify cal vs test)
+- Domain adaptation techniques
+
+### fit { #conformalpy.classifier.WeightedConformalClassifier.fit }
+
+```python
+classifier.WeightedConformalClassifier.fit(X_calib, y_calib, *, weights=None)
+```
+
+Fit (calibrate) the weighted conformal classifier.
+
+This is an alias for `calibrate()` to follow scikit-learn conventions.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name    | Type                                        | Description                                                                                      | Default    |
+|---------|---------------------------------------------|--------------------------------------------------------------------------------------------------|------------|
+| X_calib | array-like of shape (n_samples, n_features) | Calibration features.                                                                            | _required_ |
+| y_calib | array-like of shape (n_samples,)            | Calibration labels.                                                                              | _required_ |
+| weights | array-like of shape (n_samples,)            | Importance weights for each calibration sample. If None, uniform weights are used (standard CP). | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description   |
+|--------|--------|---------------|
+|        | self   |               |
+
+### get_params { #conformalpy.classifier.WeightedConformalClassifier.get_params }
+
+```python
+classifier.WeightedConformalClassifier.get_params(deep=True)
+```
+
+Get parameters for this estimator.
+
+### predict { #conformalpy.classifier.WeightedConformalClassifier.predict }
+
+```python
+classifier.WeightedConformalClassifier.predict(X, *, alpha=None)
+```
+
+Predict conformal prediction sets.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                                                                                                                              | Default    |
+|--------|---------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Input features.                                                                                                                                          | _required_ |
+| alpha  | float, list of float, or None               | Significance level(s). If None, uses self.alpha. If scalar, returns list[list[int]]. If array-like, returns (n_samples, n_classes, n_alphas) bool array. | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                           | Description                      |
+|--------|--------------------------------|----------------------------------|
+|        | list of list of int or ndarray | Prediction sets for each sample. |
+
+### predict_top_k { #conformalpy.classifier.WeightedConformalClassifier.predict_top_k }
+
+```python
+classifier.WeightedConformalClassifier.predict_top_k(X, k)
+```
+
+Predict top-K prediction sets.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                   | Default    |
+|--------|---------------------------------------------|-------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Input features.               | _required_ |
+| k      | int                                         | Number of classes to include. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                | Description                                  |
+|--------|---------------------|----------------------------------------------|
+|        | list of list of int | Prediction sets with exactly k classes each. |
+
+### score { #conformalpy.classifier.WeightedConformalClassifier.score }
+
+```python
+classifier.WeightedConformalClassifier.score(X, y)
+```
+
+Compute empirical coverage on test data.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description    | Default    |
+|--------|---------------------------------------------|----------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
+| y      | array-like of shape (n_samples,)            | True labels.   | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description         |
+|--------|--------|---------------------|
+|        | float  | Empirical coverage. |
+
+### set_params { #conformalpy.classifier.WeightedConformalClassifier.set_params }
+
+```python
+classifier.WeightedConformalClassifier.set_params(**params)
+```
+
+Set parameters for this estimator.

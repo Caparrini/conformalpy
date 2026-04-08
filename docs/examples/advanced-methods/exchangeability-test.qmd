@@ -123,6 +123,14 @@ Compare Power Martingale and Simple Jumper on both scenarios.
 ```{python}
 fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 
+def _safe_for_semilog(values):
+    arr = np.asarray(values, dtype=float)
+    finite_positive = arr[np.isfinite(arr) & (arr > 0)]
+    if finite_positive.size == 0:
+        finite_positive = np.array([1.0])
+    safe_upper = min(max(np.nanmax(finite_positive), 1.0), 1e12)
+    return np.clip(arr, 1e-12, safe_upper)
+
 for col, (p_vals, title) in enumerate(
     [
         (p_values_iid, "Same Distribution"),
@@ -131,7 +139,7 @@ for col, (p_vals, title) in enumerate(
 ):
     # Power Martingale
     pm = PowerMartingale(epsilon=0.92)
-    pm_values = pm.update(p_vals)
+    pm_values = _safe_for_semilog(pm.update(p_vals))
 
     ax = axes[0, col]
     ax.semilogy(range(1, len(pm_values) + 1), pm_values, linewidth=1.5)
@@ -145,7 +153,7 @@ for col, (p_vals, title) in enumerate(
 
     # Simple Jumper
     sj = SimpleJumper()
-    sj_values = sj.update(p_vals)
+    sj_values = _safe_for_semilog(sj.update(p_vals))
 
     ax = axes[1, col]
     ax.semilogy(range(1, len(sj_values) + 1), sj_values, linewidth=1.5, color="seagreen")
@@ -202,9 +210,10 @@ p_values_gradual = compute_conformal_p_values(cr.calibration_scores_, scores_gra
 
 sj = SimpleJumper()
 gradual_values = sj.update(p_values_gradual)
+safe_values = _safe_for_semilog(gradual_values)
 
 fig, ax = plt.subplots(figsize=(10, 5))
-ax.semilogy(range(1, len(gradual_values) + 1), gradual_values, linewidth=1.5)
+ax.semilogy(range(1, len(safe_values) + 1), safe_values, linewidth=1.5)
 ax.axhline(y=100, color="red", linestyle="--", linewidth=2, label="Threshold (c=100)")
 ax.axhline(y=1, color="gray", linestyle=":", alpha=0.5)
 ax.axvline(x=n_half, color="orange", linestyle="-.", linewidth=2, label=f"Drift starts (n={n_half})")
@@ -217,7 +226,7 @@ plt.tight_layout()
 plt.show()
 
 # Find when threshold was first exceeded
-exceeded_idx = np.where(gradual_values >= 100)[0]
+exceeded_idx = np.where(safe_values >= 100)[0]
 if len(exceeded_idx) > 0:
     print(f"Threshold exceeded at sample {exceeded_idx[0] + 1} (drift started at sample {n_half})")
     print(f"Detection delay: {exceeded_idx[0] + 1 - n_half} samples after drift")

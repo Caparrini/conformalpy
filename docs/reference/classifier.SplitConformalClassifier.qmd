@@ -1,0 +1,246 @@
+# classifier.SplitConformalClassifier { #conformalpy.classifier.SplitConformalClassifier }
+
+```python
+classifier.SplitConformalClassifier(
+    base_estimator=None,
+    alpha=0.1,
+    calibration_size=0.2,
+    nonconformity_function=None,
+    mondrian=False,
+    random_state=None,
+    verbose=0,
+)
+```
+
+Split conformal classifier with automatic data splitting.
+
+A meta-estimator that accepts an unfitted base estimator, automatically
+splits the data into training and calibration sets, fits the base
+estimator on the training set, and calibrates using split conformal
+prediction on the calibration set.
+
+This is a convenience wrapper around ``ConformalClassifier`` that handles
+the complete workflow when you have a single dataset and want to perform
+split conformal prediction.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+| Name                   | Type      | Description                                                                                                                                                        | Default   |
+|------------------------|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
+| base_estimator         | estimator | Base classifier that implements ``fit()`` and ``predict_proba()``. Can be a simple estimator or a sklearn Pipeline. Will be cloned before fitting.                 | `None`    |
+| alpha                  | float     | Significance level. Target coverage is 1 - alpha.                                                                                                                  | `0.1`     |
+| calibration_size       | float     | Proportion of data to use for calibration. Must be in (0, 1).                                                                                                      | `0.2`     |
+| nonconformity_function | callable  | Function to compute nonconformity scores. Signature: ``func(y_true, y_prob) -> scores``. If None, defaults to LAC (Least Ambiguous Classifier).                    | `None`    |
+| mondrian               | bool      | Whether to use Mondrian (class-conditional) conformal prediction. If True, separate quantiles are computed for each class.                                         | `False`   |
+| random_state           | int       | Random seed for data splitting.                                                                                                                                    | `None`    |
+| verbose                | int       | Verbosity level: - 0: Silent (default) - 1: Key events (fit start/end, split sizes) - 2: Statistics (qhat, score distributions) - 3+: Debug (detailed information) | `0`       |
+
+## Attributes {.doc-section .doc-section-attributes}
+
+| Name       | Type                | Description                                  |
+|------------|---------------------|----------------------------------------------|
+| model_     | estimator           | The fitted base estimator.                   |
+| conformal_ | ConformalClassifier | The calibrated conformal classifier wrapper. |
+| qhat_      | float or dict       | Calibrated quantile threshold(s).            |
+| classes_   | ndarray             | Unique class labels.                         |
+| n_classes_ | int                 | Number of classes.                           |
+| n_train_   | int                 | Number of training samples used.             |
+| n_calib_   | int                 | Number of calibration samples used.          |
+
+## Examples {.doc-section .doc-section-examples}
+
+```python
+>>> from sklearn.ensemble import RandomForestClassifier
+>>> from conformalpy.classifier import SplitConformalClassifier
+>>>
+>>> # Basic usage with simple estimator
+>>> scc = SplitConformalClassifier(
+...     base_estimator=RandomForestClassifier(n_estimators=100),
+...     alpha=0.1,
+...     calibration_size=0.2,
+... )
+>>> scc.fit(X, y)
+>>> pred_sets = scc.predict(X_test)
+>>>
+>>> # Works with sklearn Pipeline
+>>> from sklearn.pipeline import Pipeline
+>>> from sklearn.preprocessing import StandardScaler
+>>> pipe = Pipeline([
+...     ('scaler', StandardScaler()),
+...     ('clf', RandomForestClassifier()),
+... ])
+>>> scc = SplitConformalClassifier(base_estimator=pipe, alpha=0.1)
+>>> scc.fit(X, y)
+```
+
+## See Also {.doc-section .doc-section-see-also}
+
+ConformalClassifier : Conformal classifier for pre-fitted models.
+CVPlusClassifier : Cross-validation based conformal classifier.
+
+## Notes {.doc-section .doc-section-notes}
+
+Use ``SplitConformalClassifier`` when:
+
+- You have a single dataset and want end-to-end conformal prediction
+- You want automatic train/calibration splitting
+- You're building a sklearn Pipeline
+
+Use ``ConformalClassifier`` when:
+
+- You have already fitted your model
+- You want explicit control over train/calibration splits
+- You're integrating with an existing training workflow
+
+## Methods
+
+| Name | Description |
+| --- | --- |
+| [fit](#conformalpy.classifier.SplitConformalClassifier.fit) | Fit the split conformal classifier. |
+| [get_qhat](#conformalpy.classifier.SplitConformalClassifier.get_qhat) | Get the calibrated quantile threshold. |
+| [predict](#conformalpy.classifier.SplitConformalClassifier.predict) | Predict conformal prediction sets. |
+| [predict_p_values](#conformalpy.classifier.SplitConformalClassifier.predict_p_values) | Compute conformal p-values for each class. |
+| [predict_proba](#conformalpy.classifier.SplitConformalClassifier.predict_proba) | Get class probabilities from base model. |
+| [predict_top_k](#conformalpy.classifier.SplitConformalClassifier.predict_top_k) | Predict top-K prediction sets. |
+| [score](#conformalpy.classifier.SplitConformalClassifier.score) | Compute empirical coverage on test data. |
+
+### fit { #conformalpy.classifier.SplitConformalClassifier.fit }
+
+```python
+classifier.SplitConformalClassifier.fit(X, y)
+```
+
+Fit the split conformal classifier.
+
+Splits the data, fits the base estimator on the training set,
+and calibrates on the calibration set.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description        | Default    |
+|--------|---------------------------------------------|--------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Training features. | _required_ |
+| y      | array-like of shape (n_samples,)            | Training labels.   | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                     | Description                       |
+|--------|--------------------------|-----------------------------------|
+| self   | SplitConformalClassifier | Returns self for method chaining. |
+
+### get_qhat { #conformalpy.classifier.SplitConformalClassifier.get_qhat }
+
+```python
+classifier.SplitConformalClassifier.get_qhat()
+```
+
+Get the calibrated quantile threshold.
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type          | Description                                |
+|--------|---------------|--------------------------------------------|
+|        | float or dict | Quantile threshold. Dict if Mondrian mode. |
+
+### predict { #conformalpy.classifier.SplitConformalClassifier.predict }
+
+```python
+classifier.SplitConformalClassifier.predict(X, *, alpha=None)
+```
+
+Predict conformal prediction sets.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                                                                                                                                                     | Default    |
+|--------|---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features.                                                                                                                                                                  | _required_ |
+| alpha  | float, list of float, or None               | Significance level(s) for prediction. If None, uses self.alpha. If scalar, returns ``list[list[int]]``. If array-like, returns ``(n_samples, n_classes, n_alphas)`` bool array. | `None`     |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                              | Description                                                                                                                                 |
+|--------|-----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+|        | list of list of int or np.ndarray | If alpha is None or scalar: list of prediction sets per sample. If alpha is array: boolean array of shape (n_samples, n_classes, n_alphas). |
+
+### predict_p_values { #conformalpy.classifier.SplitConformalClassifier.predict_p_values }
+
+```python
+classifier.SplitConformalClassifier.predict_p_values(X)
+```
+
+Compute conformal p-values for each class.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description     | Default    |
+|--------|---------------------------------------------|-----------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Input features. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                                    | Description              |
+|--------|-----------------------------------------|--------------------------|
+|        | ndarray of shape (n_samples, n_classes) | P-values for each class. |
+
+### predict_proba { #conformalpy.classifier.SplitConformalClassifier.predict_proba }
+
+```python
+classifier.SplitConformalClassifier.predict_proba(X)
+```
+
+Get class probabilities from base model.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description    | Default    |
+|--------|---------------------------------------------|----------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                                    | Description          |
+|--------|-----------------------------------------|----------------------|
+|        | ndarray of shape (n_samples, n_classes) | Class probabilities. |
+
+### predict_top_k { #conformalpy.classifier.SplitConformalClassifier.predict_top_k }
+
+```python
+classifier.SplitConformalClassifier.predict_top_k(X, k)
+```
+
+Predict top-K prediction sets.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description                                          | Default    |
+|--------|---------------------------------------------|------------------------------------------------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Input features.                                      | _required_ |
+| k      | int                                         | Number of classes to include in each prediction set. | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type                | Description                                  |
+|--------|---------------------|----------------------------------------------|
+|        | list of list of int | Prediction sets with exactly k classes each. |
+
+### score { #conformalpy.classifier.SplitConformalClassifier.score }
+
+```python
+classifier.SplitConformalClassifier.score(X, y)
+```
+
+Compute empirical coverage on test data.
+
+#### Parameters {.doc-section .doc-section-parameters}
+
+| Name   | Type                                        | Description    | Default    |
+|--------|---------------------------------------------|----------------|------------|
+| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
+| y      | array-like of shape (n_samples,)            | True labels.   | _required_ |
+
+#### Returns {.doc-section .doc-section-returns}
+
+| Name   | Type   | Description                                                        |
+|--------|--------|--------------------------------------------------------------------|
+|        | float  | Empirical coverage (proportion of true labels in prediction sets). |

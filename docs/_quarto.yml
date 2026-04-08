@@ -157,10 +157,25 @@ quartodoc:
       desc: "Conformal classifiers and prediction sets"
       contents:
         - classifier
+        - classifier.ConformalClassifier
+        - classifier.CVPlusClassifier
+        - classifier.JackknifePlusClassifier
+        - classifier.ClusteredConformalClassifier
+        - classifier.WeightedConformalClassifier
+        - classifier.GroupBalancedConformalClassifier
+        - classifier.SplitConformalClassifier
     - title: "Regression"
       desc: "Conformal regressors and prediction intervals"
       contents:
         - regressor
+        - regressor.ConformalRegressor
+        - regressor.CQR
+        - regressor.JackknifePlusRegressor
+        - regressor.NormalizedConformalRegressor
+        - regressor.ConformalPredictiveDistribution
+        - regressor.PredictiveDistribution
+        - regressor.MultiOutputConformalRegressor
+        - regressor.SplitConformalRegressor
     - title: "Time Series"
       desc: "Adaptive conformal methods for sequential data"
       contents:
@@ -205,6 +220,25 @@ quartodoc:
       desc: "Visualization utilities"
       contents:
         - plots
+        - plots.plot_coverage_vs_confidence
+        - plots.plot_prediction_set_size_distribution
+        - plots.plot_set_size_vs_true_label
+        - plots.plot_nonconformity_scores
+        - plots.plot_conformal_coverage_vs_confidence
+        - plots.plot_conformal_coverage_by_class
+        - plots.plot_balanced_conformal_coverage
+        - plots.plot_conformal_by_true_class
+        - plots.plot_prediction_set_profiles_by_feature
+        - plots.plot_prediction_set_profiles_by_category
+        - plots.plot_prediction_set_profiles_split_by_true
+        - plots.plot_prediction_profiles_by_feature_class
+        - plots.plot_singleton_confusion_matrix
+        - plots.plot_outcome_distribution_by_bins
+        - plots.plot_outcome_distribution_by_category
+        - plots.plot_prediction_intervals
+        - plots.plot_interval_widths
+        - plots.plot_coverage_by_alpha
+        - plots.plot_residuals_vs_intervals
     - title: "Backends & Integrations"
       desc: "GPU backends and MLflow integration"
       contents:
