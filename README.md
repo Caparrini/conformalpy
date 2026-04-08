@@ -270,6 +270,14 @@ from conformalpy.diagnostics import ExchangeabilityTest
 
 Full documentation: [caparrini.github.io/conformalpy](https://caparrini.github.io/conformalpy/)
 
+## Citation
+
+The official conformalpy citation is not available yet because the library
+paper is still pending publication.
+
+For now, please reference the project by name and link to the repository or
+documentation instead of citing a paper DOI.
+
 ## Benchmarks
 
 conformalpy achieves equivalent coverage to established libraries while being faster:

@@ -34,7 +34,11 @@ prediction_sets = cc.predict(X_test)  # Sets with 90% coverage guarantee
 
 ## Citation
 
-If you use conformalpy in your research, please cite [@vovk2005algorithmic].
+The official conformalpy citation is not available yet because the library
+paper is still pending publication.
+
+For now, please reference the project by name and link to the repository or
+documentation instead of citing a paper DOI.
 
 ::: {#refs}
 :::
