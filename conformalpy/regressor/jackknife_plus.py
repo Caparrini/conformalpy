@@ -2,10 +2,15 @@
 """
 Jackknife+ conformal regression.
 
-Jackknife+ uses leave-one-out (LOO) cross-validation to compute
-residuals, providing valid prediction intervals without a separate
-calibration set. For large datasets, CV mode is available as a
-faster alternative.
+Implements the jackknife+ procedure of Barber, Candès, Ramdas, and Tibshirani
+(2021). For each test point, the prediction interval is built from the
+empirical distribution of ``{μ̂_{-i}(X_test) ± R_i}_{i=1..n}``, where
+``μ̂_{-i}`` is the model fit with sample ``i`` (or its fold) held out and
+``R_i`` is the held-out absolute residual. This requires retaining the
+per-fold estimators rather than relying on a single model refit on all data.
+
+For ``cv=None`` this is true jackknife+; for ``cv=K`` it is CV+ for
+regression. Both share the same construction at predict time.
 
 Reference:
     Barber, R. F., Candès, E. J., Ramdas, A., & Tibshirani, R. J. (2021).
@@ -22,34 +27,46 @@ from sklearn.model_selection import KFold, LeaveOneOut
 
 class JackknifePlusRegressor(BaseEstimator, RegressorMixin):
     """
-    Jackknife+ conformal regressor.
+    Jackknife+ / CV+ conformal regressor.
 
-    Uses leave-one-out (LOO) or K-fold cross-validation to compute
-    residuals on held-out predictions, then calibrates the interval width.
-    This allows using all data for both training and calibration.
+    Implements the proper jackknife+ procedure of Barber et al. (2021).
+    Per-fold estimators are retained and used at prediction time to
+    build intervals from ``{μ̂_{-i}(X_test) ± R_i}``.
 
     Parameters
     ----------
     base_estimator : estimator
-        Base regressor that implements fit() and predict().
-        Will be cloned for each LOO/CV iteration.
+        Base regressor implementing ``fit()`` and ``predict()``.
+        Cloned for each LOO/CV iteration.
     alpha : float, default=0.1
-        Significance level. Target coverage is 1 - alpha.
+        Significance level. The jackknife+ theorem (Barber et al. 2021,
+        Theorem 1) guarantees ``P(Y ∈ C(X)) ≥ 1 − 2α``. Empirical coverage
+        is typically much closer to ``1 − α``.
     cv : int or None, default=None
         Cross-validation strategy:
-        - None: Use leave-one-out (most accurate, slowest)
-        - int: Use K-fold CV (faster for large datasets)
+        - ``None``: Leave-one-out (true jackknife+; ``n`` model fits).
+        - ``int``: K-fold CV (CV+ for regression; ``cv`` model fits).
     random_state : int, optional
-        Random seed for cross-validation splits (only used when cv is int).
+        Random seed for K-fold shuffling. Ignored when ``cv is None``.
 
     Attributes
     ----------
+    estimators_ : list of estimators
+        Per-fold fitted models. Length is ``n`` for LOO mode, or ``cv``
+        for K-fold mode.
+    fold_assignment_ : ndarray of shape (n_samples,)
+        Index into ``estimators_`` of the held-out estimator for each
+        training sample.
+    residuals_ : ndarray of shape (n_samples,)
+        Absolute held-out residuals ``R_i = |y_i − μ̂_{-i}(x_i)|``.
     model_ : estimator
-        Final model fitted on all training data.
+        Base estimator refit on the full training data. Used by
+        ``predict()`` for point predictions; not used to build intervals.
     qhat_ : float
-        Calibrated quantile threshold for interval width.
-    residuals_ : ndarray
-        Absolute residuals from LOO/CV predictions.
+        Backwards-compatible scalar threshold computed from ``residuals_``
+        using the split-conformal formula
+        ``⌈(n+1)(1−α)⌉/n`` quantile (with ``method='higher'``). Reported
+        for inspection only; not used by ``predict_interval()``.
 
     Examples
     --------
@@ -59,24 +76,17 @@ class JackknifePlusRegressor(BaseEstimator, RegressorMixin):
     >>> jp = JackknifePlusRegressor(
     ...     base_estimator=RandomForestRegressor(n_estimators=100),
     ...     alpha=0.1,
+    ...     cv=10,
     ... )
     >>> jp.fit(X_train, y_train)
     >>> intervals = jp.predict_interval(X_test)
 
     Notes
     -----
-    Jackknife+ provides finite-sample coverage guarantees:
-
-    .. math::
-
-        P(Y_{n+1} \\in [\\hat{Y}_{n+1} - q, \\hat{Y}_{n+1} + q]) \\geq 1 - \\alpha
-
-    For large datasets (n > 1000), consider using ``cv=5`` or ``cv=10``
-    for faster computation with similar statistical properties.
-
-    The computational complexity is:
-    - LOO (cv=None): O(n) model fits
-    - K-fold CV: O(K) model fits
+    Computational complexity:
+    - LOO (``cv=None``): ``O(n)`` model fits during ``fit()``;
+      ``O(n)`` calls to ``base_estimator.predict`` per test batch.
+    - K-fold: ``O(K)`` model fits and predictions.
     """
 
     def __init__(
@@ -93,7 +103,7 @@ class JackknifePlusRegressor(BaseEstimator, RegressorMixin):
 
     def fit(self, X, y):
         """
-        Fit the Jackknife+ regressor using LOO or CV.
+        Fit the jackknife+ regressor using LOO or K-fold CV.
 
         Parameters
         ----------
@@ -105,121 +115,140 @@ class JackknifePlusRegressor(BaseEstimator, RegressorMixin):
         Returns
         -------
         self : JackknifePlusRegressor
-            Returns self for method chaining.
         """
         X = np.asarray(X)
         y = np.asarray(y)
 
-        # Validate inputs
         if self.base_estimator is None:
             raise ValueError("base_estimator must be provided.")
 
         n = len(y)
 
-        # Determine CV strategy
         if self.cv is None:
-            # Leave-one-out (true Jackknife+)
             cv_splitter = LeaveOneOut()
         else:
-            # K-fold CV (faster approximation)
+            if self.cv < 2:
+                raise ValueError("cv must be >= 2.")
             cv_splitter = KFold(
                 n_splits=self.cv,
                 shuffle=True,
                 random_state=self.random_state,
             )
 
-        # Compute residuals on held-out predictions
-        residuals = np.zeros(n)
+        estimators: list = []
+        fold_assignment = np.full(n, -1, dtype=np.int64)
+        residuals = np.zeros(n, dtype=float)
 
-        for train_idx, val_idx in cv_splitter.split(X):
-            X_train_fold, X_val_fold = X[train_idx], X[val_idx]
-            y_train_fold, y_val_fold = y[train_idx], y[val_idx]
-
-            # Clone and fit estimator on this fold
+        for fold_idx, (train_idx, val_idx) in enumerate(cv_splitter.split(X)):
             estimator = clone(self.base_estimator)
-            estimator.fit(X_train_fold, y_train_fold)
+            estimator.fit(X[train_idx], y[train_idx])
+            preds = estimator.predict(X[val_idx])
+            residuals[val_idx] = np.abs(y[val_idx] - preds)
+            fold_assignment[val_idx] = fold_idx
+            estimators.append(estimator)
 
-            # Get predictions on validation samples
-            preds = estimator.predict(X_val_fold)
+        if np.any(fold_assignment < 0):
+            raise RuntimeError("Internal error: not all samples were assigned to a fold.")
 
-            # Store absolute residuals
-            residuals[val_idx] = np.abs(y_val_fold - preds)
-
+        self.estimators_ = estimators
+        self.fold_assignment_ = fold_assignment
         self.residuals_ = residuals
 
-        # Compute quantile threshold (Jackknife+ adjustment)
-        # For n training samples, use the (1-alpha)(1 + 1/n) quantile
-        quantile_level = min(1.0, (1 - self.alpha) * (1 + 1 / n))
-        self.qhat_ = float(np.quantile(residuals, quantile_level))
+        # Backwards-compatible scalar threshold (not used by predict_interval).
+        quantile_level = min(1.0, np.ceil((n + 1) * (1 - self.alpha)) / n)
+        self.qhat_ = float(np.quantile(residuals, quantile_level, method="higher"))
 
-        # Refit model on full training data
+        # Refit on full data for point predictions / sklearn compatibility.
         self.model_ = clone(self.base_estimator)
         self.model_.fit(X, y)
 
         return self
 
-    def predict_interval(self, X) -> np.ndarray:
+    def predict_interval(self, X, alpha: Optional[float] = None) -> np.ndarray:
         """
-        Predict confidence intervals.
+        Predict jackknife+ intervals.
+
+        For each test point ``x``, the interval is
+
+        .. math::
+
+            \\left[
+                q^{-}_{\\alpha,n}\\!\\left(\\{\\hat{\\mu}_{-i}(x) - R_i\\}\\right),\\
+                q^{+}_{\\alpha,n}\\!\\left(\\{\\hat{\\mu}_{-i}(x) + R_i\\}\\right)
+            \\right]
+
+        where ``q^{-}`` is the ``⌊α(n+1)⌋``-th smallest value and ``q^{+}``
+        is the ``⌈(1−α)(n+1)⌉``-th smallest value.
 
         Parameters
         ----------
         X : array-like of shape (n_samples, n_features)
             Test features.
+        alpha : float, optional
+            Significance level. If ``None``, uses ``self.alpha``.
 
         Returns
         -------
         intervals : ndarray of shape (n_samples, 2)
-            Prediction intervals [lower, upper].
+            ``[lower, upper]`` per test sample.
         """
-        if not hasattr(self, "model_"):
+        if not hasattr(self, "estimators_"):
             raise ValueError("Model must be fit before calling predict_interval().")
 
+        if alpha is None:
+            alpha = self.alpha
+
         X = np.asarray(X)
+        n = len(self.residuals_)
 
-        # Get point predictions from final model
-        predictions = self.model_.predict(X)
+        # Per-fold predictions on the test set: (n_folds, n_test).
+        fold_preds = np.asarray([est.predict(X) for est in self.estimators_])
+        # Broadcast to per-cal-sample LOO predictions on the test set: (n, n_test).
+        cal_preds_at_test = fold_preds[self.fold_assignment_]
 
-        # Build intervals: [pred - qhat, pred + qhat]
-        lower = predictions - self.qhat_
-        upper = predictions + self.qhat_
+        residuals_col = self.residuals_[:, None]
+        nu_minus = cal_preds_at_test - residuals_col
+        nu_plus = cal_preds_at_test + residuals_col
+
+        k_minus = max(int(np.floor(alpha * (n + 1))), 1)
+        k_plus = min(int(np.ceil((1 - alpha) * (n + 1))), n)
+
+        sorted_minus = np.sort(nu_minus, axis=0)
+        sorted_plus = np.sort(nu_plus, axis=0)
+        lower = sorted_minus[k_minus - 1, :]
+        upper = sorted_plus[k_plus - 1, :]
 
         return np.column_stack([lower, upper])
 
     def predict(self, X) -> np.ndarray:
         """
-        Get point predictions from base model.
+        Point predictions from the model refit on the full training set.
 
         Parameters
         ----------
         X : array-like of shape (n_samples, n_features)
-            Test features.
 
         Returns
         -------
         predictions : ndarray of shape (n_samples,)
-            Point predictions.
         """
         if not hasattr(self, "model_"):
             raise ValueError("Model must be fit before calling predict().")
-
         return self.model_.predict(X)
 
     def score(self, X, y) -> float:
         """
-        Compute empirical coverage on test data.
+        Empirical coverage on test data.
 
         Parameters
         ----------
         X : array-like of shape (n_samples, n_features)
-            Test features.
         y : array-like of shape (n_samples,)
-            True targets.
 
         Returns
         -------
         float
-            Empirical coverage (proportion of true values within intervals).
+            Proportion of test targets within the predicted intervals.
         """
         intervals = self.predict_interval(X)
         y = np.asarray(y)

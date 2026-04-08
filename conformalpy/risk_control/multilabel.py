@@ -267,12 +267,20 @@ class MultiLabelConformalClassifier(BaseEstimator, ClassifierMixin):
 
     def _calibrate_crc(self, losses_matrix: np.ndarray) -> float:
         """
-        CRC calibration.
+        CRC calibration (Angelopoulos et al. 2024).
 
-        Find smallest lambda where:
-        ``(n / (n + 1)) * R_hat(lambda) + B / (n + 1) <= alpha``
+        Solves
 
-        For losses bounded in [0, 1], B = 1.
+        .. math::
+
+            \\hat{\\lambda} = \\inf\\Bigl\\{\\lambda \\in \\Lambda :
+            \\tfrac{n}{n+1}\\hat R_n(\\lambda) + \\tfrac{B}{n+1} \\le \\alpha\\Bigr\\},
+
+        with ``B = 1`` for losses bounded in ``[0, 1]``. With the
+        parameterization here (label ``k`` included iff ``p_k ≥ 1 − λ``),
+        the loss is non-increasing in ``λ``, so the valid set is an
+        upper interval and the infimum is the *smallest* valid grid
+        value (smallest sets that still satisfy the constraint).
 
         Parameters
         ----------
@@ -287,15 +295,16 @@ class MultiLabelConformalClassifier(BaseEstimator, ClassifierMixin):
         # Finite-sample correction
         corrected_alpha = self.alpha + (self.alpha - 1) / n
 
-        # Find largest lambda where risk <= corrected_alpha
-        # Larger lambda -> more labels included -> lower recall loss
         valid_mask = self.risk_curve_ <= corrected_alpha
         valid_lambdas = self.lambda_grid_[valid_mask]
 
         if len(valid_lambdas) > 0:
-            return float(valid_lambdas[-1])
+            # CRC convention: smallest valid λ on the grid.
+            return float(valid_lambdas[0])
         else:
-            # No lambda satisfies: use smallest risk
+            # No grid point satisfies the constraint: fall back to the
+            # most conservative value (largest λ → largest sets →
+            # smallest loss).
             return float(self.lambda_grid_[-1])
 
     def _calibrate_rcps(self, losses_matrix: np.ndarray) -> float:
@@ -496,7 +505,8 @@ class MultiLabelConformalClassifier(BaseEstimator, ClassifierMixin):
             valid_mask = self.risk_curve_ <= corrected_alpha
             valid_lambdas = self.lambda_grid_[valid_mask]
             if len(valid_lambdas) > 0:
-                return float(valid_lambdas[-1])
+                # CRC inf: smallest valid λ on the grid.
+                return float(valid_lambdas[0])
             return float(self.lambda_grid_[-1])
         elif self.method == "rcps":
             ucbs = np.zeros(self.n_lambda)

@@ -364,3 +364,51 @@ class TestJackknifePlusVsCVPlus:
 
         # Should be similar (within 10%)
         assert abs(cov_jp - cov_cvp) < 0.15
+
+
+class TestJackknifePlusPerFoldEstimators:
+    """Cross-conformal must retain per-fold estimators and use them at
+    predict time. The reimplementation builds prediction sets from
+    p-values that depend on every per-fold predictor."""
+
+    def test_stores_per_fold_estimators_kfold(self, binary_data):
+        """K-fold mode should retain K per-fold estimators."""
+        X, y = binary_data
+        jp = JackknifePlusClassifier(
+            base_estimator=LogisticRegression(random_state=42),
+            alpha=0.1,
+            nonconformity_function=lac_nonconformity,
+            cv=5,
+            random_state=0,
+        )
+        jp.fit(X[:200], y[:200])
+
+        assert hasattr(jp, "estimators_")
+        assert len(jp.estimators_) == 5
+        assert hasattr(jp, "fold_assignment_")
+        assert jp.fold_assignment_.shape == (200,)
+
+    def test_predictions_use_per_fold_estimators(self, binary_data):
+        """Replacing a stored estimator after fit must change p-values
+        (proves predict() actually consults the per-fold predictors)."""
+        from sklearn.base import clone
+
+        X, y = binary_data
+        jp = JackknifePlusClassifier(
+            base_estimator=LogisticRegression(random_state=42),
+            alpha=0.1,
+            nonconformity_function=lac_nonconformity,
+            cv=5,
+            random_state=0,
+        )
+        jp.fit(X[:200], y[:200])
+
+        pvals_before = jp._compute_pvalues(X[200:210])
+
+        # Replace one estimator with a model trained on flipped labels.
+        flipped = clone(jp.base_estimator)
+        flipped.fit(X[:200], 1 - y[:200])
+        jp.estimators_[0] = flipped
+        pvals_after = jp._compute_pvalues(X[200:210])
+
+        assert not np.allclose(pvals_before, pvals_after)

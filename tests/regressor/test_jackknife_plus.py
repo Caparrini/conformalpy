@@ -380,3 +380,98 @@ class TestJackknifePlusCVMode:
         intervals = jp.predict_interval(regression_data["X_test"])
 
         assert intervals.shape == (len(regression_data["X_test"]), 2)
+
+
+# =============================================================================
+# Test: Per-fold estimators (proper Barber et al. 2021 jackknife+)
+# =============================================================================
+
+
+class TestJackknifePlusPerFoldEstimators:
+    """The reimplementation must retain per-fold estimators and use them
+    at predict time, not just a single refit-on-full-data model."""
+
+    def test_stores_per_fold_estimators_loo(self, regression_data):
+        """LOO mode should retain n per-fold estimators."""
+        from conformalpy.regressor import JackknifePlusRegressor
+
+        jp = JackknifePlusRegressor(base_estimator=Ridge(), alpha=0.1)
+        jp.fit(regression_data["X_train"], regression_data["y_train"])
+
+        n_train = len(regression_data["X_train"])
+        assert hasattr(jp, "estimators_")
+        assert len(jp.estimators_) == n_train
+        assert hasattr(jp, "fold_assignment_")
+        assert jp.fold_assignment_.shape == (n_train,)
+        # Each LOO sample i is held out exactly by estimator i.
+        assert np.array_equal(jp.fold_assignment_, np.arange(n_train))
+
+    def test_stores_per_fold_estimators_kfold(self, regression_data):
+        """K-fold mode should retain K per-fold estimators."""
+        from conformalpy.regressor import JackknifePlusRegressor
+
+        jp = JackknifePlusRegressor(base_estimator=Ridge(), alpha=0.1, cv=5, random_state=0)
+        jp.fit(regression_data["X_train"], regression_data["y_train"])
+
+        assert len(jp.estimators_) == 5
+        assert jp.fold_assignment_.min() >= 0
+        assert jp.fold_assignment_.max() == 4
+
+    def test_intervals_use_per_fold_predictions(self, regression_data):
+        """Intervals must depend on the per-fold estimators, not just qhat.
+
+        Removing one of the stored estimators after fit should change the
+        produced intervals (the new implementation reads from
+        ``self.estimators_`` at predict time).
+        """
+        from conformalpy.regressor import JackknifePlusRegressor
+
+        jp = JackknifePlusRegressor(base_estimator=Ridge(), alpha=0.1, cv=5, random_state=0)
+        jp.fit(regression_data["X_train"], regression_data["y_train"])
+        intervals_before = jp.predict_interval(regression_data["X_test"][:5])
+
+        # Replace one estimator with a heavily biased one and verify that
+        # predict_interval changes — proves it actually consults the
+        # per-fold predictors rather than ignoring them.
+        biased = Ridge()
+        biased.fit(
+            regression_data["X_train"],
+            regression_data["y_train"] + 1e6,
+        )
+        jp.estimators_[0] = biased
+        intervals_after = jp.predict_interval(regression_data["X_test"][:5])
+
+        assert not np.allclose(intervals_before, intervals_after)
+
+
+# =============================================================================
+# Test: Empirical coverage close to nominal on a controlled problem
+# =============================================================================
+
+
+class TestJackknifePlusEmpiricalCoverage:
+    """Sanity check that the new construction achieves nominal coverage."""
+
+    def test_kfold_coverage_close_to_target(self):
+        """On a benign problem with a well-specified model, empirical
+        coverage with K-fold CV+ should be at least 1 − α minus a small
+        finite-sample slack."""
+        from conformalpy.regressor import JackknifePlusRegressor
+
+        rng = np.random.default_rng(0)
+        n = 500
+        X = rng.normal(size=(n, 3))
+        y = X @ np.array([1.0, -2.0, 0.5]) + rng.normal(scale=1.0, size=n)
+        X_test = rng.normal(size=(2000, 3))
+        y_test = X_test @ np.array([1.0, -2.0, 0.5]) + rng.normal(scale=1.0, size=2000)
+
+        jp = JackknifePlusRegressor(
+            base_estimator=Ridge(),
+            alpha=0.1,
+            cv=10,
+            random_state=0,
+        )
+        jp.fit(X, y)
+        intervals = jp.predict_interval(X_test)
+        coverage = float(np.mean((y_test >= intervals[:, 0]) & (y_test <= intervals[:, 1])))
+        assert coverage >= 0.85, f"Coverage {coverage:.3f} < 0.85"
