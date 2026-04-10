@@ -139,18 +139,18 @@ def winkler_score(y_true, intervals, *, alpha: float) -> float:
     -----
     The Winkler score for a single observation is:
 
-    .. math::
+    $$
+    W_i = (u_i - l_i) + \\frac{2}{\\alpha}(l_i - y_i)\\mathbf{1}_{y_i < l_i}
+          + \\frac{2}{\\alpha}(y_i - u_i)\\mathbf{1}_{y_i > u_i}
+    $$
 
-        W_i = (u_i - l_i) + \\frac{2}{\\alpha}(l_i - y_i)\\mathbf{1}_{y_i < l_i}
-              + \\frac{2}{\\alpha}(y_i - u_i)\\mathbf{1}_{y_i > u_i}
-
-    where :math:`l_i` and :math:`u_i` are the lower and upper bounds.
+    where $l_i$ and $u_i$ are the lower and upper bounds.
 
     References
     ----------
-    .. [1] Winkler, R. L. (1972). A decision-theoretic approach to
-           interval estimation. Journal of the American Statistical
-           Association, 67(337), 187-191.
+    1. Winkler, R. L. (1972). A decision-theoretic approach to
+       interval estimation. Journal of the American Statistical
+       Association, 67(337), 187-191.
 
     Examples
     --------

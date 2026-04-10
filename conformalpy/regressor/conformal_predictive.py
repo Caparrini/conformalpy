@@ -270,22 +270,22 @@ class ConformalPredictiveDistribution(BaseEstimator, RegressorMixin):
     -----
     The conformal predictive distribution at test point x is defined by:
 
-    .. math::
+    $$
+    F(y | x) = \\frac{|\\{i : r_i \\leq y - \\hat{y}(x)\\}| + 1}{n + 1}
+    $$
 
-        F(y | x) = \\frac{|\\{i : r_i \\leq y - \\hat{y}(x)\\}| + 1}{n + 1}
-
-    where :math:`r_i = y_i - \\hat{y}(x_i)` are the calibration residuals.
+    where $r_i = y_i - \\hat{y}(x_i)$ are the calibration residuals.
 
     This gives a step-function CDF that can be evaluated at any y.
 
     References
     ----------
-    .. [1] Vovk, V., Shen, J., Manokhin, V., & Xie, M. (2017).
-           "Nonparametric Predictive Distributions Based on Conformal Prediction."
-           Machine Learning, 106(9), 1557--1576.
+    1. Vovk, V., Shen, J., Manokhin, V., & Xie, M. (2017).
+       "Nonparametric Predictive Distributions Based on Conformal Prediction."
+       Machine Learning, 106(9), 1557--1576.
 
-    .. [2] Vovk, V., Gammerman, A., & Shafer, G. (2005).
-           *Algorithmic Learning in a Random World.* Springer, Chapter 6.
+    2. Vovk, V., Gammerman, A., & Shafer, G. (2005).
+       *Algorithmic Learning in a Random World.* Springer, Chapter 6.
     """
 
     def __init__(self, model, alpha: float = 0.1):

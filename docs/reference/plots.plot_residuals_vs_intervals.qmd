@@ -20,19 +20,40 @@ highlighting points that fall outside their intervals.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name                | Type                               | Description                                    | Default    |
-|---------------------|------------------------------------|------------------------------------------------|------------|
-| y_true              | array-like of shape (n_samples,)   | True target values.                            | _required_ |
-| y_pred              | array-like of shape (n_samples,)   | Point predictions.                             | _required_ |
-| intervals           | array-like of shape (n_samples, 2) | Prediction intervals [lower, upper].           | _required_ |
-| ax                  | matplotlib.axes.Axes               | Axes to plot on. If None, creates new figure.  | `None`     |
-| highlight_uncovered | bool                               | Whether to highlight points outside intervals. | `True`     |
-| title               | str                                | Plot title.                                    | `None`     |
-| figsize             | tuple                              | Figure size if creating new figure.            | `(8, 6)`   |
+<code>[**y_true**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True target values.
+
+<code>[**y_pred**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Point predictions.
+
+<code>[**intervals**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, 2)]{.parameter-annotation}</code>
+
+:   Prediction intervals [lower, upper].
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Axes to plot on. If None, creates new figure.
+
+<code>[**highlight_uncovered**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   Whether to highlight points outside intervals.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Plot title.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(8, 6)]{.parameter-default}</code>
+
+:   Figure size if creating new figure.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description        |
-|--------|--------------------------|--------------------|
-| fig    | matplotlib.figure.Figure | The figure object. |
-| ax     | matplotlib.axes.Axes     | The axes object.   |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

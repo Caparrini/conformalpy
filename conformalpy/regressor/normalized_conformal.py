@@ -73,32 +73,32 @@ class NormalizedConformalRegressor(BaseEstimator, RegressorMixin):
     -----
     The normalized nonconformity score is:
 
-    .. math::
-
-        R_i = \\frac{|Y_i - \\hat{\\mu}(X_i)|}{\\hat{\\sigma}(X_i)}
+    $$
+    R_i = \\frac{|Y_i - \\hat{\\mu}(X_i)|}{\\hat{\\sigma}(X_i)}
+    $$
 
     The calibrated quantile is:
 
-    .. math::
-
-        \\hat{q} = \\text{Quantile}(R_1, ..., R_n; \\frac{\\lceil (n+1)(1-\\alpha) \\rceil}{n})
+    $$
+    \\hat{q} = \\text{Quantile}(R_1, ..., R_n; \\frac{\\lceil (n+1)(1-\\alpha) \\rceil}{n})
+    $$
 
     Prediction intervals are:
 
-    .. math::
-
-        C(X) = [\\hat{\\mu}(X) - \\hat{q} \\cdot \\hat{\\sigma}(X),
-                \\hat{\\mu}(X) + \\hat{q} \\cdot \\hat{\\sigma}(X)]
+    $$
+    C(X) = [\\hat{\\mu}(X) - \\hat{q} \\cdot \\hat{\\sigma}(X),
+            \\hat{\\mu}(X) + \\hat{q} \\cdot \\hat{\\sigma}(X)]
+    $$
 
     References
     ----------
-    .. [1] Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L. (2018).
-           Distribution-free predictive inference for regression.
-           Journal of the American Statistical Association, 113(523), 1094--1111.
+    1. Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L. (2018).
+       Distribution-free predictive inference for regression.
+       Journal of the American Statistical Association, 113(523), 1094--1111.
 
-    .. [2] Papadopoulos, H. & Haralambous, H. (2011).
-           Reliable prediction intervals with regression neural networks.
-           Neural Networks, 24(8), 842--851.
+    2. Papadopoulos, H. & Haralambous, H. (2011).
+       Reliable prediction intervals with regression neural networks.
+       Neural Networks, 24(8), 842--851.
     """
 
     def __init__(

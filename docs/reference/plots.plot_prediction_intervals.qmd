@@ -18,20 +18,44 @@ Plot prediction intervals with true values.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name        | Type                               | Description                                          | Default    |
-|-------------|------------------------------------|------------------------------------------------------|------------|
-| y_true      | array-like of shape (n_samples,)   | True target values.                                  | _required_ |
-| intervals   | array-like of shape (n_samples, 2) | Prediction intervals [lower, upper].                 | _required_ |
-| y_pred      | array-like of shape (n_samples,)   | Point predictions. If None, uses interval midpoints. | `None`     |
-| ax          | matplotlib.axes.Axes               | Axes to plot on. If None, creates new figure.        | `None`     |
-| sort_by     | (y_true, y_pred, width, none)      | How to sort samples for display.                     | `'y_true'` |
-| max_samples | int                                | Maximum samples to display. If None, shows all.      | `100`      |
-| title       | str                                | Plot title. If None, auto-generates with coverage.   | `None`     |
-| figsize     | tuple                              | Figure size if creating new figure.                  | `(12, 6)`  |
+<code>[**y_true**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True target values.
+
+<code>[**intervals**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, 2)]{.parameter-annotation}</code>
+
+:   Prediction intervals [lower, upper].
+
+<code>[**y_pred**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Point predictions. If None, uses interval midpoints.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Axes to plot on. If None, creates new figure.
+
+<code>[**sort_by**]{.parameter-name} [:]{.parameter-annotation-sep} [(y_true, y_pred, width, none)]{.parameter-annotation} [ = ]{.parameter-default-sep} [\'y_true\']{.parameter-default}</code>
+
+:   How to sort samples for display.
+
+<code>[**max_samples**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [100]{.parameter-default}</code>
+
+:   Maximum samples to display. If None, shows all.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Plot title. If None, auto-generates with coverage.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(12, 6)]{.parameter-default}</code>
+
+:   Figure size if creating new figure.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description        |
-|--------|--------------------------|--------------------|
-| fig    | matplotlib.figure.Figure | The figure object. |
-| ax     | matplotlib.axes.Axes     | The axes object.   |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

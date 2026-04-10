@@ -30,32 +30,83 @@ with colors indicating the proportion of each outcome.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name            | Type                             | Description                                                                                                                                                                  | Default      |
-|-----------------|----------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
-| categories      | array-like of shape (n_samples,) | Categorical variable values.                                                                                                                                                 | _required_   |
-| prediction_sets | list of sets or lists            | Conformal prediction sets, one per sample.                                                                                                                                   | _required_   |
-| y_true          | array-like of shape (n_samples,) | True binary labels (0 or 1).                                                                                                                                                 | _required_   |
-| top_n           | int                              | Only show top N categories by count. Other categories are collapsed into a single "Other" category.                                                                          | `None`       |
-| min_count       | int                              | Only show categories with at least this many samples. Others are collapsed into "Other".                                                                                     | `None`       |
-| other_label     | str                              | Label for collapsed categories. Set to None to exclude them entirely.                                                                                                        | `"Other"`    |
-| sort_by         | (count, sc_rate, si_rate, alpha) | How to sort categories:  - "count": By sample count - "sc_rate": By SC proportion (highest first if ascending=False) - "si_rate": By SI proportion - "alpha": Alphabetically | `"count"`    |
-| ascending       | bool                             | Sort order. False means descending (highest first).                                                                                                                          | `False`      |
-| normalize       | bool                             | If True, bars sum to 1 within each category (proportions). If False, show raw counts.                                                                                        | `True`       |
-| show_counts     | bool                             | If True, annotate bars with sample count per category.                                                                                                                       | `True`       |
-| title           | str                              | Plot title. If None, uses a default based on category_name.                                                                                                                  | `None`       |
-| category_name   | str                              | Name of the categorical variable for axis labels.                                                                                                                            | `"Category"` |
-| figsize         | tuple                            | Figure size.                                                                                                                                                                 | `(12, 6)`    |
-| colors          | dict                             | Custom colors for outcomes.                                                                                                                                                  | `None`       |
-| rotate_xticks   | int                              | Rotation angle for x-axis labels.                                                                                                                                            | `45`         |
-| ax              | matplotlib.axes.Axes             | Axes to plot on. If None, creates a new figure.                                                                                                                              | `None`       |
+<code>[**categories**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Categorical variable values.
+
+<code>[**prediction_sets**]{.parameter-name} [:]{.parameter-annotation-sep} [list of sets or lists]{.parameter-annotation}</code>
+
+:   Conformal prediction sets, one per sample.
+
+<code>[**y_true**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True binary labels (0 or 1).
+
+<code>[**top_n**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Only show top N categories by count. Other categories are collapsed into a single "Other" category.
+
+<code>[**min_count**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Only show categories with at least this many samples. Others are collapsed into "Other".
+
+<code>[**other_label**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"Other\"]{.parameter-default}</code>
+
+:   Label for collapsed categories. Set to None to exclude them entirely.
+
+<code>[**sort_by**]{.parameter-name} [:]{.parameter-annotation-sep} [(count, sc_rate, si_rate, alpha)]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"count\"]{.parameter-default}</code>
+
+:   How to sort categories:  - "count": By sample count - "sc_rate": By SC proportion (highest first if ascending=False) - "si_rate": By SI proportion - "alpha": Alphabetically
+
+<code>[**ascending**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [False]{.parameter-default}</code>
+
+:   Sort order. False means descending (highest first).
+
+<code>[**normalize**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   If True, bars sum to 1 within each category (proportions). If False, show raw counts.
+
+<code>[**show_counts**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   If True, annotate bars with sample count per category.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Plot title. If None, uses a default based on category_name.
+
+<code>[**category_name**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"Category\"]{.parameter-default}</code>
+
+:   Name of the categorical variable for axis labels.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(12, 6)]{.parameter-default}</code>
+
+:   Figure size.
+
+<code>[**colors**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Custom colors for outcomes.
+
+<code>[**rotate_xticks**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [45]{.parameter-default}</code>
+
+:   Rotation angle for x-axis labels.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Axes to plot on. If None, creates a new figure.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name           | Type                     | Description                                             |
-|----------------|--------------------------|---------------------------------------------------------|
-| fig            | matplotlib.figure.Figure | The figure object.                                      |
-| ax             | matplotlib.axes.Axes     | The axes object.                                        |
-| category_stats | pandas.DataFrame         | DataFrame with outcome counts/proportions per category. |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.
+
+<code>[**category_stats**]{.parameter-name} [:]{.parameter-annotation-sep} [pandas.DataFrame]{.parameter-annotation}</code>
+
+:   DataFrame with outcome counts/proportions per category.
 
 ## See Also {.doc-section .doc-section-see-also}
 

@@ -152,7 +152,7 @@ def derive_margin_shap(
     - **Binary**: ``shap_p_false`` is the single competing class's SHAP values
       (shape ``(n_samples, n_features)``).
     - **Multiclass**: ``shap_p_false`` should be the strongest competitor's SHAP
-      values, extracted per-sample from the 3-D array using :func:`select_class_shap`.
+      values, extracted per-sample from the 3-D array using `select_class_shap`.
 
     Parameters
     ----------
@@ -160,7 +160,7 @@ def derive_margin_shap(
         SHAP values for p-value of the true class, shape ``(n_samples, n_features)``.
     shap_p_false : np.ndarray
         SHAP values for p-value of the competing class, shape ``(n_samples, n_features)``.
-        For multiclass, use :func:`select_class_shap` to build this array by selecting
+        For multiclass, use `select_class_shap` to build this array by selecting
         the strongest competitor per sample from the 3-D SHAP array.
 
     Returns

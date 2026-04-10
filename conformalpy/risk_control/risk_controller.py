@@ -100,10 +100,10 @@ class ConformalRiskController(BaseEstimator, ClassifierMixin):
     The miscoverage loss is therefore non-increasing in ``λ``. Following
     Angelopoulos et al. (CRC, 2024), the calibrated threshold is
 
-    .. math::
-
-        \\hat{\\lambda} = \\inf\\Bigl\\{\\lambda \\in \\Lambda :
-        \\tfrac{n}{n+1} \\hat R_n(\\lambda) + \\tfrac{B}{n+1} \\le \\alpha\\Bigr\\},
+    $$
+    \\hat{\\lambda} = \\inf\\Bigl\\{\\lambda \\in \\Lambda :
+    \\tfrac{n}{n+1} \\hat R_n(\\lambda) + \\tfrac{B}{n+1} \\le \\alpha\\Bigr\\},
+    $$
 
     i.e., the *smallest* ``λ`` whose finite-sample-corrected empirical
     risk does not exceed ``α``. With monotone non-increasing loss, this

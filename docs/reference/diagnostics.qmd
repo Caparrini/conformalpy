@@ -7,11 +7,8 @@ Diagnostic tools for conformal prediction.
 This module provides tools for validating the assumptions underlying
 conformal prediction, primarily the exchangeability assumption.
 
-## Provided classes {.doc-section .doc-section-provided-classes}
+**Provided classes:**
 
-ExchangeabilityTest
-    Test exchangeability using martingale-based methods.
-PowerMartingale
-    Fixed-epsilon power martingale for online testing.
-SimpleJumper
-    Adaptive martingale that jumps between epsilon values.
+- `ExchangeabilityTest`: Test exchangeability using martingale-based methods.
+- `PowerMartingale`: Fixed-epsilon power martingale for online testing.
+- `SimpleJumper`: Adaptive martingale that jumps between epsilon values.

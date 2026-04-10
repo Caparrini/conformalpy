@@ -63,9 +63,9 @@ class GroupBalancedConformalClassifier(BaseEstimator, ClassifierMixin):
 
     References
     ----------
-    .. [1] Romano, Y., Sesia, M., & Candès, E. J. (2020).
-           "With Malice Toward None: Assessing Uncertainty via Equalized Coverage."
-    .. [2] Vovk, V. (2005). "Algorithmic Learning in a Random World."
+    1. Romano, Y., Sesia, M., & Candès, E. J. (2020).
+       "With Malice Toward None: Assessing Uncertainty via Equalized Coverage."
+    2. Vovk, V. (2005). "Algorithmic Learning in a Random World."
 
     Examples
     --------

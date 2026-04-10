@@ -4,21 +4,21 @@ Evaluation metrics for conformal classification.
 This module provides metrics for evaluating conformal prediction sets:
 
 **Marginal Metrics:**
-- :func:`coverage_score`: Overall coverage
-- :func:`average_set_size`: Mean set size
+- `coverage_score`: Overall coverage
+- `average_set_size`: Mean set size
 
 **Class-Conditional Metrics:**
-- :func:`class_conditional_coverage`: Coverage per class
-- :func:`worst_class_coverage`: Minimum coverage (fairness)
-- :func:`coverage_gap`: Max - min coverage (disparity)
+- `class_conditional_coverage`: Coverage per class
+- `worst_class_coverage`: Minimum coverage (fairness)
+- `coverage_gap`: Max - min coverage (disparity)
 
 **Set Composition Metrics:**
-- :func:`one_class_correct_score`: Single correct predictions
-- :func:`one_class_incorrect_score`: Single incorrect predictions
-- :func:`empty_sets_score`: Empty prediction sets
+- `one_class_correct_score`: Single correct predictions
+- `one_class_incorrect_score`: Single incorrect predictions
+- `empty_sets_score`: Empty prediction sets
 
 **Statistical Tests:**
-- :func:`ks_statistic`: Kolmogorov-Smirnov statistic for discrimination
+- `ks_statistic`: Kolmogorov-Smirnov statistic for discrimination
 """
 
 from typing import Union
@@ -937,10 +937,10 @@ def compute_accuracy_coverage_curve(
 
     References
     ----------
-    .. [1] El-Yaniv, R., & Wiener, Y. (2010). "On the Foundations of
-           Noise-free Selective Classification." JMLR.
-    .. [2] Geifman, Y., & El-Yaniv, R. (2017). "Selective Classification
-           for Deep Neural Networks." NeurIPS.
+    1. El-Yaniv, R., & Wiener, Y. (2010). "On the Foundations of
+       Noise-free Selective Classification." JMLR.
+    2. Geifman, Y., & El-Yaniv, R. (2017). "Selective Classification
+       for Deep Neural Networks." NeurIPS.
 
     Examples
     --------

@@ -170,12 +170,12 @@ class JackknifePlusRegressor(BaseEstimator, RegressorMixin):
 
         For each test point ``x``, the interval is
 
-        .. math::
-
-            \\left[
-                q^{-}_{\\alpha,n}\\!\\left(\\{\\hat{\\mu}_{-i}(x) - R_i\\}\\right),\\
-                q^{+}_{\\alpha,n}\\!\\left(\\{\\hat{\\mu}_{-i}(x) + R_i\\}\\right)
-            \\right]
+        $$
+        \\left[
+            q^{-}_{\\alpha,n}\\!\\left(\\{\\hat{\\mu}_{-i}(x) - R_i\\}\\right),\\
+            q^{+}_{\\alpha,n}\\!\\left(\\{\\hat{\\mu}_{-i}(x) + R_i\\}\\right)
+        \\right]
+        $$
 
         where ``q^{-}`` is the ``⌊α(n+1)⌋``-th smallest value and ``q^{+}``
         is the ``⌈(1−α)(n+1)⌉``-th smallest value.

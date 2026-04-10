@@ -11,11 +11,17 @@ The CDF is computed from calibration residuals and the test point prediction.
 
 ## Attributes {.doc-section .doc-section-attributes}
 
-| Name                  | Type    | Description                                            |
-|-----------------------|---------|--------------------------------------------------------|
-| point_prediction      | float   | The base model's point prediction for this test point. |
-| calibration_residuals | ndarray | Sorted residuals from calibration data.                |
-| n_cal                 | int     | Number of calibration points.                          |
+<code>[**point_prediction**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   The base model's point prediction for this test point.
+
+<code>[**calibration_residuals**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Sorted residuals from calibration data.
+
+<code>[**n_cal**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of calibration points.
 
 ## Methods
 
@@ -38,15 +44,15 @@ Evaluate the CDF at y: P(Y <= y).
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type             | Description                            | Default    |
-|--------|------------------|----------------------------------------|------------|
-| y      | float or ndarray | Value(s) at which to evaluate the CDF. | _required_ |
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [float or ndarray]{.parameter-annotation}</code>
+
+:   Value(s) at which to evaluate the CDF.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type             | Description             |
-|--------|------------------|-------------------------|
-|        | float or ndarray | CDF value(s) in [0, 1]. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [float or ndarray]{.parameter-annotation}</code>
+
+:   CDF value(s) in [0, 1].
 
 ### interval { #conformalpy.regressor.PredictiveDistribution.interval }
 
@@ -58,15 +64,15 @@ Compute (1-alpha) prediction interval.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type   | Description        | Default   |
-|--------|--------|--------------------|-----------|
-| alpha  | float  | Miscoverage level. | `0.1`     |
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.1]{.parameter-default}</code>
+
+:   Miscoverage level.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                  | Description                            |
-|--------|-----------------------|----------------------------------------|
-|        | tuple\[float, float\] | (lower, upper) bounds of the interval. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [tuple\[float, float\]]{.parameter-annotation}</code>
+
+:   (lower, upper) bounds of the interval.
 
 ### mean { #conformalpy.regressor.PredictiveDistribution.mean }
 
@@ -78,9 +84,9 @@ Compute the mean of the predictive distribution.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type   | Description                                                     |
-|--------|--------|-----------------------------------------------------------------|
-|        | float  | Mean value (equal to point prediction for symmetric residuals). |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Mean value (equal to point prediction for symmetric residuals).
 
 ### pdf_approx { #conformalpy.regressor.PredictiveDistribution.pdf_approx }
 
@@ -96,16 +102,19 @@ smoothed approximation using kernel density estimation.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name      | Type    | Description                                      | Default    |
-|-----------|---------|--------------------------------------------------|------------|
-| y         | ndarray | Values at which to evaluate the approximate PDF. | _required_ |
-| bandwidth | float   | Kernel bandwidth. If None, uses Scott's rule.    | `None`     |
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Values at which to evaluate the approximate PDF.
+
+<code>[**bandwidth**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Kernel bandwidth. If None, uses Scott's rule.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type    | Description             |
-|--------|---------|-------------------------|
-|        | ndarray | Approximate PDF values. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Approximate PDF values.
 
 ### quantile { #conformalpy.regressor.PredictiveDistribution.quantile }
 
@@ -117,15 +126,15 @@ Compute the tau-th quantile of the predictive distribution.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type             | Description                  | Default    |
-|--------|------------------|------------------------------|------------|
-| tau    | float or ndarray | Quantile level(s) in [0, 1]. | _required_ |
+<code>[**tau**]{.parameter-name} [:]{.parameter-annotation-sep} [float or ndarray]{.parameter-annotation}</code>
+
+:   Quantile level(s) in [0, 1].
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type             | Description        |
-|--------|------------------|--------------------|
-|        | float or ndarray | Quantile value(s). |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [float or ndarray]{.parameter-annotation}</code>
+
+:   Quantile value(s).
 
 ### std { #conformalpy.regressor.PredictiveDistribution.std }
 
@@ -137,6 +146,6 @@ Compute the standard deviation of the predictive distribution.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type   | Description         |
-|--------|--------|---------------------|
-|        | float  | Standard deviation. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Standard deviation.

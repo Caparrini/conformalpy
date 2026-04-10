@@ -14,27 +14,27 @@ loss function L.
 
 **Single-label:**
 
-- :class:`ConformalRiskController`: Risk control for single-label classification.
+- `ConformalRiskController`: Risk control for single-label classification.
 
 **Multi-label:**
 
-- :class:`MultiLabelConformalClassifier`: CRC/RCPS/LTT for multi-label problems.
+- `MultiLabelConformalClassifier`: CRC/RCPS/LTT for multi-label problems.
 
 **Single-label losses:**
 
-- :func:`fnr_loss`, :func:`fdr_loss`, :func:`precision_loss`, :func:`recall_loss`
-- :func:`miscoverage_loss`, :func:`set_size_loss`
+- `fnr_loss`, `fdr_loss`, `precision_loss`, `recall_loss`
+- `miscoverage_loss`, `set_size_loss`
 
 **Multi-label losses:**
 
-- :func:`multilabel_recall_loss` (monotone, CRC/RCPS compatible)
-- :func:`multilabel_precision_loss` (non-monotone, requires LTT)
-- :func:`multilabel_hamming_loss` (non-monotone, requires LTT)
-- :func:`multilabel_f1_loss` (non-monotone, requires LTT)
+- `multilabel_recall_loss` (monotone, CRC/RCPS compatible)
+- `multilabel_precision_loss` (non-monotone, requires LTT)
+- `multilabel_hamming_loss` (non-monotone, requires LTT)
+- `multilabel_f1_loss` (non-monotone, requires LTT)
 
 ## References {.doc-section .doc-section-references}
 
-.. [1] Angelopoulos, A. N., Bates, S., Candès, E. J., Jordan, M. I., & Lei, L.
-       (2022). "Conformal Risk Control." ICLR 2024.
-.. [2] Bates, S., Angelopoulos, A. N., Lei, L., Malik, J., & Jordan, M. I.
-       (2021). "Distribution-Free, Risk-Controlling Prediction Sets." JASA.
+1. Angelopoulos, A. N., Bates, S., Candès, E. J., Jordan, M. I., & Lei, L.
+   (2022). "Conformal Risk Control." ICLR 2024.
+2. Bates, S., Angelopoulos, A. N., Lei, L., Malik, J., & Jordan, M. I.
+   (2021). "Distribution-Free, Risk-Controlling Prediction Sets." JASA.

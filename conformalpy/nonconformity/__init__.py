@@ -3,10 +3,10 @@ Nonconformity score functions for conformal prediction.
 
 **Classification:**
 
-- :func:`lac_nonconformity` (LAC): Smallest sets, may be empty
-- :func:`aps_nonconformity` (APS): Adaptive, no empty sets
-- :func:`raps_nonconformity` (RAPS): Regularized APS, smaller sets
-- :func:`saps_nonconformity` (SAPS): Sorted APS, robust to miscalibration
+- `lac_nonconformity` (LAC): Smallest sets, may be empty
+- `aps_nonconformity` (APS): Adaptive, no empty sets
+- `raps_nonconformity` (RAPS): Regularized APS, smaller sets
+- `saps_nonconformity` (SAPS): Sorted APS, robust to miscalibration
 
 Note: ``hinge_nonconformity`` is equivalent to LAC in binary classification
 but differs in multiclass (it uses the margin between the top competing class
@@ -14,11 +14,11 @@ and the true class).
 
 **Regression:**
 
-- :func:`absolute_residual`: ``|y - y_pred|`` (standard, symmetric)
-- :func:`signed_residual`: ``y - y_pred`` (for asymmetric intervals)
-- :func:`normalized_residual`: ``|y - y_pred| / sigma`` (adaptive)
-- :func:`gamma_residual`: ``|y - y_pred| / |y_pred|`` (proportional)
-- :func:`compute_conformal_quantile`: quantile with finite-sample correction
+- `absolute_residual`: ``|y - y_pred|`` (standard, symmetric)
+- `signed_residual`: ``y - y_pred`` (for asymmetric intervals)
+- `normalized_residual`: ``|y - y_pred| / sigma`` (adaptive)
+- `gamma_residual`: ``|y - y_pred| / |y_pred|`` (proportional)
+- `compute_conformal_quantile`: quantile with finite-sample correction
 
 Example
 -------

@@ -9,12 +9,10 @@ into actionable decisions for business applications like P2P lending:
 - **Manual review**: Uncertain cases (TS outcomes)
 - **Audit**: Model failures (SI outcomes)
 
-.. note::
-
-    This is a library-specific contribution that builds on the conformal
-    prediction sets from Vovk et al. (2005). The decision framework
-    mapping prediction outcomes to operational actions is original to
-    conformalpy.
+**Note:** This is a library-specific contribution that builds on the conformal
+prediction sets from Vovk et al. (2005). The decision framework
+mapping prediction outcomes to operational actions is original to
+conformalpy.
 """
 
 from dataclasses import dataclass, field

@@ -15,22 +15,43 @@ Plot the percentage of prediction set types by binned values of a feature.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name            | Type                             | Description                          | Default                                      |
-|-----------------|----------------------------------|--------------------------------------|----------------------------------------------|
-| feature_values  | array-like of shape (n_samples,) | Feature values used to bin the data. | _required_                                   |
-| prediction_sets | list of list or set              | Prediction sets for each instance.   | _required_                                   |
-| y_true          | array-like of shape (n_samples,) | True class labels.                   | _required_                                   |
-| bins            | int or array - like              | Number of bins or custom bin edges.  | `10`                                         |
-| title           | str                              | Plot title.                          | `"Prediction Set Profiles vs Feature Value"` |
-| figsize         | tuple                            | Figure size.                         | `(12, 6)`                                    |
+<code>[**feature_values**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Feature values used to bin the data.
+
+<code>[**prediction_sets**]{.parameter-name} [:]{.parameter-annotation-sep} [list of list or set]{.parameter-annotation}</code>
+
+:   Prediction sets for each instance.
+
+<code>[**y_true**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True class labels.
+
+<code>[**bins**]{.parameter-name} [:]{.parameter-annotation-sep} [int or array - like]{.parameter-annotation} [ = ]{.parameter-default-sep} [10]{.parameter-default}</code>
+
+:   Number of bins or custom bin edges.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"Prediction Set Profiles vs Feature Value\"]{.parameter-default}</code>
+
+:   Plot title.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(12, 6)]{.parameter-default}</code>
+
+:   Figure size.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description                               |
-|--------|--------------------------|-------------------------------------------|
-| fig    | matplotlib.figure.Figure | The figure object.                        |
-| ax1    | matplotlib.axes.Axes     | Primary axes object.                      |
-| ax2    | matplotlib.axes.Axes     | Secondary axes object (for sample count). |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax1**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   Primary axes object.
+
+<code>[**ax2**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   Secondary axes object (for sample count).
 
 ## Examples {.doc-section .doc-section-examples}
 

@@ -11,14 +11,20 @@ Plot empirical coverage and prediction set type proportions against confidence l
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name       | Type         | Description                                                                                                               | Default                                     |
-|------------|--------------|---------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
-| summary_df | pd.DataFrame | Must contain columns: ['Confidence', 'Coverage', 'One_Class_Correct', 'One_Class_Incorrect', 'Two_Class_Sets', 'No_Sets'] | _required_                                  |
-| title      | str          | Title of the plot.                                                                                                        | `'Coverage and Prediction Set Composition'` |
+<code>[**summary_df**]{.parameter-name} [:]{.parameter-annotation-sep} [pd.DataFrame]{.parameter-annotation}</code>
+
+:   Must contain columns: ['Confidence', 'Coverage', 'One_Class_Correct', 'One_Class_Incorrect', 'Two_Class_Sets', 'No_Sets']
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\'Coverage and Prediction Set Composition\']{.parameter-default}</code>
+
+:   Title of the plot.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description        |
-|--------|--------------------------|--------------------|
-| fig    | matplotlib.figure.Figure | The figure object. |
-| ax     | matplotlib.axes.Axes     | The axes object.   |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

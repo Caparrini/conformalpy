@@ -4,23 +4,17 @@ Deep Learning Integration for Conformal Prediction.
 This module provides wrappers to use PyTorch and Keras/TensorFlow models
 with conformal prediction. Both are optional dependencies.
 
-Provided classes
-----------------
-TorchClassifierWrapper
-    Wraps PyTorch classifiers for use with ConformalClassifier.
-TorchRegressorWrapper
-    Wraps PyTorch regressors for use with ConformalRegressor.
-KerasClassifierWrapper
-    Wraps Keras classifiers for use with ConformalClassifier.
-KerasRegressorWrapper
-    Wraps Keras regressors for use with ConformalRegressor.
+**Provided classes:**
 
-Provided functions
-------------------
-is_torch_available
-    Check if PyTorch is installed.
-is_keras_available
-    Check if Keras/TensorFlow is installed.
+- `TorchClassifierWrapper`: Wraps PyTorch classifiers for use with ConformalClassifier.
+- `TorchRegressorWrapper`: Wraps PyTorch regressors for use with ConformalRegressor.
+- `KerasClassifierWrapper`: Wraps Keras classifiers for use with ConformalClassifier.
+- `KerasRegressorWrapper`: Wraps Keras regressors for use with ConformalRegressor.
+
+**Provided functions:**
+
+- `is_torch_available`: Check if PyTorch is installed.
+- `is_keras_available`: Check if Keras/TensorFlow is installed.
 
 Installation
 ------------

@@ -22,24 +22,51 @@ of a numeric feature, with separate subplots for each class.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name            | Type                             | Description                                                                                                                                                           | Default    |
-|-----------------|----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
-| feature_values  | array-like of shape (n_samples,) | Numeric feature values used to bin the data.                                                                                                                          | _required_ |
-| prediction_sets | list of sets or lists            | Prediction sets for each instance.                                                                                                                                    | _required_ |
-| y_true          | array-like of shape (n_samples,) | True class labels (binary: 0 or 1).                                                                                                                                   | _required_ |
-| bins            | int                              | Number of bins for the feature.                                                                                                                                       | `10`       |
-| split_by        | (true, predicted)                | How to split the subplots:  - "true": Split by true class (y=0 vs y=1) - "predicted": Split by predicted class (pred=0 vs pred=1,   including two-class sets in both) | `"true"`   |
-| title           | str                              | Main title. If None, uses a default based on `split_by`.                                                                                                              | `None`     |
-| figsize         | tuple                            | Figure size.                                                                                                                                                          | `(14, 5)`  |
-| show_histogram  | bool                             | If True, show a background histogram of sample counts per bin.                                                                                                        | `True`     |
-| ax              | array of matplotlib.axes.Axes    | If provided, must be an array of 2 axes to plot on.                                                                                                                   | `None`     |
+<code>[**feature_values**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Numeric feature values used to bin the data.
+
+<code>[**prediction_sets**]{.parameter-name} [:]{.parameter-annotation-sep} [list of sets or lists]{.parameter-annotation}</code>
+
+:   Prediction sets for each instance.
+
+<code>[**y_true**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True class labels (binary: 0 or 1).
+
+<code>[**bins**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [10]{.parameter-default}</code>
+
+:   Number of bins for the feature.
+
+<code>[**split_by**]{.parameter-name} [:]{.parameter-annotation-sep} [(true, predicted)]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"true\"]{.parameter-default}</code>
+
+:   How to split the subplots:  - "true": Split by true class (y=0 vs y=1) - "predicted": Split by predicted class (pred=0 vs pred=1,   including two-class sets in both)
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Main title. If None, uses a default based on `split_by`.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(14, 5)]{.parameter-default}</code>
+
+:   Figure size.
+
+<code>[**show_histogram**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   If True, show a background histogram of sample counts per bin.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [array of matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   If provided, must be an array of 2 axes to plot on.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                          | Description        |
-|--------|-------------------------------|--------------------|
-| fig    | matplotlib.figure.Figure      | The figure object. |
-| axes   | array of matplotlib.axes.Axes | The axes objects.  |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**axes**]{.parameter-name} [:]{.parameter-annotation-sep} [array of matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes objects.
 
 ## Examples {.doc-section .doc-section-examples}
 

@@ -8,26 +8,26 @@ This module provides functions to categorize conformal prediction sets into
 interpretable outcomes for both binary and multiclass classification.
 
 **Categorization Functions:**
-- :func:`categorize_outcomes`: Assign each sample to an outcome category
-- :func:`categorize_outcomes_vectorized`: Fast vectorized version
+- `categorize_outcomes`: Assign each sample to an outcome category
+- `categorize_outcomes_vectorized`: Fast vectorized version
 
 **Counting & Proportions:**
-- :func:`outcome_counts`: Count samples per outcome
-- :func:`outcome_proportions`: Proportion of samples per outcome
-- :func:`outcome_summary`: Comprehensive statistics
+- `outcome_counts`: Count samples per outcome
+- `outcome_proportions`: Proportion of samples per outcome
+- `outcome_summary`: Comprehensive statistics
 
 **SI Error Analysis:**
-- :func:`si_error_analysis`: Breakdown of SI errors by predicted class
-- :func:`si_error_report`: Formatted text report of SI errors
+- `si_error_analysis`: Breakdown of SI errors by predicted class
+- `si_error_report`: Formatted text report of SI errors
 
 **Singleton Confusion Matrix:**
-- :func:`singleton_confusion_matrix`: Confusion matrix for singleton predictions
-- :func:`singleton_confusion_report`: Formatted text report of singleton analysis
+- `singleton_confusion_matrix`: Confusion matrix for singleton predictions
+- `singleton_confusion_report`: Formatted text report of singleton analysis
 
 **Utility Functions:**
-- :func:`outcome_indicators`: Boolean arrays for each outcome
-- :func:`get_outcome_mask`: Filter samples by outcome(s)
-- :func:`get_outcome_keys`: Get canonical outcome key list for a given n_classes
+- `outcome_indicators`: Boolean arrays for each outcome
+- `get_outcome_mask`: Filter samples by outcome(s)
+- `get_outcome_keys`: Get canonical outcome key list for a given n_classes
 
 **Outcome Definitions (Binary Classification, K=2):**
 

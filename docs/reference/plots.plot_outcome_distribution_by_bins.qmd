@@ -27,29 +27,71 @@ a bin of feature values, with colors indicating the proportion of each outcome.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name            | Type                             | Description                                                                                                                          | Default      |
-|-----------------|----------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|--------------|
-| feature_values  | array-like of shape (n_samples,) | Numeric feature values used to create bins.                                                                                          | _required_   |
-| prediction_sets | list of sets or lists            | Conformal prediction sets, one per sample.                                                                                           | _required_   |
-| y_true          | array-like of shape (n_samples,) | True binary labels (0 or 1).                                                                                                         | _required_   |
-| n_bins          | int                              | Number of bins to create. Ignored if bin_edges is provided.                                                                          | `10`         |
-| bin_method      | (quantile, uniform)              | Method for creating bins:  - "quantile": Create bins with approximately equal sample sizes - "uniform": Create bins with equal width | `"quantile"` |
-| bin_edges       | array - like                     | Custom bin edges. If provided, n_bins and bin_method are ignored. Must have length n_bins + 1.                                       | `None`       |
-| show_counts     | bool                             | If True, annotate bars with sample count per bin.                                                                                    | `True`       |
-| normalize       | bool                             | If True, bars sum to 1 within each bin (proportions). If False, show raw counts.                                                     | `True`       |
-| title           | str                              | Plot title. If None, uses a default based on feature_name.                                                                           | `None`       |
-| feature_name    | str                              | Name of the feature for axis labels.                                                                                                 | `"Feature"`  |
-| figsize         | tuple                            | Figure size.                                                                                                                         | `(12, 6)`    |
-| colors          | dict                             | Custom colors for outcomes. Keys are outcome names ("SC", "SI", "TS0", "TS1", "Empty"), values are color strings.                    | `None`       |
-| ax              | matplotlib.axes.Axes             | Axes to plot on. If None, creates a new figure.                                                                                      | `None`       |
+<code>[**feature_values**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Numeric feature values used to create bins.
+
+<code>[**prediction_sets**]{.parameter-name} [:]{.parameter-annotation-sep} [list of sets or lists]{.parameter-annotation}</code>
+
+:   Conformal prediction sets, one per sample.
+
+<code>[**y_true**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True binary labels (0 or 1).
+
+<code>[**n_bins**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [10]{.parameter-default}</code>
+
+:   Number of bins to create. Ignored if bin_edges is provided.
+
+<code>[**bin_method**]{.parameter-name} [:]{.parameter-annotation-sep} [(quantile, uniform)]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"quantile\"]{.parameter-default}</code>
+
+:   Method for creating bins:  - "quantile": Create bins with approximately equal sample sizes - "uniform": Create bins with equal width
+
+<code>[**bin_edges**]{.parameter-name} [:]{.parameter-annotation-sep} [array - like]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Custom bin edges. If provided, n_bins and bin_method are ignored. Must have length n_bins + 1.
+
+<code>[**show_counts**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   If True, annotate bars with sample count per bin.
+
+<code>[**normalize**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   If True, bars sum to 1 within each bin (proportions). If False, show raw counts.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Plot title. If None, uses a default based on feature_name.
+
+<code>[**feature_name**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"Feature\"]{.parameter-default}</code>
+
+:   Name of the feature for axis labels.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(12, 6)]{.parameter-default}</code>
+
+:   Figure size.
+
+<code>[**colors**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Custom colors for outcomes. Keys are outcome names ("SC", "SI", "TS0", "TS1", "Empty"), values are color strings.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Axes to plot on. If None, creates a new figure.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name      | Type                     | Description                                        |
-|-----------|--------------------------|----------------------------------------------------|
-| fig       | matplotlib.figure.Figure | The figure object.                                 |
-| ax        | matplotlib.axes.Axes     | The axes object.                                   |
-| bin_stats | pandas.DataFrame         | DataFrame with outcome counts/proportions per bin. |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.
+
+<code>[**bin_stats**]{.parameter-name} [:]{.parameter-annotation-sep} [pandas.DataFrame]{.parameter-annotation}</code>
+
+:   DataFrame with outcome counts/proportions per bin.
 
 ## See Also {.doc-section .doc-section-see-also}
 

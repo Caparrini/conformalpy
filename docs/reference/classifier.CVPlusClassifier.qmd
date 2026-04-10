@@ -13,33 +13,66 @@ classifier.CVPlusClassifier(
 
 CV+ (cross-conformal) conformal classifier.
 
-Wraps :class:`JackknifePlusClassifier` with K-fold cross-validation.
+Wraps `JackknifePlusClassifier` with K-fold cross-validation.
 Per-fold estimators are retained, and prediction sets are built at
 test time from cross-conformal p-values rather than from a single
 quantile threshold applied to a refit-on-full-data model.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name                   | Type      | Description                                                                                                 | Default   |
-|------------------------|-----------|-------------------------------------------------------------------------------------------------------------|-----------|
-| base_estimator         | estimator | Base classifier implementing ``fit()`` and ``predict_proba()``.                                             | `None`    |
-| alpha                  | float     | Significance level. Labels with p-value strictly greater than ``alpha`` are included in the prediction set. | `0.1`     |
-| n_splits               | int       | Number of cross-validation folds. Must be ``>= 2``.                                                         | `5`       |
-| nonconformity_function | callable  | Function with signature ``(y_true, y_prob) -> scores``.                                                     | `None`    |
-| random_state           | int       | Random seed for K-fold shuffling.                                                                           | `None`    |
-| verbose                | int       | Verbosity level.                                                                                            | `0`       |
+<code>[**base_estimator**]{.parameter-name} [:]{.parameter-annotation-sep} [estimator]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Base classifier implementing ``fit()`` and ``predict_proba()``.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.1]{.parameter-default}</code>
+
+:   Significance level. Labels with p-value strictly greater than ``alpha`` are included in the prediction set.
+
+<code>[**n_splits**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [5]{.parameter-default}</code>
+
+:   Number of cross-validation folds. Must be ``>= 2``.
+
+<code>[**nonconformity_function**]{.parameter-name} [:]{.parameter-annotation-sep} [callable]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Function with signature ``(y_true, y_prob) -> scores``.
+
+<code>[**random_state**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Random seed for K-fold shuffling.
+
+<code>[**verbose**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [0]{.parameter-default}</code>
+
+:   Verbosity level.
 
 ## Attributes {.doc-section .doc-section-attributes}
 
-| Name                | Type                          | Description                                                                    |
-|---------------------|-------------------------------|--------------------------------------------------------------------------------|
-| estimators_         | list of estimators            | Per-fold fitted models.                                                        |
-| fold_assignment_    | ndarray of shape (n_samples,) | Index into ``estimators_`` of the held-out estimator for each training sample. |
-| calibration_scores_ | ndarray of shape (n_samples,) | Nonconformity scores from held-out predictions.                                |
-| classes_            | ndarray                       | Unique class labels (sorted).                                                  |
-| n_classes_          | int                           | Number of classes.                                                             |
-| model_              | estimator                     | Base estimator refit on the full training data.                                |
-| qhat_               | float                         | Backwards-compatible scalar threshold (not used by ``predict()``).             |
+<code>[**estimators_**]{.parameter-name} [:]{.parameter-annotation-sep} [list of estimators]{.parameter-annotation}</code>
+
+:   Per-fold fitted models.
+
+<code>[**fold_assignment_**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Index into ``estimators_`` of the held-out estimator for each training sample.
+
+<code>[**calibration_scores_**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Nonconformity scores from held-out predictions.
+
+<code>[**classes_**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Unique class labels (sorted).
+
+<code>[**n_classes_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of classes.
+
+<code>[**model_**]{.parameter-name} [:]{.parameter-annotation-sep} [estimator]{.parameter-annotation}</code>
+
+:   Base estimator refit on the full training data.
+
+<code>[**qhat_**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Backwards-compatible scalar threshold (not used by ``predict()``).
 
 ## Notes {.doc-section .doc-section-notes}
 
@@ -68,16 +101,19 @@ Fit the CV+ classifier.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description   | Default    |
-|--------|---------------------------------------------|---------------|------------|
-| X      | array-like of shape (n_samples, n_features) |               | _required_ |
-| y      | array-like of shape (n_samples,)            |               | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type             | Description   |
-|--------|------------------|---------------|
-| self   | CVPlusClassifier |               |
+<code>[**self**]{.parameter-name} [:]{.parameter-annotation-sep} [CVPlusClassifier]{.parameter-annotation}</code>
+
+:   
 
 ### predict { #conformalpy.classifier.CVPlusClassifier.predict }
 
@@ -86,7 +122,7 @@ classifier.CVPlusClassifier.predict(X, *, alpha=None)
 ```
 
 Cross-conformal prediction sets. See
-:meth:`JackknifePlusClassifier.predict`.
+`JackknifePlusClassifier.predict`.
 
 ### predict_proba { #conformalpy.classifier.CVPlusClassifier.predict_proba }
 
@@ -103,7 +139,7 @@ classifier.CVPlusClassifier.predict_top_k(X, k)
 ```
 
 Top-K prediction sets (no coverage guarantee). See
-:meth:`JackknifePlusClassifier.predict_top_k`.
+`JackknifePlusClassifier.predict_top_k`.
 
 ### score { #conformalpy.classifier.CVPlusClassifier.score }
 

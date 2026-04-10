@@ -12,18 +12,27 @@ complete uncertainty quantification.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type   | Description                                         | Default    |
-|--------|--------|-----------------------------------------------------|------------|
-| model  | object | A fitted regression model with a `predict` method.  | _required_ |
-| alpha  | float  | Default miscoverage level for prediction intervals. | `0.1`      |
+<code>[**model**]{.parameter-name} [:]{.parameter-annotation-sep} [object]{.parameter-annotation}</code>
+
+:   A fitted regression model with a `predict` method.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.1]{.parameter-default}</code>
+
+:   Default miscoverage level for prediction intervals.
 
 ## Attributes {.doc-section .doc-section-attributes}
 
-| Name                   | Type    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-|------------------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| qhat_                  | float   | Symmetric split-conformal threshold computed from ``\|calibration_residuals_\|`` for the default ``alpha``. This is the half-width of the symmetric interval ``[ŷ − qhat_, ŷ + qhat_]``; it is provided as a convenience for downstream code that expects the standard split-conformal API. It is *not* used by ``predict_distribution()`` / ``predict_interval()``, which build asymmetric intervals from the full step-function CDF of the *signed* residuals. |
-| calibration_residuals_ | ndarray | Signed residuals from calibration: ``r_i = y_i − ŷ(x_i)``. Stored signed (not absolute) so that the predictive CDF can capture asymmetric error distributions.                                                                                                                                                                                                                                                                                                   |
-| n_calib_               | int     | Number of calibration samples.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+<code>[**qhat_**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Symmetric split-conformal threshold computed from ``\|calibration_residuals_\|`` for the default ``alpha``. This is the half-width of the symmetric interval ``[ŷ − qhat_, ŷ + qhat_]``; it is provided as a convenience for downstream code that expects the standard split-conformal API. It is *not* used by ``predict_distribution()`` / ``predict_interval()``, which build asymmetric intervals from the full step-function CDF of the *signed* residuals.
+
+<code>[**calibration_residuals_**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Signed residuals from calibration: ``r_i = y_i − ŷ(x_i)``. Stored signed (not absolute) so that the predictive CDF can capture asymmetric error distributions.
+
+<code>[**n_calib_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of calibration samples.
 
 ## Examples {.doc-section .doc-section-examples}
 
@@ -56,22 +65,22 @@ complete uncertainty quantification.
 
 The conformal predictive distribution at test point x is defined by:
 
-.. math::
+$$
+F(y | x) = \frac{|\{i : r_i \leq y - \hat{y}(x)\}| + 1}{n + 1}
+$$
 
-    F(y | x) = \frac{|\{i : r_i \leq y - \hat{y}(x)\}| + 1}{n + 1}
-
-where :math:`r_i = y_i - \hat{y}(x_i)` are the calibration residuals.
+where $r_i = y_i - \hat{y}(x_i)$ are the calibration residuals.
 
 This gives a step-function CDF that can be evaluated at any y.
 
 ## References {.doc-section .doc-section-references}
 
-.. [1] Vovk, V., Shen, J., Manokhin, V., & Xie, M. (2017).
-       "Nonparametric Predictive Distributions Based on Conformal Prediction."
-       Machine Learning, 106(9), 1557--1576.
+1. Vovk, V., Shen, J., Manokhin, V., & Xie, M. (2017).
+   "Nonparametric Predictive Distributions Based on Conformal Prediction."
+   Machine Learning, 106(9), 1557--1576.
 
-.. [2] Vovk, V., Gammerman, A., & Shafer, G. (2005).
-       *Algorithmic Learning in a Random World.* Springer, Chapter 6.
+2. Vovk, V., Gammerman, A., & Shafer, G. (2005).
+   *Algorithmic Learning in a Random World.* Springer, Chapter 6.
 
 ## Methods
 
@@ -97,16 +106,19 @@ Calibrate the conformal predictive distribution.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description           | Default    |
-|--------|---------------------------------------------|-----------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Calibration features. | _required_ |
-| y      | array-like of shape (n_samples,)            | True target values.   | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Calibration features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True target values.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name      | Type    | Description                        |
-|-----------|---------|------------------------------------|
-| residuals | ndarray | Signed residuals from calibration. |
+<code>[**residuals**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Signed residuals from calibration.
 
 ### fit { #conformalpy.regressor.ConformalPredictiveDistribution.fit }
 
@@ -118,16 +130,19 @@ Alias for calibrate() for sklearn API compatibility.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description           | Default    |
-|--------|---------------------------------------------|-----------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Calibration features. | _required_ |
-| y      | array-like of shape (n_samples,)            | True target values.   | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Calibration features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True target values.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type   | Description   |
-|--------|--------|---------------|
-|        | self   |               |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [self]{.parameter-annotation}</code>
+
+:   
 
 ### get_qhat { #conformalpy.regressor.ConformalPredictiveDistribution.get_qhat }
 
@@ -147,15 +162,15 @@ Return point predictions from the base model.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description    | Default    |
-|--------|---------------------------------------------|----------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                          | Description        |
-|--------|-------------------------------|--------------------|
-|        | ndarray of shape (n_samples,) | Point predictions. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Point predictions.
 
 ### predict_cdf { #conformalpy.regressor.ConformalPredictiveDistribution.predict_cdf }
 
@@ -167,16 +182,19 @@ Evaluate CDF at specified y values for all test samples.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name     | Type                                        | Description                            | Default    |
-|----------|---------------------------------------------|----------------------------------------|------------|
-| X        | array-like of shape (n_samples, n_features) | Test features.                         | _required_ |
-| y_values | array-like of shape (n_values,)             | Y values at which to evaluate the CDF. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**y_values**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_values,)]{.parameter-annotation}</code>
+
+:   Y values at which to evaluate the CDF.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                                   | Description                             |
-|--------|----------------------------------------|-----------------------------------------|
-|        | ndarray of shape (n_samples, n_values) | CDF values for each sample and y value. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray of shape (n_samples, n_values)]{.parameter-annotation}</code>
+
+:   CDF values for each sample and y value.
 
 ### predict_distribution { #conformalpy.regressor.ConformalPredictiveDistribution.predict_distribution }
 
@@ -188,15 +206,15 @@ Compute predictive distributions for test samples.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description    | Default    |
-|--------|---------------------------------------------|----------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                           | Description                                           |
-|--------|--------------------------------|-------------------------------------------------------|
-|        | list of PredictiveDistribution | Predictive distribution objects for each test sample. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [list of PredictiveDistribution]{.parameter-annotation}</code>
+
+:   Predictive distribution objects for each test sample.
 
 ### predict_interval { #conformalpy.regressor.ConformalPredictiveDistribution.predict_interval }
 
@@ -208,16 +226,19 @@ Compute prediction intervals from the predictive distribution.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                                     | Default    |
-|--------|---------------------------------------------|-------------------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features.                                  | _required_ |
-| alpha  | float, list of float, or None               | Miscoverage level(s). If None, uses self.alpha. | `None`     |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float, list of float, or None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Miscoverage level(s). If None, uses self.alpha.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type    | Description                                                                                  |
-|--------|---------|----------------------------------------------------------------------------------------------|
-|        | ndarray | If alpha is scalar: shape (n_samples, 2). If alpha is array: shape (n_samples, 2, n_alphas). |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   If alpha is scalar: shape (n_samples, 2). If alpha is array: shape (n_samples, 2, n_alphas).
 
 ### predict_quantile { #conformalpy.regressor.ConformalPredictiveDistribution.predict_quantile }
 
@@ -229,16 +250,19 @@ Compute quantiles of the predictive distributions.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                  | Default    |
-|--------|---------------------------------------------|------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features.               | _required_ |
-| tau    | float or array-like of shape (n_quantiles,) | Quantile level(s) in [0, 1]. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**tau**]{.parameter-name} [:]{.parameter-annotation-sep} [float or array-like of shape (n_quantiles,)]{.parameter-annotation}</code>
+
+:   Quantile level(s) in [0, 1].
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type    | Description                                                                            |
-|--------|---------|----------------------------------------------------------------------------------------|
-|        | ndarray | If tau is scalar: shape (n_samples,). If tau is array: shape (n_samples, n_quantiles). |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   If tau is scalar: shape (n_samples,). If tau is array: shape (n_samples, n_quantiles).
 
 ### score { #conformalpy.regressor.ConformalPredictiveDistribution.score }
 
@@ -250,13 +274,16 @@ Compute coverage on test data.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description         | Default    |
-|--------|---------------------------------------------|---------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features.      | _required_ |
-| y      | array-like of shape (n_samples,)            | True target values. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True target values.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type   | Description                                                      |
-|--------|--------|------------------------------------------------------------------|
-|        | float  | Proportion of samples covered by the default (1-alpha) interval. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Proportion of samples covered by the default (1-alpha) interval.

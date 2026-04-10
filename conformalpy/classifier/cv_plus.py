@@ -36,7 +36,7 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
     """
     CV+ (cross-conformal) conformal classifier.
 
-    Wraps :class:`JackknifePlusClassifier` with K-fold cross-validation.
+    Wraps `JackknifePlusClassifier` with K-fold cross-validation.
     Per-fold estimators are retained, and prediction sets are built at
     test time from cross-conformal p-values rather than from a single
     quantile threshold applied to a refit-on-full-data model.
@@ -165,7 +165,7 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
     ) -> Union[list[list[int]], np.ndarray]:
         """
         Cross-conformal prediction sets. See
-        :meth:`JackknifePlusClassifier.predict`.
+        `JackknifePlusClassifier.predict`.
         """
         if not hasattr(self, "_impl_"):
             raise ValueError("Model must be fit before calling predict().")
@@ -186,7 +186,7 @@ class CVPlusClassifier(BaseEstimator, ClassifierMixin):
     def predict_top_k(self, X, k: int) -> list[list[int]]:
         """
         Top-K prediction sets (no coverage guarantee). See
-        :meth:`JackknifePlusClassifier.predict_top_k`.
+        `JackknifePlusClassifier.predict_top_k`.
         """
         if not hasattr(self, "_impl_"):
             raise ValueError("Model must be fit before calling predict_top_k().")

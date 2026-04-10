@@ -16,19 +16,40 @@ Plot nonconformity scores for calibration and test sets, highlighting class and 
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name         | Type         | Description                                                        | Default                  |
-|--------------|--------------|--------------------------------------------------------------------|--------------------------|
-| y_calib      | array - like | True labels of the calibration set.                                | _required_               |
-| scores_calib | array - like | Nonconformity scores of the calibration set.                       | _required_               |
-| y_test       | array - like | True labels of the test set.                                       | _required_               |
-| scores_test  | array - like | Nonconformity scores of the test set.                              | _required_               |
-| qhat         | float        | Quantile threshold (1 - alpha).                                    | _required_               |
-| title        | str          | Title of the plot.                                                 | `'Nonconformity Scores'` |
-| palette      | dict         | Color mapping for class labels. Defaults to {0: "red", 1: "cyan"}. | `None`                   |
+<code>[**y_calib**]{.parameter-name} [:]{.parameter-annotation-sep} [array - like]{.parameter-annotation}</code>
+
+:   True labels of the calibration set.
+
+<code>[**scores_calib**]{.parameter-name} [:]{.parameter-annotation-sep} [array - like]{.parameter-annotation}</code>
+
+:   Nonconformity scores of the calibration set.
+
+<code>[**y_test**]{.parameter-name} [:]{.parameter-annotation-sep} [array - like]{.parameter-annotation}</code>
+
+:   True labels of the test set.
+
+<code>[**scores_test**]{.parameter-name} [:]{.parameter-annotation-sep} [array - like]{.parameter-annotation}</code>
+
+:   Nonconformity scores of the test set.
+
+<code>[**qhat**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Quantile threshold (1 - alpha).
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\'Nonconformity Scores\']{.parameter-default}</code>
+
+:   Title of the plot.
+
+<code>[**palette**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Color mapping for class labels. Defaults to {0: "red", 1: "cyan"}.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description        |
-|--------|--------------------------|--------------------|
-| fig    | matplotlib.figure.Figure | The figure object. |
-| ax     | matplotlib.axes.Axes     | The axes object.   |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

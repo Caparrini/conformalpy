@@ -5,27 +5,27 @@ This module provides tools to operationalize conformal predictions
 in real-world decision systems like P2P lending platforms:
 
 **Zone Classification:**
-- :func:`classify_zones`: Classify samples into safe/uncertain/problematic
-- :func:`zone_summary`: Comprehensive zone statistics
+- `classify_zones`: Classify samples into safe/uncertain/problematic
+- `zone_summary`: Comprehensive zone statistics
 
 **Decision Rules:**
-- :class:`DecisionFramework`: Configurable decision rules
-- :func:`create_lending_framework`: Pre-configured P2P lending rules
-- :func:`apply_simple_rules`: Simple rule application
+- `DecisionFramework`: Configurable decision rules
+- `create_lending_framework`: Pre-configured P2P lending rules
+- `apply_simple_rules`: Simple rule application
 
 **Impact Analysis:**
-- :func:`compute_impact_summary`: Comprehensive impact metrics
-- :func:`compute_expected_cost`: Cost-benefit analysis
-- :func:`automation_accuracy_tradeoff`: Trade-off curves
-- :func:`find_optimal_threshold`: Optimal alpha selection
+- `compute_impact_summary`: Comprehensive impact metrics
+- `compute_expected_cost`: Cost-benefit analysis
+- `automation_accuracy_tradeoff`: Trade-off curves
+- `find_optimal_threshold`: Optimal alpha selection
 
 **CP Value Analysis:**
-- :func:`compute_cp_value_analysis`: Compare CP scenarios vs baseline
-- :func:`compute_baseline_scenario`: Full automation without CP
-- :func:`compute_cp_perfect_review_scenario`: CP with perfect human review
-- :func:`compute_cp_realistic_review_scenario`: CP with realistic human review
-- :func:`compute_human_accuracy_sensitivity`: Sensitivity analysis
-- :func:`cp_value_report`: Formatted text report
+- `compute_cp_value_analysis`: Compare CP scenarios vs baseline
+- `compute_baseline_scenario`: Full automation without CP
+- `compute_cp_perfect_review_scenario`: CP with perfect human review
+- `compute_cp_realistic_review_scenario`: CP with realistic human review
+- `compute_human_accuracy_sensitivity`: Sensitivity analysis
+- `cp_value_report`: Formatted text report
 
 Example
 -------

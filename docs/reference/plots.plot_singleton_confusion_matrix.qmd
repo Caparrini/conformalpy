@@ -23,24 +23,51 @@ Creates a two-panel visualization:
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name             | Type                             | Description                                                                                                                            | Default    |
-|------------------|----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|------------|
-| prediction_sets  | list of sets or lists            | Conformal prediction sets, one per sample.                                                                                             | _required_ |
-| y_true           | array-like of shape (n_samples,) | True binary labels (0 or 1).                                                                                                           | _required_ |
-| class_names      | dict                             | Mapping from class labels to names for display. E.g., ``{0: "approve", 1: "reject"}``. If None, uses ``{0: "class_0", 1: "class_1"}``. | `None`     |
-| ax               | array of matplotlib.axes.Axes    | If provided, must be an array of 2 axes to plot on. If None, creates a new figure with 2 subplots.                                     | `None`     |
-| cmap             | str                              | Colormap for the heatmap.                                                                                                              | `"Blues"`  |
-| show_percentages | bool                             | If True, show percentages alongside counts in heatmap cells.                                                                           | `True`     |
-| show_composition | bool                             | If True, include the second subplot showing SC/SI composition. If False, only plot the confusion matrix.                               | `True`     |
-| figsize          | tuple                            | Figure size if creating new figure.                                                                                                    | `(12, 5)`  |
-| title            | str                              | Main title for the figure.                                                                                                             | `None`     |
+<code>[**prediction_sets**]{.parameter-name} [:]{.parameter-annotation-sep} [list of sets or lists]{.parameter-annotation}</code>
+
+:   Conformal prediction sets, one per sample.
+
+<code>[**y_true**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True binary labels (0 or 1).
+
+<code>[**class_names**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Mapping from class labels to names for display. E.g., ``{0: "approve", 1: "reject"}``. If None, uses ``{0: "class_0", 1: "class_1"}``.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [array of matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   If provided, must be an array of 2 axes to plot on. If None, creates a new figure with 2 subplots.
+
+<code>[**cmap**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"Blues\"]{.parameter-default}</code>
+
+:   Colormap for the heatmap.
+
+<code>[**show_percentages**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   If True, show percentages alongside counts in heatmap cells.
+
+<code>[**show_composition**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   If True, include the second subplot showing SC/SI composition. If False, only plot the confusion matrix.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(12, 5)]{.parameter-default}</code>
+
+:   Figure size if creating new figure.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Main title for the figure.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                          | Description        |
-|--------|-------------------------------|--------------------|
-| fig    | matplotlib.figure.Figure      | The figure object. |
-| axes   | array of matplotlib.axes.Axes | The axes objects.  |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**axes**]{.parameter-name} [:]{.parameter-annotation-sep} [array of matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes objects.
 
 ## See Also {.doc-section .doc-section-see-also}
 
