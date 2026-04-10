@@ -122,9 +122,9 @@ class ClusteredConformalClassifier(BaseEstimator, ClassifierMixin):
 
     References
     ----------
-    .. [Ding2023] Ding, T., Angelopoulos, A. N., Bates, S., Jordan, M. I.,
-           & Tibshirani, R. J. (2023). "Class-Conditional Conformal
-           Prediction with Many Classes." NeurIPS.
+    1. Ding, T., Angelopoulos, A. N., Bates, S., Jordan, M. I.,
+       & Tibshirani, R. J. (2023). "Class-Conditional Conformal
+       Prediction with Many Classes." NeurIPS.
 
     See Also
     --------

@@ -25,27 +25,63 @@ split conformal prediction.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name                   | Type      | Description                                                                                                                                                        | Default   |
-|------------------------|-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
-| base_estimator         | estimator | Base classifier that implements ``fit()`` and ``predict_proba()``. Can be a simple estimator or a sklearn Pipeline. Will be cloned before fitting.                 | `None`    |
-| alpha                  | float     | Significance level. Target coverage is 1 - alpha.                                                                                                                  | `0.1`     |
-| calibration_size       | float     | Proportion of data to use for calibration. Must be in (0, 1).                                                                                                      | `0.2`     |
-| nonconformity_function | callable  | Function to compute nonconformity scores. Signature: ``func(y_true, y_prob) -> scores``. If None, defaults to LAC (Least Ambiguous Classifier).                    | `None`    |
-| mondrian               | bool      | Whether to use Mondrian (class-conditional) conformal prediction. If True, separate quantiles are computed for each class.                                         | `False`   |
-| random_state           | int       | Random seed for data splitting.                                                                                                                                    | `None`    |
-| verbose                | int       | Verbosity level: - 0: Silent (default) - 1: Key events (fit start/end, split sizes) - 2: Statistics (qhat, score distributions) - 3+: Debug (detailed information) | `0`       |
+<code>[**base_estimator**]{.parameter-name} [:]{.parameter-annotation-sep} [estimator]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Base classifier that implements ``fit()`` and ``predict_proba()``. Can be a simple estimator or a sklearn Pipeline. Will be cloned before fitting.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.1]{.parameter-default}</code>
+
+:   Significance level. Target coverage is 1 - alpha.
+
+<code>[**calibration_size**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.2]{.parameter-default}</code>
+
+:   Proportion of data to use for calibration. Must be in (0, 1).
+
+<code>[**nonconformity_function**]{.parameter-name} [:]{.parameter-annotation-sep} [callable]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Function to compute nonconformity scores. Signature: ``func(y_true, y_prob) -> scores``. If None, defaults to LAC (Least Ambiguous Classifier).
+
+<code>[**mondrian**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [False]{.parameter-default}</code>
+
+:   Whether to use Mondrian (class-conditional) conformal prediction. If True, separate quantiles are computed for each class.
+
+<code>[**random_state**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Random seed for data splitting.
+
+<code>[**verbose**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [0]{.parameter-default}</code>
+
+:   Verbosity level: - 0: Silent (default) - 1: Key events (fit start/end, split sizes) - 2: Statistics (qhat, score distributions) - 3+: Debug (detailed information)
 
 ## Attributes {.doc-section .doc-section-attributes}
 
-| Name       | Type                | Description                                  |
-|------------|---------------------|----------------------------------------------|
-| model_     | estimator           | The fitted base estimator.                   |
-| conformal_ | ConformalClassifier | The calibrated conformal classifier wrapper. |
-| qhat_      | float or dict       | Calibrated quantile threshold(s).            |
-| classes_   | ndarray             | Unique class labels.                         |
-| n_classes_ | int                 | Number of classes.                           |
-| n_train_   | int                 | Number of training samples used.             |
-| n_calib_   | int                 | Number of calibration samples used.          |
+<code>[**model_**]{.parameter-name} [:]{.parameter-annotation-sep} [estimator]{.parameter-annotation}</code>
+
+:   The fitted base estimator.
+
+<code>[**conformal_**]{.parameter-name} [:]{.parameter-annotation-sep} [ConformalClassifier]{.parameter-annotation}</code>
+
+:   The calibrated conformal classifier wrapper.
+
+<code>[**qhat_**]{.parameter-name} [:]{.parameter-annotation-sep} [float or dict]{.parameter-annotation}</code>
+
+:   Calibrated quantile threshold(s).
+
+<code>[**classes_**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Unique class labels.
+
+<code>[**n_classes_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of classes.
+
+<code>[**n_train_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of training samples used.
+
+<code>[**n_calib_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of calibration samples used.
 
 ## Examples {.doc-section .doc-section-examples}
 
@@ -117,16 +153,19 @@ and calibrates on the calibration set.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description        | Default    |
-|--------|---------------------------------------------|--------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Training features. | _required_ |
-| y      | array-like of shape (n_samples,)            | Training labels.   | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Training features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Training labels.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description                       |
-|--------|--------------------------|-----------------------------------|
-| self   | SplitConformalClassifier | Returns self for method chaining. |
+<code>[**self**]{.parameter-name} [:]{.parameter-annotation-sep} [SplitConformalClassifier]{.parameter-annotation}</code>
+
+:   Returns self for method chaining.
 
 ### get_qhat { #conformalpy.classifier.SplitConformalClassifier.get_qhat }
 
@@ -138,9 +177,9 @@ Get the calibrated quantile threshold.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type          | Description                                |
-|--------|---------------|--------------------------------------------|
-|        | float or dict | Quantile threshold. Dict if Mondrian mode. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [float or dict]{.parameter-annotation}</code>
+
+:   Quantile threshold. Dict if Mondrian mode.
 
 ### predict { #conformalpy.classifier.SplitConformalClassifier.predict }
 
@@ -152,16 +191,19 @@ Predict conformal prediction sets.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                                                                                                                                                                     | Default    |
-|--------|---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features.                                                                                                                                                                  | _required_ |
-| alpha  | float, list of float, or None               | Significance level(s) for prediction. If None, uses self.alpha. If scalar, returns ``list[list[int]]``. If array-like, returns ``(n_samples, n_classes, n_alphas)`` bool array. | `None`     |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float, list of float, or None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Significance level(s) for prediction. If None, uses self.alpha. If scalar, returns ``list[list[int]]``. If array-like, returns ``(n_samples, n_classes, n_alphas)`` bool array.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                              | Description                                                                                                                                 |
-|--------|-----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-|        | list of list of int or np.ndarray | If alpha is None or scalar: list of prediction sets per sample. If alpha is array: boolean array of shape (n_samples, n_classes, n_alphas). |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [list of list of int or np.ndarray]{.parameter-annotation}</code>
+
+:   If alpha is None or scalar: list of prediction sets per sample. If alpha is array: boolean array of shape (n_samples, n_classes, n_alphas).
 
 ### predict_p_values { #conformalpy.classifier.SplitConformalClassifier.predict_p_values }
 
@@ -173,15 +215,15 @@ Compute conformal p-values for each class.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description     | Default    |
-|--------|---------------------------------------------|-----------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Input features. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Input features.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                                    | Description              |
-|--------|-----------------------------------------|--------------------------|
-|        | ndarray of shape (n_samples, n_classes) | P-values for each class. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray of shape (n_samples, n_classes)]{.parameter-annotation}</code>
+
+:   P-values for each class.
 
 ### predict_proba { #conformalpy.classifier.SplitConformalClassifier.predict_proba }
 
@@ -193,15 +235,15 @@ Get class probabilities from base model.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description    | Default    |
-|--------|---------------------------------------------|----------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                                    | Description          |
-|--------|-----------------------------------------|----------------------|
-|        | ndarray of shape (n_samples, n_classes) | Class probabilities. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray of shape (n_samples, n_classes)]{.parameter-annotation}</code>
+
+:   Class probabilities.
 
 ### predict_top_k { #conformalpy.classifier.SplitConformalClassifier.predict_top_k }
 
@@ -213,16 +255,19 @@ Predict top-K prediction sets.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                                          | Default    |
-|--------|---------------------------------------------|------------------------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Input features.                                      | _required_ |
-| k      | int                                         | Number of classes to include in each prediction set. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Input features.
+
+<code>[**k**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of classes to include in each prediction set.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                | Description                                  |
-|--------|---------------------|----------------------------------------------|
-|        | list of list of int | Prediction sets with exactly k classes each. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [list of list of int]{.parameter-annotation}</code>
+
+:   Prediction sets with exactly k classes each.
 
 ### score { #conformalpy.classifier.SplitConformalClassifier.score }
 
@@ -234,13 +279,16 @@ Compute empirical coverage on test data.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description    | Default    |
-|--------|---------------------------------------------|----------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
-| y      | array-like of shape (n_samples,)            | True labels.   | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True labels.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type   | Description                                                        |
-|--------|--------|--------------------------------------------------------------------|
-|        | float  | Empirical coverage (proportion of true labels in prediction sets). |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Empirical coverage (proportion of true labels in prediction sets).

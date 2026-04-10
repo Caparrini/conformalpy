@@ -23,28 +23,67 @@ many calibration samples per class.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name                   | Type           | Description                                                                                                                                                                             | Default                     |
-|------------------------|----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|
-| model                  | estimator      | Fitted classifier that implements `predict_proba()`.                                                                                                                                    | `None`                      |
-| alpha                  | float          | Significance level. Target coverage is 1 - alpha.                                                                                                                                       | `0.1`                       |
-| nonconformity_function | callable       | Function to compute nonconformity scores. Signature: func(y_true, y_prob) -> scores. If None, uses 1 - P(y\|x) (LAC score).                                                             | `None`                      |
-| gamma                  | float or auto  | Proportion of calibration data used for clustering (D1). If "auto", uses K / (K + 75) where K is the number of classes. The remaining (1 - gamma) is used for quantile estimation (D2). | `"auto"`                    |
-| n_clusters             | int or auto    | Number of clusters for k-means. If "auto", uses min(K // 2, 10) where K is the number of classes.                                                                                       | `"auto"`                    |
-| min_samples_per_class  | int            | Minimum samples required per class for embedding computation. Classes with fewer samples are assigned to the null cluster.                                                              | `5`                         |
-| quantile_levels        | tuple of float | Quantile levels used to compute class embeddings. These are always combined with 1 - alpha to form the full embedding.                                                                  | `(0.5, 0.6, 0.7, 0.8, 0.9)` |
-| random_state           | int            | Random seed for reproducibility (affects split and k-means).                                                                                                                            | `None`                      |
+<code>[**model**]{.parameter-name} [:]{.parameter-annotation-sep} [estimator]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Fitted classifier that implements `predict_proba()`.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.1]{.parameter-default}</code>
+
+:   Significance level. Target coverage is 1 - alpha.
+
+<code>[**nonconformity_function**]{.parameter-name} [:]{.parameter-annotation-sep} [callable]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Function to compute nonconformity scores. Signature: func(y_true, y_prob) -> scores. If None, uses 1 - P(y\|x) (LAC score).
+
+<code>[**gamma**]{.parameter-name} [:]{.parameter-annotation-sep} [float or auto]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"auto\"]{.parameter-default}</code>
+
+:   Proportion of calibration data used for clustering (D1). If "auto", uses K / (K + 75) where K is the number of classes. The remaining (1 - gamma) is used for quantile estimation (D2).
+
+<code>[**n_clusters**]{.parameter-name} [:]{.parameter-annotation-sep} [int or auto]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"auto\"]{.parameter-default}</code>
+
+:   Number of clusters for k-means. If "auto", uses min(K // 2, 10) where K is the number of classes.
+
+<code>[**min_samples_per_class**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [5]{.parameter-default}</code>
+
+:   Minimum samples required per class for embedding computation. Classes with fewer samples are assigned to the null cluster.
+
+<code>[**quantile_levels**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple of float]{.parameter-annotation} [ = ]{.parameter-default-sep} [(0.5, 0.6, 0.7, 0.8, 0.9)]{.parameter-default}</code>
+
+:   Quantile levels used to compute class embeddings. These are always combined with 1 - alpha to form the full embedding.
+
+<code>[**random_state**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Random seed for reproducibility (affects split and k-means).
 
 ## Attributes {.doc-section .doc-section-attributes}
 
-| Name                  | Type    | Description                                                            |
-|-----------------------|---------|------------------------------------------------------------------------|
-| classes_              | ndarray | Unique class labels from calibration data.                             |
-| n_classes_            | int     | Number of classes.                                                     |
-| cluster_assignments_  | dict    | Mapping from class label to cluster ID. Null cluster has ID -1.        |
-| qhat_per_cluster_     | dict    | Mapping from cluster ID to calibrated quantile threshold.              |
-| null_cluster_classes_ | list    | List of classes assigned to the null cluster due to insufficient data. |
-| class_embeddings_     | dict    | Mapping from class to its quantile embedding vector.                   |
-| n_clusters_           | int     | Actual number of clusters used (excluding null cluster).               |
+<code>[**classes_**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Unique class labels from calibration data.
+
+<code>[**n_classes_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of classes.
+
+<code>[**cluster_assignments_**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation}</code>
+
+:   Mapping from class label to cluster ID. Null cluster has ID -1.
+
+<code>[**qhat_per_cluster_**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation}</code>
+
+:   Mapping from cluster ID to calibrated quantile threshold.
+
+<code>[**null_cluster_classes_**]{.parameter-name} [:]{.parameter-annotation-sep} [list]{.parameter-annotation}</code>
+
+:   List of classes assigned to the null cluster due to insufficient data.
+
+<code>[**class_embeddings_**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation}</code>
+
+:   Mapping from class to its quantile embedding vector.
+
+<code>[**n_clusters_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Actual number of clusters used (excluding null cluster).
 
 ## Examples {.doc-section .doc-section-examples}
 
@@ -92,9 +131,9 @@ Classes with insufficient samples in D1 are assigned to a special
 
 ## References {.doc-section .doc-section-references}
 
-.. [Ding2023] Ding, T., Angelopoulos, A. N., Bates, S., Jordan, M. I.,
-       & Tibshirani, R. J. (2023). "Class-Conditional Conformal
-       Prediction with Many Classes." NeurIPS.
+1. Ding, T., Angelopoulos, A. N., Bates, S., Jordan, M. I.,
+   & Tibshirani, R. J. (2023). "Class-Conditional Conformal
+   Prediction with Many Classes." NeurIPS.
 
 ## See Also {.doc-section .doc-section-see-also}
 
@@ -122,16 +161,19 @@ Calibrate the clustered conformal classifier.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name    | Type                                        | Description           | Default    |
-|---------|---------------------------------------------|-----------------------|------------|
-| X_calib | array-like of shape (n_samples, n_features) | Calibration features. | _required_ |
-| y_calib | array-like of shape (n_samples,)            | Calibration labels.   | _required_ |
+<code>[**X_calib**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Calibration features.
+
+<code>[**y_calib**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Calibration labels.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type       | Description                                        |
-|--------|------------|----------------------------------------------------|
-|        | np.ndarray | Nonconformity scores for the full calibration set. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   Nonconformity scores for the full calibration set.
 
 ### fit { #conformalpy.classifier.ClusteredConformalClassifier.fit }
 
@@ -145,16 +187,19 @@ This is an alias for `calibrate()` to follow scikit-learn conventions.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name    | Type                                        | Description           | Default    |
-|---------|---------------------------------------------|-----------------------|------------|
-| X_calib | array-like of shape (n_samples, n_features) | Calibration features. | _required_ |
-| y_calib | array-like of shape (n_samples,)            | Calibration labels.   | _required_ |
+<code>[**X_calib**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Calibration features.
+
+<code>[**y_calib**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Calibration labels.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                         | Description                       |
-|--------|------------------------------|-----------------------------------|
-| self   | ClusteredConformalClassifier | Returns self for method chaining. |
+<code>[**self**]{.parameter-name} [:]{.parameter-annotation-sep} [ClusteredConformalClassifier]{.parameter-annotation}</code>
+
+:   Returns self for method chaining.
 
 ### get_cluster_info { #conformalpy.classifier.ClusteredConformalClassifier.get_cluster_info }
 
@@ -166,9 +211,9 @@ Get information about the clustering.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type   | Description                                                                                                                                                                                                                                                                                                    |
-|--------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-|        | dict   | Dictionary containing: - 'n_clusters': Number of clusters (excluding null cluster) - 'cluster_assignments': Mapping from class to cluster - 'null_cluster_classes': Classes in the null cluster - 'qhat_per_cluster': Quantile thresholds per cluster - 'classes_per_cluster': List of classes in each cluster |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation}</code>
+
+:   Dictionary containing: - 'n_clusters': Number of clusters (excluding null cluster) - 'cluster_assignments': Mapping from class to cluster - 'null_cluster_classes': Classes in the null cluster - 'qhat_per_cluster': Quantile thresholds per cluster - 'classes_per_cluster': List of classes in each cluster
 
 ### predict { #conformalpy.classifier.ClusteredConformalClassifier.predict }
 
@@ -180,16 +225,19 @@ Predict conformal prediction sets.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                                                                                                                                                        | Default    |
-|--------|---------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features.                                                                                                                                                     | _required_ |
-| alpha  | float, list of float, or None               | Significance level(s). If None, uses self.alpha from init. If scalar, returns list[list[int]]. If array-like, returns (n_samples, n_classes, n_alphas) bool array. | `None`     |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float, list of float, or None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Significance level(s). If None, uses self.alpha from init. If scalar, returns list[list[int]]. If array-like, returns (n_samples, n_classes, n_alphas) bool array.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                              | Description                                                                                                                        |
-|--------|-----------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
-|        | list of list of int or np.ndarray | If alpha is None or scalar: list of prediction sets per sample. If alpha is array: boolean array (n_samples, n_classes, n_alphas). |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [list of list of int or np.ndarray]{.parameter-annotation}</code>
+
+:   If alpha is None or scalar: list of prediction sets per sample. If alpha is array: boolean array (n_samples, n_classes, n_alphas).
 
 ### predict_proba { #conformalpy.classifier.ClusteredConformalClassifier.predict_proba }
 
@@ -201,15 +249,15 @@ Get class probabilities from base model.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description    | Default    |
-|--------|---------------------------------------------|----------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                                    | Description          |
-|--------|-----------------------------------------|----------------------|
-|        | ndarray of shape (n_samples, n_classes) | Class probabilities. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray of shape (n_samples, n_classes)]{.parameter-annotation}</code>
+
+:   Class probabilities.
 
 ### score { #conformalpy.classifier.ClusteredConformalClassifier.score }
 
@@ -221,13 +269,16 @@ Compute empirical coverage on test data.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description    | Default    |
-|--------|---------------------------------------------|----------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
-| y      | array-like of shape (n_samples,)            | True labels.   | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True labels.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type   | Description                                                        |
-|--------|--------|--------------------------------------------------------------------|
-|        | float  | Empirical coverage (proportion of true labels in prediction sets). |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Empirical coverage (proportion of true labels in prediction sets).

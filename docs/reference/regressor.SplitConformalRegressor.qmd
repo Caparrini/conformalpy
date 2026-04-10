@@ -23,23 +23,47 @@ split conformal prediction.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name             | Type      | Description                                                                                                                                                                         | Default   |
-|------------------|-----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|
-| base_estimator   | estimator | Base regressor that implements ``fit()`` and ``predict()``. Can be a simple estimator or a sklearn Pipeline. Will be cloned before fitting.                                         | `None`    |
-| alpha            | float     | Miscoverage level. Prediction intervals will contain the true value with probability at least 1 - alpha. Must be in (0, 1).                                                         | `0.1`     |
-| calibration_size | float     | Proportion of data to use for calibration. Must be in (0, 1).                                                                                                                       | `0.2`     |
-| random_state     | int       | Random seed for data splitting.                                                                                                                                                     | `None`    |
-| verbose          | int       | Verbosity level: - 0: Silent (default) - 1: Key events (fit start/end, split sizes) - 2: Statistics (qhat, score distributions, interval widths) - 3+: Debug (detailed information) | `0`       |
+<code>[**base_estimator**]{.parameter-name} [:]{.parameter-annotation-sep} [estimator]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Base regressor that implements ``fit()`` and ``predict()``. Can be a simple estimator or a sklearn Pipeline. Will be cloned before fitting.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.1]{.parameter-default}</code>
+
+:   Miscoverage level. Prediction intervals will contain the true value with probability at least 1 - alpha. Must be in (0, 1).
+
+<code>[**calibration_size**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.2]{.parameter-default}</code>
+
+:   Proportion of data to use for calibration. Must be in (0, 1).
+
+<code>[**random_state**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Random seed for data splitting.
+
+<code>[**verbose**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [0]{.parameter-default}</code>
+
+:   Verbosity level: - 0: Silent (default) - 1: Key events (fit start/end, split sizes) - 2: Statistics (qhat, score distributions, interval widths) - 3+: Debug (detailed information)
 
 ## Attributes {.doc-section .doc-section-attributes}
 
-| Name       | Type               | Description                                          |
-|------------|--------------------|------------------------------------------------------|
-| model_     | estimator          | The fitted base estimator.                           |
-| conformal_ | ConformalRegressor | The calibrated conformal regressor wrapper.          |
-| qhat_      | float              | Calibrated quantile threshold (interval half-width). |
-| n_train_   | int                | Number of training samples used.                     |
-| n_calib_   | int                | Number of calibration samples used.                  |
+<code>[**model_**]{.parameter-name} [:]{.parameter-annotation-sep} [estimator]{.parameter-annotation}</code>
+
+:   The fitted base estimator.
+
+<code>[**conformal_**]{.parameter-name} [:]{.parameter-annotation-sep} [ConformalRegressor]{.parameter-annotation}</code>
+
+:   The calibrated conformal regressor wrapper.
+
+<code>[**qhat_**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Calibrated quantile threshold (interval half-width).
+
+<code>[**n_train_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of training samples used.
+
+<code>[**n_calib_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of calibration samples used.
 
 ## Examples {.doc-section .doc-section-examples}
 
@@ -112,16 +136,19 @@ and calibrates on the calibration set.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description             | Default    |
-|--------|---------------------------------------------|-------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Training features.      | _required_ |
-| y      | array-like of shape (n_samples,)            | Training target values. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Training features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Training target values.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                    | Description                       |
-|--------|-------------------------|-----------------------------------|
-| self   | SplitConformalRegressor | Returns self for method chaining. |
+<code>[**self**]{.parameter-name} [:]{.parameter-annotation-sep} [SplitConformalRegressor]{.parameter-annotation}</code>
+
+:   Returns self for method chaining.
 
 ### get_qhat { #conformalpy.regressor.SplitConformalRegressor.get_qhat }
 
@@ -133,9 +160,9 @@ Get the calibrated quantile threshold.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type   | Description                                         |
-|--------|--------|-----------------------------------------------------|
-| qhat   | float  | The calibrated threshold for interval construction. |
+<code>[**qhat**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   The calibrated threshold for interval construction.
 
 ### predict { #conformalpy.regressor.SplitConformalRegressor.predict }
 
@@ -147,15 +174,15 @@ Return point predictions from the base model.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                     | Default    |
-|--------|---------------------------------------------|---------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Features of samples to predict. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Features of samples to predict.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name        | Type                          | Description                            |
-|-------------|-------------------------------|----------------------------------------|
-| predictions | ndarray of shape (n_samples,) | Point predictions from the base model. |
+<code>[**predictions**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Point predictions from the base model.
 
 ### predict_interval { #conformalpy.regressor.SplitConformalRegressor.predict_interval }
 
@@ -167,16 +194,19 @@ Predict intervals for new samples.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                                                                                                                                         | Default    |
-|--------|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Features of samples to predict.                                                                                                                     | _required_ |
-| alpha  | float, list of float, or None               | Significance level(s) for prediction. If None, uses self.alpha. If scalar, returns (n_samples, 2). If array-like, returns (n_samples, 2, n_alphas). | `None`     |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Features of samples to predict.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float, list of float, or None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Significance level(s) for prediction. If None, uses self.alpha. If scalar, returns (n_samples, 2). If array-like, returns (n_samples, 2, n_alphas).
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name      | Type    | Description                                                                                                                                            |
-|-----------|---------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| intervals | ndarray | If alpha is None or scalar: shape (n_samples, 2). If alpha is array: shape (n_samples, 2, n_alphas). Column 0 is lower bound, column 1 is upper bound. |
+<code>[**intervals**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   If alpha is None or scalar: shape (n_samples, 2). If alpha is array: shape (n_samples, 2, n_alphas). Column 0 is lower bound, column 1 is upper bound.
 
 ### score { #conformalpy.regressor.SplitConformalRegressor.score }
 
@@ -188,13 +218,16 @@ Compute coverage score on test data.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description         | Default    |
-|--------|---------------------------------------------|---------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features.      | _required_ |
-| y      | array-like of shape (n_samples,)            | True target values. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True target values.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name     | Type   | Description                                                                  |
-|----------|--------|------------------------------------------------------------------------------|
-| coverage | float  | Proportion of samples where true value falls within the prediction interval. |
+<code>[**coverage**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Proportion of samples where true value falls within the prediction interval.

@@ -28,33 +28,87 @@ Plot prediction set profiles by category, with separate subplots for each true l
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name            | Type                             | Description                                           | Default                                                   |
-|-----------------|----------------------------------|-------------------------------------------------------|-----------------------------------------------------------|
-| cat_values      | array-like of shape (n_samples,) | Category label per sample.                            | _required_                                                |
-| prediction_sets | list of list or set              | Prediction sets for each instance.                    | _required_                                                |
-| y_true          | array-like of shape (n_samples,) | True class labels.                                    | _required_                                                |
-| category_order  | str or list                      | How to order categories within each subplot.          | `"freq"`                                                  |
-| include_types   | tuple                            | Which prediction set types to include.                | `("one_correct", "one_incorrect", "two_class", "no_set")` |
-| top_n           | int                              | Keep only top-N categories.                           | `None`                                                    |
-| min_count       | int                              | Keep only categories with at least this many samples. | `None`                                                    |
-| other_label     | str                              | Label for collapsed categories.                       | `"Other"`                                                 |
-| style           | str                              | "grouped" or "stacked".                               | `"grouped"`                                               |
-| figsize_per_col | tuple                            | Size per subplot column.                              | `(7, 6)`                                                  |
-| scale           | float                            | Global scaling factor.                                | `1.2`                                                     |
-| ncols           | int                              | Number of columns in subplot grid.                    | `3`                                                       |
-| sharey          | bool                             | Share y-axis across subplots.                         | `True`                                                    |
-| colors          | dict                             | Override colors.                                      | `None`                                                    |
-| rotate_xticks   | int                              | X-tick rotation.                                      | `45`                                                      |
-| label_order     | list                             | Order of true labels for subplots.                    | `None`                                                    |
-| label_names     | dict                             | Mapping from label values to display names.           | `None`                                                    |
-| title           | str                              | Overall figure title.                                 | `"Prediction Set Profiles — split by true label"`         |
+<code>[**cat_values**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Category label per sample.
+
+<code>[**prediction_sets**]{.parameter-name} [:]{.parameter-annotation-sep} [list of list or set]{.parameter-annotation}</code>
+
+:   Prediction sets for each instance.
+
+<code>[**y_true**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True class labels.
+
+<code>[**category_order**]{.parameter-name} [:]{.parameter-annotation-sep} [str or list]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"freq\"]{.parameter-default}</code>
+
+:   How to order categories within each subplot.
+
+<code>[**include_types**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(\"one_correct\", \"one_incorrect\", \"two_class\", \"no_set\")]{.parameter-default}</code>
+
+:   Which prediction set types to include.
+
+<code>[**top_n**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Keep only top-N categories.
+
+<code>[**min_count**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Keep only categories with at least this many samples.
+
+<code>[**other_label**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"Other\"]{.parameter-default}</code>
+
+:   Label for collapsed categories.
+
+<code>[**style**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"grouped\"]{.parameter-default}</code>
+
+:   "grouped" or "stacked".
+
+<code>[**figsize_per_col**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(7, 6)]{.parameter-default}</code>
+
+:   Size per subplot column.
+
+<code>[**scale**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [1.2]{.parameter-default}</code>
+
+:   Global scaling factor.
+
+<code>[**ncols**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [3]{.parameter-default}</code>
+
+:   Number of columns in subplot grid.
+
+<code>[**sharey**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   Share y-axis across subplots.
+
+<code>[**colors**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Override colors.
+
+<code>[**rotate_xticks**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [45]{.parameter-default}</code>
+
+:   X-tick rotation.
+
+<code>[**label_order**]{.parameter-name} [:]{.parameter-annotation-sep} [list]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Order of true labels for subplots.
+
+<code>[**label_names**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Mapping from label values to display names.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"Prediction Set Profiles — split by true label\"]{.parameter-default}</code>
+
+:   Overall figure title.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                                  | Description            |
-|--------|---------------------------------------|------------------------|
-| fig    | matplotlib.figure.Figure              | The figure object.     |
-| axes   | numpy.ndarray of matplotlib.axes.Axes | Array of axes objects. |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**axes**]{.parameter-name} [:]{.parameter-annotation-sep} [numpy.ndarray of matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   Array of axes objects.
 
 ## Examples {.doc-section .doc-section-examples}
 

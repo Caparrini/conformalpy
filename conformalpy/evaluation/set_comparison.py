@@ -4,7 +4,7 @@ Comparison metrics for prediction sets from different methods.
 This module provides functions to compare prediction sets from
 different conformal prediction methods:
 
-- :func:`compare_prediction_methods`: Symmetric comparison of two methods
+- `compare_prediction_methods`: Symmetric comparison of two methods
 """
 
 from collections import defaultdict

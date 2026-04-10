@@ -16,18 +16,36 @@ Plot histogram of interval widths.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name       | Type                               | Description                                   | Default    |
-|------------|------------------------------------|-----------------------------------------------|------------|
-| intervals  | array-like of shape (n_samples, 2) | Prediction intervals [lower, upper].          | _required_ |
-| ax         | matplotlib.axes.Axes               | Axes to plot on. If None, creates new figure. | `None`     |
-| bins       | int                                | Number of histogram bins.                     | `30`       |
-| title      | str                                | Plot title.                                   | `None`     |
-| show_stats | bool                               | Whether to show mean/median statistics.       | `True`     |
-| figsize    | tuple                              | Figure size if creating new figure.           | `(8, 5)`   |
+<code>[**intervals**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, 2)]{.parameter-annotation}</code>
+
+:   Prediction intervals [lower, upper].
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Axes to plot on. If None, creates new figure.
+
+<code>[**bins**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [30]{.parameter-default}</code>
+
+:   Number of histogram bins.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Plot title.
+
+<code>[**show_stats**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   Whether to show mean/median statistics.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(8, 5)]{.parameter-default}</code>
+
+:   Figure size if creating new figure.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description        |
-|--------|--------------------------|--------------------|
-| fig    | matplotlib.figure.Figure | The figure object. |
-| ax     | matplotlib.axes.Axes     | The axes object.   |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

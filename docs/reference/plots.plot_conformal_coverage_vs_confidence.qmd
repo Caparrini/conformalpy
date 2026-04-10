@@ -13,16 +13,28 @@ Plot coverage and uncertainty metrics for conformal prediction using a stacked a
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name               | Type                                       | Description                                                                | Default    |
-|--------------------|--------------------------------------------|----------------------------------------------------------------------------|------------|
-| calibration_scores | array-like of shape (n_samples,)           | Nonconformity scores from the calibration set.                             | _required_ |
-| probs_test         | array-like of shape (n_samples, n_classes) | Predicted probabilities for the test set.                                  | _required_ |
-| y_test             | array-like of shape (n_samples,)           | True labels for the test set.                                              | _required_ |
-| alphas             | array - like                               | List of alpha values to evaluate. Defaults to np.arange(0.01, 0.61, 0.01). | `None`     |
+<code>[**calibration_scores**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Nonconformity scores from the calibration set.
+
+<code>[**probs_test**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_classes)]{.parameter-annotation}</code>
+
+:   Predicted probabilities for the test set.
+
+<code>[**y_test**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True labels for the test set.
+
+<code>[**alphas**]{.parameter-name} [:]{.parameter-annotation-sep} [array - like]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   List of alpha values to evaluate. Defaults to np.arange(0.01, 0.61, 0.01).
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description        |
-|--------|--------------------------|--------------------|
-| fig    | matplotlib.figure.Figure | The figure object. |
-| ax     | matplotlib.axes.Axes     | The axes object.   |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

@@ -9,49 +9,49 @@ This module provides metrics for evaluating conformal prediction sets and interv
 **Classification Metrics:**
 
 *Marginal Metrics:*
-- :func:`coverage_score`: Proportion of sets containing the true label
-- :func:`average_set_size`: Mean size of prediction sets
-- :func:`efficiency_score`: Average efficiency (1/set_size), useful for multiclass
-- :func:`conformal_classification_summary`: All marginal metrics
+- `coverage_score`: Proportion of sets containing the true label
+- `average_set_size`: Mean size of prediction sets
+- `efficiency_score`: Average efficiency (1/set_size), useful for multiclass
+- `conformal_classification_summary`: All marginal metrics
 
 *Class-Conditional Metrics (Fairness):*
-- :func:`class_conditional_coverage`: Coverage per class
-- :func:`worst_class_coverage`: Minimum coverage across classes
-- :func:`coverage_gap`: Disparity between best and worst class
-- :func:`class_conditional_set_size`: Set size per class
-- :func:`conditional_coverage_summary`: All conditional metrics
+- `class_conditional_coverage`: Coverage per class
+- `worst_class_coverage`: Minimum coverage across classes
+- `coverage_gap`: Disparity between best and worst class
+- `class_conditional_set_size`: Set size per class
+- `conditional_coverage_summary`: All conditional metrics
 
 *Coverage Report:*
-- :func:`classification_coverage_report`: Text report of per-class coverage
+- `classification_coverage_report`: Text report of per-class coverage
 
 *Set Composition Metrics:*
-- :func:`one_class_correct_score`: Single correct predictions
-- :func:`one_class_incorrect_score`: Single incorrect predictions
-- :func:`empty_sets_score`: Empty prediction sets
+- `one_class_correct_score`: Single correct predictions
+- `one_class_incorrect_score`: Single incorrect predictions
+- `empty_sets_score`: Empty prediction sets
 
 *Selective Prediction / Accuracy-Coverage Curve:*
-- :func:`compute_accuracy_coverage_curve`: Accuracy vs coverage at varying alpha
-- :func:`compute_accuracy_coverage_from_sets`: From pre-computed prediction sets
-- :func:`compute_accuracy_coverage_from_scores`: Vectorized computation from raw scores
-- :func:`plot_accuracy_coverage_curve`: Visualize the accuracy-coverage trade-off
+- `compute_accuracy_coverage_curve`: Accuracy vs coverage at varying alpha
+- `compute_accuracy_coverage_from_sets`: From pre-computed prediction sets
+- `compute_accuracy_coverage_from_scores`: Vectorized computation from raw scores
+- `plot_accuracy_coverage_curve`: Visualize the accuracy-coverage trade-off
 
 *Method Comparison:*
-- :func:`compare_prediction_methods`: Compare prediction sets from two methods
+- `compare_prediction_methods`: Compare prediction sets from two methods
 
 **Group Fairness Metrics:**
 
-- :func:`group_conditional_coverage`: Coverage per arbitrary sensitive group
-- :func:`worst_group_coverage`: Minimum coverage across groups
-- :func:`coverage_disparity`: Max - min coverage across groups
-- :func:`equalized_coverage_score`: Equality score (1 = perfect parity)
-- :func:`group_conditional_set_size`: Average set size per group
-- :func:`fairness_coverage_report`: Text report of per-group fairness metrics
-- :func:`coverage_parity_test`: Statistical test for equal coverage across groups
+- `group_conditional_coverage`: Coverage per arbitrary sensitive group
+- `worst_group_coverage`: Minimum coverage across groups
+- `coverage_disparity`: Max - min coverage across groups
+- `equalized_coverage_score`: Equality score (1 = perfect parity)
+- `group_conditional_set_size`: Average set size per group
+- `fairness_coverage_report`: Text report of per-group fairness metrics
+- `coverage_parity_test`: Statistical test for equal coverage across groups
 
 **Regression Metrics:**
 
-- :func:`interval_coverage_score`: Proportion of true values within intervals
-- :func:`average_interval_width`: Mean width of prediction intervals
-- :func:`interval_width_score`: Alias for average_interval_width
-- :func:`winkler_score`: Penalized interval scoring rule
-- :func:`regression_summary`: Combined regression summary statistics
+- `interval_coverage_score`: Proportion of true values within intervals
+- `average_interval_width`: Mean width of prediction intervals
+- `interval_width_score`: Alias for average_interval_width
+- `winkler_score`: Penalized interval scoring rule
+- `regression_summary`: Combined regression summary statistics

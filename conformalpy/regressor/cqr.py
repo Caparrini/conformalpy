@@ -72,27 +72,27 @@ class CQR(BaseEstimator, RegressorMixin):
     -----
     CQR uses the following nonconformity score:
 
-    .. math::
-
-        E_i = \\max(\\hat{q}_{\\alpha/2}(X_i) - Y_i, Y_i - \\hat{q}_{1-\\alpha/2}(X_i))
+    $$
+    E_i = \\max(\\hat{q}_{\\alpha/2}(X_i) - Y_i, Y_i - \\hat{q}_{1-\\alpha/2}(X_i))
+    $$
 
     The conformity adjustment is:
 
-    .. math::
-
-        \\hat{Q} = \\text{Quantile}(E_1, ..., E_n; \\frac{\\lceil (n+1)(1-\\alpha) \\rceil}{n})
+    $$
+    \\hat{Q} = \\text{Quantile}(E_1, ..., E_n; \\frac{\\lceil (n+1)(1-\\alpha) \\rceil}{n})
+    $$
 
     Prediction intervals are:
 
-    .. math::
-
-        C(X) = [\\hat{q}_{\\alpha/2}(X) - \\hat{Q}, \\hat{q}_{1-\\alpha/2}(X) + \\hat{Q}]
+    $$
+    C(X) = [\\hat{q}_{\\alpha/2}(X) - \\hat{Q}, \\hat{q}_{1-\\alpha/2}(X) + \\hat{Q}]
+    $$
 
     References
     ----------
-    .. [1] Romano, Y., Patterson, E., & Candes, E. (2019).
-           Conformalized quantile regression.
-           Advances in Neural Information Processing Systems, 32.
+    1. Romano, Y., Patterson, E., & Candes, E. (2019).
+       Conformalized quantile regression.
+       Advances in Neural Information Processing Systems, 32.
     """
 
     def __init__(

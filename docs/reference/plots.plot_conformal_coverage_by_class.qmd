@@ -20,19 +20,40 @@ each true class separately.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name               | Type                                    | Description                                                           | Default    |
-|--------------------|-----------------------------------------|-----------------------------------------------------------------------|------------|
-| calibration_scores | array-like of shape (n_calib,)          | Nonconformity scores from the calibration set.                        | _required_ |
-| probs_test         | array-like of shape (n_test, n_classes) | Predicted probabilities for the test set.                             | _required_ |
-| y_test             | array-like of shape (n_test,)           | True labels for the test set.                                         | _required_ |
-| alphas             | array - like                            | Alpha values to evaluate. Defaults to np.arange(0, 1, 0.1).           | `None`     |
-| cutoff_confidence  | float                                   | If provided, draws a vertical line at this confidence level.          | `None`     |
-| mondrian           | bool                                    | If True, compute per-class quantiles (Mondrian conformal prediction). | `False`    |
-| y_calib            | array - like                            | Calibration labels. Required if mondrian=True.                        | `None`     |
+<code>[**calibration_scores**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_calib,)]{.parameter-annotation}</code>
+
+:   Nonconformity scores from the calibration set.
+
+<code>[**probs_test**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_test, n_classes)]{.parameter-annotation}</code>
+
+:   Predicted probabilities for the test set.
+
+<code>[**y_test**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_test,)]{.parameter-annotation}</code>
+
+:   True labels for the test set.
+
+<code>[**alphas**]{.parameter-name} [:]{.parameter-annotation-sep} [array - like]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Alpha values to evaluate. Defaults to np.arange(0, 1, 0.1).
+
+<code>[**cutoff_confidence**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   If provided, draws a vertical line at this confidence level.
+
+<code>[**mondrian**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [False]{.parameter-default}</code>
+
+:   If True, compute per-class quantiles (Mondrian conformal prediction).
+
+<code>[**y_calib**]{.parameter-name} [:]{.parameter-annotation-sep} [array - like]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Calibration labels. Required if mondrian=True.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description        |
-|--------|--------------------------|--------------------|
-| fig    | matplotlib.figure.Figure | The figure object. |
-| ax     | matplotlib.axes.Axes     | The axes object.   |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

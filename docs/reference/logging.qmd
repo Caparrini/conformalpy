@@ -42,10 +42,13 @@ logging across the library.
 
 #### Attributes {.doc-section .doc-section-attributes}
 
-| Name    | Type           | Description                                                  |
-|---------|----------------|--------------------------------------------------------------|
-| verbose | int            | Verbosity level (0=silent, 1=key events, 2=stats, 3+=debug). |
-| _logger | logging.Logger | Logger instance, created lazily on first access.             |
+<code>[**verbose**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Verbosity level (0=silent, 1=key events, 2=stats, 3+=debug).
+
+<code>[**_logger**]{.parameter-name} [:]{.parameter-annotation-sep} [logging.Logger]{.parameter-annotation}</code>
+
+:   Logger instance, created lazily on first access.
 
 #### Examples {.doc-section .doc-section-examples}
 
@@ -76,17 +79,23 @@ Get a logger configured based on verbose level.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name              | Type   | Description                                                                                                                                                                       | Default         |
-|-------------------|--------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------|
-| name              | str    | Logger name. Use module-specific names for fine-grained control.                                                                                                                  | `"conformalpy"` |
-| verbose           | int    | Verbosity level: - 0: WARNING and above (silent for normal operation) - 1: INFO (key events) - 2: INFO (key events + statistics) - 3+: DEBUG (detailed per-class/per-sample info) | `0`             |
-| force_reconfigure | bool   | If True, reconfigure existing handlers even if already set up. Useful when changing verbose level mid-session.                                                                    | `False`         |
+<code>[**name**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"conformalpy\"]{.parameter-default}</code>
+
+:   Logger name. Use module-specific names for fine-grained control.
+
+<code>[**verbose**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [0]{.parameter-default}</code>
+
+:   Verbosity level: - 0: WARNING and above (silent for normal operation) - 1: INFO (key events) - 2: INFO (key events + statistics) - 3+: DEBUG (detailed per-class/per-sample info)
+
+<code>[**force_reconfigure**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [False]{.parameter-default}</code>
+
+:   If True, reconfigure existing handlers even if already set up. Useful when changing verbose level mid-session.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type           | Description                 |
-|--------|----------------|-----------------------------|
-|        | logging.Logger | Configured logger instance. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [logging.Logger]{.parameter-annotation}</code>
+
+:   Configured logger instance.
 
 #### Examples {.doc-section .doc-section-examples}
 

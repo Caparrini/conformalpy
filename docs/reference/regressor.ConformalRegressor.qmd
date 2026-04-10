@@ -11,18 +11,27 @@ with finite-sample coverage guarantees.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type   | Description                                                                                                                     | Default    |
-|--------|--------|---------------------------------------------------------------------------------------------------------------------------------|------------|
-| model  | object | A fitted regression model with a `predict` method.                                                                              | _required_ |
-| alpha  | float  | Miscoverage level. The prediction intervals will contain the true value with probability at least 1 - alpha. Must be in (0, 1). | `0.1`      |
+<code>[**model**]{.parameter-name} [:]{.parameter-annotation-sep} [object]{.parameter-annotation}</code>
+
+:   A fitted regression model with a `predict` method.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.1]{.parameter-default}</code>
+
+:   Miscoverage level. The prediction intervals will contain the true value with probability at least 1 - alpha. Must be in (0, 1).
 
 ## Attributes {.doc-section .doc-section-attributes}
 
-| Name                | Type       | Description                                                                                   |
-|---------------------|------------|-----------------------------------------------------------------------------------------------|
-| qhat_               | float      | The calibrated quantile threshold for interval construction. Set after calling `calibrate()`. |
-| calibration_scores_ | np.ndarray | The nonconformity scores from calibration data. Set after calling `calibrate()`.              |
-| n_calib_            | int        | Number of calibration samples used. Set after calling `calibrate()`.                          |
+<code>[**qhat_**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   The calibrated quantile threshold for interval construction. Set after calling `calibrate()`.
+
+<code>[**calibration_scores_**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   The nonconformity scores from calibration data. Set after calling `calibrate()`.
+
+<code>[**n_calib_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of calibration samples used. Set after calling `calibrate()`.
 
 ## Examples {.doc-section .doc-section-examples}
 
@@ -47,29 +56,29 @@ with finite-sample coverage guarantees.
 
 The split conformal method uses absolute residuals as nonconformity scores:
 
-.. math::
-
-    s_i = |y_i - \hat{y}_i|
+$$
+s_i = |y_i - \hat{y}_i|
+$$
 
 The quantile threshold is computed as:
 
-.. math::
-
-    \hat{q} = \text{Quantile}\left(s_1, ..., s_n; \frac{\lceil (n+1)(1-\alpha) \rceil}{n}\right)
+$$
+\hat{q} = \text{Quantile}\left(s_1, ..., s_n; \frac{\lceil (n+1)(1-\alpha) \rceil}{n}\right)
+$$
 
 Prediction intervals are then:
 
-.. math::
-
-    C(x) = [\hat{y}(x) - \hat{q}, \hat{y}(x) + \hat{q}]
+$$
+C(x) = [\hat{y}(x) - \hat{q}, \hat{y}(x) + \hat{q}]
+$$
 
 ## References {.doc-section .doc-section-references}
 
-.. [1] Vovk, V., Gammerman, A., & Shafer, G. (2005).
-       Algorithmic Learning in a Random World. Springer.
-.. [2] Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L. (2018).
-       Distribution-free predictive inference for regression.
-       Journal of the American Statistical Association, 113(523), 1094-1111.
+1. Vovk, V., Gammerman, A., & Shafer, G. (2005).
+   Algorithmic Learning in a Random World. Springer.
+2. Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L. (2018).
+   Distribution-free predictive inference for regression.
+   Journal of the American Statistical Association, 113(523), 1094-1111.
 
 ## Methods
 
@@ -95,16 +104,19 @@ quantile threshold for constructing prediction intervals.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                         | Default    |
-|--------|---------------------------------------------|-------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Calibration features.               | _required_ |
-| y      | array-like of shape (n_samples,)            | True target values for calibration. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Calibration features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True target values for calibration.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                             | Description                                                            |
-|--------|----------------------------------|------------------------------------------------------------------------|
-| scores | np.ndarray of shape (n_samples,) | Nonconformity scores (absolute residuals) for each calibration sample. |
+<code>[**scores**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Nonconformity scores (absolute residuals) for each calibration sample.
 
 ### fit { #conformalpy.regressor.ConformalRegressor.fit }
 
@@ -116,16 +128,19 @@ Alias for calibrate() for sklearn API compatibility.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                         | Default    |
-|--------|---------------------------------------------|-------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Calibration features.               | _required_ |
-| y      | array-like of shape (n_samples,)            | True target values for calibration. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Calibration features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True target values for calibration.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type               | Description                       |
-|--------|--------------------|-----------------------------------|
-| self   | ConformalRegressor | Returns self for method chaining. |
+<code>[**self**]{.parameter-name} [:]{.parameter-annotation-sep} [ConformalRegressor]{.parameter-annotation}</code>
+
+:   Returns self for method chaining.
 
 ### get_qhat { #conformalpy.regressor.ConformalRegressor.get_qhat }
 
@@ -137,15 +152,15 @@ Get the calibrated quantile threshold.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type   | Description                                         |
-|--------|--------|-----------------------------------------------------|
-| qhat   | float  | The calibrated threshold for interval construction. |
+<code>[**qhat**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   The calibrated threshold for interval construction.
 
 #### Raises {.doc-section .doc-section-raises}
 
-| Name   | Type       | Description                   |
-|--------|------------|-------------------------------|
-|        | ValueError | If called before calibration. |
+<code>[:]{.parameter-annotation-sep} [ValueError]{.parameter-annotation}</code>
+
+:   If called before calibration.
 
 ### predict { #conformalpy.regressor.ConformalRegressor.predict }
 
@@ -157,15 +172,15 @@ Return point predictions from the base model.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                     | Default    |
-|--------|---------------------------------------------|---------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Features of samples to predict. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Features of samples to predict.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name        | Type                             | Description                            |
-|-------------|----------------------------------|----------------------------------------|
-| predictions | np.ndarray of shape (n_samples,) | Point predictions from the base model. |
+<code>[**predictions**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Point predictions from the base model.
 
 ### predict_interval { #conformalpy.regressor.ConformalRegressor.predict_interval }
 
@@ -177,22 +192,25 @@ Predict intervals for new samples.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                                                                                                                                                   | Default    |
-|--------|---------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Features of samples to predict.                                                                                                                               | _required_ |
-| alpha  | float, list of float, or None               | Significance level(s) for prediction. If None, uses self.alpha from init. If scalar, returns (n_samples, 2). If array-like, returns (n_samples, 2, n_alphas). | `None`     |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Features of samples to predict.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float, list of float, or None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Significance level(s) for prediction. If None, uses self.alpha from init. If scalar, returns (n_samples, 2). If array-like, returns (n_samples, 2, n_alphas).
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name      | Type       | Description                                                                                                                                            |
-|-----------|------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| intervals | np.ndarray | If alpha is None or scalar: shape (n_samples, 2). If alpha is array: shape (n_samples, 2, n_alphas). Column 0 is lower bound, column 1 is upper bound. |
+<code>[**intervals**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   If alpha is None or scalar: shape (n_samples, 2). If alpha is array: shape (n_samples, 2, n_alphas). Column 0 is lower bound, column 1 is upper bound.
 
 #### Raises {.doc-section .doc-section-raises}
 
-| Name   | Type       | Description                   |
-|--------|------------|-------------------------------|
-|        | ValueError | If called before calibration. |
+<code>[:]{.parameter-annotation-sep} [ValueError]{.parameter-annotation}</code>
+
+:   If called before calibration.
 
 ### score { #conformalpy.regressor.ConformalRegressor.score }
 
@@ -204,13 +222,16 @@ Compute coverage score on test data.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description         | Default    |
-|--------|---------------------------------------------|---------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features.      | _required_ |
-| y      | array-like of shape (n_samples,)            | True target values. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True target values.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name     | Type   | Description                                                                  |
-|----------|--------|------------------------------------------------------------------------------|
-| coverage | float  | Proportion of samples where true value falls within the prediction interval. |
+<code>[**coverage**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Proportion of samples where true value falls within the prediction interval.

@@ -13,12 +13,12 @@ multi-label classification:
 
 References
 ----------
-.. [1] Angelopoulos, A. N., Bates, S., Candès, E. J., Jordan, M. I., & Lei, L.
-       (2022). "Conformal Risk Control." ICLR 2024.
-.. [2] Bates, S., Angelopoulos, A. N., Lei, L., Malik, J., & Jordan, M. I.
-       (2021). "Distribution-Free, Risk-Controlling Prediction Sets." JASA.
-.. [3] Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L., & Schuster, T.
-       (2022). "Conformal Risk Control." arXiv:2208.02814.
+1. Angelopoulos, A. N., Bates, S., Candès, E. J., Jordan, M. I., & Lei, L.
+   (2022). "Conformal Risk Control." ICLR 2024.
+2. Bates, S., Angelopoulos, A. N., Lei, L., Malik, J., & Jordan, M. I.
+   (2021). "Distribution-Free, Risk-Controlling Prediction Sets." JASA.
+3. Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L., & Schuster, T.
+   (2022). "Conformal Risk Control." arXiv:2208.02814.
 """
 
 from collections.abc import Callable
@@ -271,10 +271,10 @@ class MultiLabelConformalClassifier(BaseEstimator, ClassifierMixin):
 
         Solves
 
-        .. math::
-
-            \\hat{\\lambda} = \\inf\\Bigl\\{\\lambda \\in \\Lambda :
-            \\tfrac{n}{n+1}\\hat R_n(\\lambda) + \\tfrac{B}{n+1} \\le \\alpha\\Bigr\\},
+        $$
+    \\hat{\\lambda} = \\inf\\Bigl\\{\\lambda \\in \\Lambda :
+    \\tfrac{n}{n+1}\\hat R_n(\\lambda) + \\tfrac{B}{n+1} \\le \\alpha\\Bigr\\},
+    $$
 
         with ``B = 1`` for losses bounded in ``[0, 1]``. With the
         parameterization here (label ``k`` included iff ``p_k ≥ 1 − λ``),
@@ -366,12 +366,12 @@ class MultiLabelConformalClassifier(BaseEstimator, ClassifierMixin):
 
         References
         ----------
-        .. [1] Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L., &
-               Schuster, T. (2024). Conformal Risk Control. ICLR.
+        1. Angelopoulos, A. N., Bates, S., Fisch, A., Lei, L., &
+           Schuster, T. (2024). Conformal Risk Control. ICLR.
 
-        .. [2] Bates, S., Angelopoulos, A., Lei, L., Malik, J., &
-               Jordan, M. (2021). Distribution-Free, Risk-Controlling
-               Prediction Sets. J. ACM, 68(6), 43:1--43:34.
+        2. Bates, S., Angelopoulos, A., Lei, L., Malik, J., &
+           Jordan, M. (2021). Distribution-Free, Risk-Controlling
+           Prediction Sets. J. ACM, 68(6), 43:1--43:34.
         """
         n = self.n_calib_
         m = self.n_lambda

@@ -12,15 +12,24 @@ Plot a stacked bar chart showing the distribution of true labels for each predic
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name            | Type             | Description                                           | Default                    |
-|-----------------|------------------|-------------------------------------------------------|----------------------------|
-| prediction_sets | list of lists    | Each inner list is the prediction set for one sample. | _required_                 |
-| y_true          | list or np.array | True labels for each instance.                        | _required_                 |
-| title           | str              | Title of the plot.                                    | `'Set Size vs True Label'` |
+<code>[**prediction_sets**]{.parameter-name} [:]{.parameter-annotation-sep} [list of lists]{.parameter-annotation}</code>
+
+:   Each inner list is the prediction set for one sample.
+
+<code>[**y_true**]{.parameter-name} [:]{.parameter-annotation-sep} [list or np.array]{.parameter-annotation}</code>
+
+:   True labels for each instance.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\'Set Size vs True Label\']{.parameter-default}</code>
+
+:   Title of the plot.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description        |
-|--------|--------------------------|--------------------|
-| fig    | matplotlib.figure.Figure | The figure object. |
-| ax     | matplotlib.axes.Axes     | The axes object.   |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

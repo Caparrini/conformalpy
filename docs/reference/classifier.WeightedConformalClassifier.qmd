@@ -23,22 +23,43 @@ This is particularly useful when:
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name                   | Type     | Description                                                                                                             | Default   |
-|------------------------|----------|-------------------------------------------------------------------------------------------------------------------------|-----------|
-| model                  | Any      | A fitted classification model with a `predict_proba` method.                                                            | `None`    |
-| alpha                  | float    | Significance level. Target coverage is 1 - alpha.                                                                       | `0.1`     |
-| nonconformity_function | Callable | Function to compute nonconformity scores. Signature: func(y_true, y_prob) -> scores. If None, uses LAC (1 - P(y_true)). | `None`    |
-| random_state           | int      | Random state for reproducibility.                                                                                       | `None`    |
+<code>[**model**]{.parameter-name} [:]{.parameter-annotation-sep} [Any]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   A fitted classification model with a `predict_proba` method.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.1]{.parameter-default}</code>
+
+:   Significance level. Target coverage is 1 - alpha.
+
+<code>[**nonconformity_function**]{.parameter-name} [:]{.parameter-annotation-sep} [Callable]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Function to compute nonconformity scores. Signature: func(y_true, y_prob) -> scores. If None, uses LAC (1 - P(y_true)).
+
+<code>[**random_state**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Random state for reproducibility.
 
 ## Attributes {.doc-section .doc-section-attributes}
 
-| Name                 | Type    | Description                                  |
-|----------------------|---------|----------------------------------------------|
-| classes_             | ndarray | Unique class labels.                         |
-| n_classes_           | int     | Number of classes.                           |
-| qhat_                | float   | The weighted calibration quantile threshold. |
-| calibration_scores_  | ndarray | Nonconformity scores from calibration.       |
-| calibration_weights_ | ndarray | Normalized weights used during calibration.  |
+<code>[**classes_**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Unique class labels.
+
+<code>[**n_classes_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of classes.
+
+<code>[**qhat_**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   The weighted calibration quantile threshold.
+
+<code>[**calibration_scores_**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Nonconformity scores from calibration.
+
+<code>[**calibration_weights_**]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Normalized weights used during calibration.
 
 ## Examples {.doc-section .doc-section-examples}
 
@@ -105,17 +126,23 @@ Calibrate the weighted conformal classifier.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name    | Type                                        | Description                                                                                                                                                                   | Default    |
-|---------|---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
-| X_calib | array-like of shape (n_samples, n_features) | Calibration features.                                                                                                                                                         | _required_ |
-| y_calib | array-like of shape (n_samples,)            | Calibration labels.                                                                                                                                                           | _required_ |
-| weights | array-like of shape (n_samples,)            | Importance weights w_i = P_test(x_i) / P_cal(x_i). Should estimate the density ratio between test and calibration distributions. If None, uses uniform weights (standard CP). | `None`     |
+<code>[**X_calib**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Calibration features.
+
+<code>[**y_calib**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Calibration labels.
+
+<code>[**weights**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Importance weights w_i = P_test(x_i) / P_cal(x_i). Should estimate the density ratio between test and calibration distributions. If None, uses uniform weights (standard CP).
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type    | Description                               |
-|--------|---------|-------------------------------------------|
-|        | ndarray | Nonconformity scores for calibration set. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [ndarray]{.parameter-annotation}</code>
+
+:   Nonconformity scores for calibration set.
 
 #### Notes {.doc-section .doc-section-notes}
 
@@ -141,17 +168,23 @@ This is an alias for `calibrate()` to follow scikit-learn conventions.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name    | Type                                        | Description                                                                                      | Default    |
-|---------|---------------------------------------------|--------------------------------------------------------------------------------------------------|------------|
-| X_calib | array-like of shape (n_samples, n_features) | Calibration features.                                                                            | _required_ |
-| y_calib | array-like of shape (n_samples,)            | Calibration labels.                                                                              | _required_ |
-| weights | array-like of shape (n_samples,)            | Importance weights for each calibration sample. If None, uniform weights are used (standard CP). | `None`     |
+<code>[**X_calib**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Calibration features.
+
+<code>[**y_calib**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Calibration labels.
+
+<code>[**weights**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Importance weights for each calibration sample. If None, uniform weights are used (standard CP).
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type   | Description   |
-|--------|--------|---------------|
-|        | self   |               |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [self]{.parameter-annotation}</code>
+
+:   
 
 ### get_params { #conformalpy.classifier.WeightedConformalClassifier.get_params }
 
@@ -171,16 +204,19 @@ Predict conformal prediction sets.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                                                                                                                                              | Default    |
-|--------|---------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Input features.                                                                                                                                          | _required_ |
-| alpha  | float, list of float, or None               | Significance level(s). If None, uses self.alpha. If scalar, returns list[list[int]]. If array-like, returns (n_samples, n_classes, n_alphas) bool array. | `None`     |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Input features.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float, list of float, or None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Significance level(s). If None, uses self.alpha. If scalar, returns list[list[int]]. If array-like, returns (n_samples, n_classes, n_alphas) bool array.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                           | Description                      |
-|--------|--------------------------------|----------------------------------|
-|        | list of list of int or ndarray | Prediction sets for each sample. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [list of list of int or ndarray]{.parameter-annotation}</code>
+
+:   Prediction sets for each sample.
 
 ### predict_top_k { #conformalpy.classifier.WeightedConformalClassifier.predict_top_k }
 
@@ -192,16 +228,19 @@ Predict top-K prediction sets.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                   | Default    |
-|--------|---------------------------------------------|-------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Input features.               | _required_ |
-| k      | int                                         | Number of classes to include. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Input features.
+
+<code>[**k**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of classes to include.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                | Description                                  |
-|--------|---------------------|----------------------------------------------|
-|        | list of list of int | Prediction sets with exactly k classes each. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [list of list of int]{.parameter-annotation}</code>
+
+:   Prediction sets with exactly k classes each.
 
 ### score { #conformalpy.classifier.WeightedConformalClassifier.score }
 
@@ -213,16 +252,19 @@ Compute empirical coverage on test data.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description    | Default    |
-|--------|---------------------------------------------|----------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features. | _required_ |
-| y      | array-like of shape (n_samples,)            | True labels.   | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True labels.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type   | Description         |
-|--------|--------|---------------------|
-|        | float  | Empirical coverage. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Empirical coverage.
 
 ### set_params { #conformalpy.classifier.WeightedConformalClassifier.set_params }
 

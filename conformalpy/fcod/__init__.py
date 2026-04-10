@@ -13,28 +13,28 @@ predictions marginalized over other features, FCODs compute the conditional
 empirical distribution of conformal outcomes at each feature value.
 
 **Core FCOD Computation:**
-- :func:`compute_fcod`: Basic FCOD computation
-- :func:`compute_fcod_smoothed`: Smoothed FCODs for publication
-- :func:`compute_multi_feature_fcod`: FCODs for multiple features
-- :func:`compute_interaction_fcod`: 2D interaction FCODs
-- :func:`merge_uncertain_outcomes`: Merge TS0+TS1 → TS (binary only)
+- `compute_fcod`: Basic FCOD computation
+- `compute_fcod_smoothed`: Smoothed FCODs for publication
+- `compute_multi_feature_fcod`: FCODs for multiple features
+- `compute_interaction_fcod`: 2D interaction FCODs
+- `merge_uncertain_outcomes`: Merge TS0+TS1 → TS (binary only)
 
 **Confidence Intervals:**
-- :func:`bootstrap_fcod_ci`: Bootstrap-based confidence intervals
-- :func:`pointwise_binomial_ci`: Analytical binomial intervals
-- :func:`compute_fcod_with_ci`: Convenience wrapper
-- :func:`multi_feature_fcod_with_ci`: Multiple features with CI
+- `bootstrap_fcod_ci`: Bootstrap-based confidence intervals
+- `pointwise_binomial_ci`: Analytical binomial intervals
+- `compute_fcod_with_ci`: Convenience wrapper
+- `multi_feature_fcod_with_ci`: Multiple features with CI
 
 **Visualization:**
-- :func:`plot_fcod`: Plot FCOD curves with CI bands (supports class-split via ``fcod_by_class``)
-- :func:`plot_stacked_fcod`: Stacked area chart (supports class-split via ``fcod_by_class``)
-- :func:`plot_stacked_bars_by_class`: Vertically-stacked bar rows, one per class, with shared histogram
-- :func:`plot_model_comparison_fcod`: Compare models
-- :func:`plot_multi_feature_fcod`: Grid of feature FCODs
-- :func:`plot_interaction_fcod`: 2D interaction heatmap
-- :func:`plot_uncertainty_zones`: Decision zone visualization
-- :func:`plot_stacked_fcod_paired`: *Deprecated* — use ``plot_stacked_fcod(fcod_by_class=...)``
-- :func:`plot_stacked_fcod_by_class`: *Deprecated* — use ``plot_stacked_fcod`` in a loop
+- `plot_fcod`: Plot FCOD curves with CI bands (supports class-split via ``fcod_by_class``)
+- `plot_stacked_fcod`: Stacked area chart (supports class-split via ``fcod_by_class``)
+- `plot_stacked_bars_by_class`: Vertically-stacked bar rows, one per class, with shared histogram
+- `plot_model_comparison_fcod`: Compare models
+- `plot_multi_feature_fcod`: Grid of feature FCODs
+- `plot_interaction_fcod`: 2D interaction heatmap
+- `plot_uncertainty_zones`: Decision zone visualization
+- `plot_stacked_fcod_paired`: *Deprecated* — use ``plot_stacked_fcod(fcod_by_class=...)``
+- `plot_stacked_fcod_by_class`: *Deprecated* — use ``plot_stacked_fcod`` in a loop
 
 Example
 -------

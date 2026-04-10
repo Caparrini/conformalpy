@@ -39,9 +39,9 @@ def compute_conformal_p_values(
     The conformal p-value for a test sample with nonconformity score ``s``
     is the proportion of calibration scores that are at least as large:
 
-    .. math::
-
-        p_i = \\frac{|\\{j : s_j \\geq s_i\\}| + u_i}{n + 1}
+    $$
+    p_i = \\frac{|\\{j : s_j \\geq s_i\\}| + u_i}{n + 1}
+    $$
 
     where ``u_i ~ Uniform(0, 1)`` provides randomization for exact
     uniformity under exchangeability.
@@ -93,9 +93,9 @@ class PowerMartingale:
 
     The power martingale with parameter ``epsilon`` is defined as:
 
-    .. math::
-
-        M_n = \\prod_{i=1}^{n} \\epsilon \\cdot p_i^{\\epsilon - 1}
+    $$
+    M_n = \\prod_{i=1}^{n} \\epsilon \\cdot p_i^{\\epsilon - 1}
+    $$
 
     where ``p_i`` are conformal p-values. Under exchangeability
     (p-values uniform), ``E[M_n] = 1`` for all ``n``.

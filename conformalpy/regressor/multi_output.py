@@ -113,12 +113,12 @@ class MultiOutputConformalRegressor(BaseEstimator, RegressorMixin):
 
     References
     ----------
-    .. [1] Lei, J. & Wasserman, L. (2014).
-           "Distribution-free prediction bands for non-parametric regression."
-           Journal of the Royal Statistical Society: Series B, 76(1), 71-96.
-    .. [2] Messoudi, S., Destercke, S., & Rousseau, S. (2021).
-           "Copula-based conformal prediction for multi-target regression."
-           Pattern Recognition, 120, 108101.
+    1. Lei, J. & Wasserman, L. (2014).
+       "Distribution-free prediction bands for non-parametric regression."
+       Journal of the Royal Statistical Society: Series B, 76(1), 71-96.
+    2. Messoudi, S., Destercke, S., & Rousseau, S. (2021).
+       "Copula-based conformal prediction for multi-target regression."
+       Pattern Recognition, 120, 108101.
 
     See Also
     --------

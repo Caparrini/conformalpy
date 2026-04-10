@@ -63,29 +63,29 @@ class ConformalRegressor(BaseEstimator, RegressorMixin):
     -----
     The split conformal method uses absolute residuals as nonconformity scores:
 
-    .. math::
-
-        s_i = |y_i - \\hat{y}_i|
+    $$
+    s_i = |y_i - \\hat{y}_i|
+    $$
 
     The quantile threshold is computed as:
 
-    .. math::
-
-        \\hat{q} = \\text{Quantile}\\left(s_1, ..., s_n; \\frac{\\lceil (n+1)(1-\\alpha) \\rceil}{n}\\right)
+    $$
+    \\hat{q} = \\text{Quantile}\\left(s_1, ..., s_n; \\frac{\\lceil (n+1)(1-\\alpha) \\rceil}{n}\\right)
+    $$
 
     Prediction intervals are then:
 
-    .. math::
-
-        C(x) = [\\hat{y}(x) - \\hat{q}, \\hat{y}(x) + \\hat{q}]
+    $$
+    C(x) = [\\hat{y}(x) - \\hat{q}, \\hat{y}(x) + \\hat{q}]
+    $$
 
     References
     ----------
-    .. [1] Vovk, V., Gammerman, A., & Shafer, G. (2005).
-           Algorithmic Learning in a Random World. Springer.
-    .. [2] Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L. (2018).
-           Distribution-free predictive inference for regression.
-           Journal of the American Statistical Association, 113(523), 1094-1111.
+    1. Vovk, V., Gammerman, A., & Shafer, G. (2005).
+       Algorithmic Learning in a Random World. Springer.
+    2. Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L. (2018).
+       Distribution-free predictive inference for regression.
+       Journal of the American Statistical Association, 113(523), 1094-1111.
     """
 
     def __init__(

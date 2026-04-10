@@ -23,30 +23,75 @@ Plot distribution of prediction set types per category.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name            | Type                             | Description                                                                                                                                                                                  | Default                                                   |
-|-----------------|----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
-| cat_values      | array-like of shape (n_samples,) | Category label per sample.                                                                                                                                                                   | _required_                                                |
-| prediction_sets | list of list or set              | Prediction sets for each instance.                                                                                                                                                           | _required_                                                |
-| y_true          | array-like of shape (n_samples,) | True class labels.                                                                                                                                                                           | _required_                                                |
-| category_order  | str or list                      | How to order categories: - "freq": by sample count (descending) - "alpha": alphabetically - list: explicit order - "by:<metric>": sort by metric (e.g., "by:one_correct", "by:-one_correct") | `"freq"`                                                  |
-| include_types   | tuple                            | Which prediction set types to include in the plot.                                                                                                                                           | `("one_correct", "one_incorrect", "two_class", "no_set")` |
-| top_n           | int                              | Keep only top-N categories by count, collapse others.                                                                                                                                        | `None`                                                    |
-| min_count       | int                              | Keep only categories with at least this many samples.                                                                                                                                        | `None`                                                    |
-| other_label     | str                              | Label for collapsed categories.                                                                                                                                                              | `"Other"`                                                 |
-| style           | str                              | "grouped" for side-by-side bars, "stacked" for stacked bars.                                                                                                                                 | `"grouped"`                                               |
-| figsize         | tuple                            | Figure size.                                                                                                                                                                                 | `(12, 6)`                                                 |
-| title           | str                              | Plot title.                                                                                                                                                                                  | `"Prediction Set Profiles by Category"`                   |
-| colors          | dict                             | Override colors, e.g., {"one_correct": "#2ca02c"}.                                                                                                                                           | `None`                                                    |
-| rotate_xticks   | int                              | Rotation angle for x-axis labels.                                                                                                                                                            | `45`                                                      |
-| y_mode          | str                              | "fraction" for proportions, "count" for absolute counts.                                                                                                                                     | `"fraction"`                                              |
+<code>[**cat_values**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   Category label per sample.
+
+<code>[**prediction_sets**]{.parameter-name} [:]{.parameter-annotation-sep} [list of list or set]{.parameter-annotation}</code>
+
+:   Prediction sets for each instance.
+
+<code>[**y_true**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples,)]{.parameter-annotation}</code>
+
+:   True class labels.
+
+<code>[**category_order**]{.parameter-name} [:]{.parameter-annotation-sep} [str or list]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"freq\"]{.parameter-default}</code>
+
+:   How to order categories: - "freq": by sample count (descending) - "alpha": alphabetically - list: explicit order - "by:<metric>": sort by metric (e.g., "by:one_correct", "by:-one_correct")
+
+<code>[**include_types**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(\"one_correct\", \"one_incorrect\", \"two_class\", \"no_set\")]{.parameter-default}</code>
+
+:   Which prediction set types to include in the plot.
+
+<code>[**top_n**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Keep only top-N categories by count, collapse others.
+
+<code>[**min_count**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Keep only categories with at least this many samples.
+
+<code>[**other_label**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"Other\"]{.parameter-default}</code>
+
+:   Label for collapsed categories.
+
+<code>[**style**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"grouped\"]{.parameter-default}</code>
+
+:   "grouped" for side-by-side bars, "stacked" for stacked bars.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(12, 6)]{.parameter-default}</code>
+
+:   Figure size.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"Prediction Set Profiles by Category\"]{.parameter-default}</code>
+
+:   Plot title.
+
+<code>[**colors**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Override colors, e.g., {"one_correct": "#2ca02c"}.
+
+<code>[**rotate_xticks**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [45]{.parameter-default}</code>
+
+:   Rotation angle for x-axis labels.
+
+<code>[**y_mode**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"fraction\"]{.parameter-default}</code>
+
+:   "fraction" for proportions, "count" for absolute counts.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description                               |
-|--------|--------------------------|-------------------------------------------|
-| fig    | matplotlib.figure.Figure | The figure object.                        |
-| ax1    | matplotlib.axes.Axes     | Primary axes object.                      |
-| ax2    | matplotlib.axes.Axes     | Secondary axes object (for sample count). |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax1**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   Primary axes object.
+
+<code>[**ax2**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   Secondary axes object (for sample count).
 
 ## Examples {.doc-section .doc-section-examples}
 

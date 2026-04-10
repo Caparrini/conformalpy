@@ -152,6 +152,9 @@ quartodoc:
   style: pkgdown
   parser: numpy
   dynamic: true
+  renderer:
+    style: markdown
+    table_style: description-list
   sections:
     - title: "Classification"
       desc: "Conformal classifiers and prediction sets"

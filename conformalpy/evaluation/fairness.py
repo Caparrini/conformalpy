@@ -7,19 +7,19 @@ complementing the class-conditional metrics in ``classification_metrics.py``.
 
 **Group-Conditional Metrics:**
 
-- :func:`group_conditional_coverage`: Coverage per group
-- :func:`worst_group_coverage`: Minimum coverage across groups
-- :func:`coverage_disparity`: Max - min coverage across groups
-- :func:`equalized_coverage_score`: Equality score (1 = perfect parity)
-- :func:`group_conditional_set_size`: Average set size per group
+- `group_conditional_coverage`: Coverage per group
+- `worst_group_coverage`: Minimum coverage across groups
+- `coverage_disparity`: Max - min coverage across groups
+- `equalized_coverage_score`: Equality score (1 = perfect parity)
+- `group_conditional_set_size`: Average set size per group
 
 **Reports:**
 
-- :func:`fairness_coverage_report`: sklearn-style text report
+- `fairness_coverage_report`: sklearn-style text report
 
 **Statistical Tests:**
 
-- :func:`coverage_parity_test`: Chi-squared test for equal coverage
+- `coverage_parity_test`: Chi-squared test for equal coverage
 """
 
 from typing import Union

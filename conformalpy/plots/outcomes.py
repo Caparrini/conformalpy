@@ -6,9 +6,9 @@ This module provides functions to visualize how conformal prediction outcomes
 
 **Available Functions:**
 
-- :func:`plot_outcome_distribution_by_bins`: Stacked bar chart showing outcome
+- `plot_outcome_distribution_by_bins`: Stacked bar chart showing outcome
   distribution by bins of a numeric feature.
-- :func:`plot_outcome_distribution_by_category`: Stacked bar chart showing outcome
+- `plot_outcome_distribution_by_category`: Stacked bar chart showing outcome
   distribution by categorical variable.
 """
 

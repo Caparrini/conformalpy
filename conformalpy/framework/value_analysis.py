@@ -5,18 +5,18 @@ This module provides tools to quantify the operational value of using
 conformal prediction compared to standard point prediction automation:
 
 **Scenario Computation:**
-- :func:`compute_baseline_scenario`: Full automation without CP
-- :func:`compute_cp_perfect_review_scenario`: CP with perfect human review
-- :func:`compute_cp_realistic_review_scenario`: CP with realistic human review
+- `compute_baseline_scenario`: Full automation without CP
+- `compute_cp_perfect_review_scenario`: CP with perfect human review
+- `compute_cp_realistic_review_scenario`: CP with realistic human review
 
 **Value Analysis:**
-- :func:`compute_cp_value_analysis`: Compare all scenarios
-- :func:`compute_human_accuracy_sensitivity`: Sensitivity to reviewer accuracy
-- :func:`compute_breakeven_accuracy`: Minimum reviewer accuracy for CP value
+- `compute_cp_value_analysis`: Compare all scenarios
+- `compute_human_accuracy_sensitivity`: Sensitivity to reviewer accuracy
+- `compute_breakeven_accuracy`: Minimum reviewer accuracy for CP value
 
 **Visualization:**
-- :func:`plot_cp_value_comparison`: Bar chart comparing scenarios
-- :func:`plot_human_accuracy_sensitivity`: Sensitivity curve
+- `plot_cp_value_comparison`: Bar chart comparing scenarios
+- `plot_human_accuracy_sensitivity`: Sensitivity curve
 
 The core question answered: "What is the value of using conformal prediction
 in an operational setting compared to automating all decisions?"
@@ -816,7 +816,7 @@ def cp_value_report(
     else:
         lines.append("  ROI: ∞ (no review cost)")
 
-    return "\n".join(lines)
+    return "\\n".join(lines)
 
 
 # =============================================================================

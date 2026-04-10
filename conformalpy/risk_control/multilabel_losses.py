@@ -6,12 +6,12 @@ returns per-sample losses. Functions are annotated with their monotonicity
 property, which determines which calibration methods can use them.
 
 **Monotone losses** (CRC/RCPS compatible):
-- :func:`multilabel_recall_loss`: 1 - recall per sample
+- `multilabel_recall_loss`: 1 - recall per sample
 
 **Non-monotone losses** (require LTT):
-- :func:`multilabel_precision_loss`: 1 - precision per sample
-- :func:`multilabel_hamming_loss`: symmetric difference / n_labels
-- :func:`multilabel_f1_loss`: 1 - F1 per sample
+- `multilabel_precision_loss`: 1 - precision per sample
+- `multilabel_hamming_loss`: symmetric difference / n_labels
+- `multilabel_f1_loss`: 1 - F1 per sample
 """
 
 import numpy as np
@@ -26,9 +26,9 @@ def multilabel_recall_loss(
 
     For each sample i:
 
-    .. math::
-
-        L_i = 1 - \\frac{|y_i \\cap S_i|}{|y_i|}
+    $$
+    L_i = 1 - \\frac{|y_i \\cap S_i|}{|y_i|}
+    $$
 
     Parameters
     ----------
@@ -64,9 +64,9 @@ def multilabel_precision_loss(
 
     For each sample i:
 
-    .. math::
-
-        L_i = 1 - \\frac{|y_i \\cap S_i|}{|S_i|}
+    $$
+    L_i = 1 - \\frac{|y_i \\cap S_i|}{|S_i|}
+    $$
 
     Parameters
     ----------
@@ -101,9 +101,9 @@ def multilabel_hamming_loss(
 
     For each sample i:
 
-    .. math::
-
-        L_i = \\frac{|y_i \\triangle S_i|}{K}
+    $$
+    L_i = \\frac{|y_i \\triangle S_i|}{K}
+    $$
 
     where K is the number of labels.
 
@@ -137,9 +137,9 @@ def multilabel_f1_loss(
 
     For each sample i:
 
-    .. math::
-
-        L_i = 1 - \\frac{2 |y_i \\cap S_i|}{|y_i| + |S_i|}
+    $$
+    L_i = 1 - \\frac{2 |y_i \\cap S_i|}{|y_i| + |S_i|}
+    $$
 
     Parameters
     ----------

@@ -122,13 +122,13 @@ def lac_nonconformity(y_true, y_prob):
     is a monotonic transformation of LAC.
 
     For applications where empty sets are undesirable, consider using
-    :func:`aps_nonconformity` or :func:`raps_nonconformity` instead.
+    `aps_nonconformity` or `raps_nonconformity` instead.
 
     References
     ----------
-    .. [LAC-Sadinle2019] Sadinle, M., Lei, J., & Wasserman, L. (2019).
-           "Least Ambiguous Set-Valued Classifiers With Bounded Error Levels."
-           Journal of the American Statistical Association, 114(525), 223-234.
+    1. Sadinle, M., Lei, J., & Wasserman, L. (2019).
+       "Least Ambiguous Set-Valued Classifiers With Bounded Error Levels."
+       Journal of the American Statistical Association, 114(525), 223-234.
 
     Examples
     --------
@@ -199,8 +199,8 @@ def hinge_nonconformity(y_true, y_prob):
 
     References
     ----------
-    .. [Hinge-Vovk2005] Vovk, V., Gammerman, A., & Shafer, G. (2005).
-           *Algorithmic Learning in a Random World.* Springer.
+    1. Vovk, V., Gammerman, A., & Shafer, G. (2005).
+       *Algorithmic Learning in a Random World.* Springer.
 
     Examples
     --------
@@ -230,15 +230,14 @@ def hinge_nonconformity(y_true, y_prob):
 
 
 inverse_probability_nonconformity = lac_nonconformity
-"""Alias for :func:`lac_nonconformity`. Also known as Inverse Probability score."""
+"""Alias for `lac_nonconformity`. Also known as Inverse Probability score."""
 
 
 def prob_complement_nonconformity(y_true, y_prob):
     """
-    Deprecated alias for :func:`lac_nonconformity`.
+    Deprecated alias for `lac_nonconformity`.
 
-    .. deprecated::
-        Use ``lac_nonconformity`` instead. This alias will be removed in a future version.
+    **Deprecated.** Use ``lac_nonconformity`` instead. This alias will be removed in a future version.
 
     Parameters
     ----------
@@ -281,12 +280,12 @@ def aps_nonconformity(y_true, y_prob, random_state=None, parallel=False, n_jobs=
 
     The nonconformity score is defined as:
 
-    .. math::
+    $$
+    s(x, y) = \\sum_{k=1}^{\\text{rank}(y)} \\hat{\\pi}_{(k)}(x) + u \\cdot \\hat{\\pi}_{(\\text{rank}(y))}(x)
+    $$
 
-        s(x, y) = \\sum_{k=1}^{\\text{rank}(y)} \\hat{\\pi}_{(k)}(x) + u \\cdot \\hat{\\pi}_{(\\text{rank}(y))}(x)
-
-    where :math:`\\hat{\\pi}_{(k)}(x)` is the k-th largest predicted probability
-    and :math:`u \\sim \\text{Uniform}(0, 1)` is a random tie-breaker.
+    where $\\hat{\\pi}_{(k)}(x)$ is the k-th largest predicted probability
+    and $u \\sim \\text{Uniform}(0, 1)$ is a random tie-breaker.
 
     Parameters
     ----------
@@ -325,7 +324,7 @@ def aps_nonconformity(y_true, y_prob, random_state=None, parallel=False, n_jobs=
 
     Notes
     -----
-    APS was introduced by Romano et al. (2020) [APS-Romano2020]_. Unlike the
+    APS was introduced by Romano et al. (2020). Unlike the
     Hinge score, APS never produces empty prediction sets because the score
     incorporates information about where the true class ranks among all classes.
 
@@ -334,9 +333,9 @@ def aps_nonconformity(y_true, y_prob, random_state=None, parallel=False, n_jobs=
 
     References
     ----------
-    .. [APS-Romano2020] Romano, Y., Sesia, M., & Candès, E. J. (2020).
-           "Classification with Valid and Adaptive Coverage."
-           Advances in Neural Information Processing Systems (NeurIPS).
+    1. Romano, Y., Sesia, M., & Candès, E. J. (2020).
+       "Classification with Valid and Adaptive Coverage."
+       Advances in Neural Information Processing Systems (NeurIPS).
 
     Examples
     --------
@@ -396,11 +395,11 @@ def raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=Non
 
     The nonconformity score is defined as:
 
-    .. math::
+    $$
+    s(x, y) = \\text{APS}(x, y) + \\lambda \\cdot (\\text{rank}(y) - k_{\\text{reg}})^+
+    $$
 
-        s(x, y) = \\text{APS}(x, y) + \\lambda \\cdot (\\text{rank}(y) - k_{\\text{reg}})^+
-
-    where :math:`(z)^+ = \\max(0, z)` and :math:`k_{\\text{reg}}` is the target
+    where $(z)^+ = \\max(0, z)$ and $k_{\\text{reg}}$ is the target
     set size.
 
     Parameters
@@ -452,7 +451,7 @@ def raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=Non
 
     Notes
     -----
-    RAPS was introduced by Angelopoulos et al. (2021) [RAPS-Angelopoulos2021]_. The key insight is
+    RAPS was introduced by Angelopoulos et al. (2021). The key insight is
     that APS produces unnecessarily large prediction sets for uncertain
     examples. By penalizing large sets, RAPS achieves a better trade-off
     between coverage and efficiency.
@@ -464,9 +463,9 @@ def raps_nonconformity(y_true, y_prob, k_reg=1, lambda_reg=0.1, random_state=Non
 
     References
     ----------
-    .. [RAPS-Angelopoulos2021] Angelopoulos, A. N., Bates, S., Malik, J., & Jordan, M. I. (2021).
-           "Uncertainty Sets for Image Classifiers using Conformal Prediction."
-           International Conference on Learning Representations (ICLR).
+    1. Angelopoulos, A. N., Bates, S., Malik, J., & Jordan, M. I. (2021).
+       "Uncertainty Sets for Image Classifiers using Conformal Prediction."
+       International Conference on Learning Representations (ICLR).
 
     Examples
     --------
@@ -533,19 +532,19 @@ def saps_nonconformity(y_true, y_prob, lambda_reg=0.01, random_state=None, paral
 
     The nonconformity score is defined as:
 
-    .. math::
-
-        s(x, y) = \\begin{cases}
-            u \\cdot \\hat{\\pi}_{\\max}(x) & \\text{if } o(y) = 1 \\\\
-            \\hat{\\pi}_{\\max}(x) + (o(y) - 2 + u) \\cdot \\lambda & \\text{otherwise}
-        \\end{cases}
+    $$
+    s(x, y) = \\begin{cases}
+        u \\cdot \\hat{\\pi}_{\\max}(x) & \\text{if } o(y) = 1 \\\\
+        \\hat{\\pi}_{\\max}(x) + (o(y) - 2 + u) \\cdot \\lambda & \\text{otherwise}
+    \\end{cases}
+    $$
 
     where:
 
-    - :math:`\\hat{\\pi}_{\\max}(x)` is the maximum softmax probability
-    - :math:`o(y)` is the rank of the true class (1 = highest probability)
-    - :math:`u \\sim \\text{Uniform}(0, 1)` is a random tie-breaker
-    - :math:`\\lambda` is a hyperparameter weighting the rank information
+    - $\\hat{\\pi}_{\\max}(x)$ is the maximum softmax probability
+    - $o(y)$ is the rank of the true class (1 = highest probability)
+    - $u \\sim \\text{Uniform}(0, 1)$ is a random tie-breaker
+    - $\\lambda$ is a hyperparameter weighting the rank information
 
     Parameters
     ----------
@@ -594,7 +593,7 @@ def saps_nonconformity(y_true, y_prob, lambda_reg=0.01, random_state=None, paral
 
     Notes
     -----
-    SAPS was introduced by Huang et al. (2024) [SAPS-Huang2024]_. The key insight
+    SAPS was introduced by Huang et al. (2024). The key insight
     is that probability values from deep classifiers are often miscalibrated,
     especially for lower-ranked classes. By using only the maximum probability
     and discarding other probability values, SAPS minimizes the dependence on
@@ -613,9 +612,9 @@ def saps_nonconformity(y_true, y_prob, lambda_reg=0.01, random_state=None, paral
 
     References
     ----------
-    .. [SAPS-Huang2024] Huang, J., Xi, H., Zhang, L., Yao, H., Qiu, Y., & Wei, H. (2024).
-           "Conformal Prediction for Deep Classifier via Label Ranking."
-           International Conference on Machine Learning (ICML).
+    1. Huang, J., Xi, H., Zhang, L., Yao, H., Qiu, Y., & Wei, H. (2024).
+       "Conformal Prediction for Deep Classifier via Label Ranking."
+       International Conference on Machine Learning (ICML).
 
     Examples
     --------

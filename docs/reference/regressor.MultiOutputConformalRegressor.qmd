@@ -11,21 +11,39 @@ with either marginal (per-target) or joint coverage guarantees.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name     | Type                                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Default      |
-|----------|--------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
-| model    | object                               | A fitted multi-output regression model with a `predict` method that returns shape ``(n_samples, n_targets)``.                                                                                                                                                                                                                                                                                                                                                                  | _required_   |
-| alpha    | float                                | Miscoverage level. The prediction intervals will contain the true values with probability at least ``1 - alpha``. Must be in ``(0, 1)``.                                                                                                                                                                                                                                                                                                                                       | `0.1`        |
-| strategy | (marginal, bonferroni, max_residual) | Coverage strategy:  - ``'marginal'``: Each target gets its own interval at level   ``1 - alpha``. No joint coverage guarantee. - ``'bonferroni'``: Each target uses ``alpha / n_targets``,   giving joint coverage at least ``1 - alpha`` via Bonferroni   correction. Conservative but simple. - ``'max_residual'``: Uses ``max_j \|y_j - hat{y}_j\| / sigma_j``   as a single joint nonconformity score. Provides exact joint   coverage for rectangular prediction regions. | `'marginal'` |
+<code>[**model**]{.parameter-name} [:]{.parameter-annotation-sep} [object]{.parameter-annotation}</code>
+
+:   A fitted multi-output regression model with a `predict` method that returns shape ``(n_samples, n_targets)``.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.1]{.parameter-default}</code>
+
+:   Miscoverage level. The prediction intervals will contain the true values with probability at least ``1 - alpha``. Must be in ``(0, 1)``.
+
+<code>[**strategy**]{.parameter-name} [:]{.parameter-annotation-sep} [(marginal, bonferroni, max_residual)]{.parameter-annotation} [ = ]{.parameter-default-sep} [\'marginal\']{.parameter-default}</code>
+
+:   Coverage strategy:  - ``'marginal'``: Each target gets its own interval at level   ``1 - alpha``. No joint coverage guarantee. - ``'bonferroni'``: Each target uses ``alpha / n_targets``,   giving joint coverage at least ``1 - alpha`` via Bonferroni   correction. Conservative but simple. - ``'max_residual'``: Uses ``max_j \|y_j - hat{y}_j\| / sigma_j``   as a single joint nonconformity score. Provides exact joint   coverage for rectangular prediction regions.
 
 ## Attributes {.doc-section .doc-section-attributes}
 
-| Name                | Type                             | Description                                                                                                                                                                 |
-|---------------------|----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| qhat_               | np.ndarray or float              | Calibrated quantile threshold(s). For ``'marginal'`` and ``'bonferroni'``, shape ``(n_targets,)``. For ``'max_residual'``, a scalar.                                        |
-| calibration_scores_ | np.ndarray                       | Nonconformity scores from calibration data. For ``'marginal'``/``'bonferroni'``: shape ``(n_calib, n_targets)``. For ``'max_residual'``: shape ``(n_calib,)``.              |
-| n_calib_            | int                              | Number of calibration samples used.                                                                                                                                         |
-| n_targets_          | int                              | Number of output targets.                                                                                                                                                   |
-| target_scales_      | np.ndarray of shape (n_targets,) | Per-target MAD (Median Absolute Deviation) used for normalization in the ``'max_residual'`` strategy. For ``'marginal'`` and ``'bonferroni'``, all ones (no normalization). |
+<code>[**qhat_**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray or float]{.parameter-annotation}</code>
+
+:   Calibrated quantile threshold(s). For ``'marginal'`` and ``'bonferroni'``, shape ``(n_targets,)``. For ``'max_residual'``, a scalar.
+
+<code>[**calibration_scores_**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   Nonconformity scores from calibration data. For ``'marginal'``/``'bonferroni'``: shape ``(n_calib, n_targets)``. For ``'max_residual'``: shape ``(n_calib,)``.
+
+<code>[**n_calib_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of calibration samples used.
+
+<code>[**n_targets_**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation}</code>
+
+:   Number of output targets.
+
+<code>[**target_scales_**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray of shape (n_targets,)]{.parameter-annotation}</code>
+
+:   Per-target MAD (Median Absolute Deviation) used for normalization in the ``'max_residual'`` strategy. For ``'marginal'`` and ``'bonferroni'``, all ones (no normalization).
 
 ## Examples {.doc-section .doc-section-examples}
 
@@ -73,12 +91,12 @@ with either marginal (per-target) or joint coverage guarantees.
 
 ## References {.doc-section .doc-section-references}
 
-.. [1] Lei, J. & Wasserman, L. (2014).
-       "Distribution-free prediction bands for non-parametric regression."
-       Journal of the Royal Statistical Society: Series B, 76(1), 71-96.
-.. [2] Messoudi, S., Destercke, S., & Rousseau, S. (2021).
-       "Copula-based conformal prediction for multi-target regression."
-       Pattern Recognition, 120, 108101.
+1. Lei, J. & Wasserman, L. (2014).
+   "Distribution-free prediction bands for non-parametric regression."
+   Journal of the Royal Statistical Society: Series B, 76(1), 71-96.
+2. Messoudi, S., Destercke, S., & Rousseau, S. (2021).
+   "Copula-based conformal prediction for multi-target regression."
+   Pattern Recognition, 120, 108101.
 
 ## See Also {.doc-section .doc-section-see-also}
 
@@ -108,15 +126,15 @@ Compute average interval width for each target.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description          | Default    |
-|--------|---------------------------------------------|----------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Features of samples. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Features of samples.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                             | Description                             |
-|--------|----------------------------------|-----------------------------------------|
-| widths | np.ndarray of shape (n_targets,) | Average interval width for each target. |
+<code>[**widths**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray of shape (n_targets,)]{.parameter-annotation}</code>
+
+:   Average interval width for each target.
 
 ### calibrate { #conformalpy.regressor.MultiOutputConformalRegressor.calibrate }
 
@@ -128,22 +146,25 @@ Calibrate the conformal regressor on held-out data.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                                     | Default    |
-|--------|---------------------------------------------|-------------------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Calibration features.                           | _required_ |
-| y      | array-like of shape (n_samples, n_targets)  | True target values for calibration. Must be 2D. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Calibration features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_targets)]{.parameter-annotation}</code>
+
+:   True target values for calibration. Must be 2D.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type       | Description                                                                  |
-|--------|------------|------------------------------------------------------------------------------|
-| scores | np.ndarray | Nonconformity scores for each calibration sample. Shape depends on strategy. |
+<code>[**scores**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   Nonconformity scores for each calibration sample. Shape depends on strategy.
 
 #### Raises {.doc-section .doc-section-raises}
 
-| Name   | Type       | Description                                     |
-|--------|------------|-------------------------------------------------|
-|        | ValueError | If ``y`` is not 2D or has fewer than 2 targets. |
+<code>[:]{.parameter-annotation-sep} [ValueError]{.parameter-annotation}</code>
+
+:   If ``y`` is not 2D or has fewer than 2 targets.
 
 ### fit { #conformalpy.regressor.MultiOutputConformalRegressor.fit }
 
@@ -155,16 +176,19 @@ Alias for calibrate() for sklearn API compatibility.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                         | Default    |
-|--------|---------------------------------------------|-------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Calibration features.               | _required_ |
-| y      | array-like of shape (n_samples, n_targets)  | True target values for calibration. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Calibration features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_targets)]{.parameter-annotation}</code>
+
+:   True target values for calibration.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                          | Description                       |
-|--------|-------------------------------|-----------------------------------|
-| self   | MultiOutputConformalRegressor | Returns self for method chaining. |
+<code>[**self**]{.parameter-name} [:]{.parameter-annotation-sep} [MultiOutputConformalRegressor]{.parameter-annotation}</code>
+
+:   Returns self for method chaining.
 
 ### get_qhat { #conformalpy.regressor.MultiOutputConformalRegressor.get_qhat }
 
@@ -176,15 +200,15 @@ Get the calibrated quantile threshold(s).
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                | Description                                                                                               |
-|--------|---------------------|-----------------------------------------------------------------------------------------------------------|
-| qhat   | np.ndarray or float | For ``'marginal'`` and ``'bonferroni'``: array of shape ``(n_targets,)``. For ``'max_residual'``: scalar. |
+<code>[**qhat**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray or float]{.parameter-annotation}</code>
+
+:   For ``'marginal'`` and ``'bonferroni'``: array of shape ``(n_targets,)``. For ``'max_residual'``: scalar.
 
 #### Raises {.doc-section .doc-section-raises}
 
-| Name   | Type       | Description                   |
-|--------|------------|-------------------------------|
-|        | ValueError | If called before calibration. |
+<code>[:]{.parameter-annotation-sep} [ValueError]{.parameter-annotation}</code>
+
+:   If called before calibration.
 
 ### marginal_coverage { #conformalpy.regressor.MultiOutputConformalRegressor.marginal_coverage }
 
@@ -196,16 +220,19 @@ Compute per-target marginal coverage.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description         | Default    |
-|--------|---------------------------------------------|---------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features.      | _required_ |
-| y      | array-like of shape (n_samples, n_targets)  | True target values. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_targets)]{.parameter-annotation}</code>
+
+:   True target values.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name      | Type                             | Description                            |
-|-----------|----------------------------------|----------------------------------------|
-| coverages | np.ndarray of shape (n_targets,) | Coverage for each target individually. |
+<code>[**coverages**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray of shape (n_targets,)]{.parameter-annotation}</code>
+
+:   Coverage for each target individually.
 
 ### predict { #conformalpy.regressor.MultiOutputConformalRegressor.predict }
 
@@ -217,15 +244,15 @@ Return point predictions from the base model.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                     | Default    |
-|--------|---------------------------------------------|---------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Features of samples to predict. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Features of samples to predict.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name        | Type                                       | Description                            |
-|-------------|--------------------------------------------|----------------------------------------|
-| predictions | np.ndarray of shape (n_samples, n_targets) | Point predictions from the base model. |
+<code>[**predictions**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray of shape (n_samples, n_targets)]{.parameter-annotation}</code>
+
+:   Point predictions from the base model.
 
 ### predict_interval { #conformalpy.regressor.MultiOutputConformalRegressor.predict_interval }
 
@@ -237,22 +264,25 @@ Predict intervals for new multi-output samples.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description                                                                                                                                                                                         | Default    |
-|--------|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Features of samples to predict.                                                                                                                                                                     | _required_ |
-| alpha  | float, list of float, or None               | Significance level(s) for prediction. If ``None``, uses ``self.alpha`` from init. If scalar, returns ``(n_samples, 2, n_targets)``. If array-like, returns ``(n_samples, 2, n_targets, n_alphas)``. | `None`     |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Features of samples to predict.
+
+<code>[**alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float, list of float, or None]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Significance level(s) for prediction. If ``None``, uses ``self.alpha`` from init. If scalar, returns ``(n_samples, 2, n_targets)``. If array-like, returns ``(n_samples, 2, n_targets, n_alphas)``.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name      | Type       | Description                                                                                                                                                                       |
-|-----------|------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| intervals | np.ndarray | If alpha is None or scalar:     shape ``(n_samples, 2, n_targets)`` If alpha is array:     shape ``(n_samples, 2, n_targets, n_alphas)``  Dimension 1: ``[lower, upper]`` bounds. |
+<code>[**intervals**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   If alpha is None or scalar:     shape ``(n_samples, 2, n_targets)`` If alpha is array:     shape ``(n_samples, 2, n_targets, n_alphas)``  Dimension 1: ``[lower, upper]`` bounds.
 
 #### Raises {.doc-section .doc-section-raises}
 
-| Name   | Type       | Description                   |
-|--------|------------|-------------------------------|
-|        | ValueError | If called before calibration. |
+<code>[:]{.parameter-annotation-sep} [ValueError]{.parameter-annotation}</code>
+
+:   If called before calibration.
 
 ### score { #conformalpy.regressor.MultiOutputConformalRegressor.score }
 
@@ -267,13 +297,16 @@ For all strategies, this returns the proportion of samples where
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name   | Type                                        | Description         | Default    |
-|--------|---------------------------------------------|---------------------|------------|
-| X      | array-like of shape (n_samples, n_features) | Test features.      | _required_ |
-| y      | array-like of shape (n_samples, n_targets)  | True target values. | _required_ |
+<code>[**X**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_features)]{.parameter-annotation}</code>
+
+:   Test features.
+
+<code>[**y**]{.parameter-name} [:]{.parameter-annotation-sep} [array-like of shape (n_samples, n_targets)]{.parameter-annotation}</code>
+
+:   True target values.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name           | Type   | Description                                          |
-|----------------|--------|------------------------------------------------------|
-| joint_coverage | float  | Proportion of samples where all targets are covered. |
+<code>[**joint_coverage**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation}</code>
+
+:   Proportion of samples where all targets are covered.

@@ -17,19 +17,40 @@ Plot coverage vs alpha with optional interval widths.
 
 ## Parameters {.doc-section .doc-section-parameters}
 
-| Name        | Type                 | Description                                   | Default    |
-|-------------|----------------------|-----------------------------------------------|------------|
-| alphas      | list of float        | Miscoverage levels tested.                    | _required_ |
-| coverages   | list of float        | Empirical coverage for each alpha.            | _required_ |
-| widths      | list of float        | Average interval widths for each alpha.       | `None`     |
-| ax          | matplotlib.axes.Axes | Axes to plot on. If None, creates new figure. | `None`     |
-| show_target | bool                 | Whether to show 1-alpha target line.          | `True`     |
-| title       | str                  | Plot title.                                   | `None`     |
-| figsize     | tuple                | Figure size if creating new figure.           | `(8, 5)`   |
+<code>[**alphas**]{.parameter-name} [:]{.parameter-annotation-sep} [list of float]{.parameter-annotation}</code>
+
+:   Miscoverage levels tested.
+
+<code>[**coverages**]{.parameter-name} [:]{.parameter-annotation-sep} [list of float]{.parameter-annotation}</code>
+
+:   Empirical coverage for each alpha.
+
+<code>[**widths**]{.parameter-name} [:]{.parameter-annotation-sep} [list of float]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Average interval widths for each alpha.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Axes to plot on. If None, creates new figure.
+
+<code>[**show_target**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   Whether to show 1-alpha target line.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Plot title.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [(8, 5)]{.parameter-default}</code>
+
+:   Figure size if creating new figure.
 
 ## Returns {.doc-section .doc-section-returns}
 
-| Name   | Type                     | Description        |
-|--------|--------------------------|--------------------|
-| fig    | matplotlib.figure.Figure | The figure object. |
-| ax     | matplotlib.axes.Axes     | The axes object.   |
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

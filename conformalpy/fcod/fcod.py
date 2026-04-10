@@ -34,7 +34,7 @@ def merge_uncertain_outcomes(fcod_result: dict) -> dict:
     Parameters
     ----------
     fcod_result : dict
-        FCOD result dict, e.g. from :func:`compute_fcod`.
+        FCOD result dict, e.g. from `compute_fcod`.
 
     Returns
     -------

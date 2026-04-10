@@ -35,10 +35,13 @@ accepts a 2-D numpy array and returns p-values for all classes.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name          | Type                | Description                                               | Default    |
-|---------------|---------------------|-----------------------------------------------------------|------------|
-| conf_clf      | ConformalClassifier | A calibrated conformal classifier.                        | _required_ |
-| feature_names | list\[str\]         | Column names expected by the underlying sklearn pipeline. | _required_ |
+<code>[**conf_clf**]{.parameter-name} [:]{.parameter-annotation-sep} [ConformalClassifier]{.parameter-annotation}</code>
+
+:   A calibrated conformal classifier.
+
+<code>[**feature_names**]{.parameter-name} [:]{.parameter-annotation-sep} [list\[str\]]{.parameter-annotation}</code>
+
+:   Column names expected by the underlying sklearn pipeline.
 
 #### Examples {.doc-section .doc-section-examples}
 
@@ -67,12 +70,21 @@ suitable for ``shap.KernelExplainer`` with a small number of features.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name              | Type                | Description                                                              | Default    |
-|-------------------|---------------------|--------------------------------------------------------------------------|------------|
-| conf_clf          | ConformalClassifier | A calibrated conformal classifier.                                       | _required_ |
-| numeric_cols      | list\[str\]         | Names of the numeric features that will be varied.                       | _required_ |
-| all_feature_names | list\[str\]         | All column names expected by the underlying pipeline.                    | _required_ |
-| reference_values  | dict\[str, object\] | Fixed values for non-numeric features (typically mode of training data). | _required_ |
+<code>[**conf_clf**]{.parameter-name} [:]{.parameter-annotation-sep} [ConformalClassifier]{.parameter-annotation}</code>
+
+:   A calibrated conformal classifier.
+
+<code>[**numeric_cols**]{.parameter-name} [:]{.parameter-annotation-sep} [list\[str\]]{.parameter-annotation}</code>
+
+:   Names of the numeric features that will be varied.
+
+<code>[**all_feature_names**]{.parameter-name} [:]{.parameter-annotation-sep} [list\[str\]]{.parameter-annotation}</code>
+
+:   All column names expected by the underlying pipeline.
+
+<code>[**reference_values**]{.parameter-name} [:]{.parameter-annotation-sep} [dict\[str, object\]]{.parameter-annotation}</code>
+
+:   Fixed values for non-numeric features (typically mode of training data).
 
 #### Examples {.doc-section .doc-section-examples}
 
@@ -114,16 +126,19 @@ Works for both binary and multiclass settings:
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name          | Type               | Description                                                                           | Default    |
-|---------------|--------------------|---------------------------------------------------------------------------------------|------------|
-| shap_p_values | list\[np.ndarray\] | List of SHAP value arrays, one per class. Each has shape ``(n_samples, n_features)``. | _required_ |
-| p_values      | np.ndarray         | Actual p-values of shape ``(n_samples, n_classes)``.                                  | _required_ |
+<code>[**shap_p_values**]{.parameter-name} [:]{.parameter-annotation-sep} [list\[np.ndarray\]]{.parameter-annotation}</code>
+
+:   List of SHAP value arrays, one per class. Each has shape ``(n_samples, n_features)``.
+
+<code>[**p_values**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   Actual p-values of shape ``(n_samples, n_classes)``.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type       | Description                                                    |
-|--------|------------|----------------------------------------------------------------|
-|        | np.ndarray | SHAP values for confidence, shape ``(n_samples, n_features)``. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   SHAP values for confidence, shape ``(n_samples, n_features)``.
 
 ### derive_margin_shap { #conformalpy.explainability.derive_margin_shap }
 
@@ -141,20 +156,23 @@ Works for both binary and multiclass settings:
 - **Binary**: ``shap_p_false`` is the single competing class's SHAP values
   (shape ``(n_samples, n_features)``).
 - **Multiclass**: ``shap_p_false`` should be the strongest competitor's SHAP
-  values, extracted per-sample from the 3-D array using :func:`select_class_shap`.
+  values, extracted per-sample from the 3-D array using `select_class_shap`.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name         | Type       | Description                                                                                                                                                                                                                    | Default    |
-|--------------|------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
-| shap_p_true  | np.ndarray | SHAP values for p-value of the true class, shape ``(n_samples, n_features)``.                                                                                                                                                  | _required_ |
-| shap_p_false | np.ndarray | SHAP values for p-value of the competing class, shape ``(n_samples, n_features)``. For multiclass, use :func:`select_class_shap` to build this array by selecting the strongest competitor per sample from the 3-D SHAP array. | _required_ |
+<code>[**shap_p_true**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   SHAP values for p-value of the true class, shape ``(n_samples, n_features)``.
+
+<code>[**shap_p_false**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   SHAP values for p-value of the competing class, shape ``(n_samples, n_features)``. For multiclass, use `select_class_shap` to build this array by selecting the strongest competitor per sample from the 3-D SHAP array.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type       | Description                                                |
-|--------|------------|------------------------------------------------------------|
-|        | np.ndarray | SHAP values for margin, shape ``(n_samples, n_features)``. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   SHAP values for margin, shape ``(n_samples, n_features)``.
 
 ### derive_margin_shap_multiclass { #conformalpy.explainability.derive_margin_shap_multiclass }
 
@@ -170,17 +188,23 @@ SHAP(margin)_j = SHAP(p_true)_j - SHAP(p_best_false)_j
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name           | Type               | Description                                                   | Default    |
-|----------------|--------------------|---------------------------------------------------------------|------------|
-| shap_per_class | list\[np.ndarray\] | SHAP values per class, each of shape (n_samples, n_features). | _required_ |
-| p_values       | np.ndarray         | Actual p-values, shape (n_samples, n_classes).                | _required_ |
-| y_true         | np.ndarray         | True class indices, shape (n_samples,).                       | _required_ |
+<code>[**shap_per_class**]{.parameter-name} [:]{.parameter-annotation-sep} [list\[np.ndarray\]]{.parameter-annotation}</code>
+
+:   SHAP values per class, each of shape (n_samples, n_features).
+
+<code>[**p_values**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   Actual p-values, shape (n_samples, n_classes).
+
+<code>[**y_true**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   True class indices, shape (n_samples,).
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type       | Description                                            |
-|--------|------------|--------------------------------------------------------|
-|        | np.ndarray | SHAP values for margin, shape (n_samples, n_features). |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   SHAP values for margin, shape (n_samples, n_features).
 
 ### select_class_shap { #conformalpy.explainability.select_class_shap }
 
@@ -195,13 +219,16 @@ the slice ``shap_values[i, :, class_indices[i]]``.
 
 #### Parameters {.doc-section .doc-section-parameters}
 
-| Name          | Type       | Description                                                | Default    |
-|---------------|------------|------------------------------------------------------------|------------|
-| shap_values   | np.ndarray | 3-D array of shape ``(n_samples, n_features, n_classes)``. | _required_ |
-| class_indices | np.ndarray | Class index for each sample, shape ``(n_samples,)``.       | _required_ |
+<code>[**shap_values**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   3-D array of shape ``(n_samples, n_features, n_classes)``.
+
+<code>[**class_indices**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   Class index for each sample, shape ``(n_samples,)``.
 
 #### Returns {.doc-section .doc-section-returns}
 
-| Name   | Type       | Description                                     |
-|--------|------------|-------------------------------------------------|
-|        | np.ndarray | 2-D array of shape ``(n_samples, n_features)``. |
+<code>[]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation}</code>
+
+:   2-D array of shape ``(n_samples, n_features)``.

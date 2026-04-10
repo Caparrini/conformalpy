@@ -53,7 +53,7 @@ class ConformalClassifier(BaseEstimator):
         Whether to use Mondrian (class-conditional) conformal prediction.
         If True, separate quantiles are computed for each class, providing
         class-conditional coverage guarantees as introduced by
-        Vovk et al. :cite:`vovk2005algorithmic` (Section 4.1).
+        Vovk et al. [@vovk2005algorithmic] (Section 4.1).
     verbose : int, default=0
         Verbosity level:
         - 0: Silent (default)
@@ -71,23 +71,22 @@ class ConformalClassifier(BaseEstimator):
     The calibration step computes a quantile threshold with finite-sample
     correction:
 
-    .. math::
+    $$
+    \\hat{q} = \\text{Quantile}\\left(s_1, \\dots, s_n;
+    \\frac{\\lceil (n+1)(1-\\alpha) \\rceil}{n}\\right)
+    $$
 
-        \\hat{q} = \\text{Quantile}\\left(s_1, \\dots, s_n;
-        \\frac{\\lceil (n+1)(1-\\alpha) \\rceil}{n}\\right)
-
-    This ensures coverage :math:`P(Y_{n+1} \\in C(X_{n+1})) \\geq 1-\\alpha`
+    This ensures coverage $P(Y_{n+1} \\in C(X_{n+1})) \\geq 1-\\alpha$
     for exchangeable data (Proposition 2.2 in
-    :cite:`vovk2005algorithmic`).
+    [@vovk2005algorithmic]).
 
     References
     ----------
-    .. [1] Vovk, V., Gammerman, A., & Shafer, G. (2005).
-           *Algorithmic Learning in a Random World.* Springer.
-
-    .. [2] Papadopoulos, H., Proedrou, K., Vovk, V., & Gammerman, A. (2002).
-           Inductive Confidence Machines for Regression.
-           *Machine Learning and Applications*, 345--356.
+    1. Vovk, V., Gammerman, A., & Shafer, G. (2005).
+       *Algorithmic Learning in a Random World.* Springer.
+    2. Papadopoulos, H., Proedrou, K., Vovk, V., & Gammerman, A. (2002).
+       Inductive Confidence Machines for Regression.
+       *Machine Learning and Applications*, 345--356.
     """
 
     def __init__(
