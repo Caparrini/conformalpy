@@ -52,7 +52,8 @@ def _collect_docstrings():
                 continue
             fpath = os.path.join(root, fname)
             relpath = os.path.relpath(fpath, os.path.join(PACKAGE_DIR, os.pardir))
-            source = open(fpath).read()
+            with open(fpath) as f:
+                source = f.read()
             try:
                 tree = ast.parse(source)
             except SyntaxError:
