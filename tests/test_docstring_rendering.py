@@ -87,10 +87,6 @@ def test_no_rst_markup_in_docstrings(relpath, name, lineno, docstring):
         if pattern in docstring:
             violations.append(f"  {pattern!r} found — {msg}")
     if RST_FOOTNOTE_RE.search(docstring):
-        violations.append(
-            "  '.. [N]' RST footnote found — use numbered list or [@key] citation"
-        )
+        violations.append("  '.. [N]' RST footnote found — use numbered list or [@key] citation")
     if violations:
-        pytest.fail(
-            f"{relpath}:{lineno} ({name}) has RST markup:\n" + "\n".join(violations)
-        )
+        pytest.fail(f"{relpath}:{lineno} ({name}) has RST markup:\n" + "\n".join(violations))

@@ -267,29 +267,29 @@ class MultiLabelConformalClassifier(BaseEstimator, ClassifierMixin):
 
     def _calibrate_crc(self, losses_matrix: np.ndarray) -> float:
         """
-        CRC calibration (Angelopoulos et al. 2024).
+            CRC calibration (Angelopoulos et al. 2024).
 
-        Solves
+            Solves
 
+            $$
+        \\hat{\\lambda} = \\inf\\Bigl\\{\\lambda \\in \\Lambda :
+        \\tfrac{n}{n+1}\\hat R_n(\\lambda) + \\tfrac{B}{n+1} \\le \\alpha\\Bigr\\},
         $$
-    \\hat{\\lambda} = \\inf\\Bigl\\{\\lambda \\in \\Lambda :
-    \\tfrac{n}{n+1}\\hat R_n(\\lambda) + \\tfrac{B}{n+1} \\le \\alpha\\Bigr\\},
-    $$
 
-        with ``B = 1`` for losses bounded in ``[0, 1]``. With the
-        parameterization here (label ``k`` included iff ``p_k ≥ 1 − λ``),
-        the loss is non-increasing in ``λ``, so the valid set is an
-        upper interval and the infimum is the *smallest* valid grid
-        value (smallest sets that still satisfy the constraint).
+            with ``B = 1`` for losses bounded in ``[0, 1]``. With the
+            parameterization here (label ``k`` included iff ``p_k ≥ 1 − λ``),
+            the loss is non-increasing in ``λ``, so the valid set is an
+            upper interval and the infimum is the *smallest* valid grid
+            value (smallest sets that still satisfy the constraint).
 
-        Parameters
-        ----------
-        losses_matrix : ndarray of shape (n_samples, n_lambda)
+            Parameters
+            ----------
+            losses_matrix : ndarray of shape (n_samples, n_lambda)
 
-        Returns
-        -------
-        float
-            Calibrated lambda.
+            Returns
+            -------
+            float
+                Calibrated lambda.
         """
         n = self.n_calib_
         # Finite-sample correction
