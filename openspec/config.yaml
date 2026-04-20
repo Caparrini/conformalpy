@@ -1,0 +1,57 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+context: |
+  Tech stack: Python 3.10+, scikit-learn, numpy, matplotlib, seaborn, scipy
+  Optional dependencies: PyTorch, TensorFlow/Keras, SHAP, MLflow, CuPy (GPU)
+  Domain: Conformal prediction for uncertainty quantification in machine learning
+  Focus: Operational deployment, visualization, explainability, and rich evaluation metrics
+
+  Code practices:
+  - Follows scikit-learn API conventions for estimators and predictors
+  - Uses ruff for linting (line-length=120, E/W/F/I/UP/B/SIM rules)
+  - pytest for testing with markers: slow, integration, unit
+  - isort for import sorting (conformalpy as first-party)
+  - Type hints encouraged but not strictly enforced
+  - Docstrings follow NumPy/SciPy style
+
+  Testing approach:
+  - Comprehensive test suite covering all modules
+  - Tests validate both functionality and statistical correctness
+  - GPU tests are skipped when CUDA not available
+  - Examples in docs are tested to ensure they work
+
+  Documentation:
+  - Quarto-based docs with quartodoc for API reference
+  - Examples use Jupyter cell format (# %%)
+  - Keep reference docs in sync with code changes
+
+  OpenSpec conventions:
+  - Specs use Gherkin-style scenarios (WHEN/THEN/AND)
+  - Requirements are functional and testable
+  - Specs cover both happy path and error conditions
+  - Archive changes when implementation is complete and tested
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+rules:
+  spec:
+    - Start with clear Purpose section explaining what the module/component does
+    - Use Gherkin-style scenarios (WHEN/THEN/AND) for requirements
+    - Cover both success and error cases
+    - Requirements should be testable and verifiable
+    - Include integration points with other modules
+  proposal:
+    - Keep proposals focused and actionable
+    - Include rationale and expected benefits
+    - Consider implementation complexity and testing requirements
+  design:
+    - Reference existing sklearn patterns where applicable
+    - Consider runtime alpha changes (changing confidence without recalibration)
+    - Include visualization and evaluation components
+  tasks:
+    - Break into chunks of max 2-4 hours
+    - Include testing and validation steps
+    - Consider documentation updates
