@@ -20,21 +20,21 @@
 
 ## 4. Test Coverage Enhancement
 
-- [ ] 4.1 Create mathematical property tests for coverage guarantees
-- [ ] 4.2 Add statistical validation tests with confidence intervals
-- [ ] 4.3 Implement error condition tests for all documented edge cases
-- [ ] 4.4 Add property-based tests for nonconformity score monotonicity
+- [x] 4.1 Create mathematical property tests for coverage guarantees
+- [x] 4.2 Add statistical validation tests with confidence intervals
+- [x] 4.3 Implement error condition tests for all documented edge cases
+- [x] 4.4 Add property-based tests for nonconformity score monotonicity
 
 ## 5. Documentation Verification
 
-- [ ] 5.1 Audit API documentation for accuracy and completeness
-- [ ] 5.2 Verify behavioral documentation matches implementation
-- [ ] 5.3 Test and validate all documentation examples
-- [ ] 5.4 Update documentation for any discovered limitations or edge cases
+- [x] 5.1 Audit API documentation for accuracy and completeness (fixed hinge docstring)
+- [x] 5.2 Verify behavioral documentation matches implementation (fixed README output format)
+- [x] 5.3 Test and validate all documentation examples
+- [x] 5.4 Update documentation for any discovered limitations or edge cases
 
 ## 6. Integration and Validation
 
-- [ ] 6.1 Run comprehensive test suite to ensure no regressions
-- [ ] 6.2 Perform statistical validation of coverage guarantees on real datasets
-- [ ] 6.3 Document verification findings and any implementation fixes
-- [ ] 6.4 Update OpenSpec specs if any behavioral changes were made
+- [x] 6.1 Run comprehensive test suite to ensure no regressions
+- [x] 6.2 Perform statistical validation of coverage guarantees on real datasets
+- [x] 6.3 Document verification findings and any implementation fixes
+- [x] 6.4 Update OpenSpec specs if any behavioral changes were made

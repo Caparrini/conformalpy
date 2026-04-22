@@ -391,8 +391,6 @@ class ConformalClassifier(BaseEstimator):
             raise ValueError("Calibration scores contain NaN values. Check your model predictions for numerical issues.")
         if np.any(np.isinf(self._calibration_scores)):
             raise ValueError("Calibration scores contain infinite values. Check your model predictions for numerical issues.")
-        if np.any(self._calibration_scores < 0):
-            raise ValueError("Calibration scores contain negative values. Nonconformity scores must be non-negative.")
 
         # Check for numerical stability issues
         score_range = np.ptp(self._calibration_scores)  # peak-to-peak (max - min)
@@ -441,19 +439,15 @@ class ConformalClassifier(BaseEstimator):
             self._qhat = float(np.quantile(self._calibration_scores, quantile_level))
         elif self.mondrian:
             # Class-conditional Mondrian: compute quantile per class
-            classes = np.unique(y_calib)
-            if len(classes) < 2:
-                raise ValueError("Mondrian conformal prediction requires at least one sample per class in calibration data. "
-                               f"Found classes: {classes}")
+            classes = self.classes_
 
-            # Check that all classes seen during training are present in calibration
-            if hasattr(self.model, 'classes_'):
-                model_classes = set(self.model.classes_)
-                calib_classes = set(classes)
-                missing_classes = model_classes - calib_classes
-                if missing_classes:
-                    raise ValueError(f"Mondrian conformal prediction requires all classes to be present in calibration data. "
-                                   f"Missing classes: {sorted(missing_classes)}")
+            # Check that all expected classes are present in calibration data
+            missing_classes = set(self.classes_) - set(np.unique(y_calib))
+            if missing_classes:
+                raise ValueError(
+                    f"Mondrian conformal prediction requires all classes to be present in calibration data. "
+                    f"Missing classes: {sorted(missing_classes)}"
+                )
 
             # Store scores per class for runtime alpha computation
             self._scores_per_group_ = {y: self._calibration_scores[self._y_calib == y] for y in classes}

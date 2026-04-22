@@ -224,7 +224,7 @@ def hinge_nonconformity(y_true, y_prob):
     ... ])
     >>> scores = hinge_nonconformity(y_true, y_prob)
     >>> scores
-    array([-0.5, -0.6,  0. ])
+    array([-0.5, -0.7,  0.2])
     """
     y_true, y_prob, _ = _validate_inputs(y_true, y_prob)
 

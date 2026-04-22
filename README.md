@@ -63,7 +63,7 @@ conformal.calibrate(X_calib, y_calib)
 
 # Get prediction sets
 prediction_sets = conformal.predict(X_test)
-# Example output: [{0}, {1, 2}, {2}, ...]
+# Example output: [[0], [1, 2], [2], ...] (lists of class indices)
 
 # Runtime alpha: get sets at different confidence levels without recalibration
 sets_95 = conformal.predict(X_test, alpha=0.05)  # 95% coverage
