@@ -305,3 +305,6 @@ mlflow.db
 mlruns/
 docs/examples/production/mlflow.db
 docs/examples/production/mlruns/
+
+# Allow openspec files to be tracked
+!openspec/**

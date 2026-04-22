@@ -146,6 +146,16 @@ def lac_nonconformity(y_true, y_prob):
     """
     y_true, y_prob, _ = _validate_inputs(y_true, y_prob)
 
+    # Check for NaN or inf values in probabilities
+    if np.any(np.isnan(y_prob)):
+        raise ValueError("Model probabilities contain NaN values. Check your model for numerical issues.")
+    if np.any(np.isinf(y_prob)):
+        raise ValueError("Model probabilities contain infinite values. Check your model for numerical issues.")
+
+    # Check that probabilities are non-negative
+    if np.any(y_prob < 0):
+        raise ValueError("Model probabilities contain negative values. Probabilities must be non-negative.")
+
     # Compute the predicted probability for the true class
     true_class_probs = y_prob[np.arange(len(y_true)), y_true]
 

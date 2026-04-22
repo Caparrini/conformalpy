@@ -386,6 +386,31 @@ class ConformalClassifier(BaseEstimator):
         if len(y_calib) != len(self._calibration_scores):
             raise ValueError("Calibration scores must match the number of calibration labels.")
 
+        # Validate calibration scores for numerical issues
+        if np.any(np.isnan(self._calibration_scores)):
+            raise ValueError("Calibration scores contain NaN values. Check your model predictions for numerical issues.")
+        if np.any(np.isinf(self._calibration_scores)):
+            raise ValueError("Calibration scores contain infinite values. Check your model predictions for numerical issues.")
+        if np.any(self._calibration_scores < 0):
+            raise ValueError("Calibration scores contain negative values. Nonconformity scores must be non-negative.")
+
+        # Check for numerical stability issues
+        score_range = np.ptp(self._calibration_scores)  # peak-to-peak (max - min)
+        if score_range > 1e6:
+            warnings.warn(
+                f"Calibration scores have a very large range ({score_range:.2e}). "
+                "This may indicate numerical instability in your nonconformity function.",
+                stacklevel=2,
+            )
+
+        # Check for potential quantile computation issues
+        n_scores = len(self._calibration_scores)
+        if n_scores < 5:
+            warnings.warn(
+                f"Very small calibration set (n={n_scores}). Quantile estimates may be unreliable.",
+                stacklevel=2,
+            )
+
         # Compute the quantile for the significance level
         # Use finite-sample correction: ceil((n+1)(1-α))/n for coverage guarantee
         if groups is not None:
@@ -403,6 +428,11 @@ class ConformalClassifier(BaseEstimator):
                 n_g = len(scores_g)
                 quantile_level_g = np.ceil((n_g + 1) * (1 - self.alpha)) / n_g
                 quantile_level_g = min(quantile_level_g, 1.0)
+
+                # Validate quantile level
+                if not (0 <= quantile_level_g <= 1):
+                    raise ValueError(f"Computed quantile level {quantile_level_g} for group {g} is invalid.")
+
                 self.qhat_per_group_[g] = float(np.quantile(scores_g, quantile_level_g))
             # Also compute global qhat as fallback for unseen groups
             n_cal = len(self._calibration_scores)
@@ -412,6 +442,19 @@ class ConformalClassifier(BaseEstimator):
         elif self.mondrian:
             # Class-conditional Mondrian: compute quantile per class
             classes = np.unique(y_calib)
+            if len(classes) < 2:
+                raise ValueError("Mondrian conformal prediction requires at least one sample per class in calibration data. "
+                               f"Found classes: {classes}")
+
+            # Check that all classes seen during training are present in calibration
+            if hasattr(self.model, 'classes_'):
+                model_classes = set(self.model.classes_)
+                calib_classes = set(classes)
+                missing_classes = model_classes - calib_classes
+                if missing_classes:
+                    raise ValueError(f"Mondrian conformal prediction requires all classes to be present in calibration data. "
+                                   f"Missing classes: {sorted(missing_classes)}")
+
             # Store scores per class for runtime alpha computation
             self._scores_per_group_ = {y: self._calibration_scores[self._y_calib == y] for y in classes}
             self._qhat = {}
@@ -432,6 +475,11 @@ class ConformalClassifier(BaseEstimator):
                 # Finite-sample correction per class
                 quantile_level_y = np.ceil((n_y + 1) * (1 - self.alpha)) / n_y
                 quantile_level_y = min(quantile_level_y, 1.0)
+
+                # Validate quantile level
+                if not (0 <= quantile_level_y <= 1):
+                    raise ValueError(f"Computed quantile level {quantile_level_y} for class {y} is invalid.")
+
                 self._qhat[y] = float(np.quantile(scores_y, quantile_level_y))
             # For backward compatibility, also set qhat_per_group_ pointing to classes
             self.qhat_per_group_ = self._qhat
@@ -441,6 +489,11 @@ class ConformalClassifier(BaseEstimator):
             n_cal = len(self._calibration_scores)
             quantile_level = np.ceil((n_cal + 1) * (1 - self.alpha)) / n_cal
             quantile_level = min(quantile_level, 1.0)
+
+            # Validate quantile level
+            if not (0 <= quantile_level <= 1):
+                raise ValueError(f"Computed quantile level {quantile_level} is invalid.")
+
             self._qhat = float(np.quantile(self._calibration_scores, quantile_level))
 
         # Store qhat_ as public attribute (sklearn convention)
@@ -509,6 +562,11 @@ class ConformalClassifier(BaseEstimator):
         quantile_level = np.ceil((n_cal + 1) * (1 - alpha)) / n_cal
         quantile_level = min(quantile_level, 1.0)
 
+        # Validate quantile level
+        if not (0 <= quantile_level <= 1):
+            raise ValueError(f"Computed quantile level {quantile_level} is outside valid range [0, 1]. "
+                           f"This may indicate numerical issues with alpha={alpha} and n_cal={n_cal}.")
+
         if groups is not None and hasattr(self, "_scores_per_group_"):
             # Flexible Mondrian: recompute per-group qhats
             qhat_dict = {}
@@ -516,6 +574,11 @@ class ConformalClassifier(BaseEstimator):
                 n_g = len(scores)
                 level = np.ceil((n_g + 1) * (1 - alpha)) / n_g
                 level = min(level, 1.0)
+
+                # Validate per-group quantile level
+                if not (0 <= level <= 1):
+                    raise ValueError(f"Computed quantile level {level} for group {group} is outside valid range [0, 1].")
+
                 qhat_dict[group] = float(np.quantile(scores, level))
             return qhat_dict
         elif self.mondrian and hasattr(self, "_scores_per_group_"):
@@ -525,6 +588,11 @@ class ConformalClassifier(BaseEstimator):
                 n_c = len(scores)
                 level = np.ceil((n_c + 1) * (1 - alpha)) / n_c
                 level = min(level, 1.0)
+
+                # Validate per-class quantile level
+                if not (0 <= level <= 1):
+                    raise ValueError(f"Computed quantile level {level} for class {cls} is outside valid range [0, 1].")
+
                 qhat_dict[cls] = float(np.quantile(scores, level))
             return qhat_dict
         else:
