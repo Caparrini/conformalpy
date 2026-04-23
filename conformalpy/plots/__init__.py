@@ -35,6 +35,17 @@ from .regression import (
     plot_prediction_intervals,
     plot_residuals_vs_intervals,
 )
+# Re-export items from _outcomes_taxonomy for public API
+from ._outcomes_taxonomy import (
+    OUTCOME_COLORS,
+    OUTCOME_COLORS_BY_CLASS,
+    OUTCOME_LABELS,
+    OUTCOME_LABELS_SHORT,
+    CLASS_HATCH_PATTERNS,
+    classify_prediction_set,
+    BINARY_KEYS,
+    MULTICLASS_KEYS,
+)
 
 __all__ = [
     # Classification/coverage plots
@@ -61,4 +72,13 @@ __all__ = [
     "plot_interval_widths",
     "plot_coverage_by_alpha",
     "plot_residuals_vs_intervals",
+    # Taxonomy and helpers (public API)
+    "OUTCOME_COLORS",
+    "OUTCOME_COLORS_BY_CLASS",
+    "OUTCOME_LABELS",
+    "OUTCOME_LABELS_SHORT",
+    "CLASS_HATCH_PATTERNS",
+    "classify_prediction_set",
+    "BINARY_KEYS",
+    "MULTICLASS_KEYS",
 ]
