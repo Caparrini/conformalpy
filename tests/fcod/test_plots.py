@@ -18,6 +18,10 @@ from conformalpy.fcod.plots import (
     plot_stacked_fcod,
     plot_stacked_fcod_by_class,
     plot_stacked_fcod_paired,
+    plot_model_comparison_fcod,
+    plot_multi_feature_fcod,
+    plot_interaction_fcod,
+    plot_uncertainty_zones,
 )
 
 
@@ -766,4 +770,66 @@ class TestStackedWithMergedOutcomes:
         legend_texts = [t.get_text() for t in ax.get_legend().get_texts()]
         assert "TS" in legend_texts
         assert "TS0" not in legend_texts
+        plt.close("all")
+
+
+class TestUntestedFcodPlots:
+    """Smoke tests for the 4 currently untested FCOD plot functions."""
+
+    def test_plot_model_comparison_fcod(self, sample_fcod_result):
+        """plot_model_comparison_fcod runs without error and returns Axes."""
+        # Create two mock model results
+        fcod_results = {
+            "ModelA": sample_fcod_result,
+            "ModelB": sample_fcod_result,  # same data for simplicity
+        }
+        ax = plot_model_comparison_fcod(fcod_results, outcome="SC")
+        assert ax is not None
+        assert hasattr(ax, "plot")  # basic Axes check
+        plt.close("all")
+
+    def test_plot_multi_feature_fcod(self, sample_fcod_result):
+        """plot_multi_feature_fcod runs without error and returns Figure."""
+        # Create two mock feature results
+        fcod_results = {
+            "feature_a": sample_fcod_result,
+            "feature_b": sample_fcod_result,  # same data for simplicity
+        }
+        fig = plot_multi_feature_fcod(fcod_results)
+        assert fig is not None
+        assert hasattr(fig, "axes")  # basic Figure check
+        plt.close("all")
+
+    def test_plot_interaction_fcod(self, sample_fcod_result):
+        """plot_interaction_fcod runs without error and returns Axes."""
+        # Create a mock interaction result with the expected structure
+        # Based on the function, it needs grid1, grid2, and values
+        import numpy as np
+        grid1 = np.array([0, 1])  # Two values for first feature
+        grid2 = np.array([0, 1])  # Two values for second feature
+        # Values should be a 2D array matching the grid shape
+        values = np.array([
+            [0.5, 0.4],  # [ (0,0), (0,1) ]
+            [0.3, 0.2]   # [ (1,0), (1,1) ]
+        ])
+        interaction_result = {
+            "grid1": grid1,
+            "grid2": grid2,
+            "values": values,
+            "outcome": "SC"  # optional
+        }
+        ax = plot_interaction_fcod(interaction_result)
+        assert ax is not None
+        assert hasattr(ax, "imshow")  # basic Axes check for heatmap
+        plt.close("all")
+
+    def test_plot_uncertainty_zones(self, sample_fcod_result):
+        """plot_uncertainty_zones runs without error and returns Axes."""
+        # Add threshold keys to the sample result
+        fcod_with_thresholds = dict(sample_fcod_result)
+        fcod_with_thresholds["safe_threshold"] = 0.5
+        fcod_with_thresholds["uncertain_threshold"] = 0.3
+        ax = plot_uncertainty_zones(fcod_with_thresholds)
+        assert ax is not None
+        assert hasattr(ax, "fill_between")  # basic Axes check for zone shading
         plt.close("all")
