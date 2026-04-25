@@ -6,28 +6,29 @@ These tests verify that the implementations match reference mathematical formula
 and maintain statistical guarantees.
 """
 
+import unittest
+
 import numpy as np
 import pytest
-import unittest
 from sklearn.datasets import make_classification
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 
 from conformalpy.classifier.conformal_classifier import ConformalClassifier
 from conformalpy.nonconformity.classification import (
-    lac_nonconformity,
-    hinge_nonconformity,
     aps_nonconformity,
+    hinge_nonconformity,
+    lac_nonconformity,
     raps_nonconformity,
     saps_nonconformity,
 )
 from conformalpy.utils import (
-    reference_lac_nonconformity,
     reference_hinge_nonconformity,
+    reference_lac_nonconformity,
     reference_quantile_with_finite_sample_correction,
+    statistical_coverage_test,
     validate_nonconformity_scores,
     validate_quantile_computation,
-    statistical_coverage_test,
 )
 
 
@@ -133,7 +134,7 @@ class TestQuantileComputationVerification:
     def test_quantile_finite_sample_correction(self):
         """Test quantile computation matches reference implementation."""
         np.random.seed(42)
-        scores = np.random.exponential(1.0, size=100)
+        np.random.exponential(1.0, size=100)
         alpha = 0.1
 
         # Test various conformal classifiers
@@ -254,7 +255,7 @@ class TestPredictionSetConstructionVerification(unittest.TestCase):
         # Test prediction on a few examples
         test_probs = clf.model.predict_proba(X_test_final[:5])
 
-        for i, (probs, true_label) in enumerate(zip(test_probs, y_test_final[:5])):
+        for i, (probs, _) in enumerate(zip(test_probs, y_test_final[:5])):
             # Prediction set should include all classes where score <= qhat
             pred_set = clf.predict(X_test_final[i:i+1])[0]
 
@@ -529,7 +530,7 @@ class TestErrorHandlingAudit(unittest.TestCase):
             # Check if scores contain NaN
             has_nan_scores = np.any(np.isnan(clf._calibration_scores))
             if has_nan_scores:
-                print(f"Warning: NaN in calibration features produced NaN scores")
+                print("Warning: NaN in calibration features produced NaN scores")
         except Exception as e:
             # Expected behavior - should raise an error
             assert isinstance(e, (ValueError, RuntimeError)), f"Expected ValueError or RuntimeError, got {type(e)}"
@@ -555,7 +556,7 @@ class TestErrorHandlingAudit(unittest.TestCase):
             assert hasattr(clf, '_calibration_scores'), "Calibration should complete with inf in features"
             has_inf_scores = np.any(np.isinf(clf._calibration_scores))
             if has_inf_scores:
-                print(f"Warning: inf in calibration features produced inf scores")
+                print("Warning: inf in calibration features produced inf scores")
         except Exception as e:
             assert isinstance(e, (ValueError, RuntimeError)), f"Expected ValueError or RuntimeError, got {type(e)}"
 
@@ -743,7 +744,7 @@ class TestInsufficientCalibrationData(unittest.TestCase):
         )
 
         # Create groups where each group has only one class
-        groups = np.where(y_test == 0, 'group_0', 'group_1')[:10]
+        np.where(y_test == 0, 'group_0', 'group_1')[:10]
         X_calib = X_test[:10]
         y_calib = y_test[:10]
 
@@ -1062,7 +1063,6 @@ class TestNonconformityScoreMonotonicity:
     def test_hinge_can_be_negative(self):
         """Test that hinge scores can be negative when true class has highest probability."""
         np.random.seed(42)
-        n_classes = 3
 
         # True class has highest probability
         probs = np.array([
@@ -1152,11 +1152,10 @@ class TestNonconformityScoreMonotonicity:
     def test_aps_monotonicity_rank(self):
         """Test that APS scores tend to be higher for lower-ranked true classes."""
         np.random.seed(42)
-        n_classes = 4
 
         # All samples have same probability distribution, but different true class ranks
         base_probs = np.array([0.5, 0.3, 0.15, 0.05])  # High confidence in class 0
-        
+
         # True class at rank 1 (highest prob)
         probs_rank1 = np.tile(base_probs, (3, 1))
         y_true_rank1 = np.array([0, 0, 0])
@@ -1174,7 +1173,6 @@ class TestNonconformityScoreMonotonicity:
     def test_raps_score_unbounded(self):
         """Test RAPS scores can exceed 1 due to regularization penalty."""
         np.random.seed(42)
-        n_classes = 5
 
         # Create case where true class is very low-ranked
         probs = np.array([

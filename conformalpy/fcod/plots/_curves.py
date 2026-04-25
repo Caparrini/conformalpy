@@ -106,6 +106,20 @@ def plot_fcod(
         The figure object.
     ax : matplotlib.axes.Axes
         The main axes object.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from conformalpy.fcod import compute_fcod
+    >>> from conformalpy.fcod.plots import plot_fcod
+    >>> # Generate synthetic data
+    >>> X_test = np.random.randn(100, 1)
+    >>> prediction_sets = [{0, 1} if x > 0 else {0} for x in X_test.flatten()]
+    >>> y_true = [0 if x > 0 else 1 for x in X_test.flatten()]
+    >>> # Compute FCOD
+    >>> fcod = compute_fcod(X_test.flatten(), prediction_sets, y_true, n_grid=10)
+    >>> # Plot
+    >>> fig, ax = plot_fcod(fcod, xlabel="Feature Value")
     """
     if show_density and feature_values is None:
         raise ValueError("feature_values must be provided when show_density=True")

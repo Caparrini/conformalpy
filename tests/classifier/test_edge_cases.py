@@ -154,22 +154,19 @@ class TestMondrianEdgeCases:
     """Tests for Mondrian mode edge cases."""
 
     def test_mondrian_single_class_raises(self, fitted_model):
-        """Mondrian with missing classes should work but warn for small classes."""
+        """Mondrian with missing classes should raise ValueError."""
         clf = ConformalClassifier(
             model=fitted_model,
             alpha=0.1,
             nonconformity_function=lac_nonconformity,
             mondrian=True,
         )
-        # Only class 0 present
+        # Only class 0 present - should raise ValueError for missing classes
         X = np.random.randn(5, 10)
         y = np.array([0, 0, 0, 0, 0])
 
-        with warnings.catch_warnings(record=True):
-            warnings.simplefilter("always")
+        with pytest.raises(ValueError, match="Mondrian conformal prediction requires all classes"):
             clf.calibrate(X, y)
-
-        assert isinstance(clf.qhat_, dict)
 
     def test_mondrian_small_class_warns(self, fitted_model):
         """Mondrian with < 10 samples in a class should warn."""

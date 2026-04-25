@@ -6,9 +6,6 @@ code duplication in fcod/plots.py and plots/*.py.
 
 from __future__ import annotations
 
-from typing import Optional, Tuple, Union
-
-import numpy as np
 from matplotlib import pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
@@ -16,24 +13,22 @@ from matplotlib.gridspec import GridSpec
 
 
 def get_or_create_axes(
-    ax: Optional[Axes] = None, 
-    figsize: Tuple[float, float] = (6, 4)
-) -> Tuple[Figure, Axes]:
+    ax: Axes | None = None,
+    figsize: tuple[float, float] = (6, 4)
+) -> tuple[Figure, Axes]:
     """Get the provided axes or create a new figure and axes.
 
     Parameters
     ----------
-    ax : matplotlib.axes.Axes, optional
-        The axes to use. If None, a new figure and axes are created.
-    figsize : tuple of float, default=(6, 4)
-        The figure size (width, height) in inches if a new figure is created.
+    ax : Axes | None, optional
+        Existing axes to use. If None, new axes will be created.
+    figsize : tuple[float, float], default (6, 4)
+        Figure size if creating new axes.
 
     Returns
     -------
-    fig : matplotlib.figure.Figure
-        The figure object.
-    ax : matplotlib.axes.Axes
-        The axes object.
+    tuple[Figure, Axes]
+        Figure and axes objects.
     """
     if ax is None:
         fig, ax = plt.subplots(figsize=figsize)
@@ -43,62 +38,60 @@ def get_or_create_axes(
 
 
 def make_density_gridspec(
-    fig: Figure, 
-    density_height: Union[float, int], 
-    std_height: Optional[Union[float, int]] = None
+    fig: Figure,
+    density_height: float | int,
+    std_height: float | int | None = None
 ) -> GridSpec:
     """Create a gridspec for plots with a density panel.
 
     Parameters
     ----------
-    fig : matplotlib.figure.Figure
-        The figure to add the gridspec to.
-    density_height : float or int
-        Height of the density panel (typically 1-3).
-    std_height : float or int, optional
-        Height of the standard panel. If None, uses the remaining space.
+    fig : Figure
+        Figure to add gridspec to.
+    density_height : float | int
+        Height ratio for the density panel.
+    std_height : float | int | None, optional
+        Height ratio for the standard panel. If None, uses 1.0.
 
     Returns
     -------
-    gridspec : matplotlib.gridspec.GridSpec
-        A gridspec with two rows: density panel and standard panel.
+    GridSpec
+        Configured gridspec object.
     """
-    if std_height is None:
-        # Use the remaining vertical space
-        height_ratios = [density_height, 1]
-    else:
-        height_ratios = [density_height, std_height]
-    
-    return fig.add_gridspec(2, 1, height_ratios=height_ratios, hspace=0.1)
+    std_height = std_height or 1.0
+    gs = fig.add_gridspec(
+        2, 1, height_ratios=[density_height, std_height], hspace=0.05
+    )
+    return gs
 
 
 def apply_common_labels(
     ax: Axes,
-    xlabel: Optional[str] = None,
-    ylabel: Optional[str] = None,
-    title: Optional[str] = None,
-    legend_loc: Optional[str] = None,
+    xlabel: str | None = None,
+    ylabel: str | None = None,
+    title: str | None = None,
+    legend_loc: str | None = None,
 ) -> None:
     """Apply common labels and formatting to an axes.
 
     Parameters
     ----------
-    ax : matplotlib.axes.Axes
-        The axes to format.
-    xlabel : str, optional
-        The x-axis label.
-    ylabel : str, optional
-        The y-axis label.
-    title : str, optional
-        The plot title.
-    legend_loc : str, optional
-        The legend location. If provided, the legend is drawn at this location.
+    ax : Axes
+        Axes to format.
+    xlabel : str | None, optional
+        X-axis label.
+    ylabel : str | None, optional
+        Y-axis label.
+    title : str | None, optional
+        Plot title.
+    legend_loc : str | None, optional
+        Legend location.
     """
-    if xlabel is not None:
+    if xlabel:
         ax.set_xlabel(xlabel)
-    if ylabel is not None:
+    if ylabel:
         ax.set_ylabel(ylabel)
-    if title is not None:
+    if title:
         ax.set_title(title)
-    if legend_loc is not None:
+    if legend_loc:
         ax.legend(loc=legend_loc)

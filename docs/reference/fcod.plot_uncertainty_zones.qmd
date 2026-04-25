@@ -1,0 +1,70 @@
+# fcod.plot_uncertainty_zones { #conformalpy.fcod.plot_uncertainty_zones }
+
+```python
+fcod.plot_uncertainty_zones(
+    fcod_result,
+    *,
+    ax=None,
+    safe_threshold=0.7,
+    uncertain_threshold=0.3,
+    colors=None,
+    xlabel=None,
+    title=None,
+    figsize=None,
+)
+```
+
+Visualize decision zones based on outcome FCODs.
+
+Shows regions where the model is confident (high SC), uncertain
+(high TS0+TS1), or problematic (high SI).
+
+## Parameters {.doc-section .doc-section-parameters}
+
+<code>[**fcod_result**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation}</code>
+
+:   Result from compute_fcod with CI.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Axes to plot on.
+
+<code>[**safe_threshold**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.7]{.parameter-default}</code>
+
+:   SC proportion above which region is considered "safe".
+
+<code>[**uncertain_threshold**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.3]{.parameter-default}</code>
+
+:   TS0+TS1 proportion above which region is "uncertain".
+
+<code>[**colors**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Colors for zones: {"safe": ..., "uncertain": ..., "problematic": ...}
+
+<code>[**xlabel**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   X-axis label.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Plot title.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple of float]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Figure size.
+
+## Returns {.doc-section .doc-section-returns}
+
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.
+
+## Raises {.doc-section .doc-section-raises}
+
+<code>[:]{.parameter-annotation-sep} [ValueError]{.parameter-annotation}</code>
+
+:   If safe_threshold < uncertain_threshold.

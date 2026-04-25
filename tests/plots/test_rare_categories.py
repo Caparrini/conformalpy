@@ -29,7 +29,7 @@ def test_collapse_rare_categories_both_combined():
     counts = pd.Series([10, 8, 5, 3, 2, 1], index=['A', 'B', 'C', 'D', 'E', 'F'])
     # top_n=2 keeps A,B; min_count=4 keeps A,B,C (since C=5>=4); combined should be A,B,C
     result = collapse_rare_categories(counts, top_n=2, min_count=4)
-    expected = ['A', 'B', 'C', 'Other']  # Wait, let's think: top_n=2 gives A,B; min_count=4 gives A,B,C; 
+    expected = ['A', 'B', 'C', 'Other']  # Wait, let's think: top_n=2 gives A,B; min_count=4 gives A,B,C;
     # Actually, we apply min_count first, then top_n. So:
     # Start: [10,8,5,3,2,1]
     # After min_count=4: [10,8,5] (A,B,C)
@@ -47,7 +47,7 @@ def test_collapse_rare_categories_sort_by_name():
     # Sorted by name descending: gamma, delta, beta, alpha
     expected = ['gamma', 'delta', 'beta', 'alpha']
     assert result == expected
-    
+
     # Sort by name ascending
     result = collapse_rare_categories(counts, sort_by='name', ascending=True)
     # Sorted by name ascending: alpha, beta, delta, gamma
@@ -62,7 +62,7 @@ def test_collapse_rare_categories_sort_by_count():
     result = collapse_rare_categories(counts, sort_by='count', ascending=False)
     expected = ['A', 'B', 'C', 'D']  # Already sorted descending
     assert result == expected
-    
+
     # Sort by count ascending
     result = collapse_rare_categories(counts, sort_by='count', ascending=True)
     expected = ['D', 'C', 'B', 'A']  # Ascending order
@@ -91,7 +91,7 @@ def test_collapse_rare_categories_all_collapsed():
     result = collapse_rare_categories(counts, top_n=0)  # Keep top 0
     expected = ['Other']  # Everything collapsed
     assert result == expected
-    
+
     result = collapse_rare_categories(counts, min_count=2)  # Keep only those with count >= 2
     expected = ['Other']  # All have count=1 < 2
     assert result == expected

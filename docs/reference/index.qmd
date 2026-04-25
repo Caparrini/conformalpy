@@ -78,6 +78,18 @@ Feature-Conditioned Outcome Distributions
 | | |
 | --- | --- |
 | [fcod](fcod.qmd#conformalpy.fcod) | Feature-Conditioned Outcome Distribution (FCOD) for conformal prediction. |
+| [fcod.plot_fcod](fcod.plot_fcod.qmd#conformalpy.fcod.plot_fcod) | Plot FCOD curves for a single feature. |
+| [fcod.plot_stacked_fcod](fcod.plot_stacked_fcod.qmd#conformalpy.fcod.plot_stacked_fcod) | Plot stacked area chart of outcome FCODs. |
+| [fcod.plot_model_comparison_fcod](fcod.plot_model_comparison_fcod.qmd#conformalpy.fcod.plot_model_comparison_fcod) | Compare FCODs from multiple models for a single outcome. |
+| [fcod.plot_multi_feature_fcod](fcod.plot_multi_feature_fcod.qmd#conformalpy.fcod.plot_multi_feature_fcod) | Create a grid of FCOD plots for multiple features. |
+| [fcod.plot_interaction_fcod](fcod.plot_interaction_fcod.qmd#conformalpy.fcod.plot_interaction_fcod) | Plot 2D interaction FCOD as a heatmap. |
+| [fcod.plot_uncertainty_zones](fcod.plot_uncertainty_zones.qmd#conformalpy.fcod.plot_uncertainty_zones) | Visualize decision zones based on outcome FCODs. |
+| [fcod.plot_fcod](fcod.plot_fcod.qmd#conformalpy.fcod.plot_fcod) | Plot FCOD curves for a single feature. |
+| [fcod.plot_stacked_fcod](fcod.plot_stacked_fcod.qmd#conformalpy.fcod.plot_stacked_fcod) | Plot stacked area chart of outcome FCODs. |
+| [fcod.plot_model_comparison_fcod](fcod.plot_model_comparison_fcod.qmd#conformalpy.fcod.plot_model_comparison_fcod) | Compare FCODs from multiple models for a single outcome. |
+| [fcod.plot_multi_feature_fcod](fcod.plot_multi_feature_fcod.qmd#conformalpy.fcod.plot_multi_feature_fcod) | Create a grid of FCOD plots for multiple features. |
+| [fcod.plot_interaction_fcod](fcod.plot_interaction_fcod.qmd#conformalpy.fcod.plot_interaction_fcod) | Plot 2D interaction FCOD as a heatmap. |
+| [fcod.plot_uncertainty_zones](fcod.plot_uncertainty_zones.qmd#conformalpy.fcod.plot_uncertainty_zones) | Visualize decision zones based on outcome FCODs. |
 
 ## Operational Framework
 
@@ -124,15 +136,11 @@ Visualization utilities
 | [plots.plot_nonconformity_scores](plots.plot_nonconformity_scores.qmd#conformalpy.plots.plot_nonconformity_scores) | Plot nonconformity scores for calibration and test sets, highlighting class and q̂ threshold. |
 | [plots.plot_conformal_coverage_vs_confidence](plots.plot_conformal_coverage_vs_confidence.qmd#conformalpy.plots.plot_conformal_coverage_vs_confidence) | Plot coverage and uncertainty metrics for conformal prediction using a stacked area chart. |
 | [plots.plot_conformal_coverage_by_class](plots.plot_conformal_coverage_by_class.qmd#conformalpy.plots.plot_conformal_coverage_by_class) | Plot coverage and prediction set types broken down by true class. |
-| [plots.plot_balanced_conformal_coverage](plots.plot_balanced_conformal_coverage.qmd#conformalpy.plots.plot_balanced_conformal_coverage) | Plot class-balanced coverage and prediction set types. |
-| [plots.plot_conformal_by_true_class](plots.plot_conformal_by_true_class.qmd#conformalpy.plots.plot_conformal_by_true_class) | Plot conformal prediction outcomes as small multiples, one panel per true class. |
 | [plots.plot_prediction_set_profiles_by_feature](plots.plot_prediction_set_profiles_by_feature.qmd#conformalpy.plots.plot_prediction_set_profiles_by_feature) | Plot the percentage of prediction set types by binned values of a feature. |
 | [plots.plot_prediction_set_profiles_by_category](plots.plot_prediction_set_profiles_by_category.qmd#conformalpy.plots.plot_prediction_set_profiles_by_category) | Plot distribution of prediction set types per category. |
 | [plots.plot_prediction_set_profiles_split_by_true](plots.plot_prediction_set_profiles_split_by_true.qmd#conformalpy.plots.plot_prediction_set_profiles_split_by_true) | Plot prediction set profiles by category, with separate subplots for each true label. |
 | [plots.plot_prediction_profiles_by_feature_class](plots.plot_prediction_profiles_by_feature_class.qmd#conformalpy.plots.plot_prediction_profiles_by_feature_class) | Plot prediction set profiles by feature bins, split by predicted or true class. |
 | [plots.plot_singleton_confusion_matrix](plots.plot_singleton_confusion_matrix.qmd#conformalpy.plots.plot_singleton_confusion_matrix) | Plot visualization of singleton prediction confusion matrix. |
-| [plots.plot_outcome_distribution_by_bins](plots.plot_outcome_distribution_by_bins.qmd#conformalpy.plots.plot_outcome_distribution_by_bins) | Plot stacked bar chart showing outcome distribution by feature bins. |
-| [plots.plot_outcome_distribution_by_category](plots.plot_outcome_distribution_by_category.qmd#conformalpy.plots.plot_outcome_distribution_by_category) | Plot stacked bar chart showing outcome distribution by categorical variable. |
 | [plots.plot_prediction_intervals](plots.plot_prediction_intervals.qmd#conformalpy.plots.plot_prediction_intervals) | Plot prediction intervals with true values. |
 | [plots.plot_interval_widths](plots.plot_interval_widths.qmd#conformalpy.plots.plot_interval_widths) | Plot histogram of interval widths. |
 | [plots.plot_coverage_by_alpha](plots.plot_coverage_by_alpha.qmd#conformalpy.plots.plot_coverage_by_alpha) | Plot coverage vs alpha with optional interval widths. |

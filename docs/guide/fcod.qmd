@@ -139,10 +139,10 @@ conformalpy provides several plotting functions for FCODs:
 from conformalpy.fcod import plot_fcod, plot_stacked_fcod
 
 # Line plot showing outcome proportions vs feature
-plot_fcod(fcod, xlabel="income")
+fig, ax = plot_fcod(fcod, xlabel="income")
 
 # Stacked area plot
-plot_stacked_fcod(fcod, xlabel="income")
+fig, ax = plot_stacked_fcod(fcod, xlabel="income")
 ```
 
 For comparing models side by side:
@@ -150,7 +150,7 @@ For comparing models side by side:
 ```python
 from conformalpy.fcod import plot_model_comparison_fcod
 
-plot_model_comparison_fcod(
+fig, ax = plot_model_comparison_fcod(
     fcod_results={"RF": fcod_rf, "XGB": fcod_xgb},
     outcome="SC",
     xlabel="income",
@@ -162,8 +162,8 @@ Multi-feature grid and interaction plots:
 ```python
 from conformalpy.fcod import plot_multi_feature_fcod, plot_interaction_fcod
 
-plot_multi_feature_fcod(multi_fcod)
-plot_interaction_fcod(interaction, xlabel="income", ylabel="age")
+fig, axs = plot_multi_feature_fcod(multi_fcod)
+fig, ax = plot_interaction_fcod(interaction, xlabel="income", ylabel="age")
 ```
 
 Uncertainty zone visualization highlights regions of high uncertainty:
@@ -171,18 +171,16 @@ Uncertainty zone visualization highlights regions of high uncertainty:
 ```python
 from conformalpy.fcod import plot_uncertainty_zones
 
-plot_uncertainty_zones(fcod, xlabel="income")
+fig, ax = plot_uncertainty_zones(fcod, xlabel="income")
 ```
 
 ### Per-class stacked bars
 
-When comparing outcome distributions **across classes**, `plot_stacked_bars_by_class`
-stacks one full-width panel per class vertically, with a shared feature histogram
-at the bottom. This is easier to read than the side-by-side column layout produced
-by `plot_stacked_fcod(fcod_by_class=...)` when the number of grid points is large.
+When comparing outcome distributions **across classes**, use `plot_stacked_fcod`
+with the `fcod_by_class` parameter and `kind="bars"` to create stacked bar charts.
 
 ```python
-from conformalpy.fcod import merge_uncertain_outcomes, plot_stacked_bars_by_class
+from conformalpy.fcod import merge_uncertain_outcomes, plot_stacked_fcod
 
 # Build per-class FCOD dicts (one compute_fcod_smoothed call per class)
 fcod_by_class = {
@@ -190,10 +188,11 @@ fcod_by_class = {
     1: merge_uncertain_outcomes(fcod_class1),
 }
 
-fig = plot_stacked_bars_by_class(
+fig, ax = plot_stacked_fcod(
     fcod_by_class=fcod_by_class,
     feature_values_by_class={0: X_test_c0[:, 0], 1: X_test_c1[:, 0]},
     class_names={0: "Non-default", 1: "Default"},
+    kind="bars",
     xlabel="loan_amnt",
     title="Outcome distribution by class",
     alpha=0.10,  # draws a dashed reference line at the conformal alpha level
@@ -202,6 +201,12 @@ fig = plot_stacked_bars_by_class(
 
 Each class panel shares the x-axis with the others and shows its own legend
 only on the first row to avoid repetition.
+
+::: {.callout-note}
+## Migration Note
+
+For guidance on migrating from conformalpy 0.3 to 0.4, including changes to FCOD plotting functions and outcome taxonomy, see the [Migration Guide](../_reference/migration-0.4.qmd).
+:::
 
 ## Practical Interpretation
 

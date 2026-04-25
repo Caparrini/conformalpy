@@ -25,6 +25,22 @@ def plot_coverage_vs_confidence(summary_df: pd.DataFrame, title: str = "Coverage
         The figure object.
     ax : matplotlib.axes.Axes
         The axes object.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> from conformalpy.plots import plot_coverage_vs_confidence
+    >>> # Create synthetic summary data
+    >>> summary_df = pd.DataFrame({
+    ...     'Confidence': [0.95, 0.90, 0.85, 0.80],
+    ...     'Coverage': [0.94, 0.89, 0.84, 0.79],
+    ...     'One_Class_Correct': [0.70, 0.65, 0.60, 0.55],
+    ...     'One_Class_Incorrect': [0.10, 0.12, 0.14, 0.16],
+    ...     'Two_Class_Sets': [0.15, 0.18, 0.21, 0.24],
+    ...     'No_Sets': [0.05, 0.05, 0.05, 0.05]
+    ... })
+    >>> # Plot
+    >>> fig, ax = plot_coverage_vs_confidence(summary_df)
     """
     # Convert to long format for area chart
     melted = summary_df.melt(

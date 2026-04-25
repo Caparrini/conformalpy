@@ -1,0 +1,339 @@
+---
+title: "Visualization with conformalpy"
+---
+
+This guide covers the visualization capabilities in conformalpy, focusing on the `conformalpy.plots` module and the canonical outcome taxonomy used throughout the library.
+
+## Canonical Outcome Taxonomy
+
+conformalpy uses a standardized outcome taxonomy across all visualization functions:
+
+| Key  | Description | Color (hex) |
+|------|-------------|-------------|
+| SC   | Singleton Correct - prediction set contains only the true label and is correct | #2ecc71 |
+| SI   | Singleton Incorrect - prediction set contains only one label, but it's wrong | #e74c3c |
+| TS0  | Two-Set (true=0) - binary only: prediction set has two labels including true label 0 | #3498db |
+| TS1  | Two-Set (true=1) - binary only: prediction set has two labels including true label 1 | #9b59b6 |
+| MC   | Multi-Correct - multiclass only: prediction set contains true label and ≥2 others | #1abc9c |
+| MU   | Multi-Uncertain - multiclass only: prediction set misses true label but has ≥2 labels | #d6604d |
+| Empty| Empty set - prediction set is empty (coverage failure) | #95a5a6 |
+
+These keys are available as constants in `conformalpy.plots`:
+
+```python
+from conformalpy.plots import (
+    OUTCOME_COLORS,
+    OUTCOME_LABELS,
+    OUTCOME_LABELS_SHORT,
+    BINARY_KEYS,
+    MULTICLASS_KEYS,
+)
+```
+
+## Return Type Contract
+
+All public plotting functions in conformalpy follow a consistent return type contract:
+
+```python
+fig, ax = plot_function(...)  # Always returns (Figure, Axes or ndarray[Axes])
+```
+
+This allows for easy customization and integration with matplotlib:
+
+```python
+from conformalpy.plots import plot_coverage_vs_confidence
+
+fig, ax = plot_coverage_vs_confidence(...)
+ax.set_title("Custom Title")
+fig.savefig("coverage_plot.png")
+```
+
+## Classification Coverage Plots
+
+### Coverage vs Confidence
+
+Show the empirical coverage rate as a function of the model's confidence:
+
+```python
+from conformalpy.plots import plot_coverage_vs_confidence
+import numpy as np
+
+# y_probs: predicted class probabilities (shape [n_samples, n_classes])
+# y_true: true labels
+# alphas: array of alpha levels to evaluate
+
+fig, ax = plot_coverage_vs_confidence(
+    y_probs=y_probs,
+    y_true=y_true,
+    alphas=np.linspace(0.05, 0.5, 10),
+)
+```
+
+### Conformal Coverage by Class
+
+The unified `plot_conformal_coverage_by_class` function replaces three previously separate functions and supports three visualization modes:
+
+```python
+from conformalpy.plots import plot_conformal_coverage_by_class
+
+# Stacked mode - shows outcome proportions stacked by class
+fig, ax = plot_conformal_coverage_by_class(
+    y_probs=y_probs,
+    y_true=y_true,
+    alphas=np.linspace(0.05, 0.5, 10),
+    mode="stacked",
+)
+
+# Balanced mode - normalizes to show relative proportions
+fig, ax = plot_conformal_coverage_by_class(
+    y_probs=y_probs,
+    y_true=y_true,
+    alphas=np.linspace(0.05, 0.5, 10),
+    mode="balanced",
+)
+
+# Small multiples - separate facet for each class
+fig, ax = plot_conformal_coverage_by_class(
+    y_probs=y_probs,
+    y_true=y_true,
+    alphas=np.linspace(0.05, 0.5, 10),
+    mode="small_multiples",
+)
+```
+
+### Prediction Set Size Distribution
+
+Visualize the distribution of prediction set sizes:
+
+```python
+from conformalpy.plots import plot_prediction_set_size_distribution
+
+fig, ax = plot_prediction_set_size_distribution(
+    prediction_sets=prediction_sets,
+    max_size=10,
+)
+```
+
+### Set Size vs True Label
+
+Examine how prediction set sizes vary by true class:
+
+```python
+from conformalpy.plots import plot_set_size_vs_true_label
+
+fig, ax = plot_set_size_vs_true_label(
+    prediction_sets=prediction_sets,
+    y_true=y_true,
+)
+```
+
+### Nonconformity Scores
+
+Diagnose conformal behavior with nonconformity score plots:
+
+```python
+from conformalpy.plots import plot_nonconformity_scores
+
+fig, ax = plot_nonconformity_scores(
+    scores=scores,
+    y_true=y_true,
+)
+```
+
+### Singleton Confusion Matrix
+
+Visualize singleton prediction performance:
+
+```python
+from conformalpy.plots import plot_singleton_confusion_matrix
+
+fig, ax = plot_singleton_confusion_matrix(
+    y_pred_singleton=y_pred_singleton,
+    y_true=y_true,
+)
+```
+
+## Prediction Set Profiles
+
+### By Feature
+
+Show how prediction outcomes vary across a feature:
+
+```python
+from conformalpy.plots import plot_prediction_set_profiles_by_feature
+
+# Line style (default) - shows outcome proportions as lines
+fig, ax = plot_prediction_set_profiles_by_feature(
+    X=X_test,
+    feature_idx=0,
+    prediction_sets=prediction_sets,
+    y_true=y_true,
+    n_bins=20,
+    style="line",  # or "stacked" for stacked area
+)
+```
+
+### By Category
+
+Analyze outcomes by categorical features:
+
+```python
+from conformalpy.plots import plot_prediction_set_profiles_by_category
+
+# Grouped style (default) - shows outcomes side by side
+fig, ax = plot_prediction_set_profiles_by_category(
+    categories=categories,
+    prediction_sets=prediction_sets,
+    y_true=y_true,
+    style="grouped",  # or "stacked" for stacked bars
+)
+```
+
+### Split by True Class
+
+Compare outcomes separately for each true class:
+
+```python
+from conformalpy.plots import plot_prediction_set_profiles_split_by_true
+
+fig, ax = plot_prediction_set_profiles_split_by_true(
+    X=X_test,
+    feature_idx=0,
+    prediction_sets=prediction_sets,
+    y_true=y_true,
+    n_bins=20,
+)
+```
+
+### By Feature and Class
+
+Detailed breakdown by both feature and class:
+
+```python
+from conformalpy.plots import plot_prediction_profiles_by_feature_class
+
+fig, ax = plot_prediction_profiles_by_feature_class(
+    X=X_test,
+    feature_idx=0,
+    prediction_sets=prediction_sets,
+    y_true=y_true,
+    n_bins=20,
+)
+```
+
+## Regression Plots
+
+### Prediction Intervals
+
+Visualize conformal prediction intervals:
+
+```python
+from conformalpy.plots import plot_prediction_intervals
+
+fig, ax = plot_prediction_intervals(
+    X_test=X_test,
+    y_test=y_test,
+    y_pred_lower=y_pred_lower,
+    y_pred_upper=y_pred_upper,
+    feature_idx=0,
+)
+```
+
+### Interval Widths
+
+Analyze interval width distribution:
+
+```python
+from conformalpy.plots import plot_interval_widths
+
+fig, ax = plot_interval_widths(
+    widths=widths,
+    coverage=coverage,
+)
+```
+
+### Coverage by Alpha
+
+Show empirical coverage vs alpha level:
+
+```python
+from conformalpy.plots import plot_coverage_by_alpha
+
+fig, ax = plot_coverage_by_alpha(
+    alphas=alphas,
+    coverages=coverages,
+)
+```
+
+### Residuals vs Intervals
+
+Diagnose interval quality:
+
+```python
+from conformalpy.plots import plot_residuals_vs_intervals
+
+fig, ax = plot_residuals_vs_intervals(
+    residuals=residuals,
+    widths=widths,
+)
+```
+
+## Customization and Best Practices
+
+### Customizing Plots
+
+All plotting functions accept standard matplotlib customization parameters:
+
+```python
+fig, ax = plot_coverage_vs_confidence(
+    y_probs=y_probs,
+    y_true=y_true,
+    alphas=np.linspace(0.05, 0.5, 10),
+    figsize=(10, 6),
+    colors=["#1f77b4", "#ff7f0e", "#2ca02c"],
+    linestyles=["-", "--", ":"],
+)
+```
+
+### Handling Rare Categories
+
+For categorical plots with many unique values, use the `collapse_rare_categories` helper:
+
+```python
+from conformalpy.plots import collapse_rare_categories
+
+# Collapse categories with < 5 occurrences into "Other"
+collapsed_cats = collapse_rare_categories(
+    categories=original_categories,
+    min_count=5,
+)
+
+fig, ax = plot_prediction_set_profiles_by_category(
+    categories=collapsed_cats,
+    prediction_sets=prediction_sets,
+    y_true=y_true,
+)
+```
+
+### Saving Figures
+
+Always use the returned figure object for saving:
+
+```python
+fig, ax = plot_coverage_vs_confidence(...)
+fig.savefig("coverage_plot.png", dpi=300, bbox_inches="tight")
+```
+
+## Migration from 0.3 to 0.4
+
+See the [Migration Guide](../_reference/migration-0.4.qmd) for detailed guidance on:
+- Function renames and consolidations
+- Outcome taxonomy changes
+- API changes for plotting functions
+- Import path updates
+
+## See Also
+
+- [FCOD Guide](fcod.qmd) - Feature-Conditioned Outcome Distributions
+- [Outcomes](outcomes.qmd) - Outcome categorization details
+- [Migration Guide](../_reference/migration-0.4.qmd) - Upgrading from 0.3 to 0.4

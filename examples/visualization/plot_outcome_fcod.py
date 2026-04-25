@@ -99,7 +99,7 @@ fcod_ci = compute_fcod_with_ci(
 )
 
 fig, ax = plt.subplots(figsize=(10, 6))
-plot_fcod(
+fig, ax = plot_fcod(
     fcod_ci,
     ax=ax,
     show_ci=True,

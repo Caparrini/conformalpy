@@ -6,8 +6,9 @@ used in conformal prediction, which can be used to verify the correctness
 of the main implementations.
 """
 
+from typing import Callable
+
 import numpy as np
-from typing import Tuple, Union, Callable
 from scipy import stats
 
 
@@ -392,7 +393,7 @@ def validate_prediction_sets(
             }
 
         mismatches = 0
-        for i, (impl_set, ref_set) in enumerate(zip(impl_sets, ref_sets)):
+        for _, (impl_set, ref_set) in enumerate(zip(impl_sets, ref_sets)):
             if set(impl_set) != set(ref_set):
                 mismatches += 1
 

@@ -1,0 +1,252 @@
+---
+title: "Migration Guide: conformalpy 0.3 to 0.4"
+---
+
+This guide helps you migrate your code from conformalpy 0.3 to 0.4. The 0.4 release introduces several breaking changes aimed at improving consistency, reducing code duplication, and providing a more coherent API.
+
+## Overview of Changes
+
+### 1. Unified Outcome Taxonomy
+
+The outcome taxonomy has been standardized across all plotting functions with canonical keys:
+
+**Old labels → New canonical keys:**
+- `One_Correct` → `SC` (Singleton Correct)
+- `one_correct` → `SC`
+- `One_Incorrect` → `SI` (Singleton Incorrect)
+- `one_incorrect` → `SI`
+- `Two_Set` → `TS0`/`TS1` (binary) or removed (multiclass)
+- `two_class` → `TS0`/`TS1`
+- `two_class_0` → `TS0`
+- `two_class_1` → `TS1`
+- `No_Set` → `Empty`
+- `no_set` → `Empty`
+- `empty` → `Empty`
+- `empty_0` → `Empty`
+- `empty_1` → `Empty`
+
+**New multiclass keys:**
+- `MC` - Multi-Correct (prediction set contains true label and ≥2 others)
+- `MU` - Multi-Uncertain (prediction set misses true label but has ≥2 labels)
+
+### 2. Function Consolidations
+
+Several related functions have been consolidated:
+
+**Classification coverage plots:**
+- `plot_balanced_conformal_coverage` → `plot_conformal_coverage_by_class(mode="balanced")`
+- `plot_conformal_by_true_class` → `plot_conformal_coverage_by_class(mode="small_multiples")`
+- `plot_conformal_coverage_by_class` (old) → `plot_conformal_coverage_by_class(mode="stacked")`
+
+**Prediction set profiles:**
+- `plot_outcome_distribution_by_bins` → `plot_prediction_set_profiles_by_feature(style="stacked")`
+- `plot_outcome_distribution_by_category` → `plot_prediction_set_profiles_by_category(style="stacked")`
+
+**FCOD plots:**
+- `plot_stacked_fcod_paired` → removed (use `plot_stacked_fcod`)
+- `plot_stacked_fcod_by_class` → removed (use `plot_stacked_fcod` with `fcod_by_class`)
+- `plot_stacked_bars_by_class` → `plot_stacked_fcod(kind="bars", fcod_by_class=...)`
+
+### 3. Return Type Standardization
+
+All plotting functions now consistently return `(fig, ax)` tuples:
+
+```python
+# Old (varied return types)
+ax = plot_fcod(...)
+
+# New (consistent return type)
+fig, ax = plot_fcod(...)
+```
+
+### 4. Import Path Changes
+
+FCOD plotting functions have moved:
+
+```python
+# Old
+from conformalpy.fcod import plot_fcod, plot_stacked_fcod
+
+# New
+from conformalpy.fcod import plot_fcod, plot_stacked_fcod  # Same import, but internal organization changed
+```
+
+Outcome constants have moved:
+
+```python
+# Old
+from conformalpy.fcod import OUTCOME_COLORS, OUTCOME_LABELS
+
+# New
+from conformalpy.plots import OUTCOME_COLORS, OUTCOME_LABELS
+```
+
+## Detailed Migration Examples
+
+### Example 1: Simple Function Rename
+
+```python
+# Before (0.3)
+from conformalpy.plots import plot_balanced_conformal_coverage
+
+fig, ax = plot_balanced_conformal_coverage(
+    y_probs=y_probs,
+    y_true=y_true,
+    alphas=alphas,
+)
+
+# After (0.4)
+from conformalpy.plots import plot_conformal_coverage_by_class
+
+fig, ax = plot_conformal_coverage_by_class(
+    y_probs=y_probs,
+    y_true=y_true,
+    alphas=alphas,
+    mode="balanced",
+)
+```
+
+### Example 2: Outcome Distribution Plots
+
+```python
+# Before (0.3)
+from conformalpy.plots import plot_outcome_distribution_by_bins
+
+fig, ax = plot_outcome_distribution_by_bins(
+    X=X_test,
+    feature_idx=0,
+    prediction_sets=prediction_sets,
+    y_true=y_true,
+)
+
+# After (0.4)
+from conformalpy.plots import plot_prediction_set_profiles_by_feature
+
+fig, ax = plot_prediction_set_profiles_by_feature(
+    X=X_test,
+    feature_idx=0,
+    prediction_sets=prediction_sets,
+    y_true=y_true,
+    style="stacked",  # Explicitly request stacked style
+)
+```
+
+### Example 3: FCOD Stacked Bars
+
+```python
+# Before (0.3)
+from conformalpy.fcod import plot_stacked_bars_by_class
+
+fig, ax = plot_stacked_bars_by_class(
+    fcod_by_class=fcod_by_class,
+    feature_values_by_class=feature_values_by_class,
+)
+
+# After (0.4)
+from conformalpy.fcod import plot_stacked_fcod
+
+fig, ax = plot_stacked_fcod(
+    fcod_by_class=fcod_by_class,
+    feature_values_by_class=feature_values_by_class,
+    kind="bars",
+)
+```
+
+### Example 4: Return Type Update
+
+```python
+# Before (0.3) - varied return types
+ax = plot_fcod(fcod, xlabel="feature")
+ax.set_title("FCOD Plot")
+
+# After (0.4) - consistent (fig, ax) return
+fig, ax = plot_fcod(fcod, xlabel="feature")
+ax.set_title("FCOD Plot")
+fig.savefig("fcod_plot.png")
+```
+
+### Example 5: Outcome Taxonomy Update
+
+```python
+# Before (0.3) - legacy labels
+outcomes = ["One_Correct", "One_Incorrect", "Two_Set"]
+
+# After (0.4) - canonical keys
+outcomes = ["SC", "SI", "TS0"]  # or "TS1" depending on true label
+```
+
+## Migration Tools
+
+### Legacy Taxonomy Helper
+
+A helper function is provided to convert legacy labels to canonical keys:
+
+```python
+from conformalpy.plots import to_canonical_outcome
+
+# Convert individual labels
+canonical_key = to_canonical_outcome("One_Correct")  # Returns "SC"
+
+# Note: This function emits a DeprecationWarning
+# Plan to update your code to use canonical keys directly
+```
+
+### Checking for Legacy Usage
+
+Run this grep command to find legacy labels in your codebase:
+
+```bash
+grep -r "One_Correct\|one_correct\|One_Incorrect\|one_incorrect\|Two_Set\|two_class\|No_Set\|no_set\|empty_" your_project/
+```
+
+## Removed Symbols
+
+The following symbols have been removed in 0.4:
+
+### Functions
+- `plot_balanced_conformal_coverage`
+- `plot_conformal_by_true_class`
+- `plot_outcome_distribution_by_bins`
+- `plot_outcome_distribution_by_category`
+- `plot_stacked_fcod_paired`
+- `plot_stacked_fcod_by_class`
+- `plot_stacked_bars_by_class`
+
+### Constants (moved)
+- `OUTCOME_COLORS` (moved to `conformalpy.plots`)
+- `OUTCOME_COLORS_BY_CLASS` (moved to `conformalpy.plots`)
+- `OUTCOME_LABELS` (moved to `conformalpy.plots`)
+- `OUTCOME_LABELS_SHORT` (moved to `conformalpy.plots`)
+- `CLASS_HATCH_PATTERNS` (moved to `conformalpy.plots`)
+
+## Error Messages
+
+If you try to use removed symbols, you'll get helpful `AttributeError` messages:
+
+```python
+# Trying to import removed function
+from conformalpy.plots import plot_balanced_conformal_coverage
+# AttributeError: plot_balanced_conformal_coverage has been removed in 0.4.0
+# Use plot_conformal_coverage_by_class(mode="balanced") instead
+```
+
+## Testing Your Migration
+
+After updating your code:
+
+1. **Run your tests** with the new version
+2. **Check for deprecation warnings** - these indicate areas that need updating
+3. **Verify plot outputs** - ensure visualizations look correct with the new taxonomy
+4. **Update documentation** - reflect the new function names and parameters
+
+## Support
+
+If you encounter issues during migration:
+
+1. Check the [API Reference](../reference/index.qmd) for updated function signatures
+2. Review the examples in the [Examples Gallery](../examples/index.qmd)
+3. Open an issue on GitHub with your migration questions
+
+## Changelog
+
+For a complete list of changes, see the [CHANGELOG](https://github.com/Caparrini/conformalpy/blob/main/CHANGELOG.md) or the release notes for version 0.4.0.

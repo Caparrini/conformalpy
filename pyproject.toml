@@ -18,6 +18,8 @@ dependencies = [
     "matplotlib>=3.5",
     "seaborn>=0.12",
     "scipy>=1.9",
+    "mlflow>=3.10.0",
+    "keras>=3.12.1",
 ]
 
 [project.optional-dependencies]

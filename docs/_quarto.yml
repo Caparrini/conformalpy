@@ -48,6 +48,7 @@ website:
           contents:
             - guide/outcomes.qmd
             - guide/fcod.qmd
+            - guide/plots.qmd
             - guide/explainability.qmd
             - guide/operational-framework.qmd
             - guide/fairness.qmd
@@ -131,6 +132,7 @@ website:
         - _reference/faq.qmd
         - _reference/cheatsheet.qmd
         - _reference/migration.qmd
+        - _reference/migration-0.4.qmd
         - _reference/landscape.qmd
         - _reference/references.qmd
 
@@ -203,6 +205,18 @@ quartodoc:
       desc: "Feature-Conditioned Outcome Distributions"
       contents:
         - fcod
+        - fcod.plot_fcod
+        - fcod.plot_stacked_fcod
+        - fcod.plot_model_comparison_fcod
+        - fcod.plot_multi_feature_fcod
+        - fcod.plot_interaction_fcod
+        - fcod.plot_uncertainty_zones
+        - fcod.plot_fcod
+        - fcod.plot_stacked_fcod
+        - fcod.plot_model_comparison_fcod
+        - fcod.plot_multi_feature_fcod
+        - fcod.plot_interaction_fcod
+        - fcod.plot_uncertainty_zones
     - title: "Operational Framework"
       desc: "Zones, cost matrices, and decision rules"
       contents:
@@ -229,15 +243,11 @@ quartodoc:
         - plots.plot_nonconformity_scores
         - plots.plot_conformal_coverage_vs_confidence
         - plots.plot_conformal_coverage_by_class
-        - plots.plot_balanced_conformal_coverage
-        - plots.plot_conformal_by_true_class
         - plots.plot_prediction_set_profiles_by_feature
         - plots.plot_prediction_set_profiles_by_category
         - plots.plot_prediction_set_profiles_split_by_true
         - plots.plot_prediction_profiles_by_feature_class
         - plots.plot_singleton_confusion_matrix
-        - plots.plot_outcome_distribution_by_bins
-        - plots.plot_outcome_distribution_by_category
         - plots.plot_prediction_intervals
         - plots.plot_interval_widths
         - plots.plot_coverage_by_alpha

@@ -1,0 +1,81 @@
+# fcod.plot_model_comparison_fcod { #conformalpy.fcod.plot_model_comparison_fcod }
+
+```python
+fcod.plot_model_comparison_fcod(
+    fcod_results,
+    *,
+    outcome='SC',
+    ax=None,
+    show_ci=True,
+    ci_alpha=0.15,
+    colors=None,
+    linestyles=None,
+    linewidth=2.0,
+    xlabel=None,
+    title=None,
+    legend_loc='best',
+    figsize=None,
+)
+```
+
+Compare FCODs from multiple models for a single outcome.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+<code>[**fcod_results**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation}</code>
+
+:   Mapping model names to FCOD result dicts.
+
+<code>[**outcome**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"SC\"]{.parameter-default}</code>
+
+:   Outcome key to compare (e.g. "SC", "SI").
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Axes to plot onto.
+
+<code>[**show_ci**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   Show confidence bands.
+
+<code>[**ci_alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.15]{.parameter-default}</code>
+
+:   Band opacity.
+
+<code>[**colors**]{.parameter-name} [:]{.parameter-annotation-sep} [dict of str->str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Model color mapping.
+
+<code>[**linestyles**]{.parameter-name} [:]{.parameter-annotation-sep} [dict of str->str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Model linestyle mapping.
+
+<code>[**linewidth**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [2.0]{.parameter-default}</code>
+
+:   Curve line width.
+
+<code>[**xlabel**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   X-axis label.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Plot title.
+
+<code>[**legend_loc**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"best\"]{.parameter-default}</code>
+
+:   Legend location.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple of float]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Figure size.
+
+## Returns {.doc-section .doc-section-returns}
+
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

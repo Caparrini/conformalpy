@@ -1,0 +1,56 @@
+# fcod.plot_multi_feature_fcod { #conformalpy.fcod.plot_multi_feature_fcod }
+
+```python
+fcod.plot_multi_feature_fcod(
+    fcod_results,
+    *,
+    outcomes=None,
+    n_cols=2,
+    show_ci=True,
+    ci_alpha=0.2,
+    figsize_per_plot=None,
+    share_y=False,
+)
+```
+
+Create a grid of FCOD plots for multiple features.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+<code>[**fcod_results**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation}</code>
+
+:   Mapping feature names to FCOD result dicts.
+
+<code>[**outcomes**]{.parameter-name} [:]{.parameter-annotation-sep} [list of str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Outcome keys to show.
+
+<code>[**n_cols**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [2]{.parameter-default}</code>
+
+:   Number of columns in the grid.
+
+<code>[**show_ci**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   Show confidence bands.
+
+<code>[**ci_alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.2]{.parameter-default}</code>
+
+:   Band opacity.
+
+<code>[**figsize_per_plot**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple of float]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Size of each subplot.
+
+<code>[**share_y**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [False]{.parameter-default}</code>
+
+:   Share y-axis across all subplots.
+
+## Returns {.doc-section .doc-section-returns}
+
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**axes**]{.parameter-name} [:]{.parameter-annotation-sep} [numpy.ndarray]{.parameter-annotation}</code>
+
+:   Array of axes objects.

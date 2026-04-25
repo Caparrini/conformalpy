@@ -56,17 +56,16 @@ def sweep_alpha_build_outcomes(
     calibration_scores = np.asarray(calibration_scores)
     probs_test = np.asarray(probs_test)
     y_test = np.asarray(y_test)
-    
-    # Number of test samples and classes
-    n_samples = len(y_test)
+
+    # Number of classes
     n_classes = probs_test.shape[1]
-    
+
     # Prepare nonconformity scores: 1 - probs_test
     nonconform = 1.0 - probs_test
-    
+
     # List to collect metrics for each alpha
     metrics_rows = []
-    
+
     for alpha in alphas:
         if not mondrian:
             # Global quantile
@@ -81,22 +80,22 @@ def sweep_alpha_build_outcomes(
             for c in np.unique(y_calib):
                 qhats[c] = np.quantile(calibration_scores[y_calib == c], 1 - alpha)
             keep_mask = nonconform <= qhats[None, :]
-        
+
         # Build prediction sets for each test sample
         prediction_sets = [np.flatnonzero(row).tolist() for row in keep_mask]
-        
+
         # Classify each prediction set
         outcomes = [
             classify_prediction_set(pset, y_test[i], n_classes)
             for i, pset in enumerate(prediction_sets)
         ]
-        
+
         # Create a DataFrame for this alpha
         df_alpha = pd.DataFrame({
             "true_class": y_test,
             "outcome": outcomes,
         })
-        
+
         # Group by true_class and outcome to get counts
         grouped = df_alpha.groupby(["true_class", "outcome"]).size().reset_index(name="count")
         grouped["alpha"] = alpha
@@ -107,16 +106,16 @@ def sweep_alpha_build_outcomes(
         grouped["fraction"] = grouped["count"] / grouped["true_class_count"]
         # Drop the helper column
         grouped = grouped.drop(columns=["true_class_count"])
-        
+
         # Reorder columns
         grouped = grouped[["alpha", "true_class", "outcome", "count", "fraction"]]
         metrics_rows.append(grouped)
-    
+
     # Combine all alphas
     if metrics_rows:
         result = pd.concat(metrics_rows, ignore_index=True)
     else:
         # Return empty DataFrame with expected columns
         result = pd.DataFrame(columns=["alpha", "true_class", "outcome", "count", "fraction"])
-    
+
     return result

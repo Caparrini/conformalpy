@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-import warnings
 
 from conformalpy.plots._legacy_taxonomy import to_canonical_outcome
 
@@ -35,7 +34,7 @@ def test_to_canonical_outcome_deprecation_warning():
     """Test that a DeprecationWarning is emitted."""
     with pytest.warns(DeprecationWarning) as warning_list:
         to_canonical_outcome("SC")
-    
+
     # Check that we got exactly one warning
     assert len(warning_list) == 1
     warning = warning_list[0]

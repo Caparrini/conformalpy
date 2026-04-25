@@ -6,8 +6,9 @@ code duplication in fcod/plots.py.
 
 from __future__ import annotations
 
-import numpy as np
 from typing import Literal
+
+import numpy as np
 
 # Named constants for density plotting
 MAX_RUG_POINTS = 5000
@@ -73,7 +74,7 @@ def draw_density(
             values_to_plot = values[indices]
         else:
             values_to_plot = values
-            
+
         # Draw rug as vertical lines at the bottom of the axes
         # Use a fixed position at the bottom (5% of axes height from bottom)
         y_min, y_max = ax.get_ylim()

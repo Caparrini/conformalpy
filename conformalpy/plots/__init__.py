@@ -10,6 +10,17 @@ All public plotting functions are re-exported through this module for a
 single import surface in the API reference.
 """
 
+# Re-export items from _outcomes_taxonomy for public API
+from ._outcomes_taxonomy import (
+    BINARY_KEYS,
+    CLASS_HATCH_PATTERNS,
+    MULTICLASS_KEYS,
+    OUTCOME_COLORS,
+    OUTCOME_COLORS_BY_CLASS,
+    OUTCOME_LABELS,
+    OUTCOME_LABELS_SHORT,
+    classify_prediction_set,
+)
 from .classification import (
     plot_balanced_conformal_coverage,
     plot_conformal_by_true_class,
@@ -34,17 +45,6 @@ from .regression import (
     plot_interval_widths,
     plot_prediction_intervals,
     plot_residuals_vs_intervals,
-)
-# Re-export items from _outcomes_taxonomy for public API
-from ._outcomes_taxonomy import (
-    OUTCOME_COLORS,
-    OUTCOME_COLORS_BY_CLASS,
-    OUTCOME_LABELS,
-    OUTCOME_LABELS_SHORT,
-    CLASS_HATCH_PATTERNS,
-    classify_prediction_set,
-    BINARY_KEYS,
-    MULTICLASS_KEYS,
 )
 
 __all__ = [

@@ -6,7 +6,8 @@ prediction-set profile plots to eliminate code duplication.
 
 from __future__ import annotations
 
-from typing import Literal, List
+from typing import Literal
+
 import pandas as pd
 
 
@@ -18,7 +19,7 @@ def collapse_rare_categories(
     other_label: str = "Other",
     sort_by: Literal["count", "name"] = "count",
     ascending: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Collapse rare categories in a value count series.
 
     Parameters

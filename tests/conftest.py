@@ -1,6 +1,7 @@
-import pytest
 import matplotlib
 import matplotlib.pyplot as plt
+import pytest
+
 
 @pytest.fixture(autouse=True, scope="function")
 def matplotlib_setup():

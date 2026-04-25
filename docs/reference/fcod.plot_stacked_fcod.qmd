@@ -1,0 +1,111 @@
+# fcod.plot_stacked_fcod { #conformalpy.fcod.plot_stacked_fcod }
+
+```python
+fcod.plot_stacked_fcod(
+    fcod_result,
+    *,
+    outcomes=None,
+    ax=None,
+    kind='area',
+    colors=None,
+    labels=None,
+    xlabel=None,
+    ylabel=None,
+    title=None,
+    legend_loc='upper right',
+    figsize=None,
+    show_density=False,
+    density_type='histogram',
+    feature_values=None,
+    density_color=DENSITY_COLOR,
+    density_alpha=DENSITY_ALPHA,
+    density_height=0.12,
+    n_density_bins=30,
+)
+```
+
+Plot stacked area chart of outcome FCODs.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+<code>[**fcod_result**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation}</code>
+
+:   Result from ``compute_fcod_*``.
+
+<code>[**outcomes**]{.parameter-name} [:]{.parameter-annotation-sep} [list of str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Outcome keys to stack. Auto-detected if omitted.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Matplotlib axes to plot onto.
+
+<code>[**kind**]{.parameter-name} [:]{.parameter-annotation-sep} [(\'area\', \'bars\')]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"area\"]{.parameter-default}</code>
+
+:   Rendering kind: "area" for stacked area, "bars" for bar chart.
+
+<code>[**colors**]{.parameter-name} [:]{.parameter-annotation-sep} [dict of str->str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Outcome color mapping.
+
+<code>[**labels**]{.parameter-name} [:]{.parameter-annotation-sep} [dict of str->str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Outcome legend labels.
+
+<code>[**xlabel**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   X-axis label.
+
+<code>[**ylabel**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Y-axis label.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Plot title.
+
+<code>[**legend_loc**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"upper right\"]{.parameter-default}</code>
+
+:   Legend location string.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple of float]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Figure size.
+
+<code>[**show_density**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [False]{.parameter-default}</code>
+
+:   Show density subplot.
+
+<code>[**density_type**]{.parameter-name} [:]{.parameter-annotation-sep} [(\'histogram\', \'rug\')]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"histogram\"]{.parameter-default}</code>
+
+:   Density type.
+
+<code>[**feature_values**]{.parameter-name} [:]{.parameter-annotation-sep} [np.ndarray]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Raw feature values. Required if ``show_density=True``.
+
+<code>[**density_color**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"#888888\"]{.parameter-default}</code>
+
+:   Density color.
+
+<code>[**density_alpha**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.5]{.parameter-default}</code>
+
+:   Density opacity.
+
+<code>[**density_height**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0.12]{.parameter-default}</code>
+
+:   Relative height of density subplot.
+
+<code>[**n_density_bins**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [30]{.parameter-default}</code>
+
+:   Histogram bins.
+
+## Returns {.doc-section .doc-section-returns}
+
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

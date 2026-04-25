@@ -5,21 +5,21 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from conformalpy.fcod._internal import META_KEYS, renormalize_outcomes, make_bin_edges
+from conformalpy.fcod._internal import META_KEYS, make_bin_edges, renormalize_outcomes
 
 
 def test_meta_keys():
     """Test that META_KEYS is a frozenset with the expected elements."""
     expected = frozenset({
-        "grid", 
-        "n_samples", 
-        "feature_name", 
-        "method", 
-        "confidence_level", 
-        "method_ci", 
+        "grid",
+        "n_samples",
+        "feature_name",
+        "method",
+        "confidence_level",
+        "method_ci",
         "n_bootstrap"
     })
-    assert META_KEYS == expected
+    assert expected == META_KEYS
 
 
 def test_renormalize_outcomes_basic():

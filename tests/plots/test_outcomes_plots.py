@@ -4,7 +4,6 @@ Tests for outcome distribution plotting functions.
 
 import matplotlib
 import numpy as np
-import pytest
 
 matplotlib.use("Agg")  # Non-interactive backend for testing
 

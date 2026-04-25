@@ -521,7 +521,10 @@ name = "conformalpy"
 version = "0.3.0"
 source = { editable = "." }
 dependencies = [
+    { name = "keras", version = "3.12.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "keras", version = "3.13.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "matplotlib" },
+    { name = "mlflow" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "scikit-learn", version = "1.7.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -596,7 +599,9 @@ requires-dist = [
     { name = "cupy-cuda12x", marker = "extra == 'gpu'", specifier = ">=12.0" },
     { name = "griffe", marker = "extra == 'docs'", specifier = ">=1.0,<1.6" },
     { name = "jupyter", marker = "extra == 'docs'", specifier = ">=1.0" },
+    { name = "keras", specifier = ">=3.12.1" },
     { name = "matplotlib", specifier = ">=3.5" },
+    { name = "mlflow", specifier = ">=3.10.0" },
     { name = "mlflow", marker = "extra == 'mlflow'", specifier = ">=2.0" },
     { name = "numpy", specifier = ">=1.21" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0" },

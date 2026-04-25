@@ -1,0 +1,71 @@
+# fcod.plot_interaction_fcod { #conformalpy.fcod.plot_interaction_fcod }
+
+```python
+fcod.plot_interaction_fcod(
+    interaction_result,
+    *,
+    ax=None,
+    cmap='RdYlGn',
+    vmin=0,
+    vmax=1,
+    feature_name_x=None,
+    feature_name_y=None,
+    title=None,
+    colorbar_label='Proportion',
+    figsize=None,
+)
+```
+
+Plot 2D interaction FCOD as a heatmap.
+
+## Parameters {.doc-section .doc-section-parameters}
+
+<code>[**interaction_result**]{.parameter-name} [:]{.parameter-annotation-sep} [dict]{.parameter-annotation}</code>
+
+:   Result from compute_interaction_fcod.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Axes to plot on.
+
+<code>[**cmap**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"RdYlGn\"]{.parameter-default}</code>
+
+:   Colormap for the heatmap.
+
+<code>[**vmin**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [0]{.parameter-default}</code>
+
+:   Minimum value for colormap.
+
+<code>[**vmax**]{.parameter-name} [:]{.parameter-annotation-sep} [float]{.parameter-annotation} [ = ]{.parameter-default-sep} [1]{.parameter-default}</code>
+
+:   Maximum value for colormap.
+
+<code>[**feature_name_x**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   X-axis feature name.
+
+<code>[**feature_name_y**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Y-axis feature name.
+
+<code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Plot title.
+
+<code>[**colorbar_label**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"Proportion\"]{.parameter-default}</code>
+
+:   Label for the colorbar.
+
+<code>[**figsize**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple of float]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Figure size.
+
+## Returns {.doc-section .doc-section-returns}
+
+<code>[**fig**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.figure.Figure]{.parameter-annotation}</code>
+
+:   The figure object.
+
+<code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation}</code>
+
+:   The axes object.

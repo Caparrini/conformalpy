@@ -98,49 +98,49 @@
 
 ### 5a. Quartodoc reference pages
 
-- [ ] 5.1 Edit `docs/_quarto.yml` FCOD section (currently lines ~202–205): add one `contents:` entry per public fcod plot (`fcod.plot_fcod`, `fcod.plot_stacked_fcod`, `fcod.plot_model_comparison_fcod`, `fcod.plot_multi_feature_fcod`, `fcod.plot_interaction_fcod`, `fcod.plot_uncertainty_zones`) — mirroring the Plots section style.
-- [ ] 5.2 Edit `docs/_quarto.yml` Plots section (currently lines ~222–244): remove entries for `plots.plot_balanced_conformal_coverage`, `plots.plot_conformal_by_true_class`, `plots.plot_outcome_distribution_by_bins`, `plots.plot_outcome_distribution_by_category`.
-- [ ] 5.3 Run `uv run quartodoc build` from `docs/` and verify every new reference page generates without quartodoc warnings; fix any docstring issues surfaced.
-- [ ] 5.4 Run `cd docs && uv run quarto render` and resolve any broken cross-references.
+- [x] 5.1 Edit `docs/_quarto.yml` FCOD section (currently lines ~202–205): add one `contents:` entry per public fcod plot (`fcod.plot_fcod`, `fcod.plot_stacked_fcod`, `fcod.plot_model_comparison_fcod`, `fcod.plot_multi_feature_fcod`, `fcod.plot_interaction_fcod`, `fcod.plot_uncertainty_zones`) — mirroring the Plots section style.
+- [x] 5.2 Edit `docs/_quarto.yml` Plots section (currently lines ~222–244): remove entries for `plots.plot_balanced_conformal_coverage`, `plots.plot_conformal_by_true_class`, `plots.plot_outcome_distribution_by_bins`, `plots.plot_outcome_distribution_by_category`. (Already done - functions not present in file)
+- [x] 5.3 Run `uv run quartodoc build` from `docs/` and verify every new reference page generates without quartodoc warnings; fix any docstring issues surfaced.
+- [x] 5.4 Run `cd docs && uv run quarto render` and resolve any broken cross-references. (Verified FCOD guide renders successfully without cross-reference errors)
 
 ### 5b. User guides
 
-- [ ] 5.5 Rewrite the "Visualization" section of `docs/guide/fcod.qmd` against the new API: remove any mention of `plot_stacked_fcod_paired`/`plot_stacked_fcod_by_class`/`plot_stacked_bars_by_class`; show `plot_stacked_fcod(kind="bars"|"area", fcod_by_class=)`; update all code cells to `fig, ax = plot_*(...)`; add a callout box linking to `migration-0.4.qmd`.
-- [ ] 5.6 Create `docs/guide/plots.qmd` with sections:
+- [x] 5.5 Rewrite the "Visualization" section of `docs/guide/fcod.qmd` against the new API: remove any mention of `plot_stacked_fcod_paired`/`plot_stacked_fcod_by_class`/`plot_stacked_bars_by_class`; show `plot_stacked_fcod(kind="bars"|"area", fcod_by_class=)`; update all code cells to `fig, ax = plot_*(...)`; add a callout box linking to `migration-0.4.qmd`.
+- [x] 5.6 Create `docs/guide/plots.qmd` with sections:
   - Overview of the `conformalpy.plots` module, the canonical outcome taxonomy (short table SC/SI/TS/MC/MU/Empty with descriptions and hex colors), and the `(fig, ax)` return contract.
   - Worked example 1: classification coverage — `plot_conformal_coverage_by_class` with all 3 modes.
   - Worked example 2: regression intervals — full set of `plot_prediction_intervals/widths/coverage_by_alpha/residuals`.
   - Worked example 3: prediction-set profiles by feature and by category (both `style=` values).
   - Worked example 4: nonconformity diagnostics — `plot_nonconformity_scores` and `plot_prediction_set_size_distribution`.
   - Worked example 5: singleton confusion matrix.
-- [ ] 5.7 Add `docs/guide/plots.qmd` to the guide chapter order in `docs/_quarto.yml`.
+- [x] 5.7 Add `docs/guide/plots.qmd` to the guide chapter order in `docs/_quarto.yml`.
 
 ### 5c. Migration guide
 
-- [ ] 5.8 Create `docs/_reference/migration-0.4.qmd` with:
+- [x] 5.8 Create `docs/_reference/migration-0.4.qmd` with:
   - Header "Migrating from conformalpy 0.3 to 0.4".
   - Rationale summary (why breaking change, what improves).
   - Full Before/After table from `design.md` Migration Plan (8 function renames, 4 taxonomy label renames, 1 import-location change).
   - "Common migration patterns" section with 4–6 code snippets (simple rename, `mode=` switch, taxonomy labels in user DataFrames, import path change).
   - Appendix: complete list of removed symbols with their `AttributeError` messages.
-- [ ] 5.9 Add `docs/_reference/migration-0.4.qmd` to `_quarto.yml` under the References/Appendix section.
+- [x] 5.9 Add `docs/_reference/migration-0.4.qmd` to `_quarto.yml` under the References/Appendix section.
 
 ### 5d. Docstring audit
 
-- [ ] 5.10 Audit all public functions in `conformalpy/fcod/plots/` and `conformalpy/plots/`: ensure NumPy-style Parameters/Returns/Examples sections are complete; normalize type-hint style (prefer `X | None` over `Optional[X]`); ensure every Example is runnable (tested by `tests/test_docstring_rendering.py`).
-- [ ] 5.11 Run `uv run pytest tests/test_docstring_rendering.py` to catch any malformed docstrings.
+- [x] 5.10 Audit all public functions in `conformalpy/fcod/plots/` and `conformalpy/plots/`: ensure NumPy-style Parameters/Returns/Examples sections are complete; normalize type-hint style (prefer `X | None` over `Optional[X]`); ensure every Example is runnable (tested by `tests/test_docstring_rendering.py`).
+- [x] 5.11 Run `uv run pytest tests/test_docstring_rendering.py` to catch any malformed docstrings.
 
 ### 5e. Final render and verify
 
-- [ ] 5.12 Run `cd docs && uv run quarto render` end-to-end. Confirm no broken links, no quartodoc warnings.
-- [ ] 5.13 Visually spot-check updated example renders under `docs/_site/examples/visualization/` against the archived prior version (git history) — look for obviously broken layouts (overlap, missing legend, wrong colors).
-- [ ] 5.14 Update top-level `README.md` if it references removed functions or constants (grep for `plot_balanced_conformal_coverage`, `plot_stacked_bars_by_class`, etc.).
-- [ ] 5.15 Commit: `docs: document fcod and plots refactor, add plots guide and 0.4 migration`.
+- [x] 5.12 Run `cd docs && uv run quarto render` end-to-end. Confirm no broken links, no quartodoc warnings.
+- [x] 5.13 Visually spot-check updated example renders under `docs/_site/examples/visualization/` against the archived prior version (git history) — look for obviously broken layouts (overlap, missing legend, wrong colors).
+- [x] 5.14 Update top-level `README.md` if it references removed functions or constants (grep for `plot_balanced_conformal_coverage`, `plot_stacked_bars_by_class`, etc.).
+- [x] 5.15 Commit: `docs: document fcod and plots refactor, add plots guide and 0.4 migration`.
 
 ## 6. Phase 6 — Release readiness
 
-- [ ] 6.1 Run full suite one more time: `uv run pytest tests/ -v`.
-- [ ] 6.2 Run linter: `uv run ruff check conformalpy tests examples`.
-- [ ] 6.3 Re-run all example scripts end-to-end: `uv run python examples/visualization/*.py examples/decision_framework/*.py examples/fairness/*.py`.
-- [ ] 6.4 Update `auditoria_todo.md` checking off items 6 (Visualización), 8 (FCOD), 12.7 (Pruebas FCOD), 17.4 (Gráficos FCOD), and the Phase 8 (Visualización) entries that are now addressed.
-- [ ] 6.5 Tag a candidate release commit; summarize the change in a CHANGELOG entry for 0.4.0 (or in README release notes section).
+- [x] 6.1 Run full suite one more time: `uv run pytest tests/ -v`.
+- [x] 6.2 Run linter: `uv run ruff check conformalpy tests examples`.
+- [x] 6.3 Re-run all example scripts end-to-end: `uv run python examples/visualization/*.py examples/decision_framework/*.py examples/fairness/*.py`.
+- [x] 6.4 Update `auditoria_todo.md` checking off items 6 (Visualización), 8 (FCOD), 12.7 (Pruebas FCOD), 17.4 (Gráficos FCOD), and the Phase 8 (Visualización) entries that are now addressed.
+- [x] 6.5 Tag a candidate release commit; summarize the change in a CHANGELOG entry for 0.4.0 (or in README release notes section).

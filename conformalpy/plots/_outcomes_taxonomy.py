@@ -8,61 +8,60 @@ in conformalpy.fcod and conformalpy.plots.
 from __future__ import annotations
 
 import numpy as np
-from typing import Literal, Tuple, Dict, List
 
 # Locked hex palette for the canonical outcome taxonomy
-OUTCOME_COLORS: Dict[str, str] = {
+OUTCOME_COLORS: dict[str, str] = {
     "SC": "#2ecc71",  # Single Correct
     "SI": "#e74c3c",  # Single Incorrect
-    "TS0": "#3498db",  # Two-Set with true class 0 (binary)
-    "TS1": "#9b59b6",  # Two-Set with true class 1 (binary)
-    "MC": "#1abc9c",  # Multi-Correct (multiclass only)
-    "MU": "#d6604d",  # Multi-Uncertain (multiclass only)
-    "Empty": "#95a5a6",  # Empty prediction set
+    "TS0": "#3498db",  # Two-Set (class 0)
+    "TS1": "#9b59b6",  # Two-Set (class 1)
+    "MC": "#1abc9c",   # Multi-Correct
+    "MU": "#d6604d",   # Multi-Uncertain
+    "Empty": "#95a5a6",  # Empty set
 }
 
 # Outcome colors by class for binary classification (for backward compatibility)
-OUTCOME_COLORS_BY_CLASS: Dict[int, Dict[str, str]] = {
+OUTCOME_COLORS_BY_CLASS: dict[int, dict[str, str]] = {
     0: {"SC": "#2ecc71", "SI": "#e74c3c", "TS0": "#3498db", "TS1": "#9b59b6", "Empty": "#95a5a6"},
     1: {"SC": "#2ecc71", "SI": "#e74c3c", "TS0": "#9b59b6", "TS1": "#3498db", "Empty": "#95a5a6"},
 }
 
 # Outcome labels for legends and axis titles
-OUTCOME_LABELS: Dict[str, str] = {
+OUTCOME_LABELS: dict[str, str] = {
     "SC": "Single Correct",
     "SI": "Single Incorrect",
-    "TS0": "Two-Set (True Class 0)",
-    "TS1": "Two-Set (True Class 1)",
+    "TS0": "Two-Set (class 0)",
+    "TS1": "Two-Set (class 1)",
     "MC": "Multi-Correct",
     "MU": "Multi-Uncertain",
-    "Empty": "Empty",
+    "Empty": "Empty Set",
 }
 
 # Short outcome labels for space-constrained layouts
-OUTCOME_LABELS_SHORT: Dict[str, str] = {
+OUTCOME_LABELS_SHORT: dict[str, str] = {
     "SC": "SC",
     "SI": "SI",
     "TS0": "TS0",
     "TS1": "TS1",
     "MC": "MC",
     "MU": "MU",
-    "Empty": "∅",
+    "Empty": "Empty",
 }
 
 # Hatch patterns for black-and-white printing or colorblind accessibility
-CLASS_HATCH_PATTERNS: Dict[str, str] = {
+CLASS_HATCH_PATTERNS: dict[str, str] = {
     "SC": "/",
     "SI": "\\",
-    "TS0": "x",
-    "TS1": "+",
-    "MC": "o",
-    "MU": "*",
-    "Empty": ".",
+    "TS0": "|",
+    "TS1": "-",
+    "MC": "/",
+    "MU": "\\",
+    "Empty": "",
 }
 
 # Binary and multiclass outcome keys
-BINARY_KEYS: Tuple[str, ...] = ("SC", "SI", "TS0", "TS1", "Empty")
-MULTICLASS_KEYS: Tuple[str, ...] = ("SC", "SI", "MC", "MU", "Empty")
+BINARY_KEYS: tuple[str, ...] = ("SC", "SI", "TS0", "TS1", "Empty")
+MULTICLASS_KEYS: tuple[str, ...] = ("SC", "SI", "MC", "MU", "Empty")
 
 
 def classify_prediction_set(
@@ -104,9 +103,7 @@ def classify_prediction_set(
         * If len(pset) == 0 -> "Empty"
     """
     # Convert to set for consistent handling
-    if isinstance(pset, (list, np.ndarray)):
-        pset = set(pset)
-    elif not isinstance(pset, set):
+    if isinstance(pset, (list, np.ndarray)) or not isinstance(pset, set):
         pset = set(pset)
 
     # Empty prediction set
@@ -135,7 +132,7 @@ def classify_prediction_set(
     # Two element prediction set (not used in canonical taxonomy for multiclass, but we handle)
     elif len(pset) == 2:
         if y_true in pset:
-            # In multiclass, two-element set with true class is still considered MC? 
+            # In multiclass, two-element set with true class is still considered MC?
             # But according to the taxonomy, we only have TS0/TS1 for binary.
             # For multiclass, we treat two-element sets as MC if correct, MU if not.
             # However, the taxonomy definition says TS<k> is only for binary.

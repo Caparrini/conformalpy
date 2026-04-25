@@ -1,5 +1,5 @@
-import matplotlib.pyplot as plt
 import matplotlib
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
@@ -7,18 +7,11 @@ import pytest
 matplotlib.use("Agg")  # Non-interactive backend for testing
 
 from conformalpy.plots.classification import (
-    plot_balanced_conformal_coverage,
-    plot_conformal_by_true_class,
-    plot_conformal_coverage_by_class,
     plot_conformal_coverage_vs_confidence,
     plot_coverage_vs_confidence,
     plot_nonconformity_scores,
     plot_prediction_set_size_distribution,
     plot_set_size_vs_true_label,
-    plot_prediction_set_profiles_by_feature,
-    plot_prediction_set_profiles_by_category,
-    plot_prediction_set_profiles_split_by_true,
-    plot_prediction_profiles_by_feature_class,
     plot_singleton_confusion_matrix,
 )
 
@@ -228,7 +221,7 @@ class TestPlotSingletonConfusionMatrix:
 
     def test_basic_rendering(self, binary_classification_data):
         """Test basic rendering with binary singleton predictions."""
-        prediction_sets = [np.array([0]) if i % 2 == 0 else np.array([1]) 
+        prediction_sets = [np.array([0]) if i % 2 == 0 else np.array([1])
                           for i in range(30)]
         y_test = [0, 1] * 15
         fig, axes = plot_singleton_confusion_matrix(prediction_sets, y_test)
@@ -238,7 +231,7 @@ class TestPlotSingletonConfusionMatrix:
 
     def test_custom_title(self, binary_classification_data):
         """Test custom title parameter."""
-        prediction_sets = [np.array([0]) if i % 2 == 0 else np.array([1]) 
+        prediction_sets = [np.array([0]) if i % 2 == 0 else np.array([1])
                           for i in range(30)]
         y_test = [0, 1] * 15
         custom_title = "Custom Singleton Confusion Matrix"
@@ -253,7 +246,7 @@ class TestPlotSingletonConfusionMatrix:
 
     def test_custom_class_names(self, binary_classification_data):
         """Test custom class names parameter."""
-        prediction_sets = [np.array([0]) if i % 2 == 0 else np.array([1]) 
+        prediction_sets = [np.array([0]) if i % 2 == 0 else np.array([1])
                           for i in range(30)]
         y_test = [0, 1] * 15
         class_names = {0: "Negative", 1: "Positive"}
@@ -266,7 +259,7 @@ class TestPlotSingletonConfusionMatrix:
 
     def test_return_type_contract(self, binary_classification_data):
         """Test that function returns (fig, axes_array) tuple."""
-        prediction_sets = [np.array([0]) if i % 2 == 0 else np.array([1]) 
+        prediction_sets = [np.array([0]) if i % 2 == 0 else np.array([1])
                           for i in range(30)]
         y_test = [0, 1] * 15
         result = plot_singleton_confusion_matrix(prediction_sets, y_test)
@@ -350,7 +343,7 @@ class TestUntestedClassificationPlots:
     def test_plot_singleton_confusion_matrix(self, binary_classification_data):
         """plot_singleton_confusion_matrix runs without error and returns (Figure, Axes)."""
         # Create mock singleton prediction sets (each set has exactly one element)
-        prediction_sets = [np.array([0]) if i % 2 == 0 else np.array([1]) 
+        prediction_sets = [np.array([0]) if i % 2 == 0 else np.array([1])
                           for i in range(30)]
         y_test = [0, 1] * 15  # Alternating true labels
         result = plot_singleton_confusion_matrix(prediction_sets, y_test)

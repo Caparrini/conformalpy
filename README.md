@@ -308,6 +308,40 @@ cd docs && uv run quarto preview
 
 The documentation uses Quarto with quartodoc for API reference generation. See [docs/_quarto.yml](docs/_quarto.yml) for the full configuration.
 
+## Release Notes
+
+### v0.4.0 (2026-04-25)
+
+**Major Refactoring: Unified Taxonomy and Visualization Improvements**
+
+This release introduces significant improvements to the FCOD (Feature-Conditioned Outcome Distribution) and plots modules:
+
+**Key Changes:**
+- **Unified Canonical Taxonomy**: Standardized outcome labels across all modules (SC, SI, TS0, TS1 for binary; SC, SI, MC, MU, Empty for multiclass)
+- **FCOD Module Restructuring**: Split monolithic `conformalpy/fcod/plots.py` into modular structure with shared helpers
+- **Plot API Standardization**: All plot functions now return `(fig, ax)` tuples for consistent usage
+- **Deprecations Removed**: Eliminated legacy functions and constants in favor of unified approach
+
+**Breaking Changes:**
+- Removed deprecated functions: `plot_stacked_fcod_paired`, `plot_stacked_fcod_by_class`, `plot_stacked_bars_by_class`, `plot_balanced_conformal_coverage`, `plot_conformal_by_true_class`, `plot_outcome_distribution_by_bins`, `plot_outcome_distribution_by_category`
+- All plot functions now return `(fig, ax)` instead of just `ax`
+- Outcome taxonomy standardized to canonical labels
+
+**New Features:**
+- Unified `plot_conformal_coverage_by_class` with `mode="stacked"|"balanced"|"small_multiples"`
+- Enhanced `plot_stacked_fcod` with `kind="area"|"bars"` parameter
+- New shared plotting helpers for density estimation, layout management, and rare category handling
+
+**Documentation:**
+- Added comprehensive plots guide with worked examples
+- Created migration guide for v0.3 to v0.4
+- Updated all examples to use new API
+
+**Testing:**
+- 100% coverage for all public plot functions
+- Comprehensive return-type contract enforcement
+- Canonical taxonomy validation across all modules
+
 ## References
 
 **Conformal Prediction:**
