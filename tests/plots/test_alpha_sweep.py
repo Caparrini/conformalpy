@@ -54,14 +54,16 @@ def test_sweep_alpha_build_outcomes_multiclass():
     """Test sweep_alpha_build_outcomes for multiclass classification."""
     # Simple synthetic data for 3 classes
     calibration_scores = np.array([0.1, 0.2, 0.3, 0.4, 0.5])
-    probs_test = np.array([
-        [0.8, 0.1, 0.1],  # Class 0
-        [0.7, 0.2, 0.1],  # Class 0
-        [0.2, 0.7, 0.1],  # Class 1
-        [0.1, 0.6, 0.3],  # Class 1
-        [0.1, 0.2, 0.7],  # Class 2
-        [0.1, 0.1, 0.8],  # Class 2
-    ])
+    probs_test = np.array(
+        [
+            [0.8, 0.1, 0.1],  # Class 0
+            [0.7, 0.2, 0.1],  # Class 0
+            [0.2, 0.7, 0.1],  # Class 1
+            [0.1, 0.6, 0.3],  # Class 1
+            [0.1, 0.2, 0.7],  # Class 2
+            [0.1, 0.1, 0.8],  # Class 2
+        ]
+    )
     y_test = np.array([0, 0, 1, 1, 2, 2])
     alphas = np.array([0.1, 0.5])
 
@@ -116,9 +118,7 @@ def test_sweep_alpha_build_outcomes_mondrian():
     y_calib = np.array([0, 0, 1, 1, 0, 1])  # Labels for calibration scores
     alphas = np.array([0.1, 0.5])
 
-    result = sweep_alpha_build_outcomes(
-        calibration_scores, probs_test, y_test, alphas, mondrian=True, y_calib=y_calib
-    )
+    result = sweep_alpha_build_outcomes(calibration_scores, probs_test, y_test, alphas, mondrian=True, y_calib=y_calib)
 
     # Check that we have the expected columns
     expected_columns = ["alpha", "true_class", "outcome", "count", "fraction"]

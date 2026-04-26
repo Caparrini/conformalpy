@@ -85,16 +85,15 @@ def sweep_alpha_build_outcomes(
         prediction_sets = [np.flatnonzero(row).tolist() for row in keep_mask]
 
         # Classify each prediction set
-        outcomes = [
-            classify_prediction_set(pset, y_test[i], n_classes)
-            for i, pset in enumerate(prediction_sets)
-        ]
+        outcomes = [classify_prediction_set(pset, y_test[i], n_classes) for i, pset in enumerate(prediction_sets)]
 
         # Create a DataFrame for this alpha
-        df_alpha = pd.DataFrame({
-            "true_class": y_test,
-            "outcome": outcomes,
-        })
+        df_alpha = pd.DataFrame(
+            {
+                "true_class": y_test,
+                "outcome": outcomes,
+            }
+        )
 
         # Group by true_class and outcome to get counts
         grouped = df_alpha.groupby(["true_class", "outcome"]).size().reset_index(name="count")

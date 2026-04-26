@@ -35,7 +35,6 @@ def to_canonical_outcome(legacy: str) -> str:
         "TS0": "TS0",
         "TS1": "TS1",
         "Empty": "Empty",
-
         # From classification.py plots - various legacy formats
         "One_Correct": "SC",
         "one_correct": "SC",
@@ -57,7 +56,7 @@ def to_canonical_outcome(legacy: str) -> str:
         f"Legacy outcome label '{legacy}' is deprecated and will be removed in a future version. "
         f"Use the canonical taxonomy instead (mapped to '{_LEGACY_TO_CANONICAL.get(legacy, 'Unknown')}').",
         DeprecationWarning,
-        stacklevel=2
+        stacklevel=2,
     )
 
     # Return the canonical outcome, or raise KeyError if not found

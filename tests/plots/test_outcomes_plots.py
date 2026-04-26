@@ -38,9 +38,9 @@ def test_plot_outcome_distribution_by_bins():
     assert isinstance(result, tuple)
     assert len(result) == 3  # fig, ax, bin_stats
     fig, ax, bin_stats = result
-    assert hasattr(fig, 'axes')  # Figure-like
-    assert hasattr(ax, 'plot')   # Axes-like
-    assert hasattr(bin_stats, 'head')  # DataFrame-like
+    assert hasattr(fig, "axes")  # Figure-like
+    assert hasattr(ax, "plot")  # Axes-like
+    assert hasattr(bin_stats, "head")  # DataFrame-like
 
 
 def test_plot_outcome_distribution_by_category():
@@ -49,7 +49,7 @@ def test_plot_outcome_distribution_by_category():
     np.random.seed(42)
     n_samples = 100
     # Categorical feature with 3 categories
-    categories = ['A', 'B', 'C']
+    categories = ["A", "B", "C"]
     feature_values = np.random.choice(categories, n_samples)
     # Create mock prediction sets
     prediction_sets = [{0} if i % 3 == 0 else {0, 1} if i % 3 == 1 else {1} for i in range(n_samples)]
@@ -69,6 +69,6 @@ def test_plot_outcome_distribution_by_category():
     assert isinstance(result, tuple)
     assert len(result) == 3  # fig, ax, category_stats
     fig, ax, category_stats = result
-    assert hasattr(fig, 'axes')  # Figure-like
-    assert hasattr(ax, 'plot')   # Axes-like
-    assert hasattr(category_stats, 'head')  # DataFrame-like
+    assert hasattr(fig, "axes")  # Figure-like
+    assert hasattr(ax, "plot")  # Axes-like
+    assert hasattr(category_stats, "head")  # DataFrame-like

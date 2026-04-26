@@ -75,9 +75,7 @@ def reference_hinge_nonconformity(y_true: np.ndarray, y_prob: np.ndarray) -> np.
     return scores
 
 
-def reference_quantile_with_finite_sample_correction(
-    scores: np.ndarray, alpha: float
-) -> float:
+def reference_quantile_with_finite_sample_correction(scores: np.ndarray, alpha: float) -> float:
     """
     Reference implementation of quantile computation with finite-sample correction.
 
@@ -105,9 +103,7 @@ def reference_quantile_with_finite_sample_correction(
     return float(np.quantile(scores, quantile_level))
 
 
-def reference_prediction_set_construction(
-    nonconformity_scores: np.ndarray, qhat: float
-) -> list[list[int]]:
+def reference_prediction_set_construction(nonconformity_scores: np.ndarray, qhat: float) -> list[list[int]]:
     """
     Reference implementation of prediction set construction.
 
@@ -138,9 +134,7 @@ def reference_prediction_set_construction(
     return prediction_sets
 
 
-def reference_mondrian_quantiles(
-    scores: np.ndarray, y_calib: np.ndarray, alpha: float
-) -> dict:
+def reference_mondrian_quantiles(scores: np.ndarray, y_calib: np.ndarray, alpha: float) -> dict:
     """
     Reference implementation of Mondrian (class-conditional) quantiles.
 
@@ -185,10 +179,7 @@ def reference_mondrian_quantiles(
 
 
 def verify_coverage_guarantee(
-    prediction_sets: list[list[int]],
-    true_labels: np.ndarray,
-    alpha: float,
-    n_trials: int = 1000
+    prediction_sets: list[list[int]], true_labels: np.ndarray, alpha: float, n_trials: int = 1000
 ) -> dict:
     """
     Statistical verification of coverage guarantee.
@@ -223,10 +214,7 @@ def verify_coverage_guarantee(
         bootstrap_labels = true_labels[indices]
 
         # Compute coverage for this bootstrap sample
-        covered = np.array([
-            bootstrap_labels[i] in bootstrap_sets[i]
-            for i in range(n_samples)
-        ])
+        covered = np.array([bootstrap_labels[i] in bootstrap_sets[i] for i in range(n_samples)])
         coverage = np.mean(covered)
         coverages.append(coverage)
 
@@ -236,15 +224,16 @@ def verify_coverage_guarantee(
     ci_upper = np.percentile(coverages, 97.5)
 
     return {
-        'mean_coverage': mean_coverage,
-        'ci_lower': ci_lower,
-        'ci_upper': ci_upper,
-        'target_coverage': 1 - alpha,
-        'coverage_achieved': mean_coverage >= 1 - alpha
+        "mean_coverage": mean_coverage,
+        "ci_lower": ci_lower,
+        "ci_upper": ci_upper,
+        "target_coverage": 1 - alpha,
+        "coverage_achieved": mean_coverage >= 1 - alpha,
     }
 
 
 # Mathematical Validation Framework
+
 
 def validate_nonconformity_scores(
     implementation_func: Callable,
@@ -252,7 +241,7 @@ def validate_nonconformity_scores(
     y_true: np.ndarray,
     y_prob: np.ndarray,
     rtol: float = 1e-10,
-    atol: float = 1e-10
+    atol: float = 1e-10,
 ) -> dict:
     """
     Validate nonconformity score implementation against reference.
@@ -287,36 +276,23 @@ def validate_nonconformity_scores(
         # Check shapes match
         if impl_scores.shape != ref_scores.shape:
             return {
-                'valid': False,
-                'error': f'Shape mismatch: implementation {impl_scores.shape} vs reference {ref_scores.shape}'
+                "valid": False,
+                "error": f"Shape mismatch: implementation {impl_scores.shape} vs reference {ref_scores.shape}",
             }
 
         # Check numerical accuracy
         if not np.allclose(impl_scores, ref_scores, rtol=rtol, atol=atol):
             max_diff = np.max(np.abs(impl_scores - ref_scores))
-            return {
-                'valid': False,
-                'error': f'Numerical mismatch: max difference {max_diff:.2e}'
-            }
+            return {"valid": False, "error": f"Numerical mismatch: max difference {max_diff:.2e}"}
 
-        return {
-            'valid': True,
-            'max_difference': np.max(np.abs(impl_scores - ref_scores))
-        }
+        return {"valid": True, "max_difference": np.max(np.abs(impl_scores - ref_scores))}
 
     except Exception as e:
-        return {
-            'valid': False,
-            'error': f'Exception: {str(e)}'
-        }
+        return {"valid": False, "error": f"Exception: {str(e)}"}
 
 
 def validate_quantile_computation(
-    scores: np.ndarray,
-    alpha: float,
-    implementation_qhat: float,
-    rtol: float = 1e-10,
-    atol: float = 1e-10
+    scores: np.ndarray, alpha: float, implementation_qhat: float, rtol: float = 1e-10, atol: float = 1e-10
 ) -> dict:
     """
     Validate quantile computation against reference implementation.
@@ -345,27 +321,17 @@ def validate_quantile_computation(
         if not np.isclose(implementation_qhat, reference_qhat, rtol=rtol, atol=atol):
             diff = abs(implementation_qhat - reference_qhat)
             return {
-                'valid': False,
-                'error': f'Quantile mismatch: implementation {implementation_qhat:.6f} vs reference {reference_qhat:.6f} (diff: {diff:.2e})'
+                "valid": False,
+                "error": f"Quantile mismatch: implementation {implementation_qhat:.6f} vs reference {reference_qhat:.6f} (diff: {diff:.2e})",
             }
 
-        return {
-            'valid': True,
-            'difference': abs(implementation_qhat - reference_qhat)
-        }
+        return {"valid": True, "difference": abs(implementation_qhat - reference_qhat)}
 
     except Exception as e:
-        return {
-            'valid': False,
-            'error': f'Exception: {str(e)}'
-        }
+        return {"valid": False, "error": f"Exception: {str(e)}"}
 
 
-def validate_prediction_sets(
-    impl_sets: list[list[int]],
-    nonconformity_scores: np.ndarray,
-    qhat: float
-) -> dict:
+def validate_prediction_sets(impl_sets: list[list[int]], nonconformity_scores: np.ndarray, qhat: float) -> dict:
     """
     Validate prediction set construction against reference implementation.
 
@@ -387,10 +353,7 @@ def validate_prediction_sets(
         ref_sets = reference_prediction_set_construction(nonconformity_scores, qhat)
 
         if len(impl_sets) != len(ref_sets):
-            return {
-                'valid': False,
-                'error': f'Length mismatch: {len(impl_sets)} vs {len(ref_sets)}'
-            }
+            return {"valid": False, "error": f"Length mismatch: {len(impl_sets)} vs {len(ref_sets)}"}
 
         mismatches = 0
         for _, (impl_set, ref_set) in enumerate(zip(impl_sets, ref_sets)):
@@ -398,25 +361,16 @@ def validate_prediction_sets(
                 mismatches += 1
 
         if mismatches > 0:
-            return {
-                'valid': False,
-                'error': f'Set mismatches: {mismatches}/{len(impl_sets)} samples'
-            }
+            return {"valid": False, "error": f"Set mismatches: {mismatches}/{len(impl_sets)} samples"}
 
-        return {'valid': True}
+        return {"valid": True}
 
     except Exception as e:
-        return {
-            'valid': False,
-            'error': f'Exception: {str(e)}'
-        }
+        return {"valid": False, "error": f"Exception: {str(e)}"}
 
 
 def statistical_coverage_test(
-    prediction_sets: list[list[int]],
-    true_labels: np.ndarray,
-    alpha: float,
-    confidence_level: float = 0.95
+    prediction_sets: list[list[int]], true_labels: np.ndarray, alpha: float, confidence_level: float = 0.95
 ) -> dict:
     """
     Perform statistical test to verify coverage guarantee.
@@ -443,36 +397,26 @@ def statistical_coverage_test(
     n_samples = len(prediction_sets)
 
     # Compute empirical coverage
-    covered = np.array([
-        true_labels[i] in prediction_sets[i]
-        for i in range(n_samples)
-    ])
+    covered = np.array([true_labels[i] in prediction_sets[i] for i in range(n_samples)])
     coverage = np.mean(covered)
 
     target_coverage = 1 - alpha
 
     # Perform binomial test: H0: coverage >= target_coverage
     # Use one-sided test
-    p_value = stats.binomtest(
-        int(coverage * n_samples),
-        n_samples,
-        target_coverage,
-        alternative='less'
-    ).pvalue
+    p_value = stats.binomtest(int(coverage * n_samples), n_samples, target_coverage, alternative="less").pvalue
 
     # Confidence interval for coverage
     ci_lower, ci_upper = stats.beta.interval(
-        confidence_level,
-        int(coverage * n_samples) + 0.5,
-        n_samples - int(coverage * n_samples) + 0.5
+        confidence_level, int(coverage * n_samples) + 0.5, n_samples - int(coverage * n_samples) + 0.5
     )
 
     return {
-        'empirical_coverage': coverage,
-        'target_coverage': target_coverage,
-        'coverage_achieved': coverage >= target_coverage,
-        'p_value': p_value,
-        'confidence_interval': (ci_lower, ci_upper),
-        'confidence_level': confidence_level,
-        'test_significant': p_value < (1 - confidence_level)
+        "empirical_coverage": coverage,
+        "target_coverage": target_coverage,
+        "coverage_achieved": coverage >= target_coverage,
+        "p_value": p_value,
+        "confidence_interval": (ci_lower, ci_upper),
+        "confidence_level": confidence_level,
+        "test_significant": p_value < (1 - confidence_level),
     }

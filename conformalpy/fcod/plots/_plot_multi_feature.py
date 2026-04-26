@@ -65,9 +65,17 @@ def plot_multi_feature_fcod(
     return fig
 
 
-def plot_fcod(*, fcod_result: dict[str, object], outcomes: list[str] | None = None, show_ci: bool = True,
-              ci_alpha: float = 0.2, ax: plt.Axes | None = None, title: str | None = None,
-              xlabel: str | None = None, legend_loc: str | None = None) -> plt.Axes:
+def plot_fcod(
+    *,
+    fcod_result: dict[str, object],
+    outcomes: list[str] | None = None,
+    show_ci: bool = True,
+    ci_alpha: float = 0.2,
+    ax: plt.Axes | None = None,
+    title: str | None = None,
+    xlabel: str | None = None,
+    legend_loc: str | None = None,
+) -> plt.Axes:
     """Plot FCOD curves for a single feature.
 
     Thin wrapper around ``._curves.plot_fcod``.

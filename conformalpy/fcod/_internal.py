@@ -9,15 +9,17 @@ from __future__ import annotations
 import numpy as np
 
 # Meta keys that appear in FCOD result dictionaries
-META_KEYS: frozenset[str] = frozenset({
-    "grid",
-    "n_samples",
-    "feature_name",
-    "method",
-    "confidence_level",
-    "method_ci",
-    "n_bootstrap",
-})
+META_KEYS: frozenset[str] = frozenset(
+    {
+        "grid",
+        "n_samples",
+        "feature_name",
+        "method",
+        "confidence_level",
+        "method_ci",
+        "n_bootstrap",
+    }
+)
 
 
 def renormalize_outcomes(fcod_result: dict) -> dict:

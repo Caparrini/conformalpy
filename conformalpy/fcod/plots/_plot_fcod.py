@@ -1,8 +1,8 @@
-'''Plot Feature-Conditioned Outcome Distribution curves.
+"""Plot Feature-Conditioned Outcome Distribution curves.
 
 Provides the main `plot_fcod` function for visualizing FCOD curves with
 confidence intervals, density histograms, and multi-feature layouts.
-'''
+"""
 
 import warnings
 from typing import Literal
@@ -42,7 +42,7 @@ def plot_fcod(
     std_height: float | None = None,
     show_legend: bool = True,
 ) -> plt.Axes | tuple[plt.Axes, plt.Axes] | plt.Figure:
-    '''Plot FCOD curves for a single feature.
+    """Plot FCOD curves for a single feature.
 
     Parameters:
         fcod_result: Result from ``compute_fcod_*``. Must have ``"grid"``
@@ -74,7 +74,7 @@ def plot_fcod(
     Returns:
         The main axes, or ``(main_ax, density_ax)`` if density subplot
         was created, or a Figure if in class-split mode.
-    '''
+    """
     has_std = std_height is not None and std_height > 0
 
     if show_density:
@@ -96,6 +96,7 @@ def plot_fcod(
         labels = OUTCOME_LABELS
     if colors is None:
         from conformalpy.fcod.plots._outcomes_taxonomy import OUTCOME_COLORS
+
         colors = OUTCOME_COLORS
 
     grid = np.asarray(fcod_result["grid"])
@@ -168,6 +169,7 @@ def plot_fcod(
     )
     if not show_legend:
         import contextlib
+
         with contextlib.suppress(AttributeError, TypeError):
             ax_main.get_legend().remove()
 

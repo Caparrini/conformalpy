@@ -1,6 +1,5 @@
 """FCOD plots in class-split mode (one column per class)."""
 
-
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -71,6 +70,7 @@ def plot_fcod_class_split(
 
     if colors_by_class is None:
         from ._outcomes_taxonomy import OUTCOME_COLORS
+
         colors_by_class = {cls: OUTCOME_COLORS for cls in classes}
 
     if figsize is None:

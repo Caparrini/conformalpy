@@ -15,8 +15,8 @@ OUTCOME_COLORS: dict[str, str] = {
     "SI": "#e74c3c",  # Single Incorrect
     "TS0": "#3498db",  # Two-Set (class 0)
     "TS1": "#9b59b6",  # Two-Set (class 1)
-    "MC": "#1abc9c",   # Multi-Correct
-    "MU": "#d6604d",   # Multi-Uncertain
+    "MC": "#1abc9c",  # Multi-Correct
+    "MU": "#d6604d",  # Multi-Uncertain
     "Empty": "#95a5a6",  # Empty set
 }
 

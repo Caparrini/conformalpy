@@ -58,6 +58,7 @@ from conformalpy.plots._outcomes_taxonomy import (
 # These are placeholders to maintain test compatibility during transition
 def _deprecated_stub(func_name: str):
     """Return a deprecated function stub."""
+
     def stub(*args, **kwargs):
         warnings.warn(
             f"{func_name}() is deprecated. Use the new API (see conformalpy 0.4.0 migration guide).",
@@ -67,7 +68,9 @@ def _deprecated_stub(func_name: str):
         # For test compatibility, return a mock figure
         # The actual migration would require more complex parameter mapping
         import matplotlib.figure
+
         return matplotlib.figure.Figure()
+
     return stub
 
 

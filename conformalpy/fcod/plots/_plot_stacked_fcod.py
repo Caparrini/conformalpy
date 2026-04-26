@@ -29,7 +29,7 @@ def plot_stacked_fcod(
     density_height: float = 0.12,
     n_density_bins: int = 30,
 ) -> plt.Axes | tuple[plt.Axes, plt.Axes]:
-    '''Plot stacked area chart of outcome FCODs.
+    """Plot stacked area chart of outcome FCODs.
 
     Parameters:
         fcod_result: Result from ``compute_fcod_*``.
@@ -52,7 +52,7 @@ def plot_stacked_fcod(
 
     Returns:
         The main axes, or ``(main_ax, density_ax)`` if histogram density.
-    '''
+    """
     if show_density and feature_values is None:
         raise ValueError("feature_values must be provided when show_density=True")
 
@@ -92,6 +92,7 @@ def plot_stacked_fcod(
         labels = OUTCOME_LABELS_SHORT
     if colors is None:
         from conformalpy.fcod.plots._outcomes_taxonomy import OUTCOME_COLORS
+
         colors = OUTCOME_COLORS
 
     grid = np.asarray(fcod_result["grid"])

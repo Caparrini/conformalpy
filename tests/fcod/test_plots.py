@@ -427,7 +427,7 @@ class TestPlotModelComparisonFcod:
         # Test with CI bands
         fig, ax = plot_model_comparison_fcod(fcod_results, outcome="SC", show_ci=True)
         # Should have fill_between collections for CI bands
-        collections = [c for c in ax.get_children() if hasattr(c, 'get_alpha')]
+        collections = [c for c in ax.get_children() if hasattr(c, "get_alpha")]
         ci_collections = [c for c in collections if c.get_alpha() == 0.15]
         assert len(ci_collections) == 2  # One per model
         plt.close("all")
@@ -435,7 +435,7 @@ class TestPlotModelComparisonFcod:
         # Test without CI bands - need to create new figure/axes
         fig, ax = plot_model_comparison_fcod(fcod_results, outcome="SC", show_ci=False)
         # Should have no CI collections
-        collections_no_ci = [c for c in ax.get_children() if hasattr(c, 'get_alpha')]
+        collections_no_ci = [c for c in ax.get_children() if hasattr(c, "get_alpha")]
         ci_collections_no_ci = [c for c in collections_no_ci if c.get_alpha() == 0.15]
         assert len(ci_collections_no_ci) == 0
         plt.close("all")
@@ -462,10 +462,7 @@ class TestPlotModelComparisonFcod:
         custom_linestyles = {"ModelA": "-", "ModelB": "--"}
 
         fig, ax = plot_model_comparison_fcod(
-            fcod_results,
-            outcome="SC",
-            colors=custom_colors,
-            linestyles=custom_linestyles
+            fcod_results, outcome="SC", colors=custom_colors, linestyles=custom_linestyles
         )
 
         # Check that lines have correct colors and linestyles
@@ -556,12 +553,7 @@ class TestPlotModelComparisonFcod:
             "ModelB": sample_fcod_result,
         }
 
-        fig, ax = plot_model_comparison_fcod(
-            fcod_results,
-            outcome="SC",
-            xlabel="Custom X Label",
-            title="Custom Title"
-        )
+        fig, ax = plot_model_comparison_fcod(fcod_results, outcome="SC", xlabel="Custom X Label", title="Custom Title")
 
         # Check labels
         assert ax.get_xlabel() == "Custom X Label"
@@ -576,11 +568,7 @@ class TestPlotModelComparisonFcod:
         }
 
         for legend_loc in ["upper right", "lower left", "best"]:
-            fig, ax = plot_model_comparison_fcod(
-                fcod_results,
-                outcome="SC",
-                legend_loc=legend_loc
-            )
+            fig, ax = plot_model_comparison_fcod(fcod_results, outcome="SC", legend_loc=legend_loc)
             legend = ax.get_legend()
             assert legend is not None
             plt.close("all")
@@ -755,11 +743,7 @@ class TestPlotMultiFeatureFcod:
             "feature_b": sample_fcod_result,
         }
 
-        fig, axes = plot_multi_feature_fcod(
-            fcod_results,
-            n_cols=2,
-            figsize_per_plot=(6, 5)
-        )
+        fig, axes = plot_multi_feature_fcod(fcod_results, n_cols=2, figsize_per_plot=(6, 5))
         # 2 features, 2 columns, 1 row
         # Expected figsize: (6 * 2, 5 * 1) = (12, 5)
         width, height = fig.get_size_inches()
@@ -808,41 +792,35 @@ class TestPlotInteractionFcod:
     def test_heatmap_renders(self, sample_fcod_result):
         """Test basic heatmap rendering."""
         import numpy as np
+
         grid1 = np.array([0, 1, 2])  # Three values for first feature
         grid2 = np.array([0, 1, 2])  # Three values for second feature
         # Values should be a 2D array matching the grid shape
-        values = np.array([
-            [0.5, 0.4, 0.3],  # [ (0,0), (0,1), (0,2) ]
-            [0.4, 0.3, 0.2],  # [ (1,0), (1,1), (1,2) ]
-            [0.3, 0.2, 0.1]   # [ (2,0), (2,1), (2,2) ]
-        ])
-        interaction_result = {
-            "grid1": grid1,
-            "grid2": grid2,
-            "values": values,
-            "outcome": "SC"
-        }
+        values = np.array(
+            [
+                [0.5, 0.4, 0.3],  # [ (0,0), (0,1), (0,2) ]
+                [0.4, 0.3, 0.2],  # [ (1,0), (1,1), (1,2) ]
+                [0.3, 0.2, 0.1],  # [ (2,0), (2,1), (2,2) ]
+            ]
+        )
+        interaction_result = {"grid1": grid1, "grid2": grid2, "values": values, "outcome": "SC"}
         fig, ax = plot_interaction_fcod(interaction_result)
         assert isinstance(fig, plt.Figure)
         assert isinstance(ax, plt.Axes)
         # Check that pcolormesh was created
         collections = ax.get_children()
-        pcm_collections = [c for c in collections if hasattr(c, 'get_cmap')]
+        pcm_collections = [c for c in collections if hasattr(c, "get_cmap")]
         assert len(pcm_collections) == 1
         plt.close("all")
 
     def test_colorbar_label_respected(self, sample_fcod_result):
         """Test that colorbar label is correctly set."""
         import numpy as np
+
         grid1 = np.array([0, 1])
         grid2 = np.array([0, 1])
         values = np.array([[0.5, 0.4], [0.3, 0.2]])
-        interaction_result = {
-            "grid1": grid1,
-            "grid2": grid2,
-            "values": values,
-            "outcome": "SC"
-        }
+        interaction_result = {"grid1": grid1, "grid2": grid2, "values": values, "outcome": "SC"}
 
         custom_label = "Custom Proportion Label"
         fig, ax = plot_interaction_fcod(interaction_result, colorbar_label=custom_label)
@@ -850,7 +828,7 @@ class TestPlotInteractionFcod:
         # Find the colorbar by looking for axes that are colorbars
         cbar = None
         for child in fig.get_children():
-            if hasattr(child, 'get_ylabel'):
+            if hasattr(child, "get_ylabel"):
                 try:
                     label = child.get_ylabel()
                     if label == custom_label:
@@ -865,23 +843,15 @@ class TestPlotInteractionFcod:
     def test_tick_labels_derive_from_feature_names(self, sample_fcod_result):
         """Test that tick labels use feature_name_x/y parameters."""
         import numpy as np
+
         grid1 = np.array([0, 1])
         grid2 = np.array([0, 1])
         values = np.array([[0.5, 0.4], [0.3, 0.2]])
-        interaction_result = {
-            "grid1": grid1,
-            "grid2": grid2,
-            "values": values,
-            "outcome": "SC"
-        }
+        interaction_result = {"grid1": grid1, "grid2": grid2, "values": values, "outcome": "SC"}
 
         custom_x = "Custom Feature X"
         custom_y = "Custom Feature Y"
-        fig, ax = plot_interaction_fcod(
-            interaction_result,
-            feature_name_x=custom_x,
-            feature_name_y=custom_y
-        )
+        fig, ax = plot_interaction_fcod(interaction_result, feature_name_x=custom_x, feature_name_y=custom_y)
 
         # Check axis labels
         assert ax.get_xlabel() == custom_x
@@ -891,23 +861,15 @@ class TestPlotInteractionFcod:
     def test_vmin_vmax_applied(self, sample_fcod_result):
         """Test that vmin and vmax parameters are applied to colormap."""
         import numpy as np
+
         grid1 = np.array([0, 1])
         grid2 = np.array([0, 1])
         values = np.array([[0.5, 0.4], [0.3, 0.2]])
-        interaction_result = {
-            "grid1": grid1,
-            "grid2": grid2,
-            "values": values,
-            "outcome": "SC"
-        }
+        interaction_result = {"grid1": grid1, "grid2": grid2, "values": values, "outcome": "SC"}
 
         custom_vmin = 0.1
         custom_vmax = 0.6
-        fig, ax = plot_interaction_fcod(
-            interaction_result,
-            vmin=custom_vmin,
-            vmax=custom_vmax
-        )
+        fig, ax = plot_interaction_fcod(interaction_result, vmin=custom_vmin, vmax=custom_vmax)
 
         # Check that the pcolormesh has the correct vmin/vmax
         pcm = ax.get_children()[0]  # First child should be the pcolormesh
@@ -918,15 +880,11 @@ class TestPlotInteractionFcod:
     def test_custom_colormap(self, sample_fcod_result):
         """Test custom colormap parameter."""
         import numpy as np
+
         grid1 = np.array([0, 1])
         grid2 = np.array([0, 1])
         values = np.array([[0.5, 0.4], [0.3, 0.2]])
-        interaction_result = {
-            "grid1": grid1,
-            "grid2": grid2,
-            "values": values,
-            "outcome": "SC"
-        }
+        interaction_result = {"grid1": grid1, "grid2": grid2, "values": values, "outcome": "SC"}
 
         custom_cmap = "viridis"
         fig, ax = plot_interaction_fcod(interaction_result, cmap=custom_cmap)
@@ -939,15 +897,11 @@ class TestPlotInteractionFcod:
     def test_custom_title(self, sample_fcod_result):
         """Test custom title parameter."""
         import numpy as np
+
         grid1 = np.array([0, 1])
         grid2 = np.array([0, 1])
         values = np.array([[0.5, 0.4], [0.3, 0.2]])
-        interaction_result = {
-            "grid1": grid1,
-            "grid2": grid2,
-            "values": values,
-            "outcome": "SC"
-        }
+        interaction_result = {"grid1": grid1, "grid2": grid2, "values": values, "outcome": "SC"}
 
         custom_title = "Custom Interaction Title"
         fig, ax = plot_interaction_fcod(interaction_result, title=custom_title)
@@ -958,15 +912,11 @@ class TestPlotInteractionFcod:
     def test_default_title_uses_outcome_label(self, sample_fcod_result):
         """Test that default title uses outcome label from taxonomy."""
         import numpy as np
+
         grid1 = np.array([0, 1])
         grid2 = np.array([0, 1])
         values = np.array([[0.5, 0.4], [0.3, 0.2]])
-        interaction_result = {
-            "grid1": grid1,
-            "grid2": grid2,
-            "values": values,
-            "outcome": "SC"
-        }
+        interaction_result = {"grid1": grid1, "grid2": grid2, "values": values, "outcome": "SC"}
 
         fig, ax = plot_interaction_fcod(interaction_result)
 
@@ -978,15 +928,11 @@ class TestPlotInteractionFcod:
     def test_custom_axes_reuse(self, sample_fcod_result):
         """Test that provided axes are reused correctly."""
         import numpy as np
+
         grid1 = np.array([0, 1])
         grid2 = np.array([0, 1])
         values = np.array([[0.5, 0.4], [0.3, 0.2]])
-        interaction_result = {
-            "grid1": grid1,
-            "grid2": grid2,
-            "values": values,
-            "outcome": "SC"
-        }
+        interaction_result = {"grid1": grid1, "grid2": grid2, "values": values, "outcome": "SC"}
 
         # Create custom axes
         fig, ax = plt.subplots(figsize=(8, 7))
@@ -1003,15 +949,11 @@ class TestPlotInteractionFcod:
     def test_custom_figure_size(self, sample_fcod_result):
         """Test that custom figsize is respected."""
         import numpy as np
+
         grid1 = np.array([0, 1])
         grid2 = np.array([0, 1])
         values = np.array([[0.5, 0.4], [0.3, 0.2]])
-        interaction_result = {
-            "grid1": grid1,
-            "grid2": grid2,
-            "values": values,
-            "outcome": "SC"
-        }
+        interaction_result = {"grid1": grid1, "grid2": grid2, "values": values, "outcome": "SC"}
 
         # Test with custom figsize
         fig, ax = plot_interaction_fcod(interaction_result, figsize=(9, 8))
@@ -1025,16 +967,12 @@ class TestPlotInteractionFcod:
     def test_larger_grid(self, sample_fcod_result):
         """Test with larger grid to ensure proper meshgrid creation."""
         import numpy as np
+
         grid1 = np.array([0, 1, 2, 3, 4])  # 5 values
-        grid2 = np.array([0, 1, 2, 3])     # 4 values
+        grid2 = np.array([0, 1, 2, 3])  # 4 values
         # Create values with matching shape
         values = np.random.rand(5, 4)
-        interaction_result = {
-            "grid1": grid1,
-            "grid2": grid2,
-            "values": values,
-            "outcome": "SC"
-        }
+        interaction_result = {"grid1": grid1, "grid2": grid2, "values": values, "outcome": "SC"}
 
         fig, ax = plot_interaction_fcod(interaction_result)
         assert isinstance(fig, plt.Figure)
@@ -1055,7 +993,7 @@ class TestPlotUncertaintyZones:
         fig, ax = plot_uncertainty_zones(fcod_with_thresholds)
 
         # Check that fill_between collections exist for the three zones
-        collections = [c for c in ax.get_children() if hasattr(c, 'get_alpha') and c.get_alpha() == 0.3]
+        collections = [c for c in ax.get_children() if hasattr(c, "get_alpha") and c.get_alpha() == 0.3]
         assert len(collections) == 3  # Safe, Uncertain, Problematic zones
 
         # Check legend has the three zone labels
@@ -1075,7 +1013,7 @@ class TestPlotUncertaintyZones:
             plot_uncertainty_zones(
                 fcod_with_thresholds,
                 safe_threshold=0.3,  # Less than uncertain_threshold
-                uncertain_threshold=0.5
+                uncertain_threshold=0.5,
             )
         plt.close("all")
 
@@ -1098,6 +1036,7 @@ class TestPlotUncertaintyZones:
         assert sc_line is not None
         # Check that it uses the canonical SC color
         from conformalpy.plots._outcomes_taxonomy import OUTCOME_COLORS
+
         assert sc_line.get_color() == OUTCOME_COLORS["SC"]
         plt.close("all")
 
@@ -1106,11 +1045,7 @@ class TestPlotUncertaintyZones:
         fcod_with_thresholds = dict(sample_fcod_result)
 
         # Test with different thresholds
-        fig, ax = plot_uncertainty_zones(
-            fcod_with_thresholds,
-            safe_threshold=0.8,
-            uncertain_threshold=0.2
-        )
+        fig, ax = plot_uncertainty_zones(fcod_with_thresholds, safe_threshold=0.8, uncertain_threshold=0.2)
         assert isinstance(fig, plt.Figure)
         assert isinstance(ax, plt.Axes)
         plt.close("all")
@@ -1121,16 +1056,12 @@ class TestPlotUncertaintyZones:
         fcod_with_thresholds["safe_threshold"] = 0.7
         fcod_with_thresholds["uncertain_threshold"] = 0.3
 
-        custom_colors = {
-            "safe": "green",
-            "uncertain": "yellow",
-            "problematic": "red"
-        }
+        custom_colors = {"safe": "green", "uncertain": "yellow", "problematic": "red"}
 
         fig, ax = plot_uncertainty_zones(fcod_with_thresholds, colors=custom_colors)
 
         # Check that fill_between collections use custom colors
-        collections = [c for c in ax.get_children() if hasattr(c, 'get_alpha') and c.get_alpha() == 0.3]
+        collections = [c for c in ax.get_children() if hasattr(c, "get_alpha") and c.get_alpha() == 0.3]
 
         # Find collections by their labels (from legend)
         legend = ax.get_legend()
@@ -1158,11 +1089,7 @@ class TestPlotUncertaintyZones:
         fcod_with_thresholds["safe_threshold"] = 0.7
         fcod_with_thresholds["uncertain_threshold"] = 0.3
 
-        fig, ax = plot_uncertainty_zones(
-            fcod_with_thresholds,
-            xlabel="Custom X Label",
-            title="Custom Title"
-        )
+        fig, ax = plot_uncertainty_zones(fcod_with_thresholds, xlabel="Custom X Label", title="Custom Title")
 
         assert ax.get_xlabel() == "Custom X Label"
         assert ax.get_title() == "Custom Title"
@@ -1302,18 +1229,21 @@ class TestUntestedFcodPlots:
         # Create a mock interaction result with the expected structure
         # Based on the function, it needs grid1, grid2, and values
         import numpy as np
+
         grid1 = np.array([0, 1])  # Two values for first feature
         grid2 = np.array([0, 1])  # Two values for second feature
         # Values should be a 2D array matching the grid shape
-        values = np.array([
-            [0.5, 0.4],  # [ (0,0), (0,1) ]
-            [0.3, 0.2]   # [ (1,0), (1,1) ]
-        ])
+        values = np.array(
+            [
+                [0.5, 0.4],  # [ (0,0), (0,1) ]
+                [0.3, 0.2],  # [ (1,0), (1,1) ]
+            ]
+        )
         interaction_result = {
             "grid1": grid1,
             "grid2": grid2,
             "values": values,
-            "outcome": "SC"  # optional
+            "outcome": "SC",  # optional
         }
         fig, ax = plot_interaction_fcod(interaction_result)
         assert fig is not None

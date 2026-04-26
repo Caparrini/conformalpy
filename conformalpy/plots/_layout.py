@@ -12,10 +12,7 @@ from matplotlib.figure import Figure
 from matplotlib.gridspec import GridSpec
 
 
-def get_or_create_axes(
-    ax: Axes | None = None,
-    figsize: tuple[float, float] = (6, 4)
-) -> tuple[Figure, Axes]:
+def get_or_create_axes(ax: Axes | None = None, figsize: tuple[float, float] = (6, 4)) -> tuple[Figure, Axes]:
     """Get the provided axes or create a new figure and axes.
 
     Parameters
@@ -37,11 +34,7 @@ def get_or_create_axes(
     return fig, ax
 
 
-def make_density_gridspec(
-    fig: Figure,
-    density_height: float | int,
-    std_height: float | int | None = None
-) -> GridSpec:
+def make_density_gridspec(fig: Figure, density_height: float | int, std_height: float | int | None = None) -> GridSpec:
     """Create a gridspec for plots with a density panel.
 
     Parameters
@@ -59,9 +52,7 @@ def make_density_gridspec(
         Configured gridspec object.
     """
     std_height = std_height or 1.0
-    gs = fig.add_gridspec(
-        2, 1, height_ratios=[density_height, std_height], hspace=0.05
-    )
+    gs = fig.add_gridspec(2, 1, height_ratios=[density_height, std_height], hspace=0.05)
     return gs
 
 

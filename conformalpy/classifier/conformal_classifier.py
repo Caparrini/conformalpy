@@ -388,9 +388,13 @@ class ConformalClassifier(BaseEstimator):
 
         # Validate calibration scores for numerical issues
         if np.any(np.isnan(self._calibration_scores)):
-            raise ValueError("Calibration scores contain NaN values. Check your model predictions for numerical issues.")
+            raise ValueError(
+                "Calibration scores contain NaN values. Check your model predictions for numerical issues."
+            )
         if np.any(np.isinf(self._calibration_scores)):
-            raise ValueError("Calibration scores contain infinite values. Check your model predictions for numerical issues.")
+            raise ValueError(
+                "Calibration scores contain infinite values. Check your model predictions for numerical issues."
+            )
 
         # Check for numerical stability issues
         score_range = np.ptp(self._calibration_scores)  # peak-to-peak (max - min)
@@ -558,8 +562,10 @@ class ConformalClassifier(BaseEstimator):
 
         # Validate quantile level
         if not (0 <= quantile_level <= 1):
-            raise ValueError(f"Computed quantile level {quantile_level} is outside valid range [0, 1]. "
-                           f"This may indicate numerical issues with alpha={alpha} and n_cal={n_cal}.")
+            raise ValueError(
+                f"Computed quantile level {quantile_level} is outside valid range [0, 1]. "
+                f"This may indicate numerical issues with alpha={alpha} and n_cal={n_cal}."
+            )
 
         if groups is not None and hasattr(self, "_scores_per_group_"):
             # Flexible Mondrian: recompute per-group qhats
@@ -571,7 +577,9 @@ class ConformalClassifier(BaseEstimator):
 
                 # Validate per-group quantile level
                 if not (0 <= level <= 1):
-                    raise ValueError(f"Computed quantile level {level} for group {group} is outside valid range [0, 1].")
+                    raise ValueError(
+                        f"Computed quantile level {level} for group {group} is outside valid range [0, 1]."
+                    )
 
                 qhat_dict[group] = float(np.quantile(scores, level))
             return qhat_dict

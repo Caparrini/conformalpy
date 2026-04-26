@@ -154,6 +154,7 @@ def test_draw_density_uses_default_parameters():
             # If it's a string, we need to convert it to RGBA
             if isinstance(rgba, str):
                 from matplotlib.colors import to_rgba
+
                 rgba = to_rgba(rgba)
             # Check that the color is approximately the default color (we'll check the alpha for simplicity)
             # Since the color might be converted, we'll just check that the alpha is about right.

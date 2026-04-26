@@ -10,15 +10,9 @@ from conformalpy.fcod._internal import META_KEYS, make_bin_edges, renormalize_ou
 
 def test_meta_keys():
     """Test that META_KEYS is a frozenset with the expected elements."""
-    expected = frozenset({
-        "grid",
-        "n_samples",
-        "feature_name",
-        "method",
-        "confidence_level",
-        "method_ci",
-        "n_bootstrap"
-    })
+    expected = frozenset(
+        {"grid", "n_samples", "feature_name", "method", "confidence_level", "method_ci", "n_bootstrap"}
+    )
     assert expected == META_KEYS
 
 
@@ -63,7 +57,7 @@ def test_renormalize_outcomes_three_outcomes():
     }
     renormalize_outcomes(fcod_result)
     # With three outcomes, uniform distribution is 1/3 each
-    expected = np.array([1.0/3.0, 1.0/3.0])
+    expected = np.array([1.0 / 3.0, 1.0 / 3.0])
     assert np.allclose(fcod_result["SC"], expected)
     assert np.allclose(fcod_result["SI"], expected)
     assert np.allclose(fcod_result["TS0"], expected)

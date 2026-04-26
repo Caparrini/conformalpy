@@ -35,13 +35,7 @@ from conformalpy.utils import (
 @pytest.fixture
 def synthetic_data():
     """Generate synthetic classification data for testing."""
-    X, y = make_classification(
-        n_samples=1000,
-        n_features=10,
-        n_informative=6,
-        n_classes=3,
-        random_state=42
-    )
+    X, y = make_classification(n_samples=1000, n_features=10, n_informative=6, n_classes=3, random_state=42)
     return train_test_split(X, y, test_size=0.3, random_state=42)
 
 
@@ -66,14 +60,9 @@ class TestNonconformityScoreVerification:
         y_test_subset = y_test[:50]
 
         # Test implementation vs reference
-        result = validate_nonconformity_scores(
-            lac_nonconformity,
-            reference_lac_nonconformity,
-            y_test_subset,
-            probs
-        )
+        result = validate_nonconformity_scores(lac_nonconformity, reference_lac_nonconformity, y_test_subset, probs)
 
-        assert result['valid'], f"LAC validation failed: {result.get('error', 'Unknown error')}"
+        assert result["valid"], f"LAC validation failed: {result.get('error', 'Unknown error')}"
 
     def test_hinge_scores_against_reference(self, trained_multiclass_model, synthetic_data):
         """Verify hinge nonconformity scores match reference implementation."""
@@ -84,14 +73,9 @@ class TestNonconformityScoreVerification:
         y_test_subset = y_test[:50]
 
         # Test implementation vs reference
-        result = validate_nonconformity_scores(
-            hinge_nonconformity,
-            reference_hinge_nonconformity,
-            y_test_subset,
-            probs
-        )
+        result = validate_nonconformity_scores(hinge_nonconformity, reference_hinge_nonconformity, y_test_subset, probs)
 
-        assert result['valid'], f"Hinge validation failed: {result.get('error', 'Unknown error')}"
+        assert result["valid"], f"Hinge validation failed: {result.get('error', 'Unknown error')}"
 
     def test_lac_hinge_equivalence_binary(self):
         """Test that LAC and hinge are equivalent for binary classification."""
@@ -149,13 +133,9 @@ class TestQuantileComputationVerification:
         clf = ConformalClassifier(model=model, alpha=alpha, nonconformity_function=lac_nonconformity)
         clf.calibrate(X_calib, y_calib)
 
-        result = validate_quantile_computation(
-            clf._calibration_scores,
-            alpha,
-            clf._qhat
-        )
+        result = validate_quantile_computation(clf._calibration_scores, alpha, clf._qhat)
 
-        assert result['valid'], f"Quantile validation failed: {result.get('error', 'Unknown error')}"
+        assert result["valid"], f"Quantile validation failed: {result.get('error', 'Unknown error')}"
 
     def test_mondrian_quantiles(self):
         """Test Mondrian (class-conditional) quantile computation."""
@@ -229,11 +209,8 @@ class TestQuantileComputationVerification:
         # Test different alpha values at runtime
         for alpha_test in [0.05, 0.1, 0.2]:
             qhat_runtime = clf._compute_qhat_for_alpha(alpha_test)
-            qhat_reference = reference_quantile_with_finite_sample_correction(
-                clf._calibration_scores, alpha_test
-            )
-            assert np.isclose(qhat_runtime, qhat_reference, rtol=1e-10), \
-                f"Runtime alpha {alpha_test} quantile mismatch"
+            qhat_reference = reference_quantile_with_finite_sample_correction(clf._calibration_scores, alpha_test)
+            assert np.isclose(qhat_runtime, qhat_reference, rtol=1e-10), f"Runtime alpha {alpha_test} quantile mismatch"
 
 
 class TestPredictionSetConstructionVerification(unittest.TestCase):
@@ -257,7 +234,7 @@ class TestPredictionSetConstructionVerification(unittest.TestCase):
 
         for i, (probs, _) in enumerate(zip(test_probs, y_test_final[:5])):
             # Prediction set should include all classes where score <= qhat
-            pred_set = clf.predict(X_test_final[i:i+1])[0]
+            pred_set = clf.predict(X_test_final[i : i + 1])[0]
 
             # Compute expected set: classes where nonconformity score <= qhat
             expected_set = []
@@ -267,7 +244,9 @@ class TestPredictionSetConstructionVerification(unittest.TestCase):
                 if score <= clf._qhat:
                     expected_set.append(cls)
 
-            assert set(pred_set) == set(expected_set), f"Prediction set mismatch for example {i}: got {pred_set}, expected {expected_set}"
+            assert set(pred_set) == set(expected_set), (
+                f"Prediction set mismatch for example {i}: got {pred_set}, expected {expected_set}"
+            )
 
     def test_coverage_guarantee_verification(self):
         """Test that coverage guarantees are met statistically."""
@@ -294,13 +273,15 @@ class TestPredictionSetConstructionVerification(unittest.TestCase):
             # Expected coverage should be at least 1-alpha (with some tolerance for finite samples)
             expected_min_coverage = 1 - alpha - 0.05  # Allow some statistical variation
 
-            assert coverage >= expected_min_coverage, \
+            assert coverage >= expected_min_coverage, (
                 f"Coverage {coverage:.3f} below expected minimum {expected_min_coverage:.3f} for alpha={alpha}"
+            )
 
             # Also check that coverage isn't too high (should be close to 1-alpha)
             expected_max_coverage = 1 - alpha + 0.1  # Allow some margin
-            assert coverage <= expected_max_coverage, \
+            assert coverage <= expected_max_coverage, (
                 f"Coverage {coverage:.3f} above expected maximum {expected_max_coverage:.3f} for alpha={alpha}"
+            )
 
     def test_prediction_set_size_distribution(self):
         """Test that prediction set sizes follow expected distribution."""
@@ -334,12 +315,7 @@ class TestPredictionSetConstructionVerification(unittest.TestCase):
         model = LogisticRegression(random_state=42, max_iter=1000)
         model.fit(X_train, y_train)
 
-        clf = ConformalClassifier(
-            model=model,
-            alpha=0.1,
-            nonconformity_function=lac_nonconformity,
-            mondrian=True
-        )
+        clf = ConformalClassifier(model=model, alpha=0.1, nonconformity_function=lac_nonconformity, mondrian=True)
         clf.calibrate(X_calib, y_calib)
 
         predictions = clf.predict(X_test_final)
@@ -347,7 +323,9 @@ class TestPredictionSetConstructionVerification(unittest.TestCase):
         # Mondrian predictions should still be lists (backward compatibility)
         for pred in predictions:
             assert isinstance(pred, list), "Mondrian predictions should be lists"
-            assert all(isinstance(cls, (int, np.integer)) for cls in pred), "Prediction set should contain class indices"
+            assert all(isinstance(cls, (int, np.integer)) for cls in pred), (
+                "Prediction set should contain class indices"
+            )
 
         # Coverage should still hold
         coverage = np.mean([y_true in pred_set for y_true, pred_set in zip(y_test_final, predictions)])
@@ -382,7 +360,9 @@ class TestMathematicalEdgeCases(unittest.TestCase):
         avg_set_size = np.mean(set_sizes)
 
         # Should include almost all classes on average
-        assert avg_set_size >= n_classes - 0.5, f"Very small alpha should include most classes, got average size {avg_set_size}"
+        assert avg_set_size >= n_classes - 0.5, (
+            f"Very small alpha should include most classes, got average size {avg_set_size}"
+        )
 
         # Coverage should be very high
         coverage = np.mean([y_true in pred_set for y_true, pred_set in zip(y_test_final, predictions)])
@@ -500,8 +480,9 @@ class TestMathematicalEdgeCases(unittest.TestCase):
         assert coverage >= 0.85, f"Should maintain coverage even with confident predictions, got {coverage}"
 
         # Check that nonconformity scores are in reasonable range [0,1] for LAC
-        assert np.all((clf._calibration_scores >= 0) & (clf._calibration_scores <= 1)), \
+        assert np.all((clf._calibration_scores >= 0) & (clf._calibration_scores <= 1)), (
             "LAC nonconformity scores should be in [0,1]"
+        )
 
 
 class TestErrorHandlingAudit(unittest.TestCase):
@@ -526,7 +507,7 @@ class TestErrorHandlingAudit(unittest.TestCase):
         try:
             clf.calibrate(X_calib_with_nan, y_calib)
             # If it doesn't raise an error, check that scores are computed
-            assert hasattr(clf, '_calibration_scores'), "Calibration should complete with NaN in features"
+            assert hasattr(clf, "_calibration_scores"), "Calibration should complete with NaN in features"
             # Check if scores contain NaN
             has_nan_scores = np.any(np.isnan(clf._calibration_scores))
             if has_nan_scores:
@@ -553,7 +534,7 @@ class TestErrorHandlingAudit(unittest.TestCase):
         # This should either raise an error or handle inf gracefully
         try:
             clf.calibrate(X_calib_with_inf, y_calib)
-            assert hasattr(clf, '_calibration_scores'), "Calibration should complete with inf in features"
+            assert hasattr(clf, "_calibration_scores"), "Calibration should complete with inf in features"
             has_inf_scores = np.any(np.isinf(clf._calibration_scores))
             if has_inf_scores:
                 print("Warning: inf in calibration features produced inf scores")
@@ -664,7 +645,7 @@ class TestErrorHandlingAudit(unittest.TestCase):
 
         # This should work but nonconformity scores will be 1 - 0.3 = 0.7
         clf.calibrate(X_calib, y_calib)
-        assert hasattr(clf, '_calibration_scores'), "Should handle non-normalized probabilities"
+        assert hasattr(clf, "_calibration_scores"), "Should handle non-normalized probabilities"
         expected_scores = np.full(len(X_calib), 0.7)
         np.testing.assert_array_almost_equal(clf._calibration_scores, expected_scores)
 
@@ -736,15 +717,10 @@ class TestInsufficientCalibrationData(unittest.TestCase):
         model = LogisticRegression(random_state=42)
         model.fit(X_train, y_train)
 
-        clf = ConformalClassifier(
-            model=model,
-            alpha=0.1,
-            nonconformity_function=lac_nonconformity,
-            mondrian=True
-        )
+        clf = ConformalClassifier(model=model, alpha=0.1, nonconformity_function=lac_nonconformity, mondrian=True)
 
         # Create groups where each group has only one class
-        np.where(y_test == 0, 'group_0', 'group_1')[:10]
+        np.where(y_test == 0, "group_0", "group_1")[:10]
         X_calib = X_test[:10]
         y_calib = y_test[:10]
 
@@ -818,12 +794,7 @@ class TestSingleClassHandling(unittest.TestCase):
         model = LogisticRegression(random_state=42, max_iter=1000)
         model.fit(X_train, y_train)
 
-        clf = ConformalClassifier(
-            model=model,
-            alpha=0.1,
-            nonconformity_function=lac_nonconformity,
-            mondrian=True
-        )
+        clf = ConformalClassifier(model=model, alpha=0.1, nonconformity_function=lac_nonconformity, mondrian=True)
 
         # Calibration set with only one class
         single_class_mask = y_test == 0
@@ -831,7 +802,9 @@ class TestSingleClassHandling(unittest.TestCase):
         y_calib = y_test[single_class_mask][:5]
 
         # Mondrian should raise an error when classes are missing from calibration data
-        with pytest.raises(ValueError, match="Mondrian conformal prediction requires all classes to be present in calibration data"):
+        with pytest.raises(
+            ValueError, match="Mondrian conformal prediction requires all classes to be present in calibration data"
+        ):
             clf.calibrate(X_calib, y_calib)
 
     def test_multiclass_missing_class_calibration(self):
@@ -880,15 +853,12 @@ class TestSingleClassHandling(unittest.TestCase):
         X_calib_partial = X_calib[calib_mask]
         y_calib_partial = y_calib[calib_mask]
 
-        clf = ConformalClassifier(
-            model=model,
-            alpha=0.1,
-            nonconformity_function=lac_nonconformity,
-            mondrian=True
-        )
+        clf = ConformalClassifier(model=model, alpha=0.1, nonconformity_function=lac_nonconformity, mondrian=True)
 
         # Mondrian should raise an error if any class has zero samples
-        with pytest.raises(ValueError, match="Mondrian conformal prediction requires all classes to be present in calibration data"):
+        with pytest.raises(
+            ValueError, match="Mondrian conformal prediction requires all classes to be present in calibration data"
+        ):
             clf.calibrate(X_calib_partial, y_calib_partial)
 
 
@@ -911,15 +881,14 @@ class TestCoverageGuaranteeVerification:
 
         # Allow small tolerance for finite-sample variability in conformal prediction
         tolerance = 0.015
-        assert result['empirical_coverage'] >= result['target_coverage'] - tolerance, (
+        assert result["empirical_coverage"] >= result["target_coverage"] - tolerance, (
             f"Coverage guarantee not met: empirical {result['empirical_coverage']:.3f} "
             f"< target {result['target_coverage']:.3f} (tolerance: {tolerance})"
         )
 
         # P-value should not be significant (meaning we can't reject H0: coverage >= target)
-        assert not result['test_significant'], (
-            f"Coverage test significant (p={result['p_value']:.3f}), "
-            "suggesting coverage guarantee may not hold"
+        assert not result["test_significant"], (
+            f"Coverage test significant (p={result['p_value']:.3f}), suggesting coverage guarantee may not hold"
         )
 
     def test_coverage_bootstrap_confidence_intervals(self, trained_multiclass_model, synthetic_data):
@@ -934,11 +903,12 @@ class TestCoverageGuaranteeVerification:
 
         # Use bootstrap verification
         from conformalpy.utils import verify_coverage_guarantee
+
         result = verify_coverage_guarantee(prediction_sets, y_test, alpha, n_trials=100)
 
         # Allow small tolerance for finite-sample variability in conformal prediction
         tolerance = 0.015
-        assert result['mean_coverage'] >= result['target_coverage'] - tolerance, (
+        assert result["mean_coverage"] >= result["target_coverage"] - tolerance, (
             f"Bootstrap coverage test failed: mean {result['mean_coverage']:.3f} "
             f"< target {result['target_coverage']:.3f} "
             f"(95% CI: [{result['ci_lower']:.3f}, {result['ci_upper']:.3f}], tolerance: {tolerance})"
@@ -974,7 +944,9 @@ class TestEdgeCases:
 
     def test_mondrian_single_class_error(self):
         """Test Mondrian error when class has no calibration samples."""
-        X, y = make_classification(n_samples=100, n_features=5, n_classes=3, n_informative=2, n_clusters_per_class=1, random_state=42)
+        X, y = make_classification(
+            n_samples=100, n_features=5, n_classes=3, n_informative=2, n_clusters_per_class=1, random_state=42
+        )
         X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.5, random_state=42)
 
         # Create calibration set with only classes 0 and 1
@@ -987,7 +959,9 @@ class TestEdgeCases:
 
         clf = ConformalClassifier(model=model, alpha=0.1, nonconformity_function=lac_nonconformity, mondrian=True)
 
-        with pytest.raises(ValueError, match="Mondrian conformal prediction requires all classes to be present in calibration data"):
+        with pytest.raises(
+            ValueError, match="Mondrian conformal prediction requires all classes to be present in calibration data"
+        ):
             clf.calibrate(X_calib, y_calib)
 
     def test_numerical_stability_extreme_probabilities(self):
@@ -997,10 +971,13 @@ class TestEdgeCases:
         y_true = np.array([0, 1] * (n_samples // 2))
 
         # Extreme probabilities
-        probs = np.array([
-            [0.999999, 0.000001],  # Very confident in class 0
-            [0.000001, 0.999999],  # Very confident in class 1
-        ] * (n_samples // 2))
+        probs = np.array(
+            [
+                [0.999999, 0.000001],  # Very confident in class 0
+                [0.000001, 0.999999],  # Very confident in class 1
+            ]
+            * (n_samples // 2)
+        )
 
         # Should not raise numerical errors
         lac_scores = lac_nonconformity(y_true, probs)
@@ -1065,9 +1042,11 @@ class TestNonconformityScoreMonotonicity:
         np.random.seed(42)
 
         # True class has highest probability
-        probs = np.array([
-            [0.7, 0.2, 0.1],  # true class 0 has highest prob
-        ])
+        probs = np.array(
+            [
+                [0.7, 0.2, 0.1],  # true class 0 has highest prob
+            ]
+        )
         y_true = np.array([0])
 
         score = hinge_nonconformity(y_true, probs)[0]
@@ -1080,9 +1059,11 @@ class TestNonconformityScoreMonotonicity:
     def test_hinge_unbounded_below(self):
         """Test that hinge scores are unbounded below (can be very negative)."""
         # Create case where true class has very high probability
-        probs = np.array([
-            [0.99, 0.005, 0.005],
-        ])
+        probs = np.array(
+            [
+                [0.99, 0.005, 0.005],
+            ]
+        )
         y_true = np.array([0])
 
         score = hinge_nonconformity(y_true, probs)[0]
@@ -1167,18 +1148,21 @@ class TestNonconformityScoreMonotonicity:
         scores_rank4 = aps_nonconformity(y_true_rank4, probs_rank4, random_state=43)
 
         # Average score for rank 4 should be higher than for rank 1
-        assert np.mean(scores_rank4) > np.mean(scores_rank1), \
+        assert np.mean(scores_rank4) > np.mean(scores_rank1), (
             "APS scores should be higher for lower-ranked true classes"
+        )
 
     def test_raps_score_unbounded(self):
         """Test RAPS scores can exceed 1 due to regularization penalty."""
         np.random.seed(42)
 
         # Create case where true class is very low-ranked
-        probs = np.array([
-            [0.2, 0.2, 0.2, 0.2, 0.2],  # All equal, true class rank ~3
-            [0.3, 0.3, 0.2, 0.1, 0.1],  # True class rank 3-4
-        ])
+        probs = np.array(
+            [
+                [0.2, 0.2, 0.2, 0.2, 0.2],  # All equal, true class rank ~3
+                [0.3, 0.3, 0.2, 0.1, 0.1],  # True class rank 3-4
+            ]
+        )
         y_true = np.array([2, 4])  # Lower-ranked classes
 
         raps_scores = raps_nonconformity(y_true, probs, k_reg=1, lambda_reg=1.0, random_state=42)

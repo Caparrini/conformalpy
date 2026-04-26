@@ -3,7 +3,6 @@
 Used internally by other plotting functions.
 """
 
-
 import matplotlib.pyplot as plt
 import numpy as np
 

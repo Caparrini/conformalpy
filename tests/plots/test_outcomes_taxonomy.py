@@ -114,7 +114,7 @@ def test_detect_outcome_keys():
         "SI": np.array([2]),
         "TS0": np.array([3, 4]),
         "TS1": np.array([5, 6]),
-        "Empty": np.array([7])
+        "Empty": np.array([7]),
     }
     assert detect_outcome_keys(fcod_result) == {"SC", "SI", "TS0", "TS1", "Empty"}
 
@@ -132,7 +132,7 @@ def test_detect_outcome_keys():
         "SI": np.array([]),
         "TS0": np.array([]),
         "TS1": np.array([]),
-        "Empty": np.array([])
+        "Empty": np.array([]),
     }
     assert detect_outcome_keys(fcod_result_empty) == set()
 
@@ -143,7 +143,7 @@ def test_detect_outcome_keys():
         "TS0": np.array([2]),
         "TS1": np.array([3]),
         "Empty": np.array([4]),
-        "EXTRA_KEY": np.array([5])  # Should be ignored
+        "EXTRA_KEY": np.array([5]),  # Should be ignored
     }
     assert detect_outcome_keys(fcod_result_extra) == {"SC", "SI", "TS0", "TS1", "Empty"}
 

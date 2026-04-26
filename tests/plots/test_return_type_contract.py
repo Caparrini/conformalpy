@@ -12,16 +12,22 @@ import conformalpy.plots
 def test_all_public_plots_return_fig_ax():
     """Test that all public plot functions return (fig, ax) tuple with correct types."""
     # Get all public plot functions from both modules
-    fcod_functions = [getattr(conformalpy.fcod, name) for name in conformalpy.fcod.__all__
-                     if callable(getattr(conformalpy.fcod, name)) and name.startswith('plot_')]
-    plots_functions = [getattr(conformalpy.plots, name) for name in conformalpy.plots.__all__
-                      if callable(getattr(conformalpy.plots, name)) and name.startswith('plot_')]
+    fcod_functions = [
+        getattr(conformalpy.fcod, name)
+        for name in conformalpy.fcod.__all__
+        if callable(getattr(conformalpy.fcod, name)) and name.startswith("plot_")
+    ]
+    plots_functions = [
+        getattr(conformalpy.plots, name)
+        for name in conformalpy.plots.__all__
+        if callable(getattr(conformalpy.plots, name)) and name.startswith("plot_")
+    ]
 
     all_functions = fcod_functions + plots_functions
 
     # Skip functions that require special handling or have different signatures
     skip_functions = {
-        'plot_singleton_confusion_matrix',  # Returns (Figure, ndarray) not (Figure, Axes)
+        "plot_singleton_confusion_matrix",  # Returns (Figure, ndarray) not (Figure, Axes)
     }
 
     test_functions = [f for f in all_functions if f.__name__ not in skip_functions]
@@ -41,7 +47,7 @@ def test_all_public_plots_return_fig_ax():
             # Assert second element is an Axes or array of Axes
             second = result[1]
             assert isinstance(second, plt.Axes) or (
-                hasattr(second, 'flat') and all(isinstance(ax, plt.Axes) for ax in second.flat)
+                hasattr(second, "flat") and all(isinstance(ax, plt.Axes) for ax in second.flat)
             ), f"{func.__name__} second element should be an Axes or array of Axes"
 
         except Exception as e:
@@ -54,26 +60,44 @@ def _call_function_with_test_data(func):
     func_name = func.__name__
 
     # Handle specific known functions with appropriate test data
-    if func_name in ['plot_coverage_vs_confidence', 'plot_prediction_set_size_distribution',
-                     'plot_set_size_vs_true_label', 'plot_nonconformity_scores',
-                     'plot_conformal_coverage_vs_confidence']:
+    if func_name in [
+        "plot_coverage_vs_confidence",
+        "plot_prediction_set_size_distribution",
+        "plot_set_size_vs_true_label",
+        "plot_nonconformity_scores",
+        "plot_conformal_coverage_vs_confidence",
+    ]:
         return _call_classification_plot(func)
-    elif func_name in ['plot_conformal_coverage_by_class', 'plot_balanced_conformal_coverage',
-                       'plot_conformal_by_true_class']:
+    elif func_name in [
+        "plot_conformal_coverage_by_class",
+        "plot_balanced_conformal_coverage",
+        "plot_conformal_by_true_class",
+    ]:
         return _call_classification_coverage_plot(func)
-    elif func_name in ['plot_prediction_set_profiles_by_feature',
-                       'plot_prediction_set_profiles_by_category',
-                       'plot_prediction_set_profiles_split_by_true',
-                       'plot_prediction_profiles_by_feature_class']:
+    elif func_name in [
+        "plot_prediction_set_profiles_by_feature",
+        "plot_prediction_set_profiles_by_category",
+        "plot_prediction_set_profiles_split_by_true",
+        "plot_prediction_profiles_by_feature_class",
+    ]:
         return _call_prediction_profile_plot(func)
-    elif func_name in ['plot_outcome_distribution_by_bins', 'plot_outcome_distribution_by_category']:
+    elif func_name in ["plot_outcome_distribution_by_bins", "plot_outcome_distribution_by_category"]:
         return _call_outcome_distribution_plot(func)
-    elif func_name in ['plot_prediction_intervals', 'plot_interval_widths',
-                       'plot_coverage_by_alpha', 'plot_residuals_vs_intervals']:
+    elif func_name in [
+        "plot_prediction_intervals",
+        "plot_interval_widths",
+        "plot_coverage_by_alpha",
+        "plot_residuals_vs_intervals",
+    ]:
         return _call_regression_plot(func)
-    elif func_name in ['plot_fcod', 'plot_model_comparison_fcod',
-                       'plot_stacked_fcod', 'plot_multi_feature_fcod',
-                       'plot_interaction_fcod', 'plot_uncertainty_zones']:
+    elif func_name in [
+        "plot_fcod",
+        "plot_model_comparison_fcod",
+        "plot_stacked_fcod",
+        "plot_multi_feature_fcod",
+        "plot_interaction_fcod",
+        "plot_uncertainty_zones",
+    ]:
         return _call_fcod_plot(func)
     else:
         # For unknown functions, try with minimal arguments
@@ -84,13 +108,13 @@ def _call_function_with_test_data(func):
                 continue
 
             # Try to provide reasonable defaults
-            if 'data' in param_name.lower() or 'df' in param_name.lower():
-                kwargs[param_name] = pd.DataFrame({'x': [1, 2, 3]})
-            elif 'scores' in param_name.lower() or 'probs' in param_name.lower():
+            if "data" in param_name.lower() or "df" in param_name.lower():
+                kwargs[param_name] = pd.DataFrame({"x": [1, 2, 3]})
+            elif "scores" in param_name.lower() or "probs" in param_name.lower():
                 kwargs[param_name] = np.array([0.1, 0.5, 0.9])
-            elif 'y' in param_name.lower() and ('test' in param_name.lower() or 'calib' in param_name.lower()):
+            elif "y" in param_name.lower() and ("test" in param_name.lower() or "calib" in param_name.lower()):
                 kwargs[param_name] = np.array([0, 1, 0, 1])
-            elif 'alphas' in param_name.lower():
+            elif "alphas" in param_name.lower():
                 kwargs[param_name] = np.array([0.1, 0.5, 0.9])
             else:
                 kwargs[param_name] = 0.5
@@ -100,29 +124,31 @@ def _call_function_with_test_data(func):
 
 def _call_classification_plot(func):
     """Call classification plotting functions with appropriate test data."""
-    if func.__name__ == 'plot_coverage_vs_confidence':
-        df = pd.DataFrame({
-            'Confidence': np.linspace(0.1, 0.9, 5),
-            'Coverage': np.linspace(0.1, 0.9, 5),
-            'One_Class_Correct': np.random.uniform(0, 1, 5),
-            'One_Class_Incorrect': np.random.uniform(0, 1, 5),
-            'Two_Class_Sets': np.random.uniform(0, 1, 5),
-            'No_Sets': np.random.uniform(0, 1, 5),
-        })
+    if func.__name__ == "plot_coverage_vs_confidence":
+        df = pd.DataFrame(
+            {
+                "Confidence": np.linspace(0.1, 0.9, 5),
+                "Coverage": np.linspace(0.1, 0.9, 5),
+                "One_Class_Correct": np.random.uniform(0, 1, 5),
+                "One_Class_Incorrect": np.random.uniform(0, 1, 5),
+                "Two_Class_Sets": np.random.uniform(0, 1, 5),
+                "No_Sets": np.random.uniform(0, 1, 5),
+            }
+        )
         return func(df)
 
-    elif func.__name__ == 'plot_prediction_set_size_distribution':
+    elif func.__name__ == "plot_prediction_set_size_distribution":
         prediction_sets = [np.array([0]) for _ in range(20)]
         prediction_sets.extend([np.array([0, 1]) for _ in range(10)])
         return func(prediction_sets)
 
-    elif func.__name__ == 'plot_set_size_vs_true_label':
+    elif func.__name__ == "plot_set_size_vs_true_label":
         prediction_sets = [np.array([0]) for _ in range(15)]
         prediction_sets.extend([np.array([1]) for _ in range(10)])
         y_test = [0] * 15 + [1] * 10
         return func(prediction_sets, y_test)
 
-    elif func.__name__ == 'plot_nonconformity_scores':
+    elif func.__name__ == "plot_nonconformity_scores":
         y_calib = np.array([0, 1, 0, 1, 0])
         scores_calib = np.array([0.1, 0.4, 0.35, 0.8, 0.2])
         y_test = np.array([0, 1, 0, 1])
@@ -130,10 +156,11 @@ def _call_classification_plot(func):
         qhat = 0.5
         return func(y_calib, scores_calib, y_test, scores_test, qhat)
 
-    elif func.__name__ == 'plot_conformal_coverage_vs_confidence':
+    elif func.__name__ == "plot_conformal_coverage_vs_confidence":
         calibration_scores = np.array([0.1, 0.4, 0.35, 0.8, 0.2, 0.6, 0.9, 0.3])
-        probs_test = np.array([[0.3, 0.7], [0.6, 0.4], [0.2, 0.8], [0.9, 0.1],
-                              [0.5, 0.5], [0.1, 0.9], [0.8, 0.2], [0.4, 0.6]])
+        probs_test = np.array(
+            [[0.3, 0.7], [0.6, 0.4], [0.2, 0.8], [0.9, 0.1], [0.5, 0.5], [0.1, 0.9], [0.8, 0.2], [0.4, 0.6]]
+        )
         y_test = np.array([0, 1, 0, 1, 0, 1, 0, 1])
         alphas = np.arange(0.1, 1.0, 0.2)
         return func(calibration_scores, probs_test, y_test, alphas)
@@ -144,7 +171,10 @@ def _call_classification_plot(func):
 
 def _call_classification_coverage_plot(func):
     """Call classification coverage plotting functions with appropriate test data."""
-    if func.__name__ == 'plot_conformal_coverage_by_class' or func.__name__ in ['plot_balanced_conformal_coverage', 'plot_conformal_by_true_class']:
+    if func.__name__ == "plot_conformal_coverage_by_class" or func.__name__ in [
+        "plot_balanced_conformal_coverage",
+        "plot_conformal_by_true_class",
+    ]:
         calibration_scores = np.array([0.1, 0.4, 0.35, 0.8, 0.2])
         probs_test = np.array([[0.3, 0.7], [0.6, 0.4], [0.2, 0.8], [0.9, 0.1], [0.5, 0.5]])
         y_test = np.array([0, 1, 0, 1, 0])
@@ -159,15 +189,18 @@ def _call_prediction_profile_plot(func):
     # Create some mock feature data
     feature_data = np.random.rand(20, 3)  # 20 samples, 3 features
 
-    if func.__name__ == 'plot_prediction_set_profiles_by_feature':
+    if func.__name__ == "plot_prediction_set_profiles_by_feature":
         return func(feature_data)
 
-    elif func.__name__ == 'plot_prediction_set_profiles_by_category':
+    elif func.__name__ == "plot_prediction_set_profiles_by_category":
         # For categorical features, create mock data
-        categories = np.array(['A', 'B', 'A', 'C', 'B'] * 4)  # 20 samples
+        categories = np.array(["A", "B", "A", "C", "B"] * 4)  # 20 samples
         return func(categories)
 
-    elif func.__name__ == 'plot_prediction_set_profiles_split_by_true' or func.__name__ == 'plot_prediction_profiles_by_feature_class':
+    elif (
+        func.__name__ == "plot_prediction_set_profiles_split_by_true"
+        or func.__name__ == "plot_prediction_profiles_by_feature_class"
+    ):
         feature_data = np.random.rand(20, 2)
         y_true = np.array([0, 1] * 10)
         return func(feature_data, y_true)
@@ -180,10 +213,9 @@ def _call_outcome_distribution_plot(func):
     """Call outcome distribution plotting functions with appropriate test data."""
     # Create mock prediction sets
     prediction_sets = [np.array([0]) for _ in range(10)]
-    prediction_sets.extend([np.array([0, 1]) for _ in range(5)]
-                          + [np.array([1, 2]) for _ in range(5)])
+    prediction_sets.extend([np.array([0, 1]) for _ in range(5)] + [np.array([1, 2]) for _ in range(5)])
 
-    if func.__name__ == 'plot_outcome_distribution_by_bins' or func.__name__ == 'plot_outcome_distribution_by_category':
+    if func.__name__ == "plot_outcome_distribution_by_bins" or func.__name__ == "plot_outcome_distribution_by_category":
         return func(prediction_sets)
     else:
         raise ValueError(f"Unknown outcome distribution plot function: {func.__name__}")
@@ -195,21 +227,21 @@ def _call_regression_plot(func):
     residuals = np.random.randn(50)
     predictions = np.random.randn(50)
 
-    if func.__name__ == 'plot_residuals_vs_intervals':
+    if func.__name__ == "plot_residuals_vs_intervals":
         interval_widths = np.abs(residuals) + 0.1  # Make positive
         return func(residuals, predictions, interval_widths)
 
-    elif func.__name__ == 'plot_coverage_by_alpha':
+    elif func.__name__ == "plot_coverage_by_alpha":
         alphas = np.linspace(0.01, 0.99, 20)
         coverage = np.clip(alphas + np.random.normal(0, 0.05, 20), 0, 1)
         return func(alphas, coverage)
 
-    elif func.__name__ == 'plot_interval_widths':
+    elif func.__name__ == "plot_interval_widths":
         alphas = np.linspace(0.01, 0.99, 20)
         widths = np.abs(np.random.randn(20)) + 0.5
         return func(alphas, widths)
 
-    elif func.__name__ == 'plot_prediction_intervals':
+    elif func.__name__ == "plot_prediction_intervals":
         predictions = np.random.randn(30)
         interval_lower = predictions - np.abs(np.random.randn(30)) * 0.5
         interval_upper = predictions + np.abs(np.random.randn(30)) * 0.5
@@ -222,7 +254,7 @@ def _call_regression_plot(func):
 def _call_fcod_plot(func):
     """Call FCOD plotting functions with appropriate test data."""
     # Create mock FCOD data
-    if func.__name__ == 'plot_fcod':
+    if func.__name__ == "plot_fcod":
         # For FCOD, we need to create a mock result object
         # Since we're testing the return type, we'll mock the internal call
         # by creating minimal data that won't cause errors in the plotting logic
@@ -233,14 +265,18 @@ def _call_fcod_plot(func):
             # If that fails, we'll skip this specific test
             raise ValueError("Cannot test plot_fcod without proper FCOD result object") from None
 
-    elif func.__name__ == 'plot_model_comparison_fcod':
+    elif func.__name__ == "plot_model_comparison_fcod":
         try:
             return func(None, None)  # Two FCOD results
         except Exception:
             raise ValueError("Cannot test plot_model_comparison_fcod without proper FCOD result objects") from None
 
-    elif func.__name__ in ['plot_stacked_fcod', 'plot_multi_feature_fcod',
-                          'plot_interaction_fcod', 'plot_uncertainty_zones']:
+    elif func.__name__ in [
+        "plot_stacked_fcod",
+        "plot_multi_feature_fcod",
+        "plot_interaction_fcod",
+        "plot_uncertainty_zones",
+    ]:
         try:
             return func(None)  # Single FCOD result
         except Exception:

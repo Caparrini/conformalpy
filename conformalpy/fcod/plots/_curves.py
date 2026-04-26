@@ -283,13 +283,13 @@ def plot_model_comparison_fcod(
         ax_main.plot(grid, values, color=color, linestyle=ls, linewidth=linewidth, label=model_name)
 
         if show_ci and f"{outcome}_lower" in fcod and f"{outcome}_upper" in fcod:
-                ax_main.fill_between(
-                    grid,
-                    np.asarray(fcod[f"{outcome}_lower"]),
-                    np.asarray(fcod[f"{outcome}_upper"]),
-                    color=color,
-                    alpha=ci_alpha,
-                )
+            ax_main.fill_between(
+                grid,
+                np.asarray(fcod[f"{outcome}_lower"]),
+                np.asarray(fcod[f"{outcome}_upper"]),
+                color=color,
+                alpha=ci_alpha,
+            )
 
     if xlabel is None:
         first_fcod = next(iter(fcod_results.values()))

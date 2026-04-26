@@ -66,9 +66,7 @@ def plot_uncertainty_zones(
         If safe_threshold < uncertain_threshold.
     """
     if safe_threshold < uncertain_threshold:
-        raise ValueError(
-            f"safe_threshold ({safe_threshold}) must be >= uncertain_threshold ({uncertain_threshold})"
-        )
+        raise ValueError(f"safe_threshold ({safe_threshold}) must be >= uncertain_threshold ({uncertain_threshold})")
 
     if figsize is None:
         figsize = (10, 4)
@@ -89,18 +87,14 @@ def plot_uncertainty_zones(
         ts = np.asarray(fcod_result["TS0"]) + np.asarray(fcod_result["TS1"])
         ts_label = "TS (0+1)"
     else:
-        ts = np.asarray(fcod_result.get("MC", np.zeros_like(sc))) + np.asarray(
-            fcod_result.get("MU", np.zeros_like(sc))
-        )
+        ts = np.asarray(fcod_result.get("MC", np.zeros_like(sc))) + np.asarray(fcod_result.get("MU", np.zeros_like(sc)))
         ts_label = "MC + MU"
 
     safe_mask = sc >= safe_threshold
     uncertain_mask = ts >= uncertain_threshold
     problematic_mask = si >= 0.1
 
-    ax_main.fill_between(
-        grid, 0, 1, where=safe_mask, color=colors["safe"], alpha=0.3, label="Safe zone"
-    )
+    ax_main.fill_between(grid, 0, 1, where=safe_mask, color=colors["safe"], alpha=0.3, label="Safe zone")
     ax_main.fill_between(
         grid,
         0,
