@@ -295,11 +295,16 @@ def plot_outcome_distribution_by_category(
     ascending: bool = False,
     normalize: bool = True,
     show_counts: bool = True,
+    count_rotation: int = 0,
+    show_title: bool = True,
     title: str = None,
     category_name: str = "Category",
     figsize: tuple = (12, 6),
     colors: dict = None,
     rotate_xticks: int = 45,
+    legend_loc: str = "upper right",
+    legend_bbox_to_anchor: tuple = None,
+    show_legend: bool = True,
     ax: plt.Axes = None,
 ) -> tuple:
     """
@@ -349,6 +354,15 @@ def plot_outcome_distribution_by_category(
     show_counts : bool, default=True
         If True, annotate bars with sample count per category.
 
+    count_rotation : int, default=0
+        Rotation angle (degrees) for the ``n=<count>`` annotations on top of
+        each bar. Useful when there are many categories and horizontal labels
+        overlap. When non-zero, the y-axis upper limit is automatically
+        enlarged to accommodate the rotated text.
+
+    show_title : bool, default=True
+        If False, no title is drawn (the ``title`` argument is ignored).
+
     title : str, optional
         Plot title. If None, uses a default based on category_name.
 
@@ -363,6 +377,18 @@ def plot_outcome_distribution_by_category(
 
     rotate_xticks : int, default=45
         Rotation angle for x-axis labels.
+
+    legend_loc : str, default="upper right"
+        Matplotlib ``loc`` string for the legend (e.g. ``"upper left"``,
+        ``"lower center"``).
+
+    legend_bbox_to_anchor : tuple, optional
+        If set, passed to ``ax.legend(bbox_to_anchor=...)`` — typically used
+        with ``legend_loc="upper left"`` and ``(1.02, 1.0)`` to place the
+        legend outside the axes on the right.
+
+    show_legend : bool, default=True
+        If False, the outcome legend is omitted entirely.
 
     ax : matplotlib.axes.Axes, optional
         Axes to plot on. If None, creates a new figure.
@@ -534,25 +560,32 @@ def plot_outcome_distribution_by_category(
         totals = counts_sorted.sum(axis=1).values
         for i, total in enumerate(totals):
             y_pos = bottom[i] if normalize else total
-            ax.text(i, y_pos + 0.02, f"n={int(total)}", ha="center", va="bottom", fontsize=8)
+            ax.text(i, y_pos + 0.02, f"n={int(total)}", ha="center", va="bottom",
+                    fontsize=8, rotation=count_rotation)
 
     # Customize plot
     ax.set_xticks(x)
     ax.set_xticklabels(plot_data.index, rotation=rotate_xticks, ha="right")
     ax.set_xlabel(category_name)
 
+    _count_headroom = 1.30 if (show_counts and count_rotation) else (1.15 if show_counts else 1.05)
     if normalize:
         ax.set_ylabel("Proportion")
-        ax.set_ylim(0, 1.15 if show_counts else 1.05)
+        ax.set_ylim(0, _count_headroom)
     else:
         ax.set_ylabel("Count")
-        ax.set_ylim(0, bottom.max() * 1.15 if show_counts else bottom.max() * 1.05)
+        ax.set_ylim(0, bottom.max() * _count_headroom)
 
-    if title is None:
-        title = f"Outcome Distribution by {category_name}"
-    ax.set_title(title)
+    if show_title:
+        if title is None:
+            title = f"Outcome Distribution by {category_name}"
+        ax.set_title(title)
 
-    ax.legend(loc="upper right", title="Outcome")
+    if show_legend:
+        _legend_kwargs = {"loc": legend_loc, "title": "Outcome"}
+        if legend_bbox_to_anchor is not None:
+            _legend_kwargs["bbox_to_anchor"] = legend_bbox_to_anchor
+        ax.legend(**_legend_kwargs)
     ax.grid(True, axis="y", linestyle="--", alpha=0.4)
 
     plt.tight_layout()

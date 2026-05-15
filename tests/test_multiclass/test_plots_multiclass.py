@@ -243,6 +243,67 @@ class TestOutcomeDistributionByCategoryMulticlass:
         assert isinstance(stats, pd.DataFrame)
         plt.close(fig)
 
+    def test_count_rotation(self, multiclass_data_5class):
+        """count_rotation should rotate n= annotations and expand ylim."""
+        fig, ax, _ = plot_outcome_distribution_by_category(
+            multiclass_data_5class["categories"],
+            multiclass_data_5class["prediction_sets"],
+            multiclass_data_5class["y_true"],
+            show_counts=True,
+            count_rotation=90,
+        )
+        n_texts = [t for t in ax.texts if t.get_text().startswith("n=")]
+        assert n_texts, "expected n= annotations when show_counts=True"
+        assert all(t.get_rotation() == 90 for t in n_texts)
+        assert ax.get_ylim()[1] >= 1.30 - 1e-9
+        plt.close(fig)
+
+    def test_legend_loc(self, multiclass_data_5class):
+        """legend_loc should control legend placement."""
+        fig, ax, _ = plot_outcome_distribution_by_category(
+            multiclass_data_5class["categories"],
+            multiclass_data_5class["prediction_sets"],
+            multiclass_data_5class["y_true"],
+            legend_loc="lower left",
+        )
+        assert ax.get_legend() is not None
+        assert ax.get_legend().get_title().get_text() == "Outcome"
+        plt.close(fig)
+
+    def test_legend_bbox_to_anchor(self, multiclass_data_5class):
+        """legend_bbox_to_anchor should place legend outside axes without error."""
+        fig, ax, _ = plot_outcome_distribution_by_category(
+            multiclass_data_5class["categories"],
+            multiclass_data_5class["prediction_sets"],
+            multiclass_data_5class["y_true"],
+            legend_loc="upper left",
+            legend_bbox_to_anchor=(1.02, 1.0),
+        )
+        assert ax.get_legend() is not None
+        plt.close(fig)
+
+    def test_show_title_false(self, multiclass_data_5class):
+        """show_title=False should produce an empty axes title."""
+        fig, ax, _ = plot_outcome_distribution_by_category(
+            multiclass_data_5class["categories"],
+            multiclass_data_5class["prediction_sets"],
+            multiclass_data_5class["y_true"],
+            show_title=False,
+        )
+        assert ax.get_title() == ""
+        plt.close(fig)
+
+    def test_show_legend_false(self, multiclass_data_5class):
+        """show_legend=False should leave no legend on the axes."""
+        fig, ax, _ = plot_outcome_distribution_by_category(
+            multiclass_data_5class["categories"],
+            multiclass_data_5class["prediction_sets"],
+            multiclass_data_5class["y_true"],
+            show_legend=False,
+        )
+        assert ax.get_legend() is None
+        plt.close(fig)
+
 
 # =============================================================================
 # Test: Backward Compatibility with Binary

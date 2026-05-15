@@ -437,6 +437,7 @@ def plot_stacked_fcod(
     xlabel: Optional[str] = None,
     ylabel: str = "Proportion",
     title: Optional[str] = None,
+    show_title: bool = True,
     legend_loc: str = "upper right",
     figsize: tuple[float, float] = (8, 5),
     show_density: bool = False,
@@ -487,6 +488,9 @@ def plot_stacked_fcod(
 
     title : str, optional
         Plot title.
+
+    show_title : bool, default=True
+        If False, no title is drawn (the ``title`` argument is ignored).
 
     legend_loc : str, default="upper right"
         Legend location.
@@ -662,7 +666,7 @@ def plot_stacked_fcod(
             for ax in density_axes:
                 ax.set_ylim(0, max_density_y)
 
-        if title is not None:
+        if show_title and title is not None:
             fig.suptitle(title, y=1.01)
 
         return fig
@@ -771,10 +775,11 @@ def plot_stacked_fcod(
 
     ax.set_ylabel(ylabel)
 
-    if title is None:
-        feature_name = fcod_result.get("feature_name", "Feature")
-        title = f"Outcome Distribution: {feature_name}"
-    ax.set_title(title)
+    if show_title:
+        if title is None:
+            feature_name = fcod_result.get("feature_name", "Feature")
+            title = f"Outcome Distribution: {feature_name}"
+        ax.set_title(title)
 
     ax.legend(loc=legend_loc)
     ax.set_ylim(0, 1)

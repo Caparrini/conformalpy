@@ -188,6 +188,12 @@ class TestPlotStackedFcodDensity:
         assert isinstance(ax, plt.Axes)
         plt.close("all")
 
+    def test_show_title_false(self, sample_fcod_result):
+        """show_title=False should produce an empty axes title."""
+        ax = plot_stacked_fcod(sample_fcod_result, show_title=False)
+        assert ax.get_title() == ""
+        plt.close("all")
+
 
 @pytest.fixture
 def multiclass_fcod_with_empty():
