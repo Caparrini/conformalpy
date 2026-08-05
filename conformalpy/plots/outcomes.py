@@ -12,6 +12,7 @@ This module provides functions to visualize how conformal prediction outcomes
   distribution by categorical variable.
 """
 
+import warnings
 from typing import Literal, Optional
 
 import matplotlib.pyplot as plt
@@ -293,6 +294,7 @@ def plot_outcome_distribution_by_category(
     other_label: str = "Other",
     sort_by: Literal["count", "sc_rate", "si_rate", "alpha"] = "count",
     ascending: bool = False,
+    category_order: list[str] | None = None,
     normalize: bool = True,
     show_counts: bool = True,
     count_rotation: int = 0,
@@ -346,6 +348,14 @@ def plot_outcome_distribution_by_category(
 
     ascending : bool, default=False
         Sort order. False means descending (highest first).
+
+    category_order : list of str, optional
+        Explicit ordering of bars. When provided, listed categories appear in
+        the given order regardless of ``sort_by``; categories present in the
+        data but not in the list are appended afterwards in the order produced
+        by ``sort_by``. Use this for ordinal categorical variables (e.g.
+        ``emp_length``). A ``UserWarning`` is emitted when none of the listed
+        categories are found in the data (likely a typo).
 
     normalize : bool, default=True
         If True, bars sum to 1 within each category (proportions).
@@ -519,6 +529,20 @@ def plot_outcome_distribution_by_category(
 
     if sort_col is not None:
         category_stats = category_stats.sort_values(sort_col, ascending=ascending)
+
+    # Apply explicit category order (overrides sort_by for listed categories)
+    if category_order is not None:
+        listed = [c for c in category_order if c in category_stats.index]
+        remaining = [c for c in category_stats.index if c not in category_order]
+        if not listed and category_order:
+            warnings.warn(
+                "category_order contains no categories present in the data; "
+                "falling back to sort_by order.",
+                UserWarning,
+                stacklevel=2,
+            )
+        else:
+            category_stats = category_stats.reindex(listed + remaining)
 
     # Move "Other" to the end if present
     if other_label is not None and other_label in category_stats.index:

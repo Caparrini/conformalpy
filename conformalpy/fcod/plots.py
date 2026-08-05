@@ -801,7 +801,7 @@ def plot_stacked_bars_by_class(
     xlabel: Optional[str] = None,
     title: Optional[str] = None,
     figsize: Optional[tuple[float, float]] = None,
-    n_density_bins: int = 30,
+    n_density_bins: Optional[int] = None,
     density_height: float = 0.12,
     alpha: Optional[float] = None,
 ) -> plt.Figure:
@@ -843,8 +843,11 @@ def plot_stacked_bars_by_class(
     figsize : tuple[float, float], optional
         Figure size. Defaults to ``(12, 3.5 * n_classes + 1.5)``.
 
-    n_density_bins : int, default=30
-        Number of histogram bins in the bottom panel.
+    n_density_bins : int, optional
+        Number of histogram bins in the bottom panel. When ``None``
+        (default), bins are chosen so the histogram bar width matches the
+        FCOD bar width of the first class, keeping all panels at the same
+        visual x-resolution.
 
     density_height : float, default=0.12
         Height of the histogram row relative to a single class row.
@@ -944,13 +947,29 @@ def plot_stacked_bars_by_class(
         x_min = min(g.min() for g in all_grids)
         x_max = max(g.max() for g in all_grids)
 
+        # Align histogram bin edges with FCOD bar edges so all panels use the
+        # same x unit. FCOD bars are centered on grid points (matplotlib
+        # align="center"), so bar edges are at grid ± bar_width/2. Build
+        # explicit bin edges matching those boundaries.
+        if n_density_bins is None:
+            ref_grid = all_grids[0]
+            ref_bar_width = float(np.mean(np.diff(ref_grid))) if len(ref_grid) > 1 else 1.0
+            hist_edges = np.concatenate([
+                ref_grid - ref_bar_width / 2,
+                [ref_grid[-1] + ref_bar_width / 2],
+            ])
+            hist_bins = hist_edges
+        else:
+            hist_bins = n_density_bins
+
         for cls_idx, cls in enumerate(classes):
             fv = np.asarray(feature_values_by_class[cls])
-            mask = (fv >= x_min) & (fv <= x_max)
+            hist_lo = hist_edges[0] if n_density_bins is None else x_min
+            hist_hi = hist_edges[-1] if n_density_bins is None else x_max
+            mask = (fv >= hist_lo) & (fv <= hist_hi)
             ax_hist.hist(
                 fv[mask],
-                bins=n_density_bins,
-                range=(x_min, x_max),
+                bins=hist_bins,
                 color=class_palette[cls_idx % len(class_palette)],
                 alpha=0.5,
                 edgecolor="white",

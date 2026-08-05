@@ -304,6 +304,30 @@ class TestOutcomeDistributionByCategoryMulticlass:
         assert ax.get_legend() is None
         plt.close(fig)
 
+    def test_category_order_applied(self, multiclass_data_5class):
+        """category_order should override sort_by and reorder the index."""
+        explicit_order = ["D", "B", "A", "C"]
+        _, _, stats = plot_outcome_distribution_by_category(
+            multiclass_data_5class["categories"],
+            multiclass_data_5class["prediction_sets"],
+            multiclass_data_5class["y_true"],
+            category_order=explicit_order,
+            sort_by="count",
+        )
+        assert list(stats.index) == explicit_order
+
+    def test_category_order_unknown_items_ignored(self, multiclass_data_5class):
+        """Items in category_order that are absent from data are skipped silently."""
+        order_with_unknown = ["C", "A", "MISSING_CAT", "B", "D"]
+        _, _, stats = plot_outcome_distribution_by_category(
+            multiclass_data_5class["categories"],
+            multiclass_data_5class["prediction_sets"],
+            multiclass_data_5class["y_true"],
+            category_order=order_with_unknown,
+        )
+        assert "MISSING_CAT" not in stats.index
+        assert list(stats.index) == ["C", "A", "B", "D"]
+
 
 # =============================================================================
 # Test: Backward Compatibility with Binary

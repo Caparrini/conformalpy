@@ -114,6 +114,8 @@ def bootstrap_fcod_ci(
 
     # Pre-convert prediction_sets to array for faster indexing
     prediction_sets_arr = np.array(prediction_sets, dtype=object)
+    # Strip 'grid' from kwargs so it doesn't conflict with the explicit grid= below
+    _boot_kwargs = {k: v for k, v in kwargs.items() if k != "grid"}
 
     def _single_bootstrap(seed):
         """Compute FCOD for a single bootstrap sample."""
@@ -124,7 +126,7 @@ def bootstrap_fcod_ci(
         boot_sets = list(prediction_sets_arr[indices])
         boot_y = y_true[indices]
 
-        boot_fcod = compute_func(boot_feature, boot_sets, boot_y, n_grid=n_grid, grid=grid, **kwargs)
+        boot_fcod = compute_func(boot_feature, boot_sets, boot_y, n_grid=n_grid, grid=grid, **_boot_kwargs)
         return {outcome: boot_fcod[outcome] for outcome in outcomes}
 
     # Generate seeds for reproducibility

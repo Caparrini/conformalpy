@@ -764,6 +764,45 @@ class TestStackedWithMergedOutcomes:
         assert isinstance(fig, plt.Figure)
         plt.close("all")
 
+    def test_stacked_bars_histogram_matches_grid_bar_width(self):
+        """Histogram bins align with FCOD bar edges when n_density_bins=None."""
+        rng = np.random.default_rng(42)
+        grid0 = np.linspace(0, 100, 50)
+        grid1 = np.linspace(0, 150, 50)
+
+        def _make_fcod(grid):
+            n = len(grid)
+            sc = np.full(n, 0.6)
+            si = np.full(n, 0.1)
+            ts = np.full(n, 0.3)
+            return {"grid": grid, "SC": sc, "SI": si, "TS": ts, "n_samples": np.ones(n) * 100}
+
+        fcod_by_class = {0: _make_fcod(grid0), 1: _make_fcod(grid1)}
+        fv_by_class = {
+            0: rng.uniform(0, 100, 500),
+            1: rng.uniform(0, 150, 500),
+        }
+
+        fig = plot_stacked_bars_by_class(fcod_by_class, feature_values_by_class=fv_by_class)
+        ax_hist = fig.axes[-1]
+
+        # Auto mode uses one bin per grid point (50), not round((x_max-x_min)/bar_width)=49.
+        expected_bins_per_class = len(grid0)  # 50
+        n_classes = 2
+        assert len(ax_hist.patches) == expected_bins_per_class * n_classes, (
+            f"expected {expected_bins_per_class * n_classes} histogram patches, "
+            f"got {len(ax_hist.patches)}"
+        )
+
+        # First bin's left edge must align with the first FCOD bar's left edge.
+        ref_bar_width = float(np.mean(np.diff(grid0)))
+        expected_left_edge = grid0[0] - ref_bar_width / 2
+        actual_left_edge = ax_hist.patches[0].get_x()
+        assert abs(actual_left_edge - expected_left_edge) < 1e-9, (
+            f"histogram left edge {actual_left_edge:.6g} != FCOD bar left edge {expected_left_edge:.6g}"
+        )
+        plt.close(fig)
+
     def test_merge_then_plot_pipeline(self, sample_fcod_result):
         """merge_uncertain_outcomes → plot_stacked_fcod works end-to-end."""
         merged = merge_uncertain_outcomes(sample_fcod_result)

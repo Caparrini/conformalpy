@@ -273,6 +273,18 @@ class TestComputeFcodSmoothed:
         # Trimmed should have narrower range
         assert np.ptp(result_trimmed["grid"]) < np.ptp(result_full["grid"])
 
+    def test_output_grid_is_uniform(self, sample_data):
+        """Grid must be evenly spaced (integer subsampling produced non-uniform gaps)."""
+        feature, pred_sets, y_true = sample_data
+
+        result = compute_fcod_smoothed(feature, pred_sets, y_true, n_grid=50)
+        grid = result["grid"]
+
+        diffs = np.diff(grid)
+        assert np.allclose(diffs, diffs[0], rtol=1e-9), (
+            f"grid must be uniform; got min={diffs.min():.6g}, max={diffs.max():.6g}"
+        )
+
 
 class TestComputeMultiFeatureFcod:
     """Tests for multi-feature FCOD computation."""
