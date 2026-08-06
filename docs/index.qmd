@@ -34,11 +34,21 @@ prediction_sets = cc.predict(X_test)  # Sets with 90% coverage guarantee
 
 ## Citation
 
-The official conformalpy citation is not available yet because the library
-paper is still pending publication.
+The conformalpy library paper is in preparation. If you use the FCOD or
+p-value-margin SHAP functionality, please cite:
 
-For now, please reference the project by name and link to the repository or
-documentation instead of citing a paper DOI.
+```bibtex
+@inproceedings{caparrini2026explaining,
+  author    = {Antonio Caparrini and Miller-Janny Ariza-Garz{\'o}n and Javier Arroyo},
+  title     = {Explaining Conformal Prediction: Diagnosing Reliability through Feature-Conditioned Outcomes and p-Value Margins},
+  booktitle = {Proceedings of the Fifteenth Symposium on Conformal and Probabilistic Prediction with Applications},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {329},
+  year      = {2026},
+  publisher = {PMLR},
+  note      = {Conditionally accepted}
+}
+```
 
 ::: {#refs}
 :::

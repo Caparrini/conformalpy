@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. If you use the FCOD or p-value-margin SHAP functionality, please also cite the preferred-citation paper."
+title: conformalpy
+version: 1.0.0
+date-released: 2026-08-06
+authors:
+  - family-names: Caparrini
+    given-names: Antonio
+    email: acaparri@ucm.es
+  - family-names: Arroyo
+    given-names: Javier
+url: "https://github.com/Caparrini/conformalpy"
+repository-code: "https://github.com/Caparrini/conformalpy"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Explaining Conformal Prediction: Diagnosing Reliability through Feature-Conditioned Outcomes and p-Value Margins"
+  authors:
+    - family-names: Caparrini
+      given-names: Antonio
+    - family-names: Ariza-Garzón
+      given-names: Miller-Janny
+    - family-names: Arroyo
+      given-names: Javier
+  collection-title: "Proceedings of the Fifteenth Symposium on Conformal and Probabilistic Prediction with Applications"
+  series: "Proceedings of Machine Learning Research"
+  volume: 329
+  year: 2026
+  publisher:
+    name: PMLR
+  notes: "Conditionally accepted"

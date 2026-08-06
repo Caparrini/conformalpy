@@ -831,21 +831,28 @@ class ConformalClassifier(BaseEstimator):
 
         return [top_k_indices[i].tolist() for i in range(n_samples)]
 
-    def predict_p_values(self, X: np.ndarray, random_state: int = None) -> np.ndarray:
+    def predict_p_values(self, X: np.ndarray, *, smoothed: bool = False, random_state: int = None) -> np.ndarray:
         """
         Compute conformal p-values for each class for the given input data.
 
         P-values indicate how conforming each class label is for each sample.
         Higher p-values mean the class is more plausible given the calibration data.
 
-        The randomized (smoothed) p-value for candidate class y is computed as:
+        By default (``smoothed=False``), the conservative (non-randomized) p-value is
+        returned, which is deterministic and exactly equivalent to the set membership
+        produced by ``predict()``:
+            p_y(x) = (N_greater + N_equal + 1) / (N_cal + 1)
+
+        If ``smoothed=True``, the randomized (smoothed) p-value is returned instead,
+        which is exactly valid (not conservative) but not deterministic unless
+        ``random_state`` is fixed:
             p_y(x) = (N_greater + theta * (N_equal + 1)) / (N_cal + 1)
 
         Where:
             - N_greater : Number of calibration instances i where s_i > s(x,y)
             - N_equal   : Number of calibration instances i where s_i == s(x,y)
-            - theta     : Random tie-breaking term sampled from U[0, 1]
-            - N_cal     : Number of calibration instances (filtered by class y 
+            - theta     : Random tie-breaking term sampled from U[0, 1] (smoothed only)
+            - N_cal     : Number of calibration instances (filtered by class y
                           if mondrian=True, or total instances if mondrian=False)
             - s(x,y)    : Nonconformity score for the test point assuming class y
 
@@ -854,8 +861,14 @@ class ConformalClassifier(BaseEstimator):
         X : np.ndarray
             Input features of shape (n_samples, n_features)
 
+        smoothed : bool, default False
+            If True, return the randomized (smoothed) p-value. If False (default),
+            return the conservative p-value, which is deterministic.
+
         random_state : int, optional
-            Seed for the random number generator.
+            Seed for the random number generator. Only used when ``smoothed=True``,
+            and also passed through to nonconformity functions that require
+            randomization (e.g. APS/RAPS/SAPS).
 
         Returns
         -------
@@ -874,7 +887,7 @@ class ConformalClassifier(BaseEstimator):
 
         # Compute nonconformity scores for each sample assuming each class
         # Uses the same nonconformity function as calibration
-        test_scores = self._compute_test_nonconformity_scores(probas)
+        test_scores = self._compute_test_nonconformity_scores(probas, random_state=random_state)
 
         p_values = np.zeros((n_samples, n_classes))
 
@@ -891,7 +904,6 @@ class ConformalClassifier(BaseEstimator):
                     p_values[:, y] = 1.0
                 else:
                     # For each test sample, count how many calibration scores are >= test score
-                    # p_y(x) = (#{s_i >= s(x,y)} + 1) / (n_cal_y + 1)
                     test_scores_y = test_scores[:, y]  # (n_samples,)
                     # Use searchsorted for memory-efficient counting
                     # Sort calibration scores and find insertion points
@@ -899,11 +911,14 @@ class ConformalClassifier(BaseEstimator):
                     # searchsorted with side='left' gives index where test_score would be inserted
                     # count of scores >= test_score = n_cal_y - insertion_index
                     right_idx = np.searchsorted(cal_sorted, test_scores_y, side="right")
-                    left_idx  = np.searchsorted(cal_sorted, test_scores_y, side="left")
+                    left_idx = np.searchsorted(cal_sorted, test_scores_y, side="left")
                     counts_greater = n_cal_y - right_idx
-                    counts_equal   = right_idx - left_idx
-                    theta = rng.uniform(size=n_samples)
-                    p_values[:, y] = (counts_greater + theta * (counts_equal + 1)) / (n_cal_y + 1)
+                    counts_equal = right_idx - left_idx
+                    if smoothed:
+                        theta = rng.uniform(size=n_samples)
+                        p_values[:, y] = (counts_greater + theta * (counts_equal + 1)) / (n_cal_y + 1)
+                    else:
+                        p_values[:, y] = (counts_greater + counts_equal + 1) / (n_cal_y + 1)
         else:
             # For standard ICP: compare against all calibration scores
             n_cal = len(self._calibration_scores)
@@ -913,10 +928,13 @@ class ConformalClassifier(BaseEstimator):
                 test_scores_y = test_scores[:, y]  # (n_samples,)
                 # Use searchsorted for memory-efficient counting
                 right_idx = np.searchsorted(cal_sorted, test_scores_y, side="right")
-                left_idx  = np.searchsorted(cal_sorted, test_scores_y, side="left")
+                left_idx = np.searchsorted(cal_sorted, test_scores_y, side="left")
                 counts_greater = n_cal - right_idx
-                counts_equal   = right_idx - left_idx
-                theta = rng.uniform(size=n_samples)
-                p_values[:, y] = (counts_greater + theta * (counts_equal + 1)) / (n_cal + 1)
+                counts_equal = right_idx - left_idx
+                if smoothed:
+                    theta = rng.uniform(size=n_samples)
+                    p_values[:, y] = (counts_greater + theta * (counts_equal + 1)) / (n_cal + 1)
+                else:
+                    p_values[:, y] = (counts_greater + counts_equal + 1) / (n_cal + 1)
 
         return p_values

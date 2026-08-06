@@ -6,7 +6,7 @@ This directory contains benchmarks comparing conformalpy against other conformal
 
 | Library | Version | Focus |
 |---------|---------|-------|
-| **conformalpy** | 0.3.0 | Operational framework, outcomes |
+| **conformalpy** | 1.0.0 | Operational framework, outcomes |
 | **MAPIE** | 1.2.0 | sklearn-contrib, breadth |
 | **Crepes** | 0.9.0 | Academic, CPS |
 

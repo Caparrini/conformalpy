@@ -16,10 +16,10 @@ jobs:
         run: uv python install 3.12
 
       - name: Run ruff linter
-        run: uvx ruff check conformalpy tests
+        run: uvx ruff@0.16.1 check conformalpy tests
 
       - name: Run ruff formatter check
-        run: uvx ruff format --check conformalpy tests
+        run: uvx ruff@0.16.1 format --check conformalpy tests
 
   test:
     needs: lint
@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13']
+        python-version: ['3.10', '3.11', '3.12', '3.13']
         os: [ubuntu-latest]
 
     steps:

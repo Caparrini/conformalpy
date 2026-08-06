@@ -63,7 +63,7 @@ conformal.calibrate(X_calib, y_calib)
 
 # Get prediction sets
 prediction_sets = conformal.predict(X_test)
-# Example output: [{0}, {1, 2}, {2}, ...]
+# Example output: [[0], [1, 2], [2], ...]
 
 # Runtime alpha: get sets at different confidence levels without recalibration
 sets_95 = conformal.predict(X_test, alpha=0.05)  # 95% coverage
@@ -185,7 +185,7 @@ zones = classify_zones(prediction_sets, y_test)
 from conformalpy.framework import CostMatrix
 costs = CostMatrix(false_negative_cost=1000, false_positive_cost=100, manual_review_cost=50)
 y_pred = model.predict(X_test)
-cost = compute_expected_cost(prediction_sets, y_pred, y_test, costs)
+cost_report = compute_expected_cost(prediction_sets, y_pred, y_test, costs)  # dict with cost breakdown
 ```
 
 ## Score Function Comparison
@@ -266,17 +266,27 @@ Exchangeability testing via martingales and plugin methods.
 from conformalpy.diagnostics import ExchangeabilityTest
 ```
 
-## Documentation
-
-Full documentation: [caparrini.github.io/conformalpy](https://caparrini.github.io/conformalpy/)
+Also available and documented on the [docs site](https://caparrini.github.io/conformalpy/):
+weighted / clustered / group-balanced classifiers, fairness metrics, SHAP dependence plots,
+model persistence, MLflow integration, and optional GPU backends.
 
 ## Citation
 
-The official conformalpy citation is not available yet because the library
-paper is still pending publication.
+The conformalpy library paper is in preparation. If you use the FCOD or
+p-value-margin SHAP functionality, please cite:
 
-For now, please reference the project by name and link to the repository or
-documentation instead of citing a paper DOI.
+```bibtex
+@inproceedings{caparrini2026explaining,
+  author    = {Antonio Caparrini and Miller-Janny Ariza-Garz{\'o}n and Javier Arroyo},
+  title     = {Explaining Conformal Prediction: Diagnosing Reliability through Feature-Conditioned Outcomes and p-Value Margins},
+  booktitle = {Proceedings of the Fifteenth Symposium on Conformal and Probabilistic Prediction with Applications},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {329},
+  year      = {2026},
+  publisher = {PMLR},
+  note      = {Conditionally accepted}
+}
+```
 
 ## Benchmarks
 
@@ -297,7 +307,7 @@ To build and preview the documentation locally:
 
 ```bash
 # Install documentation dependencies
-uv sync --all-extras
+uv sync --extra dev --extra docs --extra explainability
 
 # Build the documentation
 cd docs && uv run quarto render
@@ -314,8 +324,11 @@ The documentation uses Quarto with quartodoc for API reference generation. See [
 - Vovk, V., Gammerman, A., & Shafer, G. (2005). *Algorithmic Learning in a Random World*. Springer.
 - Angelopoulos, A. N., & Bates, S. (2023). *Conformal Prediction: A Gentle Introduction*. Foundations and Trends in ML.
 
+**FCOD and SHAP Margins:**
+- Caparrini, A., Ariza-Garzón, M.-J., & Arroyo, J. (2026). *Explaining Conformal Prediction: Diagnosing Reliability through Feature-Conditioned Outcomes and p-Value Margins*. COPA, PMLR 329. (Conditionally accepted)
+
 **Score Functions:**
-- Sadinle, M., Lei, J., & Wasserman, L. (2019). *Least Ambiguous Set-Valued Classifiers*. JASA. (LAC)
+- Sadinle, M., Lei, J., & Wasserman, L. (2019). *Least Ambiguous Set-Valued Classifiers With Bounded Error Levels*. JASA. (LAC)
 - Romano, Y., Sesia, M., & Candès, E. J. (2020). *Classification with Valid and Adaptive Coverage*. NeurIPS. (APS)
 - Angelopoulos, A. N., et al. (2021). *Uncertainty Sets for Image Classifiers using Conformal Prediction*. ICLR. (RAPS)
 - Huang, J., et al. (2024). *Conformal Prediction for Deep Classifier via Label Ranking*. ICML. (SAPS)
@@ -328,7 +341,7 @@ The documentation uses Quarto with quartodoc for API reference generation. See [
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow.
 
 ```bash
 # Clone the repository
@@ -336,7 +349,7 @@ git clone https://github.com/Caparrini/conformalpy.git
 cd conformalpy
 
 # Install with uv
-uv sync --all-extras
+uv sync --extra dev --extra docs --extra explainability
 
 # Run tests
 uv run pytest tests/
@@ -354,3 +367,5 @@ cd docs && uv run quarto preview
 ## License
 
 This project is licensed under the [MIT License](https://github.com/Caparrini/conformalpy/blob/main/LICENSE).
+
+See [CHANGELOG.md](CHANGELOG.md) for release history.

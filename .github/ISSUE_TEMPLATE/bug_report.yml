@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a problem with conformalpy
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: conformalpy version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      placeholder: "3.11"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: A minimal, self-contained code snippet that reproduces the issue.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior (include full traceback if any)
+    validations:
+      required: true

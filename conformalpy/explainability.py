@@ -11,6 +11,12 @@ The key idea: wrap ``x -> model.predict_proba -> nonconformity scores -> p-value
 as a single callable, then pass it to ``shap.KernelExplainer``. Margin and
 confidence SHAP values are derived from per-class p-value SHAP values by
 linearity of Shapley values.
+
+References
+----------
+Caparrini, A., Ariza-Garzón, M.-J., & Arroyo, J. (2026). Explaining Conformal
+Prediction: Diagnosing Reliability through Feature-Conditioned Outcomes and
+p-Value Margins. COPA, PMLR 329.
 """
 
 from __future__ import annotations
