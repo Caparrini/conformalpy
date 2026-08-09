@@ -536,8 +536,7 @@ def plot_outcome_distribution_by_category(
         remaining = [c for c in category_stats.index if c not in category_order]
         if not listed and category_order:
             warnings.warn(
-                "category_order contains no categories present in the data; "
-                "falling back to sort_by order.",
+                "category_order contains no categories present in the data; falling back to sort_by order.",
                 UserWarning,
                 stacklevel=2,
             )
@@ -584,8 +583,7 @@ def plot_outcome_distribution_by_category(
         totals = counts_sorted.sum(axis=1).values
         for i, total in enumerate(totals):
             y_pos = bottom[i] if normalize else total
-            ax.text(i, y_pos + 0.02, f"n={int(total)}", ha="center", va="bottom",
-                    fontsize=8, rotation=count_rotation)
+            ax.text(i, y_pos + 0.02, f"n={int(total)}", ha="center", va="bottom", fontsize=8, rotation=count_rotation)
 
     # Customize plot
     ax.set_xticks(x)

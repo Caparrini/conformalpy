@@ -15,6 +15,12 @@ as a single callable, then pass it to ``shap.KernelExplainer``. Margin and
 confidence SHAP values are derived from per-class p-value SHAP values by
 linearity of Shapley values.
 
+## References {.doc-section .doc-section-references}
+
+Caparrini, A., Ariza-Garzón, M.-J., & Arroyo, J. (2026). Explaining Conformal
+Prediction: Diagnosing Reliability through Feature-Conditioned Outcomes and
+p-Value Margins. COPA, PMLR 329.
+
 ## Classes
 
 | Name | Description |

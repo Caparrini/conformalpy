@@ -1,14 +1,27 @@
 [project]
 name = "conformalpy"
-version = "0.3.0"
+dynamic = ["version"]
 authors = [
+  { name="Antonio Caparrini" },
+  { name="Javier Arroyo" },
+]
+maintainers = [
   { name="Antonio Caparrini", email="acaparri@ucm.es" },
 ]
 description = "Python library for conformal prediction."
 readme = "README.md"
 requires-python = ">=3.10"
 classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Mathematics",
     "Operating System :: OS Independent",
 ]
 license = "MIT"
@@ -18,6 +31,7 @@ dependencies = [
     "matplotlib>=3.5",
     "seaborn>=0.12",
     "scipy>=1.9",
+    "pandas>=1.5",
 ]
 
 [project.optional-dependencies]
@@ -53,11 +67,14 @@ all = [
     "conformalpy[dev,docs,mlflow]",
 ]
 
-# 🔑 Only include conformalpy (and its subpackages) as packages
+# Only include conformalpy (and its subpackages) as packages
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["conformalpy*"]
 exclude = ["tests*", "data*", "notebooks*", "output*", "models*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "conformalpy.__version__"}
 
 [project.urls]
 Homepage = "https://github.com/Caparrini/conformalpy"

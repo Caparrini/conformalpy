@@ -15,6 +15,12 @@ Unlike traditional Partial Dependence Plots (Friedman, 2001) that show expected
 predictions marginalized over other features, FCODs compute the conditional
 empirical distribution of conformal outcomes at each feature value.
 
+## References {.doc-section .doc-section-references}
+
+Caparrini, A., Ariza-Garzón, M.-J., & Arroyo, J. (2026). Explaining Conformal
+Prediction: Diagnosing Reliability through Feature-Conditioned Outcomes and
+p-Value Margins. COPA, PMLR 329.
+
 **Core FCOD Computation:**
 - `compute_fcod`: Basic FCOD computation
 - `compute_fcod_smoothed`: Smoothed FCODs for publication

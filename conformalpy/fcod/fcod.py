@@ -427,8 +427,11 @@ def compute_fcod_smoothed(
         uniform_grid = np.linspace(raw_grid[0], raw_grid[-1], n_grid)
         for outcome in outcomes:
             f = interp1d(
-                raw_grid, result[outcome],
-                kind="linear", bounds_error=False, fill_value="extrapolate",
+                raw_grid,
+                result[outcome],
+                kind="linear",
+                bounds_error=False,
+                fill_value="extrapolate",
             )
             result[outcome] = np.clip(f(uniform_grid), 0, 1)
         total = np.zeros_like(result[outcomes[0]])
@@ -440,8 +443,11 @@ def compute_fcod_smoothed(
             result[outcome] = result[outcome] / total
             result[outcome] = np.where(zero_mask, 1.0 / len(outcomes), result[outcome])
         f_n = interp1d(
-            raw_grid, result["n_samples"],
-            kind="linear", bounds_error=False, fill_value="extrapolate",
+            raw_grid,
+            result["n_samples"],
+            kind="linear",
+            bounds_error=False,
+            fill_value="extrapolate",
         )
         result["n_samples"] = np.maximum(f_n(uniform_grid), 0)
         result["grid"] = uniform_grid

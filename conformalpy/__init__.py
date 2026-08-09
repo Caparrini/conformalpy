@@ -25,7 +25,7 @@ regression, visualization, and operational decision-making.
 - `integrations`: Optional integrations (MLflow, etc.)
 """
 
-__version__ = "0.3.0"
+__version__ = "1.0.0"
 
 from . import (
     backends,

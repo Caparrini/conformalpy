@@ -29,6 +29,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install build
 
+      - name: Verify tag matches package version
+        run: |
+          PKG=$(python -c "import re;print(re.search(r'\"(.*)\"',open('conformalpy/__init__.py').read().split('__version__ =')[1]).group(1))")
+          TAG="${GITHUB_REF_NAME#v}"
+          test "$PKG" = "$TAG" || { echo "Release tag v$TAG does not match conformalpy.__version__ ($PKG)"; exit 1; }
+
       - name: Build sdist and wheel
         run: |
           python -m build --sdist --wheel --outdir dist/

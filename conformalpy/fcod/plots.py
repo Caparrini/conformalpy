@@ -954,10 +954,12 @@ def plot_stacked_bars_by_class(
         if n_density_bins is None:
             ref_grid = all_grids[0]
             ref_bar_width = float(np.mean(np.diff(ref_grid))) if len(ref_grid) > 1 else 1.0
-            hist_edges = np.concatenate([
-                ref_grid - ref_bar_width / 2,
-                [ref_grid[-1] + ref_bar_width / 2],
-            ])
+            hist_edges = np.concatenate(
+                [
+                    ref_grid - ref_bar_width / 2,
+                    [ref_grid[-1] + ref_bar_width / 2],
+                ]
+            )
             hist_bins = hist_edges
         else:
             hist_bins = n_density_bins

@@ -11,13 +11,19 @@ plots.plot_outcome_distribution_by_category(
     other_label='Other',
     sort_by='count',
     ascending=False,
+    category_order=None,
     normalize=True,
     show_counts=True,
+    count_rotation=0,
+    show_title=True,
     title=None,
     category_name='Category',
     figsize=(12, 6),
     colors=None,
     rotate_xticks=45,
+    legend_loc='upper right',
+    legend_bbox_to_anchor=None,
+    show_legend=True,
     ax=None,
 )
 ```
@@ -62,6 +68,10 @@ with colors indicating the proportion of each outcome.
 
 :   Sort order. False means descending (highest first).
 
+<code>[**category_order**]{.parameter-name} [:]{.parameter-annotation-sep} [list of str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   Explicit ordering of bars. When provided, listed categories appear in the given order regardless of ``sort_by``; categories present in the data but not in the list are appended afterwards in the order produced by ``sort_by``. Use this for ordinal categorical variables (e.g. ``emp_length``). A ``UserWarning`` is emitted when none of the listed categories are found in the data (likely a typo).
+
 <code>[**normalize**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
 
 :   If True, bars sum to 1 within each category (proportions). If False, show raw counts.
@@ -69,6 +79,14 @@ with colors indicating the proportion of each outcome.
 <code>[**show_counts**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
 
 :   If True, annotate bars with sample count per category.
+
+<code>[**count_rotation**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [0]{.parameter-default}</code>
+
+:   Rotation angle (degrees) for the ``n=<count>`` annotations on top of each bar. Useful when there are many categories and horizontal labels overlap. When non-zero, the y-axis upper limit is automatically enlarged to accommodate the rotated text.
+
+<code>[**show_title**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   If False, no title is drawn (the ``title`` argument is ignored).
 
 <code>[**title**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 
@@ -89,6 +107,18 @@ with colors indicating the proportion of each outcome.
 <code>[**rotate_xticks**]{.parameter-name} [:]{.parameter-annotation-sep} [int]{.parameter-annotation} [ = ]{.parameter-default-sep} [45]{.parameter-default}</code>
 
 :   Rotation angle for x-axis labels.
+
+<code>[**legend_loc**]{.parameter-name} [:]{.parameter-annotation-sep} [str]{.parameter-annotation} [ = ]{.parameter-default-sep} [\"upper right\"]{.parameter-default}</code>
+
+:   Matplotlib ``loc`` string for the legend (e.g. ``"upper left"``, ``"lower center"``).
+
+<code>[**legend_bbox_to_anchor**]{.parameter-name} [:]{.parameter-annotation-sep} [tuple]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
+
+:   If set, passed to ``ax.legend(bbox_to_anchor=...)`` — typically used with ``legend_loc="upper left"`` and ``(1.02, 1.0)`` to place the legend outside the axes on the right.
+
+<code>[**show_legend**]{.parameter-name} [:]{.parameter-annotation-sep} [bool]{.parameter-annotation} [ = ]{.parameter-default-sep} [True]{.parameter-default}</code>
+
+:   If False, the outcome legend is omitted entirely.
 
 <code>[**ax**]{.parameter-name} [:]{.parameter-annotation-sep} [matplotlib.axes.Axes]{.parameter-annotation} [ = ]{.parameter-default-sep} [None]{.parameter-default}</code>
 

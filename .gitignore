@@ -293,6 +293,10 @@ dmypy.json
 # Project-specific ignores
 *.md
 !README.md
+!CHANGELOG.md
+!CONTRIBUTING.md
+!CODE_OF_CONDUCT.md
+!SECURITY.md
 
 # Audit directory (not part of library)
 audit/

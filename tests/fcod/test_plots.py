@@ -790,8 +790,7 @@ class TestStackedWithMergedOutcomes:
         expected_bins_per_class = len(grid0)  # 50
         n_classes = 2
         assert len(ax_hist.patches) == expected_bins_per_class * n_classes, (
-            f"expected {expected_bins_per_class * n_classes} histogram patches, "
-            f"got {len(ax_hist.patches)}"
+            f"expected {expected_bins_per_class * n_classes} histogram patches, got {len(ax_hist.patches)}"
         )
 
         # First bin's left edge must align with the first FCOD bar's left edge.
