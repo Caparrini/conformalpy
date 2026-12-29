@@ -282,9 +282,10 @@ p-value-margin SHAP functionality, please cite:
   booktitle = {Proceedings of the Fifteenth Symposium on Conformal and Probabilistic Prediction with Applications},
   series    = {Proceedings of Machine Learning Research},
   volume    = {329},
+  pages     = {509--528},
   year      = {2026},
   publisher = {PMLR},
-  note      = {Conditionally accepted}
+  url       = {https://proceedings.mlr.press/v329/caparrini26a.html}
 }
 ```
 
@@ -325,7 +326,7 @@ The documentation uses Quarto with quartodoc for API reference generation. See [
 - Angelopoulos, A. N., & Bates, S. (2023). *Conformal Prediction: A Gentle Introduction*. Foundations and Trends in ML.
 
 **FCOD and SHAP Margins:**
-- Caparrini, A., Ariza-Garzón, M.-J., & Arroyo, J. (2026). *Explaining Conformal Prediction: Diagnosing Reliability through Feature-Conditioned Outcomes and p-Value Margins*. COPA, PMLR 329. (Conditionally accepted)
+- Caparrini, A., Ariza-Garzón, M.-J., & Arroyo, J. (2026). *Explaining Conformal Prediction: Diagnosing Reliability through Feature-Conditioned Outcomes and p-Value Margins*. COPA, PMLR 329, 509–528.
 
 **Score Functions:**
 - Sadinle, M., Lei, J., & Wasserman, L. (2019). *Least Ambiguous Set-Valued Classifiers With Bounded Error Levels*. JASA. (LAC)
